@@ -2,11 +2,11 @@
 	(version 20260306)
 	(generator "eeschema")
 	(generator_version "10.0")
-	(uuid "f6f5d1da-a682-42b4-8a9f-7d9a10833a0c")
+	(uuid "b4d74b55-d9ad-45d1-9f37-bb84a2194cf7")
 	(paper "A4")
 	(lib_symbols)
 	(sheet
-		(at 27.94 34.29)
+		(at 5.08 13.97)
 		(size 12.7 3.81)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -20,9 +20,9 @@
 		(fill
 			(color 0 0 0 0)
 		)
-		(uuid "07398093-9e6c-42cb-aacb-0e974ae2545f")
-		(property "Sheetname" "Buck-Boost"
-			(at 27.94 33.5784 0)
+		(uuid "00737124-27db-4b6e-998e-5bf0fe27f985")
+		(property "Sheetname" "Buck-Boost Stuff"
+			(at 5.08 13.2584 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32,8 +32,8 @@
 				(justify left bottom)
 			)
 		)
-		(property "Sheetfile" "Buck-Boost Stuff.kicad_sch"
-			(at 27.94 38.6846 0)
+		(property "Sheetfile" "2_Buck-Boost Stuff.kicad_sch"
+			(at 5.08 18.3646 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44,15 +44,15 @@
 			)
 		)
 		(instances
-			(project "openMPPT_v1.1"
-				(path "/f6f5d1da-a682-42b4-8a9f-7d9a10833a0c"
+			(project "ProPrj_STM32 MPPT_2024-07-25_15-40-35_2026-05-30"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
 					(page "2")
 				)
 			)
 		)
 	)
 	(sheet
-		(at 27.94 43.18)
+		(at 5.08 5.08)
 		(size 12.7 3.81)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -66,9 +66,9 @@
 		(fill
 			(color 0 0 0 0)
 		)
-		(uuid "0ca9bfef-bcff-40cb-bb88-2992ce683339")
-		(property "Sheetname" "Connectors"
-			(at 27.94 42.4684 0)
+		(uuid "c1155cc8-1b64-4d3f-ad18-5ff50ee2add8")
+		(property "Sheetname" "MCU Stuff"
+			(at 5.08 4.3684 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -78,8 +78,8 @@
 				(justify left bottom)
 			)
 		)
-		(property "Sheetfile" "Connectors.kicad_sch"
-			(at 27.94 47.5746 0)
+		(property "Sheetfile" "1_MCU Stuff.kicad_sch"
+			(at 5.08 9.4746 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -90,62 +90,62 @@
 			)
 		)
 		(instances
-			(project "openMPPT_v1.1"
-				(path "/f6f5d1da-a682-42b4-8a9f-7d9a10833a0c"
-					(page "3")
-				)
-			)
-		)
-	)
-	(sheet
-		(at 27.94 25.4)
-		(size 12.7 3.81)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(stroke
-			(width 0)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0)
-		)
-		(uuid "b560e0fd-1eda-4b79-8ab2-9394303de612")
-		(property "Sheetname" "MCU"
-			(at 27.94 24.6884 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "MCU Stuff.kicad_sch"
-			(at 27.94 29.7946 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(instances
-			(project "openMPPT_v1.1"
-				(path "/f6f5d1da-a682-42b4-8a9f-7d9a10833a0c"
+			(project "ProPrj_STM32 MPPT_2024-07-25_15-40-35_2026-05-30"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
 					(page "1")
 				)
 			)
 		)
 	)
 	(sheet
-		(at 66.04 154.94)
-		(size 22.86 3.81)
+		(at 5.08 22.86)
+		(size 12.7 3.81)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "c80fb01e-2760-4d9b-a0d8-6c17bba01cdd")
+		(property "Sheetname" "Connectors"
+			(at 5.08 22.1484 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "3_Connectors.kicad_sch"
+			(at 5.08 27.2546 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "ProPrj_STM32 MPPT_2024-07-25_15-40-35_2026-05-30"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 29.21 45.72)
+		(size 38.1 25.4)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -158,9 +158,9 @@
 		(fill
 			(color 0 0 0 0)
 		)
-		(uuid "e7e2ff21-1792-4bcd-929d-c8dde76bf8cf")
-		(property "Sheetname" "Power"
-			(at 66.04 154.2284 0)
+		(uuid "ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d")
+		(property "Sheetname" "auxilary power"
+			(at 29.21 45.0084 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -171,7 +171,7 @@
 			)
 		)
 		(property "Sheetfile" "power.kicad_sch"
-			(at 66.04 159.3346 0)
+			(at 29.21 71.7046 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -182,8 +182,8 @@
 			)
 		)
 		(instances
-			(project "openMPPT_v1.1"
-				(path "/f6f5d1da-a682-42b4-8a9f-7d9a10833a0c"
+			(project "ProPrj_STM32 MPPT_2024-07-25_15-40-35_2026-05-30"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
 					(page "4")
 				)
 			)

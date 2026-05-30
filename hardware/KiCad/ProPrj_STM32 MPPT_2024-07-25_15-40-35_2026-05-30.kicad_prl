@@ -63,7 +63,7 @@
     "ssh_key": ""
   },
   "meta": {
-    "filename": "openMPPT_v1.1.kicad_prl",
+    "filename": "ProPrj_STM32 MPPT_2024-07-25_15-40-35_2026-05-30.kicad_prl",
     "version": 5
   },
   "net_inspector_panel": {
@@ -95,11 +95,11 @@
       222,
       207,
       136,
-      99,
+      92,
       136,
-      140,
       136,
-      105,
+      136,
+      98,
       136,
       136
     ],

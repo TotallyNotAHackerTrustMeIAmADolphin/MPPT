@@ -488,7 +488,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "openMPPT_v1.1.kicad_pro",
+    "filename": "ProPrj_STM32 MPPT_2024-07-25_15-40-35_2026-05-30.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -605,7 +605,7 @@
       "include_excluded_from_bom": true,
       "name": "Default Editing",
       "sort_asc": true,
-      "sort_field": "Referenz"
+      "sort_field": "Reference"
     },
     "bus_aliases": {},
     "connection_grid_size": 50.0,
@@ -636,6 +636,14 @@
     "meta": {
       "version": 1
     },
+    "ngspice": {
+      "fix_include_paths": true,
+      "meta": {
+        "version": 0
+      },
+      "model_mode": 4,
+      "workbook_filename": ""
+    },
     "page_layout_descr_file": "empty.kicad_wks",
     "plot_directory": "",
     "reuse_designators": true,
@@ -643,34 +651,34 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "openMPPT_v1.1.kicad_sch",
-        "name": "",
-        "uuid": "f6f5d1da-a682-42b4-8a9f-7d9a10833a0c"
+        "filename": "ProPrj_STM32 MPPT_2024-07-25_15-40-35_2026-05-30.kicad_sch",
+        "name": "STM32 MPPT",
+        "uuid": "b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
       }
     ],
-    "used_designators": "U9,L2,#PWR4-9,C6-9",
+    "used_designators": "C1-38,FAN1,UA1,I2C1,VOUT1,#PWR1-56,NTC100K1,U1-9,RESET1,UB1,UART1,BOOT1,Q1-7,C_IN1-2,C_IN_BYPASS1,C_OUT1-2,CC_Boot1,D1-11,GPIO1,L1-3,VIN1,LED1-2,R1-40,SPI1,USB1,ST\\-LINK1",
     "variants": []
   },
   "sheets": [
     [
-      "b560e0fd-1eda-4b79-8ab2-9394303de612",
-      "MCU"
+      "c1155cc8-1b64-4d3f-ad18-5ff50ee2add8",
+      "MCU Stuff"
     ],
     [
-      "07398093-9e6c-42cb-aacb-0e974ae2545f",
-      "Buck-Boost"
+      "00737124-27db-4b6e-998e-5bf0fe27f985",
+      "Buck-Boost Stuff"
     ],
     [
-      "0ca9bfef-bcff-40cb-bb88-2992ce683339",
+      "c80fb01e-2760-4d9b-a0d8-6c17bba01cdd",
       "Connectors"
     ],
     [
-      "e7e2ff21-1792-4bcd-929d-c8dde76bf8cf",
-      "Power"
+      "ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d",
+      "auxilary power"
     ],
     [
-      "f6f5d1da-a682-42b4-8a9f-7d9a10833a0c",
-      ""
+      "b4d74b55-d9ad-45d1-9f37-bb84a2194cf7",
+      "STM32 MPPT"
     ]
   ],
   "text_variables": {},
