@@ -1584,7 +1584,7 @@
 	(footprint "easyeda2kicad:CAP-TH_BD12.5-P5.00-D0.6-FD"
 		(layer "F.Cu")
 		(uuid "0fcfa2c8-c9df-49b3-a1c0-6502e707b7fc")
-		(at 174.124 83.867)
+		(at 174.204 86.016)
 		(property "Reference" "C22"
 			(at 0 -4 0)
 			(layer "F.Fab")
@@ -5939,7 +5939,7 @@
 	(footprint "easyeda2kicad:CAP-TH_BD12.5-P5.00-D0.6-FD"
 		(layer "F.Cu")
 		(uuid "2ae2adc3-c524-4588-9d6b-b2b756734b9d")
-		(at 174.124 71.167)
+		(at 174.204 73.516)
 		(property "Reference" "C21"
 			(at 0 -4 0)
 			(layer "F.Fab")
@@ -20230,7 +20230,7 @@
 	(footprint "easyeda2kicad:CAP-TH_BD12.5-P5.00-D0.6-FD"
 		(layer "F.Cu")
 		(uuid "7426c8ba-6821-4400-99fa-bde3378a1795")
-		(at 174.204 96.567)
+		(at 174.204 98.516)
 		(property "Reference" "C23"
 			(at 0 -4 0)
 			(layer "F.Fab")
@@ -21092,7 +21092,7 @@
 	(footprint "easyeda2kicad:CAP-TH_BD12.5-P5.00-D0.6-FD"
 		(layer "F.Cu")
 		(uuid "76c80d50-b46b-4203-8650-ba40df37d1bb")
-		(at 174.204 58.467)
+		(at 174.204 61.016)
 		(property "Reference" "C20"
 			(at 0 -4 0)
 			(layer "F.Fab")
@@ -34938,7 +34938,7 @@
 	(footprint "easyeda2kicad:CONN-TH_XT60PW-M"
 		(layer "F.Cu")
 		(uuid "bee72719-05d6-428c-8f92-350a6679fdbd")
-		(at 112.362 123.67 90)
+		(at 112.362 123.952 90)
 		(property "Reference" "VIN1"
 			(at -1.425 8.923 90)
 			(layer "F.Fab")
