@@ -39,17 +39,11 @@
 	(setup
 		(pad_to_mask_clearance 0)
 		(allow_soldermask_bridges_in_footprints no)
-		(tenting
-			(front yes)
-			(back yes)
+		(tenting (front yes) (back yes)
 		)
-		(covering
-			(front no)
-			(back no)
+		(covering (front no) (back no)
 		)
-		(plugging
-			(front no)
-			(back no)
+		(plugging (front no) (back no)
 		)
 		(capping no)
 		(filling no)
@@ -91,6 +85,105 @@
 			(outputdirectory "")
 		)
 	)
+	(net 0 "")
+	(net 1 "IN_CAP")
+	(net 2 "GND")
+	(net 3 "ISENSEIN")
+	(net 4 "Net-(UA1-HO)")
+	(net 5 "HO_A")
+	(net 6 "OUT_CAP")
+	(net 7 "Net-(U3-VREF)")
+	(net 8 "LO_A")
+	(net 9 "VS_A")
+	(net 10 "Net-(USB1-CC2)")
+	(net 11 "3V3")
+	(net 12 "SWDIO")
+	(net 13 "Net-(UB1-HO)")
+	(net 14 "HO_B")
+	(net 15 "NRST")
+	(net 16 "Net-(U5-FB)")
+	(net 17 "+10V")
+	(net 18 "SHUNT_IN+")
+	(net 19 "unconnected-(H2-Pad3)")
+	(net 20 "FAN")
+	(net 21 "PB12")
+	(net 22 "PB13")
+	(net 23 "PB14")
+	(net 24 "PB15")
+	(net 25 "PC6")
+	(net 26 "PC7")
+	(net 27 "Net-(U4-FB)")
+	(net 28 "Net-(U2-VREF)")
+	(net 29 "Net-(LED1-A)")
+	(net 30 "Net-(UA1-VB)")
+	(net 31 "Net-(UB1-VB)")
+	(net 32 "VS_B")
+	(net 33 "Net-(UB1-LO)")
+	(net 34 "LO_B")
+	(net 35 "VIN")
+	(net 36 "TIM1_CH2")
+	(net 37 "Net-(U5-BS)")
+	(net 38 "Net-(U5-LX)")
+	(net 39 "NTC100K")
+	(net 40 "Net-(U4-EN)")
+	(net 41 "VBUS")
+	(net 42 "unconnected-(U1-PC14-OSC32_IN-Pad3)")
+	(net 43 "unconnected-(U1-PC15-OSC32_OUT-Pad4)")
+	(net 44 "unconnected-(U1-PF0-OSC_IN-Pad5)")
+	(net 45 "unconnected-(U1-PF1-OSC_OUT-Pad6)")
+	(net 46 "unconnected-(U1-PC0-Pad8)")
+	(net 47 "unconnected-(U1-PC1-Pad9)")
+	(net 48 "unconnected-(U1-PC2-Pad10)")
+	(net 49 "unconnected-(U1-PC3-Pad11)")
+	(net 50 "unconnected-(U1-PA0-Pad14)")
+	(net 51 "VSENSEIN")
+	(net 52 "VSENSEOUT")
+	(net 53 "VSS")
+	(net 54 "ISENSEOUT")
+	(net 55 "unconnected-(U1-PA6-Pad22)")
+	(net 56 "TIM1_CH1N")
+	(net 57 "TX")
+	(net 58 "RX")
+	(net 59 "TIM1_CH2N")
+	(net 60 "unconnected-(U1-PB1-Pad27)")
+	(net 61 "unconnected-(U1-PB2-Pad28)")
+	(net 62 "SCL")
+	(net 63 "SDA")
+	(net 64 "unconnected-(U1-PC9-Pad40)")
+	(net 65 "TIM1_CH1")
+	(net 66 "unconnected-(U1-PA10-Pad43)")
+	(net 67 "USB_DM")
+	(net 68 "USB_DP")
+	(net 69 "SWCLK")
+	(net 70 "unconnected-(U1-PA15-Pad50)")
+	(net 71 "LED")
+	(net 72 "unconnected-(U1-PC11-Pad52)")
+	(net 73 "unconnected-(U1-PC12-Pad53)")
+	(net 74 "CS")
+	(net 75 "SCK")
+	(net 76 "MISO")
+	(net 77 "MOSI")
+	(net 78 "unconnected-(U1-PB6-Pad58)")
+	(net 79 "unconnected-(U1-PB7-Pad59)")
+	(net 80 "BOOT0")
+	(net 81 "unconnected-(U1-PB8-Pad61)")
+	(net 82 "unconnected-(U1-PB9-Pad62)")
+	(net 83 "Net-(LED2-A)")
+	(net 84 "Net-(USB1-CC1)")
+	(net 85 "unconnected-(R31-Pad2)")
+	(net 86 "unconnected-(USB1-EH-Pad13)")
+	(net 87 "unconnected-(USB1-EH-Pad14)")
+	(net 88 "Net-(C29-Pad2)")
+	(net 89 "unconnected-(USB1-SBU1-PadA8)")
+	(net 90 "unconnected-(USB1-SBU2-PadB8)")
+	(net 91 "Net-(U4-BST)")
+	(net 92 "Net-(U4-SW)")
+	(net 93 "unconnected-(U4-NC-Pad2)")
+	(net 94 "unconnected-(U4-TM-Pad6)")
+	(net 95 "Net-(UA1-LO)")
+	(net 96 "Net-(R8-Pad2)")
+	(net 97 "VOUT")
+	(net 98 "Net-(R7-Pad2)")
 	(property "EASYEDA2KICAD" "${KIPRJMOD}/libraries/easyeda2kicad")
 	(footprint "easyeda2kicad:CAP-TH_BD12.5-P5.00-D0.6-FD"
 		(layer "F.Cu")
@@ -182,9 +275,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr through_hole)
@@ -232,9 +323,7 @@
 			(uuid "ed7041e2-1de1-4c4f-a949-f47ee6637f3b")
 		)
 		(fp_poly
-			(pts
-				(xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759)
-				(xy 3.749878 -4.99999)
+			(pts (xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759) (xy 3.749878 -4.99999)
 			)
 			(stroke
 				(width 0)
@@ -311,15 +400,10 @@
 			(uuid "15ef2e6a-a0ad-44b8-967c-5e7e8a9b2281")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -565,9 +649,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -683,15 +765,10 @@
 			(uuid "00fa97e4-c154-4afa-b9ba-566d4653347a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -976,9 +1053,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -1094,15 +1169,10 @@
 			(uuid "cdf9df52-7309-4695-ab23-80d21c6df184")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -1348,9 +1418,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -1506,15 +1574,10 @@
 			(uuid "f04e99ba-c855-4c54-825f-d6aede2545c0")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -1608,9 +1671,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr through_hole)
@@ -1658,9 +1719,7 @@
 			(uuid "7be94808-b787-43a3-8e6f-4ed9543a6dd9")
 		)
 		(fp_poly
-			(pts
-				(xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759)
-				(xy 3.749878 -4.99999)
+			(pts (xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759) (xy 3.749878 -4.99999)
 			)
 			(stroke
 				(width 0)
@@ -1737,15 +1796,10 @@
 			(uuid "279809d8-9229-49ca-9ff6-45319cf751bc")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -1991,9 +2045,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -2109,15 +2161,10 @@
 			(uuid "5a677941-3bdb-4879-93fe-e1a957e6aae2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -2211,9 +2258,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "4" "5" "6" "7" "8" "1" "2" "3")
+			(unit (name "A") (pins "4" "5" "6" "7" "8" "1" "2" "3")
 			)
 		)
 		(attr smd)
@@ -2595,15 +2640,10 @@
 			(uuid "52d0a142-777b-4ec8-8c59-cafcb7d9ffc0")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/PG-TDSON-8_L5.0-W6.0-H0.9-P1.27-BL-EP.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/PG-TDSON-8_L5.0-W6.0-H0.9-P1.27-BL-EP.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -2849,9 +2889,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -3007,15 +3045,10 @@
 			(uuid "335f16b3-8cd0-42f0-a000-c00f584defb9")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -3139,9 +3172,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr smd)
@@ -3166,9 +3197,7 @@
 			(layer "F.SilkS")
 			(uuid "f01b6194-7397-4ef4-8c64-85953cc9370d")
 		)
-		(fp_rect
-			(start -0.93 -0.47)
-			(end 0.93 0.47)
+		(fp_rect (start -0.93 -0.47) (end 0.93 0.47)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -3177,9 +3206,7 @@
 			(layer "F.CrtYd")
 			(uuid "59ba60f6-b06c-471a-a083-c8393af4ca98")
 		)
-		(fp_rect
-			(start -0.525 -0.27)
-			(end 0.525 0.27)
+		(fp_rect (start -0.525 -0.27) (end 0.525 0.27)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -3220,15 +3247,10 @@
 			(uuid "1f334ea1-4601-4343-a6b1-d21b73b0cd47")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0402_1005Metric.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0402_1005Metric.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -3322,9 +3344,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr through_hole)
@@ -3372,9 +3392,7 @@
 			(uuid "6167defb-685a-40a6-8a6f-df1086767079")
 		)
 		(fp_poly
-			(pts
-				(xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759)
-				(xy 3.749878 -4.99999)
+			(pts (xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759) (xy 3.749878 -4.99999)
 			)
 			(stroke
 				(width 0)
@@ -3451,15 +3469,10 @@
 			(uuid "f321a361-31e8-49a0-9746-49332a4e5e04")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -3746,9 +3759,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -3793,9 +3804,7 @@
 			(layer "F.CrtYd")
 			(uuid "86865f09-bb05-4f82-a553-132d3ad6211b")
 		)
-		(fp_rect
-			(start -0.53 -0.27)
-			(end 0.53 0.27)
+		(fp_rect (start -0.53 -0.27) (end 0.53 0.27)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -3823,15 +3832,10 @@
 			(uuid "be2196c8-3a61-4422-8cfb-eb9b38411461")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -4077,9 +4081,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "2" "1")
+			(unit (name "A") (pins "2" "1")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -4285,15 +4287,10 @@
 			(uuid "99d0dd67-c5fa-4c5e-b4f2-19f731354250")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMA.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMA.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -4689,9 +4686,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr smd)
@@ -4839,15 +4834,10 @@
 			(uuid "2cc09e95-4f29-4272-81ad-4cb79494343b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/TS-1088-AR02016.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/TS-1088-AR02016.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz -90 0 0)
+			(rotate (xyz -90 0 0)
 			)
 		)
 	)
@@ -5093,9 +5083,7 @@
 		(sheetname "/MCU Stuff/")
 		(sheetfile "mcu.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -5211,15 +5199,10 @@
 			(uuid "0fc4e820-36c3-4cdf-9565-40e042ed1c7f")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -5465,9 +5448,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -5583,15 +5564,10 @@
 			(uuid "f029693d-f1fc-4d9e-be56-99afb234c0de")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -5837,9 +5813,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -5955,15 +5929,10 @@
 			(uuid "96e84163-bc15-4a98-95d9-551106b0e4d0")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -6057,9 +6026,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr through_hole)
@@ -6107,9 +6074,7 @@
 			(uuid "9b06d1c8-fd80-43bc-a375-a7a30d2632d4")
 		)
 		(fp_poly
-			(pts
-				(xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759)
-				(xy 3.749878 -4.99999)
+			(pts (xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759) (xy 3.749878 -4.99999)
 			)
 			(stroke
 				(width 0)
@@ -6186,15 +6151,10 @@
 			(uuid "063ecf8d-b95b-4bad-8723-446cac2723a1")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -6288,9 +6248,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr through_hole)
@@ -6355,10 +6313,7 @@
 			(layer "F.SilkS")
 			(uuid "21be2fdd-cca1-4cb5-8500-15ed353d084e")
 		)
-		(fp_arc
-			(start 2.41 -1.58)
-			(mid 2.516066 -1.536066)
-			(end 2.56 -1.43)
+		(fp_arc (start 2.41 -1.58) (mid 2.516066 -1.536066) (end 2.56 -1.43)
 			(stroke
 				(width 0.15)
 				(type solid)
@@ -6366,10 +6321,7 @@
 			(layer "F.SilkS")
 			(uuid "029b1ecb-ac77-4a6f-91c4-feb6a48db940")
 		)
-		(fp_arc
-			(start -2.56 -1.43)
-			(mid -2.516066 -1.536066)
-			(end -2.41 -1.58)
+		(fp_arc (start -2.56 -1.43) (mid -2.516066 -1.536066) (end -2.41 -1.58)
 			(stroke
 				(width 0.15)
 				(type solid)
@@ -6377,10 +6329,7 @@
 			(layer "F.SilkS")
 			(uuid "69781449-1674-48a1-bb1c-a6e25a7d6f5e")
 		)
-		(fp_arc
-			(start 2.56 1.43)
-			(mid 2.516066 1.536066)
-			(end 2.41 1.58)
+		(fp_arc (start 2.56 1.43) (mid 2.516066 1.536066) (end 2.41 1.58)
 			(stroke
 				(width 0.15)
 				(type solid)
@@ -6388,10 +6337,7 @@
 			(layer "F.SilkS")
 			(uuid "f2c5a805-4081-4e87-a2d5-2da4ab6a2afd")
 		)
-		(fp_arc
-			(start -2.41 1.58)
-			(mid -2.516066 1.536066)
-			(end -2.56 1.43)
+		(fp_arc (start -2.41 1.58) (mid -2.516066 1.536066) (end -2.56 1.43)
 			(stroke
 				(width 0.15)
 				(type solid)
@@ -6480,15 +6426,10 @@
 			(uuid "4be4e912-7462-4df5-b578-1d26ed4df6fb")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/C1210_L3.2-W2.5-H2.5.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/C1210_L3.2-W2.5-H2.5.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -6775,9 +6716,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -6822,9 +6761,7 @@
 			(layer "F.CrtYd")
 			(uuid "bf45ed34-eefd-4e4e-ac24-795cdb0e8248")
 		)
-		(fp_rect
-			(start -0.53 -0.27)
-			(end 0.53 0.27)
+		(fp_rect (start -0.53 -0.27) (end 0.53 0.27)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -6852,15 +6789,10 @@
 			(uuid "b41bd096-ee9b-4313-b140-649f4b7a56e8")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -7106,9 +7038,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -7264,15 +7194,10 @@
 			(uuid "66006810-a0da-4b08-aaf7-6f23d2079ea0")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -7366,9 +7291,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4")
+			(unit (name "A") (pins "1" "2" "3" "4")
 			)
 		)
 		(attr through_hole exclude_from_pos_files exclude_from_bom)
@@ -7540,15 +7463,10 @@
 			(uuid "417f3568-fa81-49e8-a9b6-cc154895b627")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/HDR-TH_4P-P2.54-M-LI-1X4P.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/HDR-TH_4P-P2.54-M-LI-1X4P.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -7642,9 +7560,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr through_hole)
@@ -7692,9 +7608,7 @@
 			(uuid "6baa31c3-0d1a-466c-bde3-f85f334b45d2")
 		)
 		(fp_poly
-			(pts
-				(xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759)
-				(xy 3.749878 -4.99999)
+			(pts (xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759) (xy 3.749878 -4.99999)
 			)
 			(stroke
 				(width 0)
@@ -7771,15 +7685,10 @@
 			(uuid "e6fa52f3-98fa-45c7-a390-0d1ab126c7d8")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -7874,9 +7783,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4" "5" "6" "7" "8")
+			(unit (name "A") (pins "1" "2" "3" "4" "5" "6" "7" "8")
 			)
 		)
 		(attr through_hole exclude_from_pos_files exclude_from_bom)
@@ -8082,15 +7989,10 @@
 			(uuid "ef0bf4fb-ab50-43aa-99d7-46f122268ece")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/HDR-TH_8P-P2.54-V-M-4.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/HDR-TH_8P-P2.54-V-M-4.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -8336,9 +8238,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -8454,15 +8354,10 @@
 			(uuid "b07b2738-4f3a-40c5-9e92-685e27339021")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -8708,9 +8603,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -8826,15 +8719,10 @@
 			(uuid "e32a3a59-1461-40a0-8fe9-a498c4e18454")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -8957,9 +8845,7 @@
 		(sheetname "/MCU Stuff/")
 		(sheetfile "mcu.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr smd)
@@ -8994,9 +8880,7 @@
 			(layer "F.SilkS")
 			(uuid "a0c18a44-4915-4d1a-bb1f-15e87a444e77")
 		)
-		(fp_rect
-			(start -1.48 -0.73)
-			(end 1.48 0.73)
+		(fp_rect (start -1.48 -0.73) (end 1.48 0.73)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -9087,15 +8971,10 @@
 			(uuid "71376558-752c-486e-b84a-9f08f75184fc")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0603_1608Metric.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0603_1608Metric.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -9341,9 +9220,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -9459,15 +9336,10 @@
 			(uuid "483b9134-ad0b-4bbe-9049-7613577a6191")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -9713,9 +9585,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "2" "1")
+			(unit (name "A") (pins "2" "1")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -9921,15 +9791,10 @@
 			(uuid "cde7f5d3-0dc6-4f00-b7ea-20c5e4410390")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMA.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMA.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -10175,9 +10040,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -10293,15 +10156,10 @@
 			(uuid "1a7e6676-d687-417b-8148-9c88480d1b28")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -10548,9 +10406,7 @@
 		(sheetname "/MCU Stuff/")
 		(sheetfile "mcu.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -10666,15 +10522,10 @@
 			(uuid "ba2ffc25-e937-4adb-af87-f48a920788b6")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -10920,9 +10771,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "2" "1")
+			(unit (name "A") (pins "2" "1")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -11128,15 +10977,10 @@
 			(uuid "10266644-ffda-4126-b6ae-af393b5f7110")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMA.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMA.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -11231,9 +11075,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4" "8" "7" "6" "5")
+			(unit (name "A") (pins "1" "2" "3" "4" "8" "7" "6" "5")
 			)
 		)
 		(attr smd)
@@ -11446,15 +11288,10 @@
 			(uuid "656c1b82-03f6-417d-806f-635d4f6798d5")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/SOP-8_L4.9-W3.9-P1.27-LS6.0-BL-1.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/SOP-8_L4.9-W3.9-P1.27-LS6.0-BL-1.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -11700,9 +11537,7 @@
 		(sheetname "/MCU Stuff/")
 		(sheetfile "mcu.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -11818,15 +11653,10 @@
 			(uuid "3fd6e4d2-2faf-4ce1-82c7-28e74b7bb95c")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -12072,9 +11902,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -12190,15 +12018,10 @@
 			(uuid "e643092f-a4a0-431a-9040-d5e02c245d28")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -12484,9 +12307,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -12531,9 +12352,7 @@
 			(layer "F.CrtYd")
 			(uuid "2064604c-6663-4ec0-b85c-25bdd6642960")
 		)
-		(fp_rect
-			(start -0.53 -0.27)
-			(end 0.53 0.27)
+		(fp_rect (start -0.53 -0.27) (end 0.53 0.27)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -12561,15 +12380,10 @@
 			(uuid "c400bac3-701a-41b0-9959-2185b34853ea")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -12815,9 +12629,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -12933,15 +12745,10 @@
 			(uuid "2ad0dc77-2f36-439f-a959-4bce09b6326f")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -13226,9 +13033,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -13344,15 +13149,10 @@
 			(uuid "84f2827d-aa05-4f0e-9b57-941090881cd1")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -13446,9 +13246,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "6" "5" "4")
+			(unit (name "A") (pins "1" "2" "3" "6" "5" "4")
 			)
 		)
 		(attr smd)
@@ -13612,15 +13410,10 @@
 			(uuid "c57bcc25-494d-46d2-81d3-613dc567e1d4")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 270)
+			(rotate (xyz 0 0 270)
 			)
 		)
 	)
@@ -13714,9 +13507,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "4" "5" "6" "7" "8" "1" "2" "3")
+			(unit (name "A") (pins "4" "5" "6" "7" "8" "1" "2" "3")
 			)
 		)
 		(attr smd)
@@ -14098,15 +13889,10 @@
 			(uuid "311d9179-54bd-4fc5-8854-094566d05360")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/PG-TDSON-8_L5.0-W6.0-H0.9-P1.27-BL-EP.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/PG-TDSON-8_L5.0-W6.0-H0.9-P1.27-BL-EP.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -14353,9 +14139,7 @@
 		(sheetname "/MCU Stuff/")
 		(sheetfile "mcu.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -14471,15 +14255,10 @@
 			(uuid "09bc333c-b1d1-418a-8188-35e5ff1cca18")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -14725,9 +14504,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -14883,15 +14660,10 @@
 			(uuid "4c44d645-0d39-4d50-817e-a9302cb00986")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -15137,9 +14909,7 @@
 		(sheetname "/MCU Stuff/")
 		(sheetfile "mcu.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -15255,15 +15025,10 @@
 			(uuid "81850f1c-8c05-4b70-9603-879ec1d9936d")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -15548,9 +15313,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -15666,15 +15429,10 @@
 			(uuid "8a8fd493-7e3a-4218-94d9-b17dcc37f1b9")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -15961,9 +15719,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -16008,9 +15764,7 @@
 			(layer "F.CrtYd")
 			(uuid "4d5b0fbe-c4f7-4097-856e-2ee7028548ea")
 		)
-		(fp_rect
-			(start -0.53 -0.27)
-			(end 0.53 0.27)
+		(fp_rect (start -0.53 -0.27) (end 0.53 0.27)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -16038,15 +15792,10 @@
 			(uuid "941782fa-c9f5-4f38-8e77-b92a3848ec1b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -16331,9 +16080,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -16449,15 +16196,10 @@
 			(uuid "28d8e5f0-9a6b-4c18-8537-7db7bfa83897")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -16742,9 +16484,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -16860,15 +16600,10 @@
 			(uuid "7fe2c159-2398-4af4-8f58-29a5df5b0408")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -16962,14 +16697,8 @@
 		(sheetname "/MCU Stuff/")
 		(sheetfile "mcu.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "49" "50" "51" "52" "53" "54" "55" "56" "57" "58" "59" "60" "61"
-					"62" "63" "64" "48" "1" "47" "2" "46" "3" "45" "4" "44" "5" "43" "6"
-					"42" "7" "41" "8" "40" "9" "39" "10" "38" "11" "37" "12" "36" "13" "35"
-					"14" "34" "15" "33" "16" "32" "31" "30" "29" "28" "27" "26" "25" "24"
-					"23" "22" "21" "20" "19" "18" "17"
-				)
+			(unit (name "A")
+				(pins "49" "50" "51" "52" "53" "54" "55" "56" "57" "58" "59" "60" "61" "62" "63" "64" "48" "1" "47" "2" "46" "3" "45" "4" "44" "5" "43" "6" "42" "7" "41" "8" "40" "9" "39" "10" "38" "11" "37" "12" "36" "13" "35" "14" "34" "15" "33" "16" "32" "31" "30" "29" "28" "27" "26" "25" "24" "23" "22" "21" "20" "19" "18" "17")
 			)
 		)
 		(attr smd)
@@ -17114,10 +16843,7 @@
 			(layer "F.SilkS")
 			(uuid "cef3b447-7524-4fd9-af82-662fa2675e1c")
 		)
-		(fp_arc
-			(start -3.29 3.01)
-			(mid -3.30746 3.610074)
-			(end -3.29508 3.009874)
+		(fp_arc (start -3.29 3.01) (mid -3.30746 3.610074) (end -3.29508 3.009874)
 			(stroke
 				(width 0.6)
 				(type solid)
@@ -17125,10 +16851,7 @@
 			(layer "F.SilkS")
 			(uuid "63c30a72-a13a-4615-a68c-6c2bab02441a")
 		)
-		(fp_arc
-			(start -4.36 5.48)
-			(mid -4.35873 5.779995)
-			(end -4.362539 5.480021)
+		(fp_arc (start -4.36 5.48) (mid -4.35873 5.779995) (end -4.362539 5.480021)
 			(stroke
 				(width 0.3)
 				(type solid)
@@ -17148,8 +16871,7 @@
 			(uuid "79336a16-2d23-4ada-9aa8-4d818a9f1c98")
 		)
 		(fp_poly
-			(pts
-				(xy -4.131183 4.988179) (xy -4.131208 4.988179) (xy -4.99999 4.119397) (xy -4.99999 4.988179) (xy -4.131183 4.988179)
+			(pts (xy -4.131183 4.988179) (xy -4.131208 4.988179) (xy -4.99999 4.119397) (xy -4.99999 4.988179) (xy -4.131183 4.988179)
 			)
 			(stroke
 				(width 0)
@@ -17378,10 +17100,10 @@
 			(at 5.7 3.24 180)
 			(size 1.5 0.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
-			(net "VSS")
 			(pinfunction "VSS_18")
 			(pintype "unspecified")
 			(uuid "896846b1-ce2c-4fe7-82a2-8ee4abfbfe0b")
+			(net 2 "GND")
 		)
 		(pad "19" smd oval
 			(at 5.7 2.74 180)
@@ -17798,15 +17520,10 @@
 			(uuid "51ddcf7a-883d-4ad7-b7be-3b31c0c74ca8")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/LQFP-64_L10.0-W10.0-H1.4-LS12.0-P0.50.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/LQFP-64_L10.0-W10.0-H1.4-LS12.0-P0.50.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -18052,9 +17769,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -18210,15 +17925,10 @@
 			(uuid "5ebfae95-3322-4aab-b8ac-807864f1759e")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -18465,9 +18175,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "2" "1")
+			(unit (name "A") (pins "2" "1")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -18673,15 +18381,10 @@
 			(uuid "270851f3-2397-4589-b8c0-26afaeebce16")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMA.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMA.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -18927,9 +18630,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -19085,15 +18786,10 @@
 			(uuid "c163ee6f-fa8c-4613-b8f6-94a68bacb465")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -19187,9 +18883,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr through_hole)
@@ -19237,9 +18931,7 @@
 			(uuid "742c65a3-d601-4f2c-b305-63ca20c547be")
 		)
 		(fp_poly
-			(pts
-				(xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759)
-				(xy 3.749878 -4.99999)
+			(pts (xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759) (xy 3.749878 -4.99999)
 			)
 			(stroke
 				(width 0)
@@ -19316,15 +19008,10 @@
 			(uuid "7c475346-7a87-4b46-98ab-b303ec5ce4c7")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -19611,9 +19298,7 @@
 		(sheetname "/MCU Stuff/")
 		(sheetfile "mcu.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -19658,9 +19343,7 @@
 			(layer "F.CrtYd")
 			(uuid "1a59b55e-359d-4c0e-b41e-af20face596c")
 		)
-		(fp_rect
-			(start -0.53 -0.27)
-			(end 0.53 0.27)
+		(fp_rect (start -0.53 -0.27) (end 0.53 0.27)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -19688,15 +19371,10 @@
 			(uuid "523c7a36-f5a0-402e-a0c3-41559b3d039b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -19820,9 +19498,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr smd)
@@ -19847,9 +19523,7 @@
 			(layer "F.SilkS")
 			(uuid "076d804d-72d3-4d33-bf18-4bd4c6e7e3c4")
 		)
-		(fp_rect
-			(start -0.93 -0.47)
-			(end 0.93 0.47)
+		(fp_rect (start -0.93 -0.47) (end 0.93 0.47)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -19858,9 +19532,7 @@
 			(layer "F.CrtYd")
 			(uuid "e30c0937-8ece-4dd5-b727-e7b7372dec7e")
 		)
-		(fp_rect
-			(start -0.525 -0.27)
-			(end 0.525 0.27)
+		(fp_rect (start -0.525 -0.27) (end 0.525 0.27)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -19901,15 +19573,10 @@
 			(uuid "c661dde5-fd09-4ad4-8a1e-40abe80d7287")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0402_1005Metric.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0402_1005Metric.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -20003,9 +19670,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr smd)
@@ -20111,15 +19776,10 @@
 			(uuid "220e0f30-e018-4120-afae-8cf41cd51a30")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/IND-SMD_L2.0-W1.6-B.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/IND-SMD_L2.0-W1.6-B.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -20365,9 +20025,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -20483,15 +20141,10 @@
 			(uuid "ab06661b-188b-400a-9247-8b59b1f295e8")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -20776,9 +20429,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -20889,20 +20540,15 @@
 			(size 0.8 0.95)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net "unconnected-(R31-Pad2)")
 			(pintype "passive")
 			(uuid "dbebdb16-1963-4904-8fff-1fa9875b72cf")
+			(net 2 "GND")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -21148,9 +20794,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -21306,15 +20950,10 @@
 			(uuid "aa920e10-5fd4-4df4-911c-0364d2e38c10")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -21408,9 +21047,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr through_hole)
@@ -21458,9 +21095,7 @@
 			(uuid "88154310-d206-47e3-8f46-6bbc553fcdda")
 		)
 		(fp_poly
-			(pts
-				(xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759)
-				(xy 3.749878 -4.99999)
+			(pts (xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759) (xy 3.749878 -4.99999)
 			)
 			(stroke
 				(width 0)
@@ -21537,15 +21172,10 @@
 			(uuid "958be358-e64c-4139-b787-0c8a2980ca78")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -21639,9 +21269,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr through_hole)
@@ -21706,10 +21334,7 @@
 			(layer "F.SilkS")
 			(uuid "60e5ae9d-b3ea-4dc8-90a2-4a5a52fccfde")
 		)
-		(fp_arc
-			(start 2.41 -1.58)
-			(mid 2.516066 -1.536066)
-			(end 2.56 -1.43)
+		(fp_arc (start 2.41 -1.58) (mid 2.516066 -1.536066) (end 2.56 -1.43)
 			(stroke
 				(width 0.15)
 				(type solid)
@@ -21717,10 +21342,7 @@
 			(layer "F.SilkS")
 			(uuid "5db611b6-9397-4eb5-ac3d-18b331d81f71")
 		)
-		(fp_arc
-			(start -2.56 -1.43)
-			(mid -2.516066 -1.536066)
-			(end -2.41 -1.58)
+		(fp_arc (start -2.56 -1.43) (mid -2.516066 -1.536066) (end -2.41 -1.58)
 			(stroke
 				(width 0.15)
 				(type solid)
@@ -21728,10 +21350,7 @@
 			(layer "F.SilkS")
 			(uuid "cec5b7d1-fb55-43ba-a58d-8deee5ef5e86")
 		)
-		(fp_arc
-			(start 2.56 1.43)
-			(mid 2.516066 1.536066)
-			(end 2.41 1.58)
+		(fp_arc (start 2.56 1.43) (mid 2.516066 1.536066) (end 2.41 1.58)
 			(stroke
 				(width 0.15)
 				(type solid)
@@ -21739,10 +21358,7 @@
 			(layer "F.SilkS")
 			(uuid "a3e40c17-52bc-4a28-a88c-0bc3155aebfa")
 		)
-		(fp_arc
-			(start -2.41 1.58)
-			(mid -2.516066 1.536066)
-			(end -2.56 1.43)
+		(fp_arc (start -2.41 1.58) (mid -2.516066 1.536066) (end -2.56 1.43)
 			(stroke
 				(width 0.15)
 				(type solid)
@@ -21831,15 +21447,10 @@
 			(uuid "4ea6e7e6-4bbc-4e7e-a9a2-ea9c00d27e5e")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/C1210_L3.2-W2.5-H2.5.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/C1210_L3.2-W2.5-H2.5.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -22085,9 +21696,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -22203,15 +21812,10 @@
 			(uuid "93769ccf-ece7-4bc0-bce8-e62e54564e64")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -22305,9 +21909,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr through_hole)
@@ -22355,9 +21957,7 @@
 			(uuid "af47616f-80c0-492e-bc86-42fd6604f101")
 		)
 		(fp_poly
-			(pts
-				(xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759)
-				(xy 3.749878 -4.99999)
+			(pts (xy 3.749878 -4.99999) (xy 3.749878 4.99999) (xy 4.482109 4.267759) (xy 6.249873 0) (xy 4.482109 -4.267759) (xy 3.749878 -4.99999)
 			)
 			(stroke
 				(width 0)
@@ -22434,15 +22034,10 @@
 			(uuid "021ac371-387d-47cd-840b-75a3972845a2")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CAP-TH_D12.5-H20.0-P5.00.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -22727,9 +22322,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "2" "1")
+			(unit (name "A") (pins "2" "1")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -22935,15 +22528,10 @@
 			(uuid "3a0c3389-b3ef-46e5-88f0-c24ef0e67ee1")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMC.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMC.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -23134,9 +22722,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "3" "2")
+			(unit (name "A") (pins "1" "3" "2")
 			)
 		)
 		(attr smd)
@@ -23240,15 +22826,11 @@
 			(pinfunction "K_3")
 			(pintype "unspecified")
 			(thermal_bridge_angle 90)
-			(options
-				(clearance outline)
-				(anchor circle)
+			(options (clearance outline) (anchor circle)
 			)
 			(primitives
 				(gr_poly
-					(pts
-						(xy -0.89 -0.21) (xy -0.35 -0.21) (xy -0.35 -0.84) (xy 0.68 -0.84) (xy 0.68 0.84) (xy -0.35 0.84)
-						(xy -0.35 0.2) (xy -0.89 0.2) (xy -0.89 -0.21)
+					(pts (xy -0.89 -0.21) (xy -0.35 -0.21) (xy -0.35 -0.84) (xy 0.68 -0.84) (xy 0.68 0.84) (xy -0.35 0.84) (xy -0.35 0.2) (xy -0.89 0.2) (xy -0.89 -0.21)
 					)
 					(width 0)
 					(fill yes)
@@ -23257,15 +22839,10 @@
 			(uuid "a2b6be27-ee60-4802-a25b-1b4991a8fafb")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/DFN2020-3_L2.0-W2.0-P0.65-BR-1.step"
-			(offset
-				(xyz -0.27 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/DFN2020-3_L2.0-W2.0-P0.65-BR-1.step" (offset (xyz -0.27 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -23511,9 +23088,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -23669,15 +23244,10 @@
 			(uuid "dfff708f-b881-4827-a6ba-881dbe55d1bf")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -24074,9 +23644,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr smd)
@@ -24224,15 +23792,10 @@
 			(uuid "6bee9ea7-6d16-4359-94dc-db55754bf743")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/TS-1088-AR02016.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/TS-1088-AR02016.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz -90 0 0)
+			(rotate (xyz -90 0 0)
 			)
 		)
 	)
@@ -24327,11 +23890,8 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "A1B12" "A4B9" "B8" "A5" "B7" "A6" "A7" "B6" "A8" "B5" "B4A9" "B1A12"
-					"13" "14"
-				)
+			(unit (name "A")
+				(pins "A1B12" "A4B9" "B8" "A5" "B7" "A6" "A7" "B6" "A8" "B5" "B4A9" "B1A12" "13" "14")
 			)
 		)
 		(attr smd)
@@ -24490,10 +24050,10 @@
 			(drill oval 0.599998 1.499997)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "unconnected-(USB1-EH-Pad13)")
 			(pinfunction "EH_13")
 			(pintype "unspecified")
 			(uuid "5ff6413f-e671-4f78-81f1-e2059fab942b")
+			(net 2 "GND")
 		)
 		(pad "13" thru_hole oval
 			(at -4.32 2.38)
@@ -24501,10 +24061,10 @@
 			(drill oval 0.599998 1.199998)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "unconnected-(USB1-EH-Pad13)")
 			(pinfunction "EH_13")
 			(pintype "unspecified")
 			(uuid "ccf92d08-1fe7-4c3b-8e86-07c42dcd54ce")
+			(net 2 "GND")
 		)
 		(pad "14" thru_hole oval
 			(at 4.32 -1.83)
@@ -24512,10 +24072,10 @@
 			(drill oval 0.599998 1.500022)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "unconnected-(USB1-EH-Pad14)")
 			(pinfunction "EH_14")
 			(pintype "unspecified")
 			(uuid "b713a3cb-7fcb-45fc-9ba8-713c390a5886")
+			(net 2 "GND")
 		)
 		(pad "14" thru_hole oval
 			(at 4.32 2.38)
@@ -24523,10 +24083,10 @@
 			(drill oval 0.599998 1.199998)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "unconnected-(USB1-EH-Pad14)")
 			(pinfunction "EH_14")
 			(pintype "unspecified")
 			(uuid "70710a18-5611-4ee4-9b58-5ed23b36f92f")
+			(net 2 "GND")
 		)
 		(pad "A1B12" smd rect
 			(at -3.2 -2.38)
@@ -24637,15 +24197,10 @@
 			(uuid "8ba88426-7458-4a84-911f-e3dc4a59b67d")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/USB-C-SMD_TYPE-C-6PIN-2MD-073.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/USB-C-SMD_TYPE-C-6PIN-2MD-073.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -24930,9 +24485,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -25048,15 +24601,10 @@
 			(uuid "644e9358-ed2c-4ef6-be3d-2220c6bc06c7")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -25302,9 +24850,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -25420,15 +24966,10 @@
 			(uuid "193632cd-5c74-4478-bfb8-3796733b6c15")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -25522,9 +25063,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4" "9" "8" "7" "6" "5")
+			(unit (name "A") (pins "1" "2" "3" "4" "9" "8" "7" "6" "5")
 			)
 		)
 		(attr smd)
@@ -25579,10 +25118,7 @@
 			(layer "F.SilkS")
 			(uuid "f6a99d19-36c9-4c85-96ce-32f5764a72ad")
 		)
-		(fp_arc
-			(start -2.507773 -0.803646)
-			(mid -1.994347 -0.004293)
-			(end -2.5 0.8)
+		(fp_arc (start -2.507773 -0.803646) (mid -1.994347 -0.004293) (end -2.5 0.8)
 			(stroke
 				(width 0.25)
 				(type solid)
@@ -25756,15 +25292,10 @@
 			(uuid "a4751319-6d79-4715-a2a4-e067216afa21")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/ESOP-8_L4.9-W3.9-H1.6-LS6.0-P1.27.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/ESOP-8_L4.9-W3.9-H1.6-LS6.0-P1.27.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 270)
+			(rotate (xyz 0 0 270)
 			)
 		)
 	)
@@ -25823,9 +25354,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins)
+			(unit (name "A") (pins)
 			)
 		)
 		(attr exclude_from_bom)
@@ -26115,9 +25644,7 @@
 		(sheetname "/MCU Stuff/")
 		(sheetfile "mcu.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -26233,15 +25760,10 @@
 			(uuid "12945f33-2a8e-40cb-a97a-553abb67b0de")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -26487,9 +26009,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -26645,15 +26165,10 @@
 			(uuid "f933802d-4135-4f38-b4b9-275299f2a9d4")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -26777,9 +26292,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr smd)
@@ -26804,9 +26317,7 @@
 			(layer "F.SilkS")
 			(uuid "7933953f-15ea-4731-aca3-68dda5e32a54")
 		)
-		(fp_rect
-			(start -0.93 -0.47)
-			(end 0.93 0.47)
+		(fp_rect (start -0.93 -0.47) (end 0.93 0.47)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -26815,9 +26326,7 @@
 			(layer "F.CrtYd")
 			(uuid "29e1c87b-9b3d-42ae-905f-076ecb6cadb8")
 		)
-		(fp_rect
-			(start -0.525 -0.27)
-			(end 0.525 0.27)
+		(fp_rect (start -0.525 -0.27) (end 0.525 0.27)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -26858,15 +26367,10 @@
 			(uuid "7e7d88f4-a22f-4ea1-aab2-2fbe217ee5fe")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0402_1005Metric.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0402_1005Metric.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -26960,9 +26464,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr through_hole)
@@ -27152,15 +26654,10 @@
 			(uuid "fda8df30-8158-48d3-9dc7-dcaad03290cc")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/IND-TH_L33.5-W23.0-P12.00_HCZH-3218.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/IND-TH_L33.5-W23.0-P12.00_HCZH-3218.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -27447,9 +26944,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -27494,9 +26989,7 @@
 			(layer "F.CrtYd")
 			(uuid "d330a587-768e-499d-8ec3-bbf2b5a236d2")
 		)
-		(fp_rect
-			(start -0.53 -0.27)
-			(end 0.53 0.27)
+		(fp_rect (start -0.53 -0.27) (end 0.53 0.27)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -27524,15 +27017,10 @@
 			(uuid "f098b410-fba0-4175-a515-1c9b2b369611")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -27626,9 +27114,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr through_hole exclude_from_pos_files exclude_from_bom)
@@ -27768,15 +27254,10 @@
 			(uuid "4aae0776-818f-4a64-b160-f05100269891")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/HDR2.54-M-LI-1X2P.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/HDR2.54-M-LI-1X2P.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -28061,9 +27542,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -28179,15 +27658,10 @@
 			(uuid "da1bb0d3-78d8-4ccf-b9a1-7ba19d00f37e")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -28472,9 +27946,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -28590,15 +28062,10 @@
 			(uuid "8fd8853d-be96-4bb6-a6ee-06181e51c9e7")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -28844,9 +28311,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -28962,15 +28427,10 @@
 			(uuid "742a95af-f803-4dbe-a526-7b2bcf81e46a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -29064,9 +28524,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "4" "5" "6" "7" "8" "1" "2" "3")
+			(unit (name "A") (pins "4" "5" "6" "7" "8" "1" "2" "3")
 			)
 		)
 		(attr smd)
@@ -29448,15 +28906,10 @@
 			(uuid "f8d74b36-a241-40fe-a69a-a3278d142134")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/PG-TDSON-8_L5.0-W6.0-H0.9-P1.27-BL-EP.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/PG-TDSON-8_L5.0-W6.0-H0.9-P1.27-BL-EP.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -29703,9 +29156,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "2" "1")
+			(unit (name "A") (pins "2" "1")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -29911,15 +29362,10 @@
 			(uuid "d6bb8f8b-fc43-43d3-98c0-e443dc7c2274")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMA.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMA.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -29978,9 +29424,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins)
+			(unit (name "A") (pins)
 			)
 		)
 		(attr exclude_from_bom)
@@ -30150,9 +29594,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4" "8" "7" "6" "5")
+			(unit (name "A") (pins "1" "2" "3" "4" "8" "7" "6" "5")
 			)
 		)
 		(attr smd)
@@ -30363,15 +29805,10 @@
 			(uuid "f4c950a7-0e51-421d-a837-3d781bd07be6")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -30658,9 +30095,7 @@
 		(sheetname "/MCU Stuff/")
 		(sheetfile "mcu.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -30705,9 +30140,7 @@
 			(layer "F.CrtYd")
 			(uuid "54909ae8-ea19-4c59-a839-1db3f3c216fc")
 		)
-		(fp_rect
-			(start -0.53 -0.27)
-			(end 0.53 0.27)
+		(fp_rect (start -0.53 -0.27) (end 0.53 0.27)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -30735,15 +30168,10 @@
 			(uuid "02d42998-d956-4898-8b71-e2a4110cddce")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -30989,9 +30417,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -31147,15 +30573,10 @@
 			(uuid "1258714d-23f8-4f10-a8ab-4230adc882fa")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -31279,9 +30700,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr smd)
@@ -31306,9 +30725,7 @@
 			(layer "F.SilkS")
 			(uuid "fa106f23-cf7b-42b3-a011-b829eb754eb8")
 		)
-		(fp_rect
-			(start -0.91 -0.46)
-			(end 0.91 0.46)
+		(fp_rect (start -0.91 -0.46) (end 0.91 0.46)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -31317,9 +30734,7 @@
 			(layer "F.CrtYd")
 			(uuid "6c00ea14-bd15-412f-9cea-5671beac27ad")
 		)
-		(fp_rect
-			(start -0.5 -0.25)
-			(end 0.5 0.25)
+		(fp_rect (start -0.5 -0.25) (end 0.5 0.25)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -31360,15 +30775,10 @@
 			(uuid "60a2aefe-82ab-44e7-88ae-1205d2205f26")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0402_1005Metric.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -31614,9 +31024,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -31732,15 +31140,10 @@
 			(uuid "52e7b00b-d944-45dc-a1ac-c8853f88a027")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -31986,9 +31389,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -32144,15 +31545,10 @@
 			(uuid "1eaa211f-b032-401a-a85f-d10793e6941e")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -32398,9 +31794,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "2" "1")
+			(unit (name "A") (pins "2" "1")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -32606,15 +32000,10 @@
 			(uuid "ffe0d73b-e7c3-48ca-ae00-71ccc343461f")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMA.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMA.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -32709,9 +32098,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4" "5" "6" "7" "8")
+			(unit (name "A") (pins "1" "2" "3" "4" "5" "6" "7" "8")
 			)
 		)
 		(attr through_hole exclude_from_pos_files exclude_from_bom)
@@ -32917,15 +32304,10 @@
 			(uuid "71478809-af37-45dd-9918-3f8cdacccef4")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/HDR-TH_8P-P2.54-V-M-4.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/HDR-TH_8P-P2.54-V-M-4.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -33049,9 +32431,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr smd)
@@ -33076,9 +32456,7 @@
 			(layer "F.SilkS")
 			(uuid "6d6b69a8-4f5d-4c02-b0c8-20278b8178c9")
 		)
-		(fp_rect
-			(start -0.93 -0.47)
-			(end 0.93 0.47)
+		(fp_rect (start -0.93 -0.47) (end 0.93 0.47)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -33087,9 +32465,7 @@
 			(layer "F.CrtYd")
 			(uuid "b33e8188-1ba1-4723-9c1f-a57065cd56f3")
 		)
-		(fp_rect
-			(start -0.525 -0.27)
-			(end 0.525 0.27)
+		(fp_rect (start -0.525 -0.27) (end 0.525 0.27)
 			(stroke
 				(width 0.1)
 				(type solid)
@@ -33130,15 +32506,10 @@
 			(uuid "359d74f6-d134-43dc-9ae2-5904cc3b1718")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0402_1005Metric.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0402_1005Metric.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -33232,9 +32603,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr through_hole)
@@ -33299,10 +32668,7 @@
 			(layer "F.SilkS")
 			(uuid "ae2b4fef-43dc-42bb-8520-3a78653f5e2e")
 		)
-		(fp_arc
-			(start 1.76 -2.45)
-			(mid 2.607223 -2.52234)
-			(end 2.684663 -1.675568)
+		(fp_arc (start 1.76 -2.45) (mid 2.607223 -2.52234) (end 2.684663 -1.675568)
 			(stroke
 				(width 0.25)
 				(type solid)
@@ -33310,10 +32676,7 @@
 			(layer "F.SilkS")
 			(uuid "3bd9ca4c-caf1-49c0-b51d-3187ab362001")
 		)
-		(fp_arc
-			(start -2.62 -1.47)
-			(mid -2.69234 -2.317223)
-			(end -1.845568 -2.394663)
+		(fp_arc (start -2.62 -1.47) (mid -2.69234 -2.317223) (end -1.845568 -2.394663)
 			(stroke
 				(width 0.25)
 				(type solid)
@@ -33321,10 +32684,7 @@
 			(layer "F.SilkS")
 			(uuid "02b58237-4d2f-458c-ba8f-25657e9b3db7")
 		)
-		(fp_arc
-			(start 2.52 1.69)
-			(mid 2.58234 2.527283)
-			(end 1.745447 2.594664)
+		(fp_arc (start 2.52 1.69) (mid 2.58234 2.527283) (end 1.745447 2.594664)
 			(stroke
 				(width 0.25)
 				(type solid)
@@ -33332,10 +32692,7 @@
 			(layer "F.SilkS")
 			(uuid "93a5daf2-7169-4483-b9a7-0b485ebd22e1")
 		)
-		(fp_arc
-			(start -1.72 2.37)
-			(mid -2.557283 2.43234)
-			(end -2.624664 1.595447)
+		(fp_arc (start -1.72 2.37) (mid -2.557283 2.43234) (end -2.624664 1.595447)
 			(stroke
 				(width 0.25)
 				(type solid)
@@ -33435,15 +32792,10 @@
 			(uuid "daadf668-bb71-4465-b623-42b5132c9138")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/IND-SMD_L12.5-W12.5-1.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/IND-SMD_L12.5-W12.5-1.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 270)
+			(rotate (xyz 0 0 270)
 			)
 		)
 	)
@@ -33689,9 +33041,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -33807,15 +33157,10 @@
 			(uuid "a8c41862-b072-4dce-943b-1791138e29fb")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -34061,9 +33406,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -34219,15 +33562,10 @@
 			(uuid "b1c54b60-4e8e-453a-b912-5b0783a7a12c")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -34512,9 +33850,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -34630,15 +33966,10 @@
 			(uuid "5d7df939-cdbb-4ca5-951d-47fb96729aca")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -34923,9 +34254,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -35041,15 +34370,10 @@
 			(uuid "ff141178-3c65-4db8-994f-8d67854396dd")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -35334,9 +34658,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -35452,15 +34774,10 @@
 			(uuid "63d15e4f-ddd9-472c-b0d9-fab68dfbeffa")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -35706,9 +35023,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -35864,15 +35179,10 @@
 			(uuid "af7ece59-0dc2-41e4-b811-efac7afaebd7")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -35966,9 +35276,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "4" "5" "6" "7" "8" "1" "2" "3")
+			(unit (name "A") (pins "4" "5" "6" "7" "8" "1" "2" "3")
 			)
 		)
 		(attr smd)
@@ -36350,15 +35658,10 @@
 			(uuid "57198450-ba8b-4387-85ba-cb1e25b00e27")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/PG-TDSON-8_L5.0-W6.0-H0.9-P1.27-BL-EP.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/PG-TDSON-8_L5.0-W6.0-H0.9-P1.27-BL-EP.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -36643,9 +35946,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -36761,15 +36062,10 @@
 			(uuid "84169975-3158-468d-b1c2-c5035c564d44")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -36863,9 +36159,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "4" "3")
+			(unit (name "A") (pins "1" "2" "4" "3")
 			)
 		)
 		(attr through_hole)
@@ -36930,10 +36224,7 @@
 			(layer "F.SilkS")
 			(uuid "cb5c8e34-42e5-47d7-9cd5-18f2e55b37a0")
 		)
-		(fp_arc
-			(start 0.934865 -7.745333)
-			(mid 3.106161 -7.281763)
-			(end 4.96 -6.06)
+		(fp_arc (start 0.934865 -7.745333) (mid 3.106161 -7.281763) (end 4.96 -6.06)
 			(stroke
 				(width 0.25)
 				(type solid)
@@ -36941,10 +36232,7 @@
 			(layer "F.SilkS")
 			(uuid "8ef5d469-27fb-4dd2-9224-d36d9ee94983")
 		)
-		(fp_arc
-			(start 4.92 6.06)
-			(mid 3.066161 7.281763)
-			(end 0.894865 7.745333)
+		(fp_arc (start 4.92 6.06) (mid 3.066161 7.281763) (end 0.894865 7.745333)
 			(stroke
 				(width 0.25)
 				(type solid)
@@ -37205,15 +36493,10 @@
 			(uuid "99a228cf-f549-4063-8d48-8f374a3221fa")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CONN-TH_XT60PW-M.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CONN-TH_XT60PW-M.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -37498,9 +36781,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "2" "1")
+			(unit (name "A") (pins "2" "1")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -37706,15 +36987,10 @@
 			(uuid "1216e917-1f09-4671-9c9a-f7d0034974e0")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMC.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMC.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -38001,9 +37277,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -38048,9 +37322,7 @@
 			(layer "F.CrtYd")
 			(uuid "1ce96019-5874-4c54-b5ef-a7b0db6570fb")
 		)
-		(fp_rect
-			(start -0.53 -0.27)
-			(end 0.53 0.27)
+		(fp_rect (start -0.53 -0.27) (end 0.53 0.27)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -38078,15 +37350,10 @@
 			(uuid "f45831cf-06b1-4ad2-81d2-bf6e3504a11c")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -38372,9 +37639,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -38419,9 +37684,7 @@
 			(layer "F.CrtYd")
 			(uuid "44f45390-1aad-4793-b61e-a82cbe1a64f1")
 		)
-		(fp_rect
-			(start -0.53 -0.27)
-			(end 0.53 0.27)
+		(fp_rect (start -0.53 -0.27) (end 0.53 0.27)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -38449,15 +37712,10 @@
 			(uuid "073086fa-6332-4428-b226-05b9d567a649")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -38742,9 +38000,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -38860,15 +38116,10 @@
 			(uuid "f2811c94-a27d-46ba-91be-de6f3a5b7b64")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -39154,9 +38405,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -39201,9 +38450,7 @@
 			(layer "F.CrtYd")
 			(uuid "088d7dc8-1a63-44c4-b820-9e7a13893a4d")
 		)
-		(fp_rect
-			(start -0.53 -0.27)
-			(end 0.53 0.27)
+		(fp_rect (start -0.53 -0.27) (end 0.53 0.27)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -39231,15 +38478,10 @@
 			(uuid "b15d9bfb-354a-488b-962c-bdb2125696f4")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -39485,9 +38727,7 @@
 		(sheetname "/MCU Stuff/")
 		(sheetfile "mcu.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -39603,15 +38843,10 @@
 			(uuid "edbd7e78-227b-4a50-bc57-af7244ff4bcf")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -39896,9 +39131,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -40014,15 +39247,10 @@
 			(uuid "edc5a0c1-4f80-4c58-b4b3-a2d0786f1d37")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -40308,9 +39536,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -40355,9 +39581,7 @@
 			(layer "F.CrtYd")
 			(uuid "ee075aba-b088-4fc0-988c-3ead49b7bd49")
 		)
-		(fp_rect
-			(start -0.53 -0.27)
-			(end 0.53 0.27)
+		(fp_rect (start -0.53 -0.27) (end 0.53 0.27)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -40385,15 +39609,10 @@
 			(uuid "2daf7f15-946d-474f-bb2d-ed5d4a2dc48a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -40640,9 +39859,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -40758,15 +39975,10 @@
 			(uuid "a9bf0c62-4d5b-4b79-b95e-8904a3efce56")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -40860,9 +40072,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "4" "3")
+			(unit (name "A") (pins "1" "2" "4" "3")
 			)
 		)
 		(attr through_hole)
@@ -40927,10 +40137,7 @@
 			(layer "F.SilkS")
 			(uuid "5c3b6445-3cb7-4f29-893d-a7940c74a5a8")
 		)
-		(fp_arc
-			(start 0.934865 -7.745333)
-			(mid 3.106161 -7.281763)
-			(end 4.96 -6.06)
+		(fp_arc (start 0.934865 -7.745333) (mid 3.106161 -7.281763) (end 4.96 -6.06)
 			(stroke
 				(width 0.25)
 				(type solid)
@@ -40938,10 +40145,7 @@
 			(layer "F.SilkS")
 			(uuid "a74f94d6-bd3e-425a-9bf2-2caf37068e97")
 		)
-		(fp_arc
-			(start 4.92 6.06)
-			(mid 3.066161 7.281763)
-			(end 0.894865 7.745333)
+		(fp_arc (start 4.92 6.06) (mid 3.066161 7.281763) (end 0.894865 7.745333)
 			(stroke
 				(width 0.25)
 				(type solid)
@@ -41202,15 +40406,10 @@
 			(uuid "54cd4318-ca65-4c4e-a8a8-ed98599d57e0")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CONN-TH_XT60PW-M.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/CONN-TH_XT60PW-M.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -41495,9 +40694,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -41613,15 +40810,10 @@
 			(uuid "7878f8b2-131a-4139-9e7c-836fcdb8ff10")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -41867,9 +41059,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -42025,15 +41215,10 @@
 			(uuid "02ef5beb-c905-478e-8599-78d5feb9cda3")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -42318,9 +41503,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -42436,15 +41619,10 @@
 			(uuid "18028c2b-2874-41e0-8ef3-6b72ae5298b6")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -42729,9 +41907,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -42847,15 +42023,10 @@
 			(uuid "74824180-18be-4192-b26e-53b0b97c78f3")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -42914,9 +42085,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins)
+			(unit (name "A") (pins)
 			)
 		)
 		(attr exclude_from_bom)
@@ -43205,9 +42374,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -43363,15 +42530,10 @@
 			(uuid "7b8ea8a1-f4ce-409d-b1a1-aeee0d3acbfb")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -43562,9 +42724,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4")
+			(unit (name "A") (pins "1" "2" "3" "4")
 			)
 		)
 		(attr through_hole exclude_from_pos_files exclude_from_bom)
@@ -43756,15 +42916,10 @@
 			(uuid "3d1183c9-6ce3-468a-aa99-b7025bd04964")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/XH2.5-4A.wrl"
-			(offset
-				(xyz 0 0.9 0)
+		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/XH2.5-4A.wrl" (offset (xyz 0 0.9 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz -0 -0 -180)
+			(rotate (xyz -0 -0 -180)
 			)
 		)
 	)
@@ -44010,9 +43165,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -44168,15 +43321,10 @@
 			(uuid "ce25ca0b-240d-413c-8be0-18016df53148")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -44422,9 +43570,7 @@
 		(sheetname "/MCU Stuff/")
 		(sheetfile "mcu.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -44540,15 +43686,10 @@
 			(uuid "51a778b1-854b-484e-b107-18d39b8b8dad")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -44807,9 +43948,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "2" "1")
+			(unit (name "A") (pins "2" "1")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -45015,15 +44154,10 @@
 			(uuid "76414b1e-4403-4f02-8748-c6ce8c0722ab")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMA.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SMA.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -45269,9 +44403,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -45387,15 +44519,10 @@
 			(uuid "c8f2cc0f-eea4-4079-88ff-5ce1fac205a2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -45641,9 +44768,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -45799,15 +44924,10 @@
 			(uuid "fc10516c-33bc-40e2-a8b8-7142626e979e")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -45902,9 +45022,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4" "8" "7" "6" "5")
+			(unit (name "A") (pins "1" "2" "3" "4" "8" "7" "6" "5")
 			)
 		)
 		(attr smd)
@@ -46117,15 +45235,10 @@
 			(uuid "7be646e3-9b25-4d94-ba8b-9384575467ea")
 		)
 		(embedded_fonts no)
-		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/SOP-8_L4.9-W3.9-P1.27-LS6.0-BL-1.wrl"
-			(offset
-				(xyz 0 0 0)
+		(model "${EASYEDA2KICAD}/easyeda2kicad.3dshapes/SOP-8_L4.9-W3.9-P1.27-LS6.0-BL-1.wrl" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -46410,9 +45523,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -46528,15 +45639,10 @@
 			(uuid "14294cfb-128f-4e28-8e44-ccde7e4962e1")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -46663,9 +45769,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4" "8" "7" "6" "5")
+			(unit (name "A") (pins "1" "2" "3" "4" "8" "7" "6" "5")
 			)
 		)
 		(attr smd)
@@ -46876,15 +45980,10 @@
 			(uuid "ef671f02-5c4e-4976-947d-f39b273b8b99")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -47130,9 +46229,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -47288,15 +46385,10 @@
 			(uuid "d3622432-60ed-4382-9eac-ebbfed65bb26")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -47542,9 +46634,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -47660,15 +46750,10 @@
 			(uuid "21ca1a93-63b0-4d91-9197-14543f503fd0")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0402.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -47953,9 +47038,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -48071,15 +47154,10 @@
 			(uuid "1ad730c4-303d-4932-9812-23f0fd571712")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -48202,9 +47280,7 @@
 		(sheetname "/MCU Stuff/")
 		(sheetfile "mcu.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(attr smd)
@@ -48239,9 +47315,7 @@
 			(layer "F.SilkS")
 			(uuid "8ae8a138-6908-4adc-bf6f-965db943498e")
 		)
-		(fp_rect
-			(start -1.48 -0.73)
-			(end 1.48 0.73)
+		(fp_rect (start -1.48 -0.73) (end 1.48 0.73)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -48332,15 +47406,10 @@
 			(uuid "190d30d0-9b18-413d-b002-2305f85f4ed9")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0603_1608Metric.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0603_1608Metric.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -48586,9 +47655,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -48744,15 +47811,10 @@
 			(uuid "35e38868-90b4-4e6d-92b5-0a09d12a4757")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -48998,9 +48060,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -49156,15 +48216,10 @@
 			(uuid "d8681c98-53bc-4d23-8422-eb7c2367d458")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -49410,9 +48465,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -49568,15 +48621,10 @@
 			(uuid "f94dbe76-80c3-4514-a6c8-9aee6b4e30c2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -49822,9 +48870,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -49940,15 +48986,10 @@
 			(uuid "b35e70b3-e718-4423-94f8-c97516c8c091")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -50194,9 +49235,7 @@
 		(sheetname "/Buck-Boost Stuff/")
 		(sheetfile "buck_boost.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -50352,15 +49391,10 @@
 			(uuid "a6f72708-2952-4e6c-b731-9f9b5ccecffd")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -50606,9 +49640,7 @@
 		(sheetname "/auxilary power/")
 		(sheetfile "power.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2")
+			(unit (name "A") (pins "1" "2")
 			)
 		)
 		(solder_mask_margin 0.038)
@@ -50764,15 +49796,10 @@
 			(uuid "0238f2f9-9880-4adb-8263-7af83035a3df")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
-			(offset
-				(xyz 0 0 0)
+		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step" (offset (xyz 0 0 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
+			(rotate (xyz 0 0 0)
 			)
 		)
 	)
@@ -50866,9 +49893,7 @@
 		(sheetname "/Connectors/")
 		(sheetfile "connectors.kicad_sch")
 		(units
-			(unit
-				(name "A")
-				(pins "1" "2" "3" "4")
+			(unit (name "A") (pins "1" "2" "3" "4")
 			)
 		)
 		(attr through_hole exclude_from_pos_files exclude_from_bom)
@@ -51060,15 +50085,10 @@
 			(uuid "afeb6565-c7d0-40b3-ab04-183d0a7a8d07")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/XH2.5-4A.wrl"
-			(offset
-				(xyz 0 0.9 0)
+		(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/XH2.5-4A.wrl" (offset (xyz 0 0.9 0))
+			(scale (xyz 1 1 1)
 			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz -0 -0 -180)
+			(rotate (xyz -0 -0 -180)
 			)
 		)
 	)
@@ -51217,180 +50237,83 @@
 		(net "OUT_CAP")
 		(uuid "b812c58f-3cf9-473c-a193-af27feed828c")
 	)
-	(group ""
-		(uuid "184332cf-0d0c-40bb-b6cc-e9ccb27fa10c")
-		(members "767c7b13-5e9a-4e2f-b6cc-741d8a2957ba" "ce5fdbb0-306d-47c0-8488-e33fe4d22d2d"
-			"d7564ce6-32c5-4f75-9769-712d3dccf96f"
-		)
+	(group "" (uuid "184332cf-0d0c-40bb-b6cc-e9ccb27fa10c")
+		(members "767c7b13-5e9a-4e2f-b6cc-741d8a2957ba" "ce5fdbb0-306d-47c0-8488-e33fe4d22d2d" "d7564ce6-32c5-4f75-9769-712d3dccf96f")
 	)
-	(group ""
-		(uuid "1ab63fa5-1680-4a8e-8aa0-e4b7f25ee965")
-		(members "1c0de03e-710d-4c08-885a-2cba649f474e" "2c51cc16-9148-4696-b64c-3d09f1ad30c3"
-			"7af2e223-503f-49f6-8824-5d2209b8c94c" "92dfba70-b10f-493a-8e6c-c0d857b953a5"
-			"d2c136fe-7833-4e2d-9cc6-7751ec57bdad"
-		)
+	(group "" (uuid "1ab63fa5-1680-4a8e-8aa0-e4b7f25ee965")
+		(members "1c0de03e-710d-4c08-885a-2cba649f474e" "2c51cc16-9148-4696-b64c-3d09f1ad30c3" "7af2e223-503f-49f6-8824-5d2209b8c94c" "92dfba70-b10f-493a-8e6c-c0d857b953a5" "d2c136fe-7833-4e2d-9cc6-7751ec57bdad")
 	)
-	(group ""
-		(uuid "2d23a879-e433-4d0e-b4a0-4ea7123c757b")
-		(members "5630e569-4b43-4014-b9f8-07923c5830bb" "948bb3fe-0c53-4886-9c6d-5e007f36765b"
-			"af99ec51-2611-4df5-87b0-e71718030edf"
-		)
+	(group "" (uuid "2d23a879-e433-4d0e-b4a0-4ea7123c757b")
+		(members "5630e569-4b43-4014-b9f8-07923c5830bb" "948bb3fe-0c53-4886-9c6d-5e007f36765b" "af99ec51-2611-4df5-87b0-e71718030edf")
 	)
-	(group ""
-		(uuid "30a40e1a-77cf-4c51-bad8-7cbb270909ab")
-		(members "0181ad2c-8f05-42eb-870d-bb32f755333e" "17979ea2-c41d-4719-9693-856b6e6cfd22"
-			"303d749b-d2ae-4cb1-91bd-394e795601ab" "664c91ec-84ec-467a-9e8c-661887e03e72"
-		)
+	(group "" (uuid "30a40e1a-77cf-4c51-bad8-7cbb270909ab")
+		(members "0181ad2c-8f05-42eb-870d-bb32f755333e" "17979ea2-c41d-4719-9693-856b6e6cfd22" "303d749b-d2ae-4cb1-91bd-394e795601ab" "664c91ec-84ec-467a-9e8c-661887e03e72")
 	)
-	(group ""
-		(uuid "427f7e1b-3fc7-42c3-a318-9066b6eeab16")
+	(group "" (uuid "427f7e1b-3fc7-42c3-a318-9066b6eeab16")
 		(members "485d4473-d89f-47c6-b854-2f8e210efc70" "5b7dcda0-67b5-4e37-b1c8-48ce0b998767")
 	)
-	(group ""
-		(uuid "432f2d0d-75f4-4fca-adce-c67773c48f39")
-		(members "1a9e344c-e722-40fd-813c-39d4ec6ef883" "ba0f70ab-ea9f-47e4-b147-b21cb37e6587"
-			"bd7e8ef0-049c-47b5-a7ff-8fba419595d5" "c9eb9e7b-6e9f-40e4-bf02-154e7fac0a5d"
-		)
+	(group "" (uuid "432f2d0d-75f4-4fca-adce-c67773c48f39")
+		(members "1a9e344c-e722-40fd-813c-39d4ec6ef883" "ba0f70ab-ea9f-47e4-b147-b21cb37e6587" "bd7e8ef0-049c-47b5-a7ff-8fba419595d5" "c9eb9e7b-6e9f-40e4-bf02-154e7fac0a5d")
 	)
-	(group ""
-		(uuid "4446b171-026a-4724-ada3-24f820ba5e0e")
-		(members "2b6c625f-7939-4a5a-a371-b1f3f3970c38" "3159d3cb-a043-4038-85b9-d1e69cd9c91d"
-			"5803f6c8-9b76-4586-bede-2b10f18e0bbc" "5b2261da-4b01-463f-a7b7-309e9887add7"
-			"6df5c223-b5a8-48ba-bfc4-cc75088ee42a" "764edc04-88a4-4137-8bf6-fe0de340d2d2"
-			"7a6a0cbf-0271-49b8-ad71-feae34c44cc7" "7fc9206c-805b-44dc-a37c-47a4b5f27c36"
-			"7fe35896-171d-4acd-8a87-0fad73ae811a" "844413ab-fa3e-44a2-9a98-ef8b675b1ad2"
-			"aca90216-8164-466c-b1c3-c85a2047dea4" "bda22c8e-4a60-45c3-83f5-84855cfdfb5d"
-			"dae133a5-d241-441a-82df-21ed8b47838e" "f6e63147-23dc-497e-b2c0-65195f98827d"
-			"fb737aff-d4f2-4228-a85e-5ee8960c951b"
-		)
+	(group "" (uuid "4446b171-026a-4724-ada3-24f820ba5e0e")
+		(members "2b6c625f-7939-4a5a-a371-b1f3f3970c38" "3159d3cb-a043-4038-85b9-d1e69cd9c91d" "5803f6c8-9b76-4586-bede-2b10f18e0bbc" "5b2261da-4b01-463f-a7b7-309e9887add7" "6df5c223-b5a8-48ba-bfc4-cc75088ee42a" "764edc04-88a4-4137-8bf6-fe0de340d2d2" "7a6a0cbf-0271-49b8-ad71-feae34c44cc7" "7fc9206c-805b-44dc-a37c-47a4b5f27c36" "7fe35896-171d-4acd-8a87-0fad73ae811a" "844413ab-fa3e-44a2-9a98-ef8b675b1ad2" "aca90216-8164-466c-b1c3-c85a2047dea4" "bda22c8e-4a60-45c3-83f5-84855cfdfb5d" "dae133a5-d241-441a-82df-21ed8b47838e" "f6e63147-23dc-497e-b2c0-65195f98827d" "fb737aff-d4f2-4228-a85e-5ee8960c951b")
 	)
-	(group ""
-		(uuid "485d4473-d89f-47c6-b854-2f8e210efc70")
+	(group "" (uuid "485d4473-d89f-47c6-b854-2f8e210efc70")
 		(members "6749137f-c14a-4e0d-96b4-cb8ce8d821e3" "f0f0e582-7b10-4811-9e73-7ce116f96627")
 	)
-	(group ""
-		(uuid "5b7dcda0-67b5-4e37-b1c8-48ce0b998767")
+	(group "" (uuid "5b7dcda0-67b5-4e37-b1c8-48ce0b998767")
 		(members "389b489a-5fb0-46d9-a765-f239e10230cf" "a5c4660f-11e9-4f48-bdec-561f59fe4582")
 	)
-	(group ""
-		(uuid "5c8aa4d3-1e4f-4a99-86e9-cd2ad85a9fb5")
-		(members "5d5d97f5-2cd7-4ed2-9b01-ec120a0426f0" "a7089cc7-7cd2-4ef8-9bbd-35a4b2e40e5b"
-			"c64f8728-009c-424b-ac10-8cac23e60a92" "d2c7e8e9-3721-4813-8700-e53274e5abb1"
-		)
+	(group "" (uuid "5c8aa4d3-1e4f-4a99-86e9-cd2ad85a9fb5")
+		(members "5d5d97f5-2cd7-4ed2-9b01-ec120a0426f0" "a7089cc7-7cd2-4ef8-9bbd-35a4b2e40e5b" "c64f8728-009c-424b-ac10-8cac23e60a92" "d2c7e8e9-3721-4813-8700-e53274e5abb1")
 	)
-	(group ""
-		(uuid "5d5d97f5-2cd7-4ed2-9b01-ec120a0426f0")
-		(members "12155b95-549b-4ded-b2a9-95f9ae4b1c6e" "9d9d08f5-2d4f-4790-9f2e-35d1c583df8c"
-			"dfafcfab-9557-4e70-9256-27671075db3b" "e2ad5694-2fbc-4077-8392-f297cede5f32"
-		)
+	(group "" (uuid "5d5d97f5-2cd7-4ed2-9b01-ec120a0426f0")
+		(members "12155b95-549b-4ded-b2a9-95f9ae4b1c6e" "9d9d08f5-2d4f-4790-9f2e-35d1c583df8c" "dfafcfab-9557-4e70-9256-27671075db3b" "e2ad5694-2fbc-4077-8392-f297cede5f32")
 	)
-	(group ""
-		(uuid "67613ce1-0b42-48fa-a863-4a390aa60c14")
-		(members "1ce52bd8-4c54-468d-8337-4b2133548c6a" "43cfa028-0781-4702-87ad-8726152fce60"
-			"475a0767-61d3-4c45-9d47-782ea94441bf" "5180c4fd-0a01-4c8d-ab35-b6a8bb6b5276"
-			"52dad40c-01b1-4055-b6f1-d2ebb349b3af" "5d1be820-6b21-42ad-b1f6-90645385d28a"
-			"80b4ac31-920b-4ff4-8fea-9898edaf48ec" "ce43f887-066f-4663-90f1-2a454db393f0"
-			"dac677af-38c4-472c-93f1-b9091e8df47b"
-		)
+	(group "" (uuid "67613ce1-0b42-48fa-a863-4a390aa60c14")
+		(members "1ce52bd8-4c54-468d-8337-4b2133548c6a" "43cfa028-0781-4702-87ad-8726152fce60" "475a0767-61d3-4c45-9d47-782ea94441bf" "5180c4fd-0a01-4c8d-ab35-b6a8bb6b5276" "52dad40c-01b1-4055-b6f1-d2ebb349b3af" "5d1be820-6b21-42ad-b1f6-90645385d28a" "80b4ac31-920b-4ff4-8fea-9898edaf48ec" "ce43f887-066f-4663-90f1-2a454db393f0" "dac677af-38c4-472c-93f1-b9091e8df47b")
 	)
-	(group ""
-		(uuid "745ed043-c042-49cc-8e1c-687b522cc753")
-		(members "0fcfa2c8-c9df-49b3-a1c0-6502e707b7fc" "2ae2adc3-c524-4588-9d6b-b2b756734b9d"
-			"7426c8ba-6821-4400-99fa-bde3378a1795" "76c80d50-b46b-4203-8650-ba40df37d1bb"
-			"b812c58f-3cf9-473c-a193-af27feed828c"
-		)
+	(group "" (uuid "745ed043-c042-49cc-8e1c-687b522cc753")
+		(members "0fcfa2c8-c9df-49b3-a1c0-6502e707b7fc" "2ae2adc3-c524-4588-9d6b-b2b756734b9d" "7426c8ba-6821-4400-99fa-bde3378a1795" "76c80d50-b46b-4203-8650-ba40df37d1bb" "b812c58f-3cf9-473c-a193-af27feed828c")
 	)
-	(group ""
-		(uuid "7466ea29-2083-419c-96aa-cea049140eae")
-		(members "7f835c18-b053-42b8-a3f7-06f0f71f60f1" "e2cb2029-8998-45c4-9054-e06b53e4715c"
-			"ef5189d4-7776-407f-8c3c-89fb4268436d"
-		)
+	(group "" (uuid "7466ea29-2083-419c-96aa-cea049140eae")
+		(members "7f835c18-b053-42b8-a3f7-06f0f71f60f1" "e2cb2029-8998-45c4-9054-e06b53e4715c" "ef5189d4-7776-407f-8c3c-89fb4268436d")
 	)
-	(group ""
-		(uuid "7c544dd9-7db7-4c60-96b7-07511f290d54")
-		(members "3a85f104-3f64-4d53-9110-17b3efc48d72" "47def615-7bf5-4f74-91e1-38872278902e"
-			"4b60569f-c1bd-496c-81d7-492ec1c0d3da" "a1d09d82-6d8f-4f36-8c9b-f18b5d5e8bf6"
-			"cd2ed594-1cf7-416c-9fa2-21e3f167cb04" "ecb452b3-8594-482a-bc5c-343d6db1839a"
-		)
+	(group "" (uuid "7c544dd9-7db7-4c60-96b7-07511f290d54")
+		(members "3a85f104-3f64-4d53-9110-17b3efc48d72" "47def615-7bf5-4f74-91e1-38872278902e" "4b60569f-c1bd-496c-81d7-492ec1c0d3da" "a1d09d82-6d8f-4f36-8c9b-f18b5d5e8bf6" "cd2ed594-1cf7-416c-9fa2-21e3f167cb04" "ecb452b3-8594-482a-bc5c-343d6db1839a")
 	)
-	(group ""
-		(uuid "81e2c584-0c7f-4ff1-b597-a174d8ce5b5a")
-		(members "0319e94d-2ab7-4060-9866-ef13dc2bc7ec" "3793d887-ea27-445e-84c1-a7ce4d0d9663"
-			"468d2d28-26a6-4725-8578-daa4478956b7" "4ca39b6e-6c34-455d-8014-5fe903f27048"
-		)
+	(group "" (uuid "81e2c584-0c7f-4ff1-b597-a174d8ce5b5a")
+		(members "0319e94d-2ab7-4060-9866-ef13dc2bc7ec" "3793d887-ea27-445e-84c1-a7ce4d0d9663" "468d2d28-26a6-4725-8578-daa4478956b7" "4ca39b6e-6c34-455d-8014-5fe903f27048")
 	)
-	(group ""
-		(uuid "9089eafb-1847-44a4-89db-a29600890e80")
-		(members "22a05ada-b3f1-4ba6-a40f-074600314a28" "2669cc6d-8caf-4489-9174-664fda7a81fa"
-			"4fd5d64f-51a2-4e6c-bd41-7388af70088e" "6cc7d8b8-9448-43aa-be12-9bb3ae9b7a65"
-			"6cfa2292-48b1-4e64-b88d-037fb4d16e52" "9b79592c-8c49-497a-9d8e-0f430b5d4dc1"
-			"a7998a00-48d6-40a7-a965-ed3a56a03814" "d5804b8b-c347-4138-a08f-5858b7e0615f"
-		)
+	(group "" (uuid "9089eafb-1847-44a4-89db-a29600890e80")
+		(members "22a05ada-b3f1-4ba6-a40f-074600314a28" "2669cc6d-8caf-4489-9174-664fda7a81fa" "4fd5d64f-51a2-4e6c-bd41-7388af70088e" "6cc7d8b8-9448-43aa-be12-9bb3ae9b7a65" "6cfa2292-48b1-4e64-b88d-037fb4d16e52" "9b79592c-8c49-497a-9d8e-0f430b5d4dc1" "a7998a00-48d6-40a7-a965-ed3a56a03814" "d5804b8b-c347-4138-a08f-5858b7e0615f")
 	)
-	(group ""
-		(uuid "ca23fea7-29a0-4389-9919-b054e7a6c834")
-		(members "7809d94d-7b2e-4cdd-ae2e-8074da320f7a" "81e2c584-0c7f-4ff1-b597-a174d8ce5b5a"
-			"bee72719-05d6-428c-8f92-350a6679fdbd"
-		)
+	(group "" (uuid "ca23fea7-29a0-4389-9919-b054e7a6c834")
+		(members "7809d94d-7b2e-4cdd-ae2e-8074da320f7a" "81e2c584-0c7f-4ff1-b597-a174d8ce5b5a" "bee72719-05d6-428c-8f92-350a6679fdbd")
 	)
-	(group ""
-		(uuid "cd4560a2-c96f-4d9f-b7d5-f0bf08a87af9")
-		(members "1257dc99-1822-40df-89a2-eee2c460d720" "95cbe394-66e6-424b-9e9a-3020a4af7c1d"
-			"aa158d1c-2684-480f-b9bb-9a1fc5d69a16" "b878e3c8-06e8-4a84-8b55-0fd05f806ef9"
-		)
+	(group "" (uuid "cd4560a2-c96f-4d9f-b7d5-f0bf08a87af9")
+		(members "1257dc99-1822-40df-89a2-eee2c460d720" "95cbe394-66e6-424b-9e9a-3020a4af7c1d" "aa158d1c-2684-480f-b9bb-9a1fc5d69a16" "b878e3c8-06e8-4a84-8b55-0fd05f806ef9")
 	)
-	(group ""
-		(uuid "d0a237be-9918-4849-a3c0-ac0827b5785d")
-		(members "464aff86-6600-4235-a7c6-417300c3edc8" "502a7574-0277-41a3-be83-8a3a49fdea10"
-			"5450a5a0-83d5-4b51-a86d-46be75f1a9cd" "d3081345-6bdf-4102-b320-97bfc5325618"
-		)
+	(group "" (uuid "d0a237be-9918-4849-a3c0-ac0827b5785d")
+		(members "464aff86-6600-4235-a7c6-417300c3edc8" "502a7574-0277-41a3-be83-8a3a49fdea10" "5450a5a0-83d5-4b51-a86d-46be75f1a9cd" "d3081345-6bdf-4102-b320-97bfc5325618")
 	)
-	(group ""
-		(uuid "d0bcbc5a-a9e8-46e8-a9e5-8ae69e2c8d33")
-		(members "0e8cac05-dd26-4b61-911a-843f0d31d364" "13e43c1a-5e5d-427d-9644-d262bfbd4468"
-			"2cdaef8e-6569-4c64-9251-be9e27673c58" "527b126b-9de0-4faa-93b4-0fa80acd4943"
-			"641f7c1b-1b7b-49e7-b284-c96e96a24e93" "83394cd6-3edd-4747-912e-4b1209f28c76"
-			"a9b058e1-9882-468c-a500-da614e69e9ce" "bb5fa78f-b4c2-4935-a0f6-99f182fe9d0b"
-			"d7b7d10e-378f-474e-8ec2-d9addf12ef7f" "d843f057-ea15-4900-bc5d-cf516bba68a6"
-			"eec251bd-2d73-4f48-8e42-e24d5b101b88"
-		)
+	(group "" (uuid "d0bcbc5a-a9e8-46e8-a9e5-8ae69e2c8d33")
+		(members "0e8cac05-dd26-4b61-911a-843f0d31d364" "13e43c1a-5e5d-427d-9644-d262bfbd4468" "2cdaef8e-6569-4c64-9251-be9e27673c58" "527b126b-9de0-4faa-93b4-0fa80acd4943" "641f7c1b-1b7b-49e7-b284-c96e96a24e93" "83394cd6-3edd-4747-912e-4b1209f28c76" "a9b058e1-9882-468c-a500-da614e69e9ce" "bb5fa78f-b4c2-4935-a0f6-99f182fe9d0b" "d7b7d10e-378f-474e-8ec2-d9addf12ef7f" "d843f057-ea15-4900-bc5d-cf516bba68a6" "eec251bd-2d73-4f48-8e42-e24d5b101b88")
 	)
-	(group ""
-		(uuid "d3489a9a-1b6e-4c31-9331-dae0b9239e6a")
-		(members "14586057-ff04-4ecf-9a4a-63ca1b132c07" "675766d6-e80a-4c3f-8811-09b79df3cfe2"
-			"7f481851-aa04-41fd-91dd-68c181152237" "84606505-57c9-4499-99a1-d7bafd075266"
-			"a778d2cf-7f64-4cdc-b880-3110a24533ba" "aba0f567-2864-45be-a1bb-378cb5659043"
-		)
+	(group "" (uuid "d3489a9a-1b6e-4c31-9331-dae0b9239e6a")
+		(members "14586057-ff04-4ecf-9a4a-63ca1b132c07" "675766d6-e80a-4c3f-8811-09b79df3cfe2" "7f481851-aa04-41fd-91dd-68c181152237" "84606505-57c9-4499-99a1-d7bafd075266" "a778d2cf-7f64-4cdc-b880-3110a24533ba" "aba0f567-2864-45be-a1bb-378cb5659043")
 	)
-	(group ""
-		(uuid "d9813825-19e8-4fcb-b258-224b845c66d8")
-		(members "605cda89-d484-4710-85b0-505f49463a95" "720eb174-fbce-4217-8f4b-ddfffdbdb68b"
-			"7a8943d0-d078-4933-b4d1-982c1dcbed63" "84e8ac3f-5aee-487b-a27f-8c7cff7b74e6"
-			"a6f047e2-f897-4b87-bd0e-cd9df9f72f8c" "b4229ba2-23e8-42f2-9441-2be3dfd7ad13"
-			"d4848105-5672-4e3c-a80c-b4122857552c" "e2a8334f-98a1-4de2-92cd-cd537ff990c0"
-			"f222f19c-7531-4dd6-b461-77c5c1fee75e" "f7d67031-3dc6-4860-8848-9e5448053cfb"
-			"fb172e3f-e3c9-4f17-a90a-5329a991da3b"
-		)
+	(group "" (uuid "d9813825-19e8-4fcb-b258-224b845c66d8")
+		(members "605cda89-d484-4710-85b0-505f49463a95" "720eb174-fbce-4217-8f4b-ddfffdbdb68b" "7a8943d0-d078-4933-b4d1-982c1dcbed63" "84e8ac3f-5aee-487b-a27f-8c7cff7b74e6" "a6f047e2-f897-4b87-bd0e-cd9df9f72f8c" "b4229ba2-23e8-42f2-9441-2be3dfd7ad13" "d4848105-5672-4e3c-a80c-b4122857552c" "e2a8334f-98a1-4de2-92cd-cd537ff990c0" "f222f19c-7531-4dd6-b461-77c5c1fee75e" "f7d67031-3dc6-4860-8848-9e5448053cfb" "fb172e3f-e3c9-4f17-a90a-5329a991da3b")
 	)
-	(group ""
-		(uuid "ef673a7f-c70a-4912-bbf4-0e378e93ec63")
-		(members "0b29b083-1faf-4407-a242-0c49ccd3947f" "3b0e72d4-c596-46b2-bd2f-279a8e4122f0"
-			"4d41d831-1078-4fae-8bf4-6dffbbed9821" "9f870c9c-2385-4643-94b9-b0e010948704"
-		)
+	(group "" (uuid "ef673a7f-c70a-4912-bbf4-0e378e93ec63")
+		(members "0b29b083-1faf-4407-a242-0c49ccd3947f" "3b0e72d4-c596-46b2-bd2f-279a8e4122f0" "4d41d831-1078-4fae-8bf4-6dffbbed9821" "9f870c9c-2385-4643-94b9-b0e010948704")
 	)
-	(group ""
-		(uuid "f4c55962-ad14-4573-8646-a3b4fe100e3a")
-		(members "402ff4bc-2e27-4a11-ab72-b06889a73915" "6187896f-c896-4fce-8cf9-ed7bdd928f1b"
-			"a31ddc5c-4f66-4cb9-8dbc-cdc6f7b8cf40" "c81a1c70-709f-40c9-84d3-cf578509dbe4"
-			"d2bab979-f86a-47ff-9300-b007146b2b48" "fa8083a8-ffaf-48f9-ba49-c697fd107976"
-		)
+	(group "" (uuid "f4c55962-ad14-4573-8646-a3b4fe100e3a")
+		(members "402ff4bc-2e27-4a11-ab72-b06889a73915" "6187896f-c896-4fce-8cf9-ed7bdd928f1b" "a31ddc5c-4f66-4cb9-8dbc-cdc6f7b8cf40" "c81a1c70-709f-40c9-84d3-cf578509dbe4" "d2bab979-f86a-47ff-9300-b007146b2b48" "fa8083a8-ffaf-48f9-ba49-c697fd107976")
 	)
-	(group ""
-		(uuid "fda686d9-da41-406f-9b62-529b64c786ce")
-		(members "1a15720c-0609-4b6e-9aca-99f3995e9286" "b7aaabd6-765d-4122-a87b-cac8a54015a8"
-			"c769f0ca-9b07-456a-b678-13261e762307" "efde2703-9aaa-456f-99d4-6ff1057d79e1"
-			"fe035556-7185-4def-8df2-29c055a5bf4d"
-		)
+	(group "" (uuid "fda686d9-da41-406f-9b62-529b64c786ce")
+		(members "1a15720c-0609-4b6e-9aca-99f3995e9286" "b7aaabd6-765d-4122-a87b-cac8a54015a8" "c769f0ca-9b07-456a-b678-13261e762307" "efde2703-9aaa-456f-99d4-6ff1057d79e1" "fe035556-7185-4def-8df2-29c055a5bf4d")
 	)
 	(embedded_fonts no)
 )
