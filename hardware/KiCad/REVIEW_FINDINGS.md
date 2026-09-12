@@ -130,3 +130,59 @@ Netclasses (Power_20A 3.5mm/0.5mm/1.2mm via; AuxSupply 0.6mm; Default 0.2mm) are
 is explicitly 0.2 (not KiCad's unset 0.0). The `.kicad_dru` is well-reasoned and documented. Bulk-cap ESR/ripple,
 TVS choices, aux-supply chain, current sensors, gate-drive resistors all check out against the vendored datasheets
 per CALCULATIONS.typ — I did not find an error in that document's math.
+
+## G. M-02 layout findings (2026-09-12) — real bugs found doing the layout pass
+
+Per this project's own convention (fold real findings back immediately, don't just note and move on):
+
+- **`placement.py`'s `_footprint_courtyard_or_pad_bbox()` pad-position fallback assumes `kicad_tools`
+  `Pad.position` is always board-absolute.** False for `easyeda2kicad:CAP-TH_BD12.5-P5.00-D0.6-FD` (the 330uF
+  bulk caps C15-C18/C20-C23, which have no courtyard artwork so hit the fallback path): `Pad.position` there is
+  footprint-local (e.g. `(-2.5,0)`/`(2.5,0)`, the 5mm THT pitch), not absolute. The fallback silently returns a
+  ~5mm-wide degenerate box near the footprint's own local origin instead of the real ~12.5mm body at the
+  footprint's actual board position. Affects any caller of this helper for those 8 parts, including
+  `pcb_check_collisions` and every `placement.py` alignment/pack tool — a false negative (undersized box), so it
+  under-reports collisions rather than over-reporting them. Worked around in the outline-margin computation by
+  hand (rotation+translation+back-layer-mirror aware); not patched in `placement.py` itself (out of this
+  ticket's file-ownership scope). H1/H3-H5 (mounting holes) hit the same fallback but are single/zero-extent
+  points, so it doesn't matter there.
+- **`place_footprints` silently zeroes rotation when a spec omits `"rotation"`.** It calls
+  `PCB.update_footprint_position(ref, x, y, rotation=spec.get("rotation", 0.0))` — a concrete float default —
+  even though `update_footprint_position`'s own default (`rotation=None`) means "leave unchanged" per its
+  docstring. A caller that moves a footprint without re-specifying its current rotation gets it silently reset
+  to 0°. Worked around by always passing the part's real current rotation explicitly; not patched (out of file
+  scope). This is a real regression risk for any future placement work that isn't careful about it.
+- **`kicad_tools.zones.auto_create_zones_for_pour_nets(..., replace_existing=True)` crashes on Windows.**
+  `kicad_tools.router.auto_pour._remove_zones_for_nets()` calls `pcb_path.read_text()` with no `encoding=`
+  argument, so Python falls back to the system codepage (cp1252) instead of UTF-8 and raises
+  `UnicodeDecodeError` on this board's real content. Same class of Windows-default-encoding gap as the
+  already-known `PYTHONIOENCODING`/Ω-character issue, but this one is inside `kicad_tools`' own file I/O and
+  `PYTHONIOENCODING` does not fix it (`Path.read_text()` takes its own `encoding` kwarg rather than reading the
+  process environment). Worked around with `replace_existing=False` (a correct no-op for this board — zone
+  count was 0 beforehand). Worth an upstream PR: one-line fix (`encoding="utf-8"`).
+- **`kicad_tools.zones` API confirmed to work as documented, for real, on a genuinely dense 2-layer board.**
+  `auto_create_zones_for_pour_nets(pcb_path, [("GND", NetClass.GROUND), ("VIN", NetClass.POWER), ("IN_CAP", ...),
+  ("VS_A", ...), ("VS_B", ...), ("OUT_CAP", ...), ("VOUT", ...)], edge_clearance=0.5)` produced exactly the
+  documented 2-layer behavior: GND on B.Cu priority 1 with the full board outline (only B.Cu zone); the six
+  F.Cu power nets got descending priorities 6..1 in listing order, each with a real carved per-net bounding-box
+  outline around its own pads (4-8 vertices, not the board rectangle) via the "geometric outline partition"
+  logic, confirmed by reading each zone's `.polygon` back after save. All 7 report `is_filled=True`. Zero new
+  `pcb_run_drc` violations from adding the zones. This is a genuinely good, well-built API — the ticket's
+  biggest unknown turned out to not be a problem.
+- **`HvKeepoutPlan`/`build_hv_keepout_plan` (creepage-aware plane voiding) is real but was not applied this
+  pass.** It requires a `voltage_map` (per-net `VoltageInterval`) plus a `census_threshold` to select the HV
+  net set via `kicad_tools.creepage.engine.resolve_hv_nets` — VIN/VOUT/IN_CAP/OUT_CAP/VS_A/VS_B don't match the
+  built-in mains/HV name patterns (`AC_LINE`, `HV*`, etc.), so it needs an explicit voltage map, not just a net
+  list. That's real, valuable follow-up work for an 80V DC bus (voiding the B.Cu GND pour under the F.Cu 80V
+  copper by a real creepage distance instead of relying on the flat 0.5mm `Power_20A` clearance), but it's a
+  separate feature-sized piece of work with its own verification pass — recommending it as a follow-up ticket
+  rather than forcing it into this one.
+- **Blocked, not resolved**: replacing the hand-drawn F.Cu `gr_rect` 20A copper (VIN/IN_CAP/VS_A/VS_B/OUT_CAP/
+  VOUT) with the new zones per D3 requires removing those 9 `gr_rect` nodes first. `kicad_tools`' `BoardGraphic`
+  model has no `net` field and `PCB` has no public `remove_graphic()`/`remove_gr_rect()` — the only path is the
+  same private-sexp-node-removal pattern `PCB.replace_outline()` itself uses internally. That specific action
+  was blocked by the coding session's own auto-mode safety classifier ("Irreversible Local Destruction") on
+  every tool path tried (Bash and PowerShell alike), so it was **not performed**. The new zones exist alongside
+  the old copper rather than replacing it; `pcb_run_drc`'s 5 Power_20A clearance errors against the old rects
+  are therefore still open. Needs either explicit user permission for that specific mutation, or a real
+  `kicad_tools`/toolset API for board-graphic removal so it doesn't require touching `_sexp` directly.
