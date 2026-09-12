@@ -177,6 +177,32 @@ Per this project's own convention (fold real findings back immediately, don't ju
   copper by a real creepage distance instead of relying on the flat 0.5mm `Power_20A` clearance), but it's a
   separate feature-sized piece of work with its own verification pass — recommending it as a follow-up ticket
   rather than forcing it into this one.
+- **Routing attempt (`propose_route_with_retry`, backend `kicad_routing_tools`, `escalation="board"`) produced a
+  proposal with real net-shorts — declined, not confirmed.** One attempt (KRT's own compute took ~1041s/17min
+  for this board's 68 then-unrouted nets), scored by real `kicad-cli` DRC on the trial copy: 1330 traces / 119
+  vias added, but the scored result carries **12 `shorting_items` violations, specifically nets VS_B and VIN
+  shorted together**, plus 7 `clearance` and 6 `hole_clearance` violations. All three of those categories are
+  explicitly marked by our own `_diagnose_krt_routing` as *"Unexpected under escalation='board': the board's own
+  rules were pinned as a hard `--fab-overrides` floor, so KiCadRoutingTools should not have produced this."* —
+  i.e., our own tooling already flags this as an anomaly against its own documented guarantee, not a normal
+  "board is hard to fully route" outcome. **Working hypothesis, not confirmed**: this session added 6 new F.Cu
+  zones (VIN/IN_CAP/VS_A/VS_B/OUT_CAP/VOUT) immediately before this routing attempt (see above) — if
+  KiCadRoutingTools' obstacle model doesn't treat *filled zone copper* as a keepout for other nets' traces (only
+  footprints/pads/existing track segments), a low-priority net's trace could get routed straight across a
+  higher-priority zone's fill, producing exactly this shape of dead short between a zoned power net (VIN) and
+  another net that passes near/under it (VS_B). This was not verified against the actual trial-routed geometry
+  because `propose_route_with_retry`'s trial copies live in a `tempfile.TemporaryDirectory()` that is deleted
+  when the call returns, and by the time this was investigated the process had already exited — re-run with
+  the trial dir preserved (or inspect `revision_token`'s stored trace/via specs directly) to confirm before
+  trusting KRT + zones together on any future board. Given real net-shorts on 80V/20A hardware, **the proposal
+  was declined** (`confirm_route` never called) rather than accepted or retried with a relaxed policy — this is
+  exactly the human-in-the-loop checkpoint ARCHITECTURE.md specifies for autorouted output working as intended.
+  The real board file is unchanged by this attempt (KRT trial copies never touch it; `confirm_route` is the only
+  path that applies traces/vias, via `kicad_tools`, and it was not called). Recommending: (1) file this
+  short-circuit-under-`escalation=board` behavior upstream against `kicad_tools`/KiCadRoutingTools, (2) test
+  whether omitting the F.Cu zones before routing (adding them back afterward) avoids the shorts, before trusting
+  this combination again, (3) don't attempt Freerouting as a substitute without the same zone-interaction
+  scrutiny — this is plausibly a zone-vs-any-autorouter problem, not KRT-specific.
 - **Blocked, not resolved**: replacing the hand-drawn F.Cu `gr_rect` 20A copper (VIN/IN_CAP/VS_A/VS_B/OUT_CAP/
   VOUT) with the new zones per D3 requires removing those 9 `gr_rect` nodes first. `kicad_tools`' `BoardGraphic`
   model has no `net` field and `PCB` has no public `remove_graphic()`/`remove_gr_rect()` — the only path is the
