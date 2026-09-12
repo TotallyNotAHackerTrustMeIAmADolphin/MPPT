@@ -11877,6 +11877,17 @@
 				(justify left bottom)
 			)
 		)
+		(property "LCSC" "C52290"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "IRS21867STRPBF"
 			(at 68.3006 115.9256 0)
 			(show_name no)
@@ -11888,7 +11899,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Footprint" "JLCPCB:SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL"
+		(property "Footprint" "easyeda2kicad:SOP-8_L4.9-W3.9-P1.27-LS6.0-BL"
 			(at 69.85 123.19 0)
 			(hide yes)
 			(show_name no)
@@ -15371,7 +15382,7 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB-Resistors:0603,200kΩ")
+		(lib_id "JLCPCB-Resistors:0805,200kΩ")
 		(at 91.44 54.61 0)
 		(unit 1)
 		(body_style 1)
@@ -15403,7 +15414,7 @@
 				)
 			)
 		)
-		(property "Footprint" "PCM_JLCPCB:R_0603"
+		(property "Footprint" "PCM_JLCPCB:R_0805"
 			(at 89.662 54.61 90)
 			(hide yes)
 			(show_name no)
@@ -15414,7 +15425,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010045_UNI-ROYAL-Uniroyal-Elec-0603WAF2003T5E_C25811.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010045_UNI-ROYAL-Uniroyal-Elec-0805W8F2003T5E_C17539.pdf"
 			(at 91.44 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -15425,7 +15436,7 @@
 				)
 			)
 		)
-		(property "Description" "100mW Thick Film Resistors 75V ±100ppm/°C ±1% 200kΩ 0603 Chip Resistor - Surface Mount ROHS"
+		(property "Description" "125mW Thick Film Resistors 150V ±100ppm/°C ±1% 200kΩ 0805 Chip Resistor - Surface Mount ROHS"
 			(at 91.44 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -15436,7 +15447,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25811"
+		(property "LCSC" "C17539"
 			(at 91.44 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -15535,7 +15546,7 @@
 				)
 			)
 		)
-		(property "Part" "0603WAF2003T5E"
+		(property "Part" "0805W8F2003T5E"
 			(at 91.44 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -15557,7 +15568,7 @@
 				)
 			)
 		)
-		(property "Power(Watts)" "100mW"
+		(property "Power(Watts)" "125mW"
 			(at 91.44 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -15579,7 +15590,7 @@
 				)
 			)
 		)
-		(property "Overload Voltage (Max)" "75V"
+		(property "Overload Voltage (Max)" "150V"
 			(at 91.44 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -18295,7 +18306,7 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB-Capacitors:0402,1uF")
+		(lib_id "JLCPCB-Capacitors:0603,1uF")
 		(at 87.63 120.65 0)
 		(unit 1)
 		(body_style 1)
@@ -18328,7 +18339,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "PCM_JLCPCB:C_0402"
+		(property "Footprint" "PCM_JLCPCB:C_0603"
 			(at 85.852 120.65 90)
 			(hide yes)
 			(show_name no)
@@ -18339,7 +18350,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL05A105KA5NQNC_C52923.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C15849.pdf"
 			(at 87.63 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -18350,7 +18361,7 @@
 				)
 			)
 		)
-		(property "Description" "1uF 25V X5R ±10% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+		(property "Description" "1uF 50V X5R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
 			(at 87.63 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -18361,7 +18372,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C52923"
+		(property "LCSC" "C15849"
 			(at 87.63 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -18460,7 +18471,7 @@
 				)
 			)
 		)
-		(property "Part" "CL05A105KA5NQNC"
+		(property "Part" "CL10A105KB8NNNC"
 			(at 87.63 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -18471,7 +18482,7 @@
 				)
 			)
 		)
-		(property "Voltage Rated" "25V"
+		(property "Voltage Rated" "50V"
 			(at 90.17 123.19 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19022,7 +19033,7 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB-Capacitors:0402,1uF")
+		(lib_id "JLCPCB-Capacitors:0603,1uF")
 		(at 208.28 120.65 0)
 		(unit 1)
 		(body_style 1)
@@ -19055,7 +19066,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "PCM_JLCPCB:C_0402"
+		(property "Footprint" "PCM_JLCPCB:C_0603"
 			(at 206.502 120.65 90)
 			(hide yes)
 			(show_name no)
@@ -19066,7 +19077,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL05A105KA5NQNC_C52923.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C15849.pdf"
 			(at 208.28 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -19077,7 +19088,7 @@
 				)
 			)
 		)
-		(property "Description" "1uF 25V X5R ±10% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+		(property "Description" "1uF 50V X5R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
 			(at 208.28 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -19088,7 +19099,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C52923"
+		(property "LCSC" "C15849"
 			(at 208.28 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -19187,7 +19198,7 @@
 				)
 			)
 		)
-		(property "Part" "CL05A105KA5NQNC"
+		(property "Part" "CL10A105KB8NNNC"
 			(at 208.28 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -19198,7 +19209,7 @@
 				)
 			)
 		)
-		(property "Voltage Rated" "25V"
+		(property "Voltage Rated" "50V"
 			(at 210.82 123.19 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23636,7 +23647,7 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB-Resistors:0603,200kΩ")
+		(lib_id "JLCPCB-Resistors:0805,200kΩ")
 		(at 198.12 54.61 0)
 		(unit 1)
 		(body_style 1)
@@ -23668,7 +23679,7 @@
 				)
 			)
 		)
-		(property "Footprint" "PCM_JLCPCB:R_0603"
+		(property "Footprint" "PCM_JLCPCB:R_0805"
 			(at 196.342 54.61 90)
 			(hide yes)
 			(show_name no)
@@ -23679,7 +23690,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010045_UNI-ROYAL-Uniroyal-Elec-0603WAF2003T5E_C25811.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010045_UNI-ROYAL-Uniroyal-Elec-0805W8F2003T5E_C17539.pdf"
 			(at 198.12 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -23690,7 +23701,7 @@
 				)
 			)
 		)
-		(property "Description" "100mW Thick Film Resistors 75V ±100ppm/°C ±1% 200kΩ 0603 Chip Resistor - Surface Mount ROHS"
+		(property "Description" "125mW Thick Film Resistors 150V ±100ppm/°C ±1% 200kΩ 0805 Chip Resistor - Surface Mount ROHS"
 			(at 198.12 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -23701,7 +23712,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25811"
+		(property "LCSC" "C17539"
 			(at 198.12 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -23800,7 +23811,7 @@
 				)
 			)
 		)
-		(property "Part" "0603WAF2003T5E"
+		(property "Part" "0805W8F2003T5E"
 			(at 198.12 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -23822,7 +23833,7 @@
 				)
 			)
 		)
-		(property "Power(Watts)" "100mW"
+		(property "Power(Watts)" "125mW"
 			(at 198.12 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -23844,7 +23855,7 @@
 				)
 			)
 		)
-		(property "Overload Voltage (Max)" "75V"
+		(property "Overload Voltage (Max)" "150V"
 			(at 198.12 54.61 0)
 			(hide yes)
 			(show_name no)
@@ -25110,6 +25121,17 @@
 				(justify left bottom)
 			)
 		)
+		(property "LCSC" "C52290"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "IRS21867STRPBF"
 			(at 188.9506 115.9256 0)
 			(show_name no)
@@ -25121,7 +25143,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Footprint" "JLCPCB:SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL"
+		(property "Footprint" "easyeda2kicad:SOP-8_L4.9-W3.9-P1.27-LS6.0-BL"
 			(at 190.5 123.19 0)
 			(hide yes)
 			(show_name no)

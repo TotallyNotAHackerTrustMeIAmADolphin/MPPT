@@ -6061,6 +6061,17 @@
 				(justify right top)
 			)
 		)
+		(property "LCSC" "C2286"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "KT-0603R"
 			(at 219.2782 99.1616 0)
 			(show_name no)
@@ -6799,6 +6810,17 @@
 					(size 1.524 1.524)
 				)
 				(justify right top)
+			)
+		)
+		(property "LCSC" "C2286"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "KT-0603R"

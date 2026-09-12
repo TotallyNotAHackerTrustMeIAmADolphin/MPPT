@@ -7310,6 +7310,17 @@
 				(justify right bottom)
 			)
 		)
+		(property "LCSC" "C25905"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "5.1kΩ"
 			(at 35.306 182.5244 90)
 			(show_name no)
@@ -9696,6 +9707,17 @@
 				(justify right bottom)
 			)
 		)
+		(property "LCSC" "C25905"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "5.1kΩ"
 			(at 56.896 182.5244 90)
 			(show_name no)
@@ -11690,6 +11712,17 @@
 				(justify left top)
 			)
 		)
+		(property "LCSC" "C25744"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "10kΩ"
 			(at 26.416 173.6598 90)
 			(show_name no)
@@ -12237,6 +12270,17 @@
 				(justify right top)
 			)
 		)
+		(property "LCSC" "C52923"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Value" "1uF"
 			(at 44.45 183.7944 90)
 			(show_name no)
@@ -12366,6 +12410,17 @@
 					(size 1.524 1.524)
 				)
 				(justify left top)
+			)
+		)
+		(property "LCSC" "C25744"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(property "Value" "10kΩ"

@@ -11058,29 +11058,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7420368"
-			(at 111.76 72.39 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Stock" "70200"
-			(at 111.76 72.39 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Price" "0.058USD"
+		(property "LCSC" "C18199171"
 			(at 111.76 72.39 0)
 			(hide yes)
 			(show_name no)
