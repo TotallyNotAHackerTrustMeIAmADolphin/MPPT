@@ -212,3 +212,85 @@ Per this project's own convention (fold real findings back immediately, don't ju
   the old copper rather than replacing it; `pcb_run_drc`'s 5 Power_20A clearance errors against the old rects
   are therefore still open. Needs either explicit user permission for that specific mutation, or a real
   `kicad_tools`/toolset API for board-graphic removal so it doesn't require touching `_sexp` directly.
+
+## H. M-03 routing findings (2026-09-12) — route-before-pour confirmed AND a deeper root cause found
+
+Per this project's own convention (fold real findings back immediately, correct an earlier working hypothesis
+when the evidence changes) — this section both confirms M-03's own thesis and corrects M-02's leading theory
+for *why* the board kept shorting.
+
+- **Steps 1-2 (zone removal, hand-drawn-copper removal) landed cleanly and are committed** (`26d6e1a`, `b483267`
+  in this repo). `placement.py`'s `propose_remove_graphic_items`/`confirm_remove_graphic_items` (P3-10) were
+  extended to accept `shape: "zone"` rather than inventing a third removal technique — a top-level `(zone ...)`
+  node turned out to need zero special-casing beyond that: it already carries its own `(uuid ...)`, its
+  `(net N)` child already resolves through the existing `board.get_net()` net-name lookup, and its outline
+  under `(polygon (pts ...))` is already reachable by `SExp.find("pts")` since `find()` searches all
+  descendants, not just immediate children. Verified by independent post-removal reload both times (0 zones, 0
+  F.Cu `gr_rect` remaining) and real `pcb_run_drc`: 151 -> 151 -> 146 violations across the two removals (the 9
+  hand-drawn rects were the sole source of the 5 Power_20A clearance errors — those are gone for good now, both
+  the rects AND the zones they used to clash with are off the board).
+- **Route-before-pour DOES fully solve BACKLOG.md P4-06's zone-obstacle failure mode, confirmed, not assumed.**
+  With zero zones and zero hand-drawn copper on the board, `propose_route_with_retry(backend=
+  "kicad_routing_tools", escalation="board")` no longer refuses up front (the `_pre_existing_filled_zone_report`
+  guard correctly finds nothing to warn about), and the resulting shorts contain **zero** occurrences of a
+  trace/via landing inside a filled zone's fill area, for the simple reason that no zone fill area exists to
+  land inside. That specific failure mode -- the one this ticket exists to eliminate -- is verifiably gone.
+- **But real shorts still happened -- 6 of them, best of 3 attempts (`attempts_tried: 3`, best `attempt: 1`;
+  attempt 2's finer 0.05mm grid made it WORSE at 11 shorts, attempt 3's `--max-iterations 800000` errored out
+  with no usable result) -- and a from-scratch, isolated re-run of just the winning baseline configuration
+  reproduced an essentially identical 6-short result** (kept its trial board and pulled the FULL DRC violation
+  list this time, not just counts, specifically to stop guessing from a one-line diagnosis example). Real
+  coordinates, not inferred:
+  - 3 of the 6 are one physical collision counted three ways: a VIN via/stub landing 0.04-0.26mm from C25's
+    own `VS_B` pad (pad center (159.657, 78.994) mm, computed by hand from the raw `(footprint (at ...))` +
+    `(pad (at ...))` s-expression and confirmed to match `kicad-cli`'s own reported position exactly --
+    `kicad_tools`' `Pad.position`/`Footprint.position` convenience properties do NOT match this for these
+    footprints either, a second instance of the Page-vs-Grid-origin-shaped gap already flagged for the
+    bulk-cap THT footprints in Section G; do not trust those properties for absolute board coordinates without
+    cross-checking).
+  - 1 more is a `LO_B` trace landing essentially on C25's OTHER pad (`Net-(UB1-VB)`, pad center (158.107,
+    78.994)) -- the trace's reported "position" plus its reported length lands almost exactly on the pad,
+    which is how this was actually decoded (a `shorting_items` track item's `pos` is one endpoint, not the
+    clash point; the OTHER endpoint, `pos` shifted by the reported length along the track, is where to look).
+  - 1 is a via for `Net-(UB1-LO)` landing 0.14mm from C14's `Net-(UA1-VB)` pad (mirror image of the C25 case,
+    same UA1/UB1 gate-driver bootstrap-cap pair -- see Section B3).
+  - 1 is an `ISENSEOUT` trace landing essentially on R5's `VSENSEIN` pad (same decoding trick: reported pos +
+    reported length lands on the pad).
+  - **Checked whether this is the placement-crowding problem Section B1/B3 already flagged (R5/R13 package
+    swap, C14/C25 bootstrap caps) and it is NOT, at least not directly**: querying every footprint within 4mm
+    of each collision point found no OTHER footprint within 4mm of C25 at all, only Q1 at 3.98mm near C14, and
+    R6/C13 at 2-3mm near R5. These are not physically crowded pockets in the placement sense (B1/B3 were about
+    a component's OWN two pads, or a specific neighboring pad-pair, being close -- not about open board space).
+    There is real open copper area around all three collision points. The router had room to route around
+    these pads cleanly and did not.
+  - **This re-implicates `KiCadRoutingTools` itself, and independently confirms a suspicion this project's own
+    diagnosis code already raised in M-02 but could not verify** (the trial board didn't survive that session):
+    `_diagnose_krt_routing` labels exactly this violation shape ("shorting_items"/"clearance"/"hole_clearance"
+    under `escalation="board"`) as *"Unexpected... the board's own rules were pinned as a hard `--fab-overrides`
+    floor, so KiCadRoutingTools should not have produced this"* -- and it is right to say so. `escalation="board"`
+    is supposed to be a hard floor (BACKLOG.md P4-05); a real DRC-confirmed 0mm-clearance short against a small
+    SMD pad, with open board space available to route around it, on a completely zone-free and
+    hand-drawn-copper-free board, is evidence that guarantee does not actually hold for tight approaches to
+    small (0603-and-smaller) SMD pads specifically -- not a zone interaction (ruled out this session), not a
+    footprint-crowding problem (ruled out this session), and not something `--grid-step`/`--max-iterations`
+    retries fix (both made it worse or crashed). **This is a new, real, independently-confirmed KRT finding,
+    not a restatement of P4-06** -- filed as BACKLOG.md P4-07.
+  - **Per this ticket's own non-negotiable rule, the routing proposal was NOT confirmed.** The board file is
+    untouched since step 2 (still zone-free, hand-drawn-copper-free, matching the last committed state) --
+    `confirm_route` was never called on either the retry-loop's proposal or the isolated re-run's route. Steps
+    5-6 (re-pour, final verification) were **not attempted**: re-pouring zones over an unrouted/unconfirmed
+    board would just reproduce M-02's original problem (zones poured before real copper exists) and defeats
+    the entire point of this reordering.
+  - **Not attempted, and deliberately so**: hand-patching the ~4 offending via/trace segments in a copy of the
+    routed board (nudge the via 0.3-0.5mm into the confirmed-open space, re-stitch the stub) was considered --
+    there IS room to do this safely by hand -- but rejected for this ticket. It would be genuine one-off PCB
+    surgery on autorouter output with its own verification burden, not the reliable/repeatable automated
+    solution this project's human-in-the-loop policy calls for; it deserves its own scoped ticket (P4-07's
+    follow-up) rather than being folded silently into "did M-03 succeed."
+  - **Recommended next steps** (not performed here): (1) build a minimal reproduction fixture for P4-07 the same
+    way P4-06's `zone_obstacle.kicad_pcb` was built, to file upstream with KiCadRoutingTools independent of this
+    board's specific complexity; (2) as a scoped follow-up, hand-patch just the ~4 flagged local
+    via/trace segments (kicad_tools `add_trace`/`add_via`/`remove_segments` on a copy, re-verified by real DRC,
+    treated as a reviewed manual route rather than blind autorouter output) and retry `confirm_route` with that
+    corrected geometry; (3) try the `freerouting` backend for comparison on just this board now that it's
+    zone-free, in case its different algorithm doesn't share KRT's small-pad clearance behavior.
