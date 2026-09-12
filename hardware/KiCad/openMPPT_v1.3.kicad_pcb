@@ -191,7 +191,7 @@
 		(at 112.288114 98.516071 180)
 		(property "Reference" "C15"
 			(at 0 -4 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "f0c276b3-a3d6-42df-a9bd-17019dda945e")
 			(effects
 				(font
@@ -415,7 +415,7 @@
 		(tags "capacitor")
 		(property "Reference" "C11"
 			(at 2.548 -0.01 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "0edbac48-02dd-4835-a1bd-4a9b3c722eb4")
 			(effects
 				(font
@@ -780,7 +780,7 @@
 		(tags "resistor")
 		(property "Reference" "R36"
 			(at 0 -1.3 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "0e22208b-da8e-4c99-bdde-38ddb1deb4fb")
 			(effects
@@ -1184,7 +1184,7 @@
 		(tags "capacitor")
 		(property "Reference" "C1"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "2b4368ed-17ff-47be-8430-187f1f6dc16e")
 			(effects
@@ -1587,7 +1587,7 @@
 		(at 174.124 83.867)
 		(property "Reference" "C22"
 			(at 0 -4 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "e4298267-f3e1-4715-b159-7dcee957031d")
 			(effects
 				(font
@@ -1811,7 +1811,7 @@
 		(tags "capacitor")
 		(property "Reference" "C26"
 			(at 2.604 -0.01 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "55f3e046-8742-4120-bc2f-826a21f02f48")
 			(effects
 				(font
@@ -2174,7 +2174,7 @@
 		(at 135.448 80.2545)
 		(property "Reference" "Q2"
 			(at 0 -4.74 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "e9af2edf-ccfb-4fa7-b621-ced9ea0f45a1")
 			(effects
 				(font
@@ -2655,7 +2655,7 @@
 		(tags "capacitor")
 		(property "Reference" "C40"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "cc1e9518-f8d1-44bc-9644-3ee0bfffe353")
 			(effects
@@ -3060,7 +3060,7 @@
 		(tags "resistor")
 		(property "Reference" "R24"
 			(at 2.284 0 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "11eae7f8-e62c-48ce-b2f0-7b080fda7494")
 			(effects
 				(font
@@ -3260,7 +3260,7 @@
 		(at 112.288114 73.516071 180)
 		(property "Reference" "C17"
 			(at 0 -4 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "d8e4802a-71d4-436b-a82a-cff99bb592dd")
 			(effects
 				(font
@@ -3484,7 +3484,7 @@
 		(tags "resistor")
 		(property "Reference" "R25"
 			(at -1.05 -0.85 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "2f1885df-8de7-4728-89c2-cda1e6d70225")
 			(effects
@@ -3847,7 +3847,7 @@
 		(tags "Diode SMA (DO-214AC)")
 		(property "Reference" "D5"
 			(at 0 -2.5 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "1a0f5672-f1ab-4b21-b982-cd43ce526116")
 			(effects
@@ -4300,7 +4300,7 @@
 		(at 134.728041 118.489557 180)
 		(property "Reference" "RESET1"
 			(at 0.425 -2.635 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "a4eafd10-e617-447d-b0b5-8a85797251f9")
 			(effects
 				(font
@@ -4849,7 +4849,7 @@
 		(tags "capacitor")
 		(property "Reference" "C_VDDA2"
 			(at 0 -1.16 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "74a37eb4-5b7b-4ad5-99e4-c07c28bfcea2")
 			(effects
@@ -5214,7 +5214,7 @@
 		(tags "capacitor")
 		(property "Reference" "C33"
 			(at -0.3 -1.7 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "1d11fdf9-842b-4597-9163-0f882276f3f3")
 			(effects
@@ -5579,7 +5579,7 @@
 		(tags "capacitor")
 		(property "Reference" "C35"
 			(at -0.3 -1.7 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "85921b68-90ea-42ba-bfb9-d38d34e816c8")
 			(effects
@@ -5942,7 +5942,7 @@
 		(at 174.124 71.167)
 		(property "Reference" "C21"
 			(at 0 -4 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "5e079ba5-613a-426d-8759-836f6d3b1f45")
 			(effects
 				(font
@@ -6164,7 +6164,7 @@
 		(at 128.072 106.586 90)
 		(property "Reference" "C_IN1"
 			(at -4.576 -0.116 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "512e39ae-41f8-4f1b-9122-d335a1d55c64")
 			(effects
 				(font
@@ -6441,7 +6441,7 @@
 		(tags "resistor")
 		(property "Reference" "R23"
 			(at -3.302 0 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "3b42b2b7-d0b1-4b28-bd20-4c61b2079031")
 			(effects
@@ -6804,7 +6804,7 @@
 		(tags "capacitor")
 		(property "Reference" "C43"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "9d70c924-0ef7-4564-8747-e2be675651bc")
 			(effects
@@ -7207,7 +7207,7 @@
 		(at 137.922 88.392)
 		(property "Reference" "H2"
 			(at 0 -4 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "2d7c8c05-a7de-44d1-b92a-776d65ca99e3")
 			(effects
 				(font
@@ -7476,7 +7476,7 @@
 		(at 112.288114 86.016071 180)
 		(property "Reference" "C16"
 			(at 0 -4 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "299746a1-ab39-4faf-b62f-8a84c783cf50")
 			(effects
 				(font
@@ -7698,7 +7698,7 @@
 		(at 149.138 115.672)
 		(property "Reference" "GPIO1"
 			(at 0 -2.279 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "5e53345c-93c5-4197-86d1-df8503a0ed6c")
 			(effects
 				(font
@@ -8004,7 +8004,7 @@
 		(tags "capacitor")
 		(property "Reference" "C32"
 			(at -0.3 -1.7 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "e3db7a8c-1bfd-48bf-8f82-e7ba888db3c0")
 			(effects
@@ -8369,7 +8369,7 @@
 		(tags "capacitor")
 		(property "Reference" "C10"
 			(at 2.548 -0.01 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "8910f860-fd2e-4eba-989b-c7a5fb360d1e")
 			(effects
 				(font
@@ -8734,7 +8734,7 @@
 		(tags "LED")
 		(property "Reference" "LED1"
 			(at 0 -1.43 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "4e44af19-aa9f-4817-a658-8dab4bcc9b55")
 			(effects
 				(font
@@ -8986,7 +8986,7 @@
 		(tags "Diode SMA (DO-214AC)")
 		(property "Reference" "D2"
 			(at 0 -2.5 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "db78f1eb-af1a-41b4-94ca-2302955c837a")
 			(effects
@@ -9441,7 +9441,7 @@
 		(tags "capacitor")
 		(property "Reference" "C_VDD3"
 			(at 0 -1.16 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "b2c55d6a-647e-440e-b3fe-5e278b107a39")
 			(effects
@@ -9807,7 +9807,7 @@
 		(tags "Diode SMA (DO-214AC)")
 		(property "Reference" "D6"
 			(at 0 -2.5 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "14e44979-4ade-42f2-9d9b-58e18b13ea4d")
 			(effects
@@ -10260,7 +10260,7 @@
 		(at 111.76 108.59 -90)
 		(property "Reference" "U2"
 			(at 3.424 -0.14 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "b74aef5b-e081-45a0-bbe0-43b5d579048f")
 			(effects
 				(font
@@ -10573,7 +10573,7 @@
 		(tags "capacitor")
 		(property "Reference" "C_VDDA1"
 			(at 0 -1.16 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "e189c648-2c33-4bd6-9475-4fc4ffb30c05")
 			(effects
@@ -10938,7 +10938,7 @@
 		(tags "capacitor")
 		(property "Reference" "C9"
 			(at 0 1.524 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "21a5322c-8799-470c-be87-03b00c121c15")
 			(effects
 				(font
@@ -11303,7 +11303,7 @@
 		(tags "resistor")
 		(property "Reference" "R3"
 			(at 1.016 0 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "fc7f77bc-6883-41a6-8366-0fe6db9d9268")
 			(effects
 				(font
@@ -11665,7 +11665,7 @@
 		(tags "capacitor")
 		(property "Reference" "C12"
 			(at 2.54 0 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "8fd9b273-6d96-4238-8647-8ab04140357f")
 			(effects
 				(font
@@ -12030,7 +12030,7 @@
 		(tags "resistor")
 		(property "Reference" "R9"
 			(at 0 -1.3 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "0a36064f-4a5b-430d-a550-055960d16e05")
 			(effects
 				(font
@@ -12432,7 +12432,7 @@
 		(at 125.635172 117.700544 -90)
 		(property "Reference" "U5"
 			(at 0.843 2.693 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "83d34e9c-0143-4162-abc0-7d89d387797c")
 			(effects
 				(font
@@ -12693,7 +12693,7 @@
 		(at 149.358 80.122 180)
 		(property "Reference" "Q3"
 			(at -4 -2.74 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "38662980-0609-407d-a1fb-46e566c39336")
 			(effects
 				(font
@@ -13174,7 +13174,7 @@
 		(tags "capacitor")
 		(property "Reference" "C_VDD2"
 			(at 0 -1.16 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "796d187a-3a27-4456-b745-29c3e925108e")
 			(effects
@@ -13540,7 +13540,7 @@
 		(tags "capacitor")
 		(property "Reference" "C4"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "6d7ed435-2fe3-4520-b39f-05654e618e7e")
 			(effects
@@ -13945,7 +13945,7 @@
 		(tags "capacitor")
 		(property "Reference" "C_VDDIO2"
 			(at 0 -1.16 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "24abfe01-7854-43ea-9906-88937e5932d9")
 			(effects
@@ -14310,7 +14310,7 @@
 		(tags "resistor")
 		(property "Reference" "R18"
 			(at 3 0.24 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "2107cf9c-d092-4f18-9b8f-b11259e30d44")
 			(effects
 				(font
@@ -14714,7 +14714,7 @@
 		(tags "resistor")
 		(property "Reference" "R29"
 			(at -1.05 -0.85 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "6cbb15b5-188f-482c-9a8c-bf41048517bc")
 			(effects
@@ -15077,7 +15077,7 @@
 		(tags "resistor")
 		(property "Reference" "R35"
 			(at 0 -1.3 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "3336738e-c382-4e83-b86c-f33696e258ff")
 			(effects
@@ -15481,7 +15481,7 @@
 		(tags "resistor")
 		(property "Reference" "R34"
 			(at 0 -1.3 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "ee2d03e7-8d99-49c4-8fcd-63bbcb53681d")
 			(effects
@@ -15883,7 +15883,7 @@
 		(at 152.448 105.172 180)
 		(property "Reference" "U1"
 			(at -0.396 -0.268 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "4f7c796f-08f1-43a0-88eb-6dc0913fc8e0")
 			(effects
 				(font
@@ -16805,7 +16805,7 @@
 		(tags "capacitor")
 		(property "Reference" "C44"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "6189a505-e402-4d5c-9fe6-2c1b14b786ff")
 			(effects
@@ -17210,7 +17210,7 @@
 		(tags "Diode SMA (DO-214AC)")
 		(property "Reference" "D4"
 			(at 0 -2.5 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "a6bf7c51-8938-4b99-abad-86d1f87c8b81")
 			(effects
@@ -17666,7 +17666,7 @@
 		(tags "capacitor")
 		(property "Reference" "C3"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "35a15a11-c968-439c-ba3b-e85a04221b3d")
 			(effects
@@ -18069,7 +18069,7 @@
 		(at 112.288114 61.016071 180)
 		(property "Reference" "C18"
 			(at 0 -4 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "c122c930-03d2-4ffd-8a59-afd894e2ff01")
 			(effects
 				(font
@@ -18293,7 +18293,7 @@
 		(tags "resistor")
 		(property "Reference" "R2"
 			(at -1.05 -0.85 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "c2e9d51c-ed30-4b47-9a59-80327444aecc")
 			(effects
@@ -18656,7 +18656,7 @@
 		(tags "resistor")
 		(property "Reference" "R21"
 			(at 2.284 0 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "69ca4f12-b4ad-4582-a9cc-bc85893ffee5")
 			(effects
 				(font
@@ -18856,7 +18856,7 @@
 		(at 126.498172 114.417544 90)
 		(property "Reference" "L3"
 			(at 2.54 0.254 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "cc6d08ab-63a1-4749-9477-e7f33dfd5c30")
 			(effects
 				(font
@@ -19061,7 +19061,7 @@
 		(tags "capacitor")
 		(property "Reference" "C34"
 			(at -0.3 -1.7 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "e07a6d75-8bdf-481d-bbc0-09a92f32de51")
 			(effects
@@ -19426,7 +19426,7 @@
 		(tags "resistor")
 		(property "Reference" "R31"
 			(at 0 -1.3 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "977e86f3-6410-41ae-af93-4de3a540573f")
 			(effects
@@ -19830,7 +19830,7 @@
 		(tags "capacitor")
 		(property "Reference" "C47"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "1fd112fb-6f92-48b6-b7b7-cb69c324e428")
 			(effects
@@ -20233,7 +20233,7 @@
 		(at 174.204 96.567)
 		(property "Reference" "C23"
 			(at 0 -4 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "35b9e95d-9083-4cbc-bd80-57eea2e6a618")
 			(effects
 				(font
@@ -20455,7 +20455,7 @@
 		(at 124.908 106.59 90)
 		(property "Reference" "C_IN2"
 			(at -4.826 0 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "b31d722c-a5b4-4632-a5d4-4d999c731dc4")
 			(effects
 				(font
@@ -20732,7 +20732,7 @@
 		(tags "capacitor")
 		(property "Reference" "C24"
 			(at 2.786 0.254 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "20d59abc-b95e-4966-a39b-2a5f0308ccde")
 			(effects
 				(font
@@ -21095,7 +21095,7 @@
 		(at 174.204 58.467)
 		(property "Reference" "C20"
 			(at 0 -4 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "667e616c-b797-4fe8-92ef-b79ff2be601b")
 			(effects
 				(font
@@ -21319,7 +21319,7 @@
 		(tags "Diode SMC (DO-214AB)")
 		(property "Reference" "D10"
 			(at 0 -4.1 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "17a346e5-de15-41bf-b16f-bde139f3d142")
 			(effects
@@ -21813,7 +21813,7 @@
 		(tags "DFN2020-3_L2.0-W2.0-P0.65-BR-1 footprint C20615799")
 		(property "Reference" "D8"
 			(at -0.32 -3.1 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "a648babe-e4b8-4752-badf-f746c4bccb23")
 			(effects
@@ -22124,7 +22124,7 @@
 		(tags "capacitor")
 		(property "Reference" "C37"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "c77542aa-e12b-40f9-8414-f1f9834a36c9")
 			(effects
@@ -22527,7 +22527,7 @@
 		(at 134.728041 113.917557)
 		(property "Reference" "BOOT1"
 			(at -0.508 -2.635 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "bdb515f6-392a-469c-a423-ac9ab72064b5")
 			(effects
 				(font
@@ -23075,7 +23075,7 @@
 		(at 142.448 132.0895)
 		(property "Reference" "USB1"
 			(at 0 0 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "843c3204-1ab0-4a57-8b30-8018cb09eb51")
 			(effects
 				(font
@@ -23482,7 +23482,7 @@
 		(tags "capacitor")
 		(property "Reference" "CC_Boot1"
 			(at -0.3 -1.7 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "02b25960-03ad-46f3-acff-fc8c862b5c96")
 			(effects
@@ -23845,7 +23845,7 @@
 		(at 123.666 99.732)
 		(property "Reference" "U4"
 			(at -4.572 0.254 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "5b144662-367f-4d1a-aaf2-2ee80ed7df75")
 			(effects
 				(font
@@ -24173,7 +24173,7 @@
 		(tags "mountinghole M3 DIN965")
 		(property "Reference" "H3"
 			(at 0 -3.75 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "9fddb309-48c4-4f00-a5a3-0af291f604ab")
 			(effects
 				(font
@@ -24275,7 +24275,7 @@
 		(tags "capacitor")
 		(property "Reference" "C_VDD1"
 			(at 0 -1.16 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "65f8350f-8fb2-481c-bdc2-0767b53bcae9")
 			(effects
@@ -24641,7 +24641,7 @@
 		(tags "capacitor")
 		(property "Reference" "C_OUT1"
 			(at 0 -1.68 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "38fe9169-4af7-4de0-bc43-c67ebaa2ef41")
 			(effects
@@ -25046,7 +25046,7 @@
 		(tags "resistor")
 		(property "Reference" "R20"
 			(at 2.286 0 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "4db74139-eb93-4c1e-8157-77adc713b8a1")
 			(effects
 				(font
@@ -25246,7 +25246,7 @@
 		(at 141.948 72.2545)
 		(property "Reference" "L4"
 			(at 0 -4 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "074d67b3-7db0-4967-96ea-8c0e2cba28bf")
 			(effects
 				(font
@@ -25535,7 +25535,7 @@
 		(tags "resistor")
 		(property "Reference" "R22"
 			(at -3.556 0 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "2214132c-5d2f-425e-ba88-0f506f21adec")
 			(effects
@@ -25896,7 +25896,7 @@
 		(at 149.608949 88.329238)
 		(property "Reference" "NTC1"
 			(at 0 -4 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "2457b36f-097f-416e-8615-04ba2dcd560e")
 			(effects
 				(font
@@ -26135,7 +26135,7 @@
 		(tags "resistor")
 		(property "Reference" "R10"
 			(at 0 -1.3 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "81be2bdc-2735-4373-94d5-999d21fd7dc3")
 			(effects
 				(font
@@ -26539,7 +26539,7 @@
 		(tags "resistor")
 		(property "Reference" "R33"
 			(at 0 -1.3 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "2491c7cb-2fd3-4ae2-a7f5-1854f34b2eb9")
 			(effects
@@ -26943,7 +26943,7 @@
 		(tags "capacitor")
 		(property "Reference" "C28"
 			(at 2.54 0 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "428789b1-53d2-4675-8c00-4cde36d3f2f6")
 			(effects
 				(font
@@ -27306,7 +27306,7 @@
 		(at 125.94 75.785948 90)
 		(property "Reference" "Q1"
 			(at 0 -6.819 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "c24532c7-6346-4a4f-8fef-bb4d25a61afd")
 			(effects
 				(font
@@ -27787,7 +27787,7 @@
 		(tags "Diode SMA (DO-214AC)")
 		(property "Reference" "D1"
 			(at 0 -2.5 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "395fdd78-16bc-4a0b-ad38-b584b7104aca")
 			(effects
@@ -28243,7 +28243,7 @@
 		(tags "mountinghole M3 DIN965")
 		(property "Reference" "H1"
 			(at 0 -3.75 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "9c5bdb65-94d8-4749-957b-7c52337264e4")
 			(effects
 				(font
@@ -28345,7 +28345,7 @@
 		(tags "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL footprint C7881")
 		(property "Reference" "UB1"
 			(at 0 -4.71 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "453f029b-343c-468d-aeab-ff47d6e95fa5")
 			(effects
@@ -28686,7 +28686,7 @@
 		(tags "resistor")
 		(property "Reference" "R1"
 			(at -1.05 -0.85 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "d68ff973-a5b3-47fa-a629-cf4729ff285a")
 			(effects
@@ -29049,7 +29049,7 @@
 		(tags "capacitor")
 		(property "Reference" "C7"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "decd193e-5065-4eb8-b586-7ad81ab1cb14")
 			(effects
@@ -29454,7 +29454,7 @@
 		(tags "capacitor")
 		(property "Reference" "C29"
 			(at -2.286 0.282 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "2db854bd-ce02-44a7-badf-2ad8bf260c7e")
 			(effects
 				(font
@@ -29656,7 +29656,7 @@
 		(tags "capacitor")
 		(property "Reference" "C36"
 			(at -0.3 -1.7 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "b987ce36-60ca-4682-b81e-5cf5ccc09d83")
 			(effects
@@ -30021,7 +30021,7 @@
 		(tags "capacitor")
 		(property "Reference" "C39"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "04ae8b62-f656-444d-beec-12992a32d11b")
 			(effects
@@ -30426,7 +30426,7 @@
 		(tags "Diode SMA (DO-214AC)")
 		(property "Reference" "D3"
 			(at 0 -2.5 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "70febc9c-a5fb-4290-8291-e659b0c2f2de")
 			(effects
@@ -30879,7 +30879,7 @@
 		(at 164.592 90.17 -90)
 		(property "Reference" "SPI/I2C1"
 			(at 0 -4 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "5d64511f-1d07-4100-93f5-03da09bc0635")
 			(effects
 				(font
@@ -31185,7 +31185,7 @@
 		(tags "resistor")
 		(property "Reference" "R19"
 			(at -2.284 0.254 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "b0a17a25-0551-4629-923d-1ab778a3279b")
 			(effects
 				(font
@@ -31385,7 +31385,7 @@
 		(at 136.572 97.722 90)
 		(property "Reference" "L2"
 			(at 0 -4 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "adb420bb-4069-4c70-a3f7-a2d30a1ac3db")
 			(effects
 				(font
@@ -31673,7 +31673,7 @@
 		(tags "capacitor")
 		(property "Reference" "C31"
 			(at 0 -1.16 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "fbef5723-65e7-488e-83a4-6c9cf9be905c")
 			(effects
@@ -32038,7 +32038,7 @@
 		(tags "capacitor")
 		(property "Reference" "C45"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "b5a1db0c-c742-42d2-9ea5-e53da225f0a1")
 			(effects
@@ -32443,7 +32443,7 @@
 		(tags "resistor")
 		(property "Reference" "R8"
 			(at 0 -1.3 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "380cd4d6-765c-4ee6-b8aa-46fb962efa60")
 			(effects
 				(font
@@ -32847,7 +32847,7 @@
 		(tags "resistor")
 		(property "Reference" "R38"
 			(at 0 -1.3 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "3b66cca6-acf4-40de-ae3f-bf66df2103bb")
 			(effects
@@ -33251,7 +33251,7 @@
 		(tags "resistor")
 		(property "Reference" "R37"
 			(at 0 -1.3 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "86b1c623-1622-4833-b06b-04f66fce6333")
 			(effects
@@ -33655,7 +33655,7 @@
 		(tags "capacitor")
 		(property "Reference" "C41"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "e8766620-0084-4ee6-b6e5-83c416481b46")
 			(effects
@@ -34058,7 +34058,7 @@
 		(at 157.688 75.2545 90)
 		(property "Reference" "Q4"
 			(at 0 -6.819 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "107f35a3-bf4c-4767-9f5a-b04a695f1218")
 			(effects
 				(font
@@ -34539,7 +34539,7 @@
 		(tags "resistor")
 		(property "Reference" "R30"
 			(at 0 -1.3 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "f7d8154a-8797-4fbf-b16e-9a0df5810b3d")
 			(effects
@@ -34941,7 +34941,7 @@
 		(at 112.362 123.67 90)
 		(property "Reference" "VIN1"
 			(at -1.425 8.923 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "6058155d-06c4-4587-8f6d-377755b85066")
 			(effects
 				(font
@@ -35374,7 +35374,7 @@
 		(tags "Diode SMC (DO-214AB)")
 		(property "Reference" "D11"
 			(at 0 -4.1 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "24e1d5b6-9a62-4c04-8849-99ee14e948a6")
 			(effects
@@ -35868,7 +35868,7 @@
 		(tags "resistor")
 		(property "Reference" "R26"
 			(at -1.05 -0.85 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "80da8f8a-1136-4f49-9fab-6171056af25d")
 			(effects
@@ -36231,7 +36231,7 @@
 		(tags "resistor")
 		(property "Reference" "R12"
 			(at 1.016 0 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "b6bcbb50-545f-4055-a3a8-579f94eaf4a2")
 			(effects
 				(font
@@ -36593,7 +36593,7 @@
 		(tags "resistor")
 		(property "Reference" "R17"
 			(at 0 -1.3 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "e5e52591-e037-49a8-993d-ecae74b17a9b")
 			(effects
 				(font
@@ -36997,7 +36997,7 @@
 		(tags "resistor")
 		(property "Reference" "R4"
 			(at 1.016 0 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "e7f96143-05b6-4a64-8a15-3eaad520eee3")
 			(effects
 				(font
@@ -37359,7 +37359,7 @@
 		(tags "capacitor")
 		(property "Reference" "C_VDD4"
 			(at 0 -1.16 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "91448ddb-3edb-4272-95dd-a3eaaa597e68")
 			(effects
@@ -37724,7 +37724,7 @@
 		(tags "resistor")
 		(property "Reference" "R11"
 			(at 1.016 -0.008 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "dd72a3d9-6fa9-4e86-909d-f96e01436bcf")
 			(effects
 				(font
@@ -38086,7 +38086,7 @@
 		(tags "capacitor")
 		(property "Reference" "C30"
 			(at 0.254 1.016 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "2d96157f-be50-4eea-9522-75933dcf5801")
 			(effects
@@ -38450,7 +38450,7 @@
 		(at 173.228 123.952 90)
 		(property "Reference" "VOUT1"
 			(at 0 -10.75 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "ead3da9e-a38b-41a2-89e2-17454211a7d7")
 			(effects
 				(font
@@ -38883,7 +38883,7 @@
 		(tags "resistor")
 		(property "Reference" "R39"
 			(at 0 -1.3 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "141486fc-516b-405d-b841-f0f1e65dcd42")
 			(effects
@@ -39287,7 +39287,7 @@
 		(tags "capacitor")
 		(property "Reference" "C46"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "e4497a05-e7b9-4581-922a-0652cd6a448a")
 			(effects
@@ -39692,7 +39692,7 @@
 		(tags "resistor")
 		(property "Reference" "R32"
 			(at 0 -1.3 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "e750f8fe-7974-4728-93c5-2ed9e78a49b8")
 			(effects
@@ -40096,7 +40096,7 @@
 		(tags "resistor")
 		(property "Reference" "R14"
 			(at 2.786 0 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "c224ff47-3fbd-4b3b-8553-09655944656c")
 			(effects
 				(font
@@ -40500,7 +40500,7 @@
 		(tags "mountinghole M3 DIN965")
 		(property "Reference" "H4"
 			(at 0 -3.75 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "9ee66504-c0ee-4ade-9cb5-ecdb1e08db20")
 			(effects
 				(font
@@ -40602,7 +40602,7 @@
 		(tags "capacitor")
 		(property "Reference" "C5"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "fd16e3af-414d-46e9-899e-36b9dfe5ec9b")
 			(effects
@@ -41007,7 +41007,7 @@
 		(tags "mountinghole M3 DIN965")
 		(property "Reference" "H5"
 			(at 0 -3.75 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "efa4c549-26a4-4ebd-8972-e0f1a3c9fcda")
 			(effects
 				(font
@@ -41102,7 +41102,7 @@
 		(at 146.698 120.672)
 		(property "Reference" "UART1"
 			(at 0 -4 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "739ee4c3-acfb-4793-b0bd-88e28f4c40aa")
 			(effects
 				(font
@@ -41393,7 +41393,7 @@
 		(tags "capacitor")
 		(property "Reference" "C2"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "e2d2393a-be45-46d0-b023-a27a33449881")
 			(effects
@@ -41798,7 +41798,7 @@
 		(tags "capacitor")
 		(property "Reference" "C_VDDIO1"
 			(at 0 -1.16 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "274813bc-15c4-4b8a-bfb1-caecc39733ad")
 			(effects
@@ -42163,7 +42163,7 @@
 		(tags "Diode SMA (DO-214AC)")
 		(property "Reference" "D7"
 			(at 0 -2.5 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "1ed54a0d-01ba-476c-949e-2bdd5f3011d9")
 			(effects
@@ -42631,7 +42631,7 @@
 		(tags "capacitor")
 		(property "Reference" "C27"
 			(at 2.35 -0.01 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "1be07de0-c4c7-45d8-a100-037d28dd7ac9")
 			(effects
 				(font
@@ -42996,7 +42996,7 @@
 		(tags "capacitor")
 		(property "Reference" "C8"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "3913947e-0746-4c59-a667-7f76c63ec270")
 			(effects
@@ -43399,7 +43399,7 @@
 		(at 172.454 108.506 -90)
 		(property "Reference" "U3"
 			(at -3.434 -0.368 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "b7075cd8-d199-4fed-955c-6d933e6a5782")
 			(effects
 				(font
@@ -43712,7 +43712,7 @@
 		(tags "resistor")
 		(property "Reference" "R6"
 			(at 2.228 0 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "6f448140-98f9-4f5c-a2d0-177f5a30fb67")
 			(effects
 				(font
@@ -44116,7 +44116,7 @@
 		(tags "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL footprint C7881")
 		(property "Reference" "UA1"
 			(at 0 -4.71 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "7e0bbdb3-8413-4388-a171-6f4cdc78730f")
 			(effects
@@ -44457,7 +44457,7 @@
 		(tags "capacitor")
 		(property "Reference" "C42"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "10bc4d03-2b60-42e9-8023-b097e092612e")
 			(effects
@@ -44862,7 +44862,7 @@
 		(tags "capacitor")
 		(property "Reference" "C13"
 			(at 2.294 -0.254 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "b2c22df3-a538-4add-b962-8459f1d001d3")
 			(effects
 				(font
@@ -45227,7 +45227,7 @@
 		(tags "resistor")
 		(property "Reference" "R7"
 			(at 0.32 1 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "4f8f23c3-9df5-485f-a593-ca063a552761")
 			(effects
 				(font
@@ -45631,7 +45631,7 @@
 		(tags "LED")
 		(property "Reference" "LED2"
 			(at 0 1.474 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "9f2ce4ce-8a75-4fbb-8f05-8dfcdcd72972")
 			(effects
 				(font
@@ -45883,7 +45883,7 @@
 		(tags "capacitor")
 		(property "Reference" "C48"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "da857265-162b-4f5a-a222-c4be1542d4a7")
 			(effects
@@ -46288,7 +46288,7 @@
 		(tags "capacitor")
 		(property "Reference" "C_OUT2"
 			(at 0 -1.68 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "04d7cc21-ade9-4aee-ba62-d6f54c59473e")
 			(effects
@@ -46693,7 +46693,7 @@
 		(tags "capacitor")
 		(property "Reference" "C6"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "f673d4a5-f0b3-42d4-9a14-4ad1b2d38c3f")
 			(effects
@@ -47098,7 +47098,7 @@
 		(tags "capacitor")
 		(property "Reference" "C19"
 			(at 0 1.524 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "7c546dbf-b326-49e1-935d-99c4fd9aa57a")
 			(effects
 				(font
@@ -47463,7 +47463,7 @@
 		(tags "capacitor")
 		(property "Reference" "C38"
 			(at 0 -1.68 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "f2b4f68c-04d9-44f1-94a5-e8f1108c8460")
 			(effects
@@ -47868,7 +47868,7 @@
 		(tags "capacitor")
 		(property "Reference" "C_IN_BYPASS1"
 			(at 0 -1.68 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(hide yes)
 			(uuid "91bf10ea-ef30-4164-b1f7-d10379bb9af9")
 			(effects
@@ -48271,7 +48271,7 @@
 		(at 163.948 112.672 -90)
 		(property "Reference" "ST_LINK1"
 			(at 0 -4 90)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(uuid "ed7019d7-8ef9-482c-b1a9-1bca6dc84f70")
 			(effects
 				(font
@@ -48787,7 +48787,7 @@
 		(tags "resistor")
 		(property "Reference" "R5"
 			(at 0 -1.65 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(effects
 				(font
 					(size 1 1)
@@ -48966,7 +48966,7 @@
 		(tags "resistor")
 		(property "Reference" "R13"
 			(at 0 -1.65 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(effects
 				(font
 					(size 1 1)
@@ -49145,7 +49145,7 @@
 		(tags "capacitor")
 		(property "Reference" "C14"
 			(at 0 -1.43 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(effects
 				(font
 					(size 1 1)
@@ -49311,7 +49311,7 @@
 		(tags "capacitor")
 		(property "Reference" "C25"
 			(at 0 -1.43 0)
-			(layer "F.SilkS")
+			(layer "F.Fab")
 			(effects
 				(font
 					(size 1 1)
