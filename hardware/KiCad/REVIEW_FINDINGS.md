@@ -69,8 +69,58 @@ D10/D11 TVS not in index (Extended, one reel). ICs/inductors/connectors are Exte
 
 - USB1: 4 `hole_clearance` errors are the USB-C footprint's own NPTH pegs vs its own pads (0.25 rule). Standard for
   TYPE-C-16PIN footprints; propose a same-footprint exemption or accept.
-- L4 slot: see B4.
-- If C14/C25 stay 0402: same-footprint pad exemption for netclass clearance.
+- L4 slot: see B4. **M-01 outcome**: could not verify the HCZH-3218-150-M lead dimensions (no dimensional
+  datasheet reachable — the JLCPCB partdetail page has no drawing, and the linked LCSC datasheet PDF
+  (`https://www.lcsc.com/datasheet/C53699952.pdf`) isn't text-extractable through the tools available this pass;
+  a web search for the mechanical drawing turned up nothing). Per the ticket's own instruction, **left the slot
+  unchanged** (still `(drill oval 6.6 1.6)`, still failing the `.kicad_dru` "Hole diameter" max-6.3mm rule) rather
+  than guess. Proposed exemption, for whoever can get the real drawing or is comfortable with the vendor's typical
+  lead length for this inductor family:
+  ```
+  (rule "Slot exemption: L4 (HCZH-3218-150-M, C53699952) milled slot vs round-drill floor"
+      (condition "A.Type == 'pad' && A.Reference == 'L4'")
+      (constraint hole_size (min 0.3mm) (max 6.6mm))
+  )
+  ```
+  This scopes the relaxation to L4's own pads only (not a board-wide change to the 6.3mm floor, which stays
+  correct for every actual round-drilled hole/via). Do not apply this without independently confirming the lead
+  is ≤~5.6mm long enough to seat properly in a 6.3mm slot instead — an unverified 40A part is exactly where a
+  guessed hole size would be the wrong kind of shortcut.
+- If C14/C25 stay 0402: same-footprint pad exemption for netclass clearance. **M-01 outcome**: C14/C25 swapped to
+  0603 instead (see §B/`STANDARDS.md`) — this exemption is no longer needed, the wider 0603 pad-to-pad gap clears
+  the clearance rule outright.
+
+## M-01 corrections to this file (2026-09, found while implementing)
+
+Per this project's own convention (a fork's implementation-time finding overrides an earlier research/review
+assumption, folded back immediately rather than just noted) — everything below is a real correction to a claim
+made earlier in this file, found while doing the actual fix, not a restatement of what was already known:
+
+- **B1's "also fixes the Power_20A 0.5mm clearance geometry at those parts" does not hold.** Swapping R5/R13 to
+  the physically larger 0805 package, position unchanged (deliberately, so the layout phase inherits sane
+  starting points), makes the R5/R6 and R13/R14 pad-pair clearance measurably *worse* (0.32mm actual → 0.095mm)
+  and adds 2 new `courtyards_overlap` violations that did not exist before. This is real, expected layout-phase
+  work (R5/R6 and R13/R14 now need *more* separation than previously believed, not less), not a regression to
+  "fix" here — flagging so the layout ticket doesn't inherit the old, now-wrong assumption.
+- **D7's actual on-board part was SS510B (SMB), not merely "the SMB variant of SS510"** — `C7420368`'s own MPN is
+  `SS510B`, a distinct part number, not just a repackaged SS510. The datasheet field on the D7 *instance* already
+  linked to the correct `C18199171` PDF even before the fix (only the `LCSC`/`Stock`/`Price` property values were
+  stale/wrong) — and the embedded `JLCPCB-Diodes:Schottky,SS510` *master* symbol block already had the correct
+  `C18199171` data throughout. The drift was a stray per-instance property override on D7 alone, not a
+  library-wide problem.
+- **§C's "no LCSC field" for C29/R19/R20/R21/R24/LED1/LED2/UA1/UB1 is not accurate.** Every one of these already
+  carried its correct LCSC number under this project's `ProPrj_STM-easyedapro:*` vendor-family convention
+  (`Supplier`="LCSC" + `Supplier Part`=`<number>`) — just not under a property literally named `LCSC` (the
+  convention `JLCPCB-*`-sourced parts like R31 use instead). The check that produced "no LCSC field" was
+  evidently only looking for the latter. No new part needed sourcing for any of these; see `STANDARDS.md`'s M-01
+  table for the mirrored `LCSC` property added to each and the tier verification performed.
+- **New finding, not in the original review**: the three PCB-only-duplicate `H3` mounting holes aren't simply
+  "three footprints, one reference" — two of the three (the schematic-backed one and one of the "extra" ones)
+  carry the *identical* schematic instance path, i.e. two separate PCB footprints both claim to represent the
+  single schematic H3 symbol. `kicad-cli`'s DRC does not currently flag this (`schematic_parity` stayed empty
+  throughout M-01's changes). Re-annotated to unique references (H3/H4/H5) per the ticket's ask, but the deeper
+  duplicate-path anomaly is a separate, unresolved data-integrity question for a human to decide (delete one of
+  the two, or give the mechanical-only holes real schematic symbols) — see `STANDARDS.md`'s M-01 table.
 
 ## F. Things I checked that are fine
 
