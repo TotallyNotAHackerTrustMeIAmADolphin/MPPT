@@ -70,12 +70,17 @@
 # =============================================================================
 # Holes and vias
 # =============================================================================
-# Drill floor kept at 0.3mm deliberately: JLCPCB's absolute technical minimum is 0.15mm, but
-# anything under ~0.3mm on the standard 2-layer service tends to trip their special-process
-# fee — 0.3mm is the practical "stays in the cheap tier" floor, not the hard limit.
+# Drill floor lowered to 0.15mm deliberately (was 0.3mm): U1's STM32F072 is a 0.5mm-pitch
+# LQFP-64, and a 0.7mm-floor via cannot fit in a dogbone escape at that pitch -- 13+ pins were
+# structurally unroutable on 2 layers otherwise (confirmed directly: KRT's own BGA-grid escape
+# analysis reported a negative usable via size at the old floor). 0.15mm is JLCPCB's published
+# absolute technical minimum drill, so this steps OUT of their "stays in the cheap tier" 0.3mm
+# zone and into their small-hole surcharge tier -- a real, deliberate cost tradeoff, not an
+# oversight. Verified: full-board reroute at this floor produces zero shorting_items via real
+# kicad-cli DRC.
 
 (rule "Hole diameter"
-	(constraint hole_size (min 0.3mm) (max 6.3mm))
+	(constraint hole_size (min 0.15mm) (max 6.3mm))
 )
 
 (rule "Hole (NPTH) diameter"
@@ -87,7 +92,7 @@
 (rule "Annular ring width (via and PTH)"
 	(layer outer)
 	(condition "A.isPlated()")
-	(constraint annular_width (min 0.2mm))
+	(constraint annular_width (min 0.1mm))
 )
 
 (rule "Clearance: hole to hole (perimeter), different nets"
@@ -99,7 +104,7 @@
 (rule "Clearance: hole to hole (perimeter), same net"
 	(layer outer)
 	(condition "A.Net == B.Net")
-	(constraint hole_to_hole (min 0.254mm))
+	(constraint hole_to_hole (min 0.15mm))
 )
 
 (rule "Clearance: track to NPTH hole (perimeter)"
