@@ -31,10 +31,10 @@ A professional-grade firmware for a Maximum Power Point Tracking (MPPT) solar ch
 
 ### 5. Advanced Control & Safety Logic
 - **Velocity PI Regulation:** Implements a mathematically stable **Velocity PI algorithm** for Constant Voltage (CV) and Constant Current (CC) modes. This eliminates double-integration instability and provides rock-solid, ripple-free regulation.
-- **Limit-Aware MPPT (P&O):** A refined Perturb & Observe algorithm with **power accumulation logic**. It accurately tracks the maximum power point on gentle slopes and intelligently "parks" the duty cycle near user limits to prevent state flapping.
+- **Limit-Aware MPPT (Incremental Conductance by default, P&O selectable in `mppt.h`):** A tracking algorithm with **power accumulation logic**. It accurately tracks the maximum power point on gentle slopes and intelligently "parks" the duty cycle near user limits to prevent state flapping.
 - **Stabilized Global Sweep:** Slowed-down global sweep (15s duration) ensures hardware capacitors settle, providing a near-perfect MPP baseline without voltage offsets.
 - **Hardware Safety Architecture:** Dedicated protection layer for the board:
-  - **Over-Voltage:** 80V (Vin), 60V (Vout).
+  - **Over-Voltage:** 80V (Vin), 80V (Vout) hard limits; the default user Vout limit is 24V.
   - **Over-Current:** 20A (Input/Output).
   - **Under-Voltage:** 12.5V (Vin) floor to protect auxiliary power.
   - **Thermal:** 85°C internal limit.
@@ -44,16 +44,21 @@ A professional-grade firmware for a Maximum Power Point Tracking (MPPT) solar ch
 
 ## 🛠 Hardware & Platform
 
-### Board: openMPPT v1.1 (Custom Architecture)
+### Board
 
-![openMPPT assembled board on test bench](images/openmppt_assembled_board.jpg)
+![openMPPT v1.1 assembled board on test bench](images/openmppt_assembled_board.jpg)
+
+The photo shows the built v1.1 board (through-hole CSD19505KCS FETs, isolated high-side supplies, INA240 sensing). The current design is **v1.3**, designed but not built yet:
 
 - **MCU:** STM32F072RBT6 (ARM Cortex-M0 @ 48MHz).
-- **Topology:** 4-Switch Synchronous Non-Inverting Buck-Boost.
-- **Power Stage:** Four TI **CSD19505KCS** 80V N-Channel MOSFETs driven by two Infineon **IRS21867STRPBF** gate drivers. High-side drivers are powered by isolated **B1212S-1W** DC-DC converters for continuous high-voltage operation.
-- **Sensing:** Precision zero-drift **INA240A4DR** current sense amplifiers. *(Note: Footprints for isolated ACS712 sensors exist as a planned future replacement for the INA240).*
-- **Auxiliary Power:** **XL7005A** wide-input buck converters providing 12V and 3.3V logic rails from panel voltage.
-- **Display:** Integrated **Nokia 5110 LCD** for real-time telemetry (SPI1).
+- **Topology:** 4-switch synchronous non-inverting buck-boost, 80 V / 20 A.
+- **Power Stage:** Four Infineon **BSC030N08NS5** 80 V SMD MOSFETs driven by two **IRS21867** half-bridge drivers with bootstrap high-side supplies.
+- **Sensing:** **CC6937** Hall current sensors on input and output (a shunt + INA241A3 is planned for v1.4).
+- **Auxiliary Power:** **SCT2A25** 10 V buck from the input bus, then **SY8120B1** 3.3 V buck.
+- **Display:** Nokia 5110 LCD (SPI1).
+
+Hardware details, the v1.3 audit and its blocker list are in [`hardware/README.md`](hardware/README.md).
+
 - **Framework:** STM32Cube HAL.
 - **Build System:** PlatformIO using a custom `openmppt` board definition.
 - **Headless Operation:** The board regulates autonomously without requiring a serial connection.
@@ -76,7 +81,7 @@ This project uses a custom script, `setup_cubemx_env_auto.py`, which bridges the
 # Build the firmware
 pio run
 
-# Upload via Black Magic Probe (standard in platformio.ini)
+# Upload via USB DFU (default in platformio.ini; Black Magic Probe is available there, commented out)
 pio run -t upload
 
 # Open the serial monitor (115200 baud)
@@ -95,12 +100,7 @@ python scripts/tune_mppt.py --port /dev/ttyACM0
 ```
 
 ## 📐 Hardware Design
-This repository includes all necessary design files for the MPPT controller hardware in the `hardware/` directory.
-
-- **Schematics:** SVGs and PDFs available in `hardware/schematics/`.
-- **PCB Design:** Gerbers, BOM, and Pick-and-Place files located in `hardware/PCB manufacturing/`.
-- **3D Files:** STEP file for case/mechanical integration in `hardware/models/`.
-- **Project Files:** EasyEDA source files in `hardware/EasyEDA/` and KiCad files in `hardware/KiCad/`.
+The KiCad 10 project is in `hardware/KiCad/`. Datasheets, the LTspice power-stage simulation, the v1.3 audit and the design rules are under `hardware/`; see [`hardware/README.md`](hardware/README.md). No Gerbers are published: v1.3 has open blockers (`hardware/AUDIT_v1.3.md`).
 
 ---
 
