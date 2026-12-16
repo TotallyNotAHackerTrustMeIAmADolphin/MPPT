@@ -1,7 +1,7 @@
 # Run table for analysis 2 (bootstrap refresh sweep) of power_stage.asc.
 # The fixed leg refreshes its bootstrap only every R=16 periods (one 16-step DMA dither table), so the extra
 # loss of one refresh shows against its 15 plain neighbours; analyse_refresh.py does that from the .raw.
-Tp, R = 5e-6, 16
+Tp, R = 8e-6, 16   # v1.4: 125 kHz
 def buck(dt, w, phase):   # 80 -> 48 V 20 A, leg A switches, leg B fixed high with a notch every R periods
     bfrac = 1 - (w - dt) / (R * Tp)                       # share of time VS_B sits at Vout (Q3 off)
     vsa = 48.1 * bfrac + 20 * 0.014                       # needed VS_A average: VS_B + I*R(L4, 2x Rds)
@@ -28,7 +28,7 @@ SETUP = [f";run {i+1}: {l}" for i, (l, _) in enumerate(RUNS)] + [
  ";fixed leg refreshes every 16th period only; loss per refresh = that period minus its plain neighbours (analyse_refresh.py)",
  f"!.step param run 1 {len(RUNS)} 1"] + [
  "!.param " + " ".join(tab(k) for k in KEYS[i:i + 4]) for i in range(0, len(KEYS), 4)] + [
- "!.tran 0 400u 0 2n uic",
+ "!.tran 0 640u 0 2n uic",   # 80 periods at 125 kHz, as before at 200 kHz
  "!.options plotwinsize=0",
  "!.save V(IN_CAP) I(Lloop_A) V(OUT_CAP) I(Lloop_B) I(V10) I(L4) V(VB_A) V(VS_A) V(VB_B) V(VS_B) V(DRN_A) V(DRN_B) V(VOUT_PLUG) Id(Q1) Id(Q2) Id(Q3) Id(Q4)"]
 MEAS = ["!.meas TRAN " + m for m in [

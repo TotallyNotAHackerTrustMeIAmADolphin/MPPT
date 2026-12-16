@@ -1,4 +1,4 @@
-# Generates hardware/sim/power_stage.asc: openMPPT v1.3 power path plug-to-plug incl. shunt current sensing and
+# Generates hardware/sim/power_stage.asc: openMPPT v1.4 power path plug-to-plug incl. shunt current sensing and
 # bootstrap gate drivers (IRS21867 modelled as 4 switches). Pin math from LTspice SCHEMATIC-REFERENCE.md.
 import sys
 S,W,F,T=[],[],[],[]
@@ -57,8 +57,8 @@ def leg(X,s,L,qh,ql,vb,vs,hl,ll):
     rot="R0" if s>0 else "M0"
     gx=X-s*48
     gy1,gy2=304,832
-    S.append(f"SYMBOL nmos {gx} {gy1-80} {rot}"); attrs(f"Q{qh}","BSC026N08NS5",None,None)   # D (X,224) S (X,320)
-    S.append(f"SYMBOL nmos {gx} {gy2-80} {rot}"); attrs(f"Q{ql}","BSC026N08NS5",None,None)   # D (X,752) S (X,848)
+    S.append(f"SYMBOL nmos {gx} {gy1-80} {rot}"); attrs(f"Q{qh}","BSC040N10NS5x",None,None)   # D (X,224) S (X,320)
+    S.append(f"SYMBOL nmos {gx} {gy2-80} {rot}"); attrs(f"Q{ql}","BSC040N10NS5x",None,None)   # D (X,752) S (X,848)
     w((X,0),(X,224)); w((X,320),(X,384),(X,448),(X,560),(X,752)); gnd((X,848),64)
     for q,g in ((qh,gy1),(ql,gy2)):   # board: 100k gate-source pull-down (R9/R10/R17/R18)
         xr=X-s*112; two("res",(xr,g),(xr,g+80),f"Rgs{q}","100k",None,["0 0 40 Right 2","3 0 72 Right 2"] if s>0 else ["0 32 40 Left 2","3 32 72 Left 2"]); w((xr,g+80),(X,g+80))
@@ -81,38 +81,45 @@ def leg(X,s,L,qh,ql,vb,vs,hl,ll):
     top,bot=driver_half(xd,gy2,s,"+10V","0",ll,f"L{L}")
     w(top,(xd,gy2-208)); flag((xd,gy2-208),"+10V"); gnd(bot)
 
-def shunt(xa,label,inst):
-    """1 mOhm high-side shunt + INA241A3 as a VCVS: IN+/IN- across the shunt, 50 V/V, output referred to
-    REF = 1.65 V, 1.1 MHz bandwidth as a 145R/1n pole. No output clipping (+-33 A range, not reached here)."""
-    two("res",(xa,0),(xa+80,0),f"Rsh_{inst}","1m")
+def ina(xa,label,inst,inp=None,inn=None):
+    """INA241A3 as a VCVS: 50 V/V, output referred to REF = 1.65 V, 1.1 MHz bandwidth as a 145R/1n pole.
+    No output clipping (+-33 A range, not reached here), no common-mode or PWM-step error.
+    Inputs wired up to a shunt at (xa,0)-(xa+80,0), or, with inp/inn, brought in by net labels."""
     ox,Y=xa+144,256
     S.append(f"SYMBOL e2 {ox} {Y} R0"); attrs(f"Eina_{inst}","50",None,["0 16 120 Left 2","3 16 144 Left 2"])   # + (0,16) - (0,96) P (-48,80) N (-48,32)
-    w((xa,0),(xa,Y+80),(ox-48,Y+80)); w((xa+80,0),(xa+80,Y+32),(ox-48,Y+32))   # IN+ / IN- across the shunt
+    if inp: w((xa,Y+80),(ox-48,Y+80)); flag((xa,Y+80),inp); w((xa+80,Y+32),(ox-48,Y+32)); flag((xa+80,Y+32),inn)
+    else: w((xa,0),(xa,Y+80),(ox-48,Y+80)); w((xa+80,0),(xa+80,Y+32),(ox-48,Y+32))   # IN+ / IN- across the shunt
     w((ox,Y+96),(ox,Y+208)); gnd(vsrc("voltage",(ox,Y+208),f"Vref_{inst}","1.65"))
     w((ox,Y+16),(ox+96,Y+16)); two("res",(ox+96,Y+16),(ox+176,Y+16),f"Rf_{inst}","145")
     w((ox+176,Y+16),(ox+240,Y+16),(ox+384,Y+16)); flag((ox+384,Y+16),label)
     two("cap",(ox+240,Y+16),(ox+240,Y+80),f"Cf_{inst}","1n",win=["0 24 32 Left 2","3 24 56 Left 2"]); gnd((ox+240,Y+80))
+def shunt(xa,label,inst):   # 1 mOhm high-side shunt (WSLP2512) + INA241A3 across it
+    two("res",(xa,0),(xa+80,0),f"Rsh_{inst}","1m"); ina(xa,label,inst)
 
 XA,XB=0,528
-# ---- input: PV source, cable, plug, shunt, caps
+# ---- input: PV source, cable, plug, caps (v1.4: no input shunt; the inductor shunt's INA241 sits here, fed by labels)
 b=vsrc("voltage",(-2160,64),"Vin","{Vin}","Rser=10m"); gnd(b); w((-2160,64),(-2160,0),(-2112,0))
 two("ind",(-2112,0),(-2032,0),"Lcable_in","1u","Rser=5m"); w((-2032,0),(-1920,0),(-1760,0)); flag((-1920,0),"VIN_PLUG")
-shunt(-1760,"ISENSE_IN","in")
+ina(-1760,"ISENSE_L","L","VS_A","L_SENSE")
+two("res",(-1760,0),(-1680,0),"Rfuse_in","2m")   # 30 A fuse in XF-509P holder, cold resistance assumed
 w((-1680,0),(-1344,0),(-1152,0),(-144,0)); flag((-1344,0),"IN_CAP")
-two("cap",(-1344,64),(-1344,128),"C_in_bulk","1320u","Rser=25m"); w((-1344,0),(-1344,64)); gnd((-1344,128))
-two("cap",(-1152,64),(-1152,128),"C_in_cer","0.8u","Rser=5m Lser=0.5n"); w((-1152,0),(-1152,64)); gnd((-1152,128))
+two("cap",(-1344,64),(-1344,128),"C_in_bulk","1320u","Rser=11.75m Lser=3.75n"); w((-1344,0),(-1344,64)); gnd((-1344,128))
+two("cap",(-1248,64),(-1248,128),"C_in_poly","400u","Rser=8.75m Lser=2n"); w((-1248,0),(-1248,64)); gnd((-1248,128))
+two("cap",(-1152,64),(-1152,128),"C_in_cer","12u","Rser=0.3m Lser=0.05n"); w((-1152,0),(-1152,64)); gnd((-1152,128))
 two("ind",(-144,0),(-64,0),"Lloop_A","4n"); w((-64,0),(XA,0)); flag((XA,0),"DRN_A")
 # ---- legs and inductor
 leg(XA,+1,"A",1,2,"VB_A","VS_A","hA","lA")
 leg(XB,-1,"B",4,3,"VB_B","VS_B","hB","lB")
-w((XA,448),(XA+96,448)); two("ind",(XA+96,448),(XA+176,448),"L4","15u","Rser=8m"); w((XA+176,448),(XB,448))
+w((XA,448),(XA+96,448)); two("res",(XA+96,448),(XA+176,448),"Rsh_L","1m"); flag((XA+176,448),"L_SENSE")   # v1.4 inductor shunt, VS_A side
+two("ind",(XA+176,448),(XA+256,448),"L4","22u","Rser=4.85m"); w((XA+256,448),(XB,448))
 flag((XB,0),"DRN_B")
 # ---- output: caps, shunt, plug, cable, load
 OX=1728
 two("ind",(XB+64,0),(XB+144,0),"Lloop_B","4n"); w((XB,0),(XB+64,0))
 w((XB+144,0),(OX,0),(OX+192,0),(OX+272,0)); flag((OX,0),"OUT_CAP")
-two("cap",(OX,64),(OX,128),"C_out_cer","0.8u","Rser=5m Lser=0.5n"); w((OX,0),(OX,64)); gnd((OX,128))
-two("cap",(OX+192,64),(OX+192,128),"C_out_bulk","1320u","Rser=25m"); w((OX+192,0),(OX+192,64)); gnd((OX+192,128))
+two("cap",(OX,64),(OX,128),"C_out_cer","12u","Rser=0.3m Lser=0.05n"); w((OX,0),(OX,64)); gnd((OX,128))
+two("cap",(OX+96,64),(OX+96,128),"C_out_poly","400u","Rser=8.75m Lser=2n"); w((OX+96,0),(OX+96,64)); gnd((OX+96,128))
+two("cap",(OX+192,64),(OX+192,128),"C_out_bulk","1320u","Rser=11.75m Lser=3.75n"); w((OX+192,0),(OX+192,64)); gnd((OX+192,128))
 shunt(OX+272,"ISENSE_OUT","out")
 w((OX+352,0),(OX+576,0),(OX+656,0)); flag((OX+576,0),"VOUT_PLUG")
 two("ind",(OX+656,0),(OX+736,0),"Lcable_out","1u","Rser=5m"); w((OX+736,0),(OX+816,0),(OX+816,64))
@@ -129,18 +136,19 @@ COMMON=[
  "!.model SWSRC SW(Ron=1.7 Roff=100Meg Vt=1.65 Vh=0)",
  "!.model SWSNK SW(Ron=1.8 Roff=100Meg Vt=-1.65 Vh=0)",
  "!.model SS210 D(Is=20u Rs=40m N=1.05 Cjo=120p M=0.5 Bv=100 Ibv=1m Iave=2 Vpk=100 type=Schottky)",
- "!.param Tp=5u tr=10n",
+ "!.model BSC040N10NS5x VDMOS(Rg=1.9 Vto=3.0 Rd=1.55m Rs=412u Rb=1.37m Kp=70 Lambda=0.03 Cgdmin=29p Cgdmax=1.18n A=0.2 Cgs=4.9n Cjo=1.39n M=0.75 Is=49.5p VJ=2.5 N=1.12 TT=15n ksubthres=.1 mfg=Infineon Vds=100 Ron=4m)",
+ "!.param Tp=8u tr=10n",
  # leg L: high side off from tL for wL (TIM1 notch) + dt, low side on from tL+dt for wL-dt; TIM1 drops a low pulse shorter than dt; repeats every RL periods
  "!.param hA={wA+dt-tr} lA={max(wA-dt-tr,1n)} aA={if(wA>dt+tr+20n,3.3,0)} PA={RA*Tp}",
  "!.param hB={wB+dt-tr} lB={max(wB-dt-tr,1n)} aB={if(wB>dt+tr+20n,3.3,0)} PB={RB*Tp}",
  "!.param Rl={Vo/Io}",
  "!.ic V(IN_CAP)={Vin} V(VIN_PLUG)={Vin} V(OUT_CAP)={Vo} V(VOUT_PLUG)={Vo} I(L4)={IL0} I(Lcable_in)={Iin0} I(Lcable_out)={Io} V(VB_A)=9.5 V(VB_B)=9.5"]
 NOTES=[
- ";openMPPT v1.3 power path, plug to plug: PV -> cable -> VIN plug -> input shunt -> C_in -> Q1/Q2 -> L4 -> Q4/Q3 -> C_out -> output shunt -> VOUT plug -> cable -> load",
+ ";openMPPT v1.4 power path, plug to plug, 125 kHz: PV -> cable -> VIN plug -> C_in -> Q1/Q2 -> inductor shunt -> L4 -> Q4/Q3 -> C_out -> output shunt -> VOUT plug -> cable -> load",
  ";SIMULATION, not measurement. Open loop (fixed duty). Each leg: high side off from t for the TIM1 notch w plus dead time dt; low side on from t+dt for w-dt (dropped if w < dt, as TIM1 does); repeats every R periods.",
- ";Bulk = 4x 330u (ESR assumed 100m each), ceramics = 8x 100n, L4 15u (DCR assumed). BSC026N08NS5 = closest LTspice model to fitted BSC030N08NS5 (80 V); no BV in the model, so peaks above 80 V are unclamped.",
- ";IRS21867 = 4 switches (source ~1.7R, sink ~1.8R), matched 170 ns delays left out; IQBS 150 uA max. 100k gate-source pull-downs as on the board. Lloop = 4 nH hot loop per leg (assumed).",
- ";Current sensing as proposed for v1.4 (replaces the CC6937 hall sensors): 1 mOhm high-side shunt + INA241A3 (ideal VCVS), 50 V/V = 50 mV/A around REF 1.65 V, +-33 A range, 1.1 MHz -> 145R/1n pole."]
+ ";Per side: 4x 330u LKML (47m) + 4x 100u polymer 217EC0028 (35m max) + 12u effective 1210 ceramics. L4 MSY2617 22u, DCR 4.85m max. BSC040N10NS5x = LTspice BSC026N08NS5 with Rd raised to 4 mOhm Rds(on) (no LTspice model of the 100 V part); no BV in the model, so peaks above 100 V are unclamped.",
+ ";Gate drive still the v1.3 IRS21867 (v1.4: UCC27282, not modelled yet) = 4 switches (source ~1.7R, sink ~1.8R), matched 170 ns delays left out; IQBS 150 uA max. 100k gate-source pull-downs as on the board. Lloop = 4 nH hot loop per leg (assumed).",
+ ";Current sensing v1.4: 1 mOhm shunt in series with L4 (switch-node side, I_L) and 1 mOhm output shunt, each + INA241A3 (ideal VCVS), 50 mV/A around REF 1.65 V, +-33 A, 1.1 MHz -> 145R/1n pole. The ideal VCVS has no PWM-step error: the real INA241 recovers from a 0-80 V switch-node edge within ~1 us (datasheet: check)."]
 MAIN=[
  ";run 1: buck 80 -> 48 V 20 A | run 2: boost 24 -> 48 V 10 A | run 3: deep buck 80 -> 13 V 20 A   (firmware today: dead time 333 ns, fixed leg at 94 %)",
  ";run 4: run 1 with the proposed fix: dead time 120 ns, fixed-leg notch 12 % (CEILING 88 %)",
@@ -149,11 +157,11 @@ MAIN=[
  "!.param dA=table(run,1,0.581,2,0.94,3,0.1574,4,0.544) dB=table(run,1,0.94,2,0.4563,3,0.94,4,0.88)",
  "!.param tA={dA*Tp} wA={(1-dA)*Tp} RA=1 tB={dB*Tp} wB={(1-dB)*Tp} RB=1",
  "!.param IL0=table(run,1,20,2,20.6,3,20,4,20) Iin0=table(run,1,12.4,2,20.6,3,3.35,4,12.4)",
- "!.tran 0 4m 3.9m 2n uic"]
+ "!.tran 0 4m 3.904m 2n uic"]   # last 12 periods at 125 kHz
 MEAS_MAIN=["VdsQ1_max MAX V(DRN_A,VS_A)","VdsQ2_max MAX V(VS_A)","VdsQ4_max MAX V(DRN_B,VS_B)","VgsQ4_max MAX V(G4,VS_B)","VdsQ3_max MAX V(VS_B)",
- "IL_avg AVG I(L4)","IL_pp PP I(L4)","Icin_bulk_rms RMS I(C_in_bulk)","Icin_cer_rms RMS I(C_in_cer)","Icout_bulk_rms RMS I(C_out_bulk)","Icout_cer_rms RMS I(C_out_cer)",
+ "IL_avg AVG I(L4)","IL_pp PP I(L4)","Icin_bulk_rms RMS I(C_in_bulk)","Icin_poly_rms RMS I(C_in_poly)","Icin_cer_rms RMS I(C_in_cer)","Icout_bulk_rms RMS I(C_out_bulk)","Icout_poly_rms RMS I(C_out_poly)","Icout_cer_rms RMS I(C_out_cer)",
  "Vout_avg AVG V(VOUT_PLUG)","Vout_pp PP V(OUT_CAP)","VBS_A_min MIN V(VB_A,VS_A)","VBS_B_min MIN V(VB_B,VS_B)",
- "Isense_in_avg AVG V(ISENSE_IN)","Isense_in_max MAX V(ISENSE_IN)","Isense_out_avg AVG V(ISENSE_OUT)","Isense_in_pp PP V(ISENSE_IN)","Isense_out_pp PP V(ISENSE_OUT)",
+ "Isense_L_avg AVG V(ISENSE_L)","Isense_L_max MAX V(ISENSE_L)","Isense_L_pp PP V(ISENSE_L)","Isense_out_avg AVG V(ISENSE_OUT)","Isense_out_pp PP V(ISENSE_OUT)","Iin_avg AVG I(Lcable_in)",
  "Pin AVG V(VIN_PLUG)*I(Lcable_in)","Pout AVG V(VOUT_PLUG)*I(Lcable_out)","eff PARAM Pout/Pin","Ploss PARAM Pin-Pout"]
 import refresh_runs
 mode=sys.argv[2] if len(sys.argv)>2 else "main"   # one .asc; mode only picks which analysis block is active
