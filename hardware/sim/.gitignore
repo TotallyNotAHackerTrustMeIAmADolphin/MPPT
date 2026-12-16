@@ -1,0 +1,6 @@
+*.raw
+*.net
+*.log
+*.db
+*.op.raw
+build/
