@@ -62,6 +62,9 @@ Pin 18 (VSS) is not connected in v1.3 (audit #8).
 | D1/D4 | **SS210** | Bootstrap Diode | C14996 |
 | D2/D3/D5/D6 | **SS210** | Gate Discharge Diode | C14996 |
 | D7 | SS510 (SMA, matches D_SMA; was SS510B C7420368, audit #17) | Aux Buck Catch Diode | C18199171 |
+| D12/D13 | SS210 (SMA) | Aux supply diode-OR from VIN / VOUT (audit #3) | C14996 |
+| D14 | BZT52C5V1 (SOD-123) | U4 EN clamp 5.1 V (audit #7) | C19077401 |
+| C49 | 22 µF 6.3 V X5R 0603 | Second 3V3 output cap beside C36 | C59461 |
 | GPIO1/SPI-I2C1 | **2541WV-08P** | 8-pin Header (GPIO/SPI/I2C) | C5383116 |
 | ST_LINK1/UART1 | **B4B-XH-A** | 4-pin JST-XH (ST-Link/UART) | C144395 |
 | NTC1 | **PZ254V-11-02P** | 2-pin Header (NTC) | C492401 |
