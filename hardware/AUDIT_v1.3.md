@@ -80,7 +80,7 @@ These are simulation results, not measurements. The model:
 
 Results: see the table in `sim/README.md`.
 
-## v1.4 analog pin plan (pins may move freely)
+## v1.4 analog pin plan (pins may move, except the TIM1 PWM pins PA8, PA9, PA7, PB0)
 
 | Pin | Function | Why |
 |---|---|---|
