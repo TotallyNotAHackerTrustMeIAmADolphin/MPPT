@@ -58,7 +58,7 @@ Pin 18 (VSS) is not connected in v1.3 (audit #8).
 | C15-C18,C20-C23 | **LKML2502A331MF** | 330uF 100 V Bulk Electrolytic Cap | C443153 |
 | C_IN1/C_IN2 | **TCC1210X7R225K101MT** | U4 (SCT2A25) input caps | C5449052 |
 | D10/D11 | **5.0SMDJ85CA** | Bus surge TVS (85 V standoff) | C42394457 |
-| D8 | **H12VH22U** | 10V rail TVS | C20615799 |
+| D8 | **H12VH22U** | Aux rail (11.35 V) TVS | C20615799 |
 | D1/D4 | **SS210** | Bootstrap Diode | C14996 |
 | D2/D3/D5/D6 | **SS210** | Gate Discharge Diode | C14996 |
 | D7 | SS510 (SMA, matches D_SMA; was SS510B C7420368, audit #17) | Aux Buck Catch Diode | C18199171 |
