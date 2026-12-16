@@ -9158,7 +9158,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "30kΩ"
+		(property "Value" "39kΩ"
 			(at 73.66 60.96 90)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -9179,7 +9179,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/C22984.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C23153.pdf"
 			(at 73.66 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -9190,7 +9190,7 @@
 				)
 			)
 		)
-		(property "Description" "100mW Thick Film Resistors 75V ±100ppm/°C ±1% 30kΩ 0603 Chip Resistor - Surface Mount ROHS"
+		(property "Description" "100mW Thick Film Resistors 75V ±100ppm/°C ±1% 39kΩ 0603 Chip Resistor - Surface Mount ROHS"
 			(at 73.66 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -9201,7 +9201,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22984"
+		(property "LCSC" "C23153"
 			(at 73.66 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -10745,7 +10745,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "220kΩ"
+		(property "Value" "330kΩ"
 			(at 73.66 50.8 90)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -10766,7 +10766,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/C22961.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C23137.pdf"
 			(at 73.66 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -10777,7 +10777,7 @@
 				)
 			)
 		)
-		(property "Description" "100mW Thick Film Resistors 75V ±100ppm/°C ±1% 220kΩ 0603 Chip Resistor - Surface Mount ROHS"
+		(property "Description" "100mW Thick Film Resistors 75V ±100ppm/°C ±1% 330kΩ 0603 Chip Resistor - Surface Mount ROHS"
 			(at 73.66 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -10788,7 +10788,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22961"
+		(property "LCSC" "C23137"
 			(at 73.66 50.8 0)
 			(hide yes)
 			(show_name no)
