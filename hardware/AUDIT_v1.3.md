@@ -56,7 +56,7 @@ CRIT = the board cannot work or will fail. MAJ = out of spec, unbuildable or a r
 | 20 | MAJ | Dead time 333 ns | Costs about 2.4 W of extra body-diode loss per switching leg. | 80–150 ns (see #5). |
 | 21 | MIN | Libraries | PCM_JLCPCB, JLCPCB-* and the `JLCPCB` footprint library are not registered anywhere. That causes ~95 ERC and ~97 DRC warnings that hide real issues. 3D model paths use an undefined variable. | One project-local library (#15). |
 | 22 | MIN | USB1 | Shell pins 13/14 unconnected; the locating pegs are plated. | Shell to GND via RC. Make the pegs NPTH. |
-| 23 | MIN | Sheets / ref-des | The power stage sits on the sheet called "MCU Stuff". Mixed ref-des schemes (UA1, CC_Boot1, C_IN1). ERC names the wrong sheet for some errors. | #16. |
+| 23 | MIN | Sheets / ref-des | Sheet names are vague ("MCU Stuff", "Buck-Boost Stuff", "auxilary power"). Mixed ref-des schemes (UA1, CC_Boot1, C_IN1). ERC reports the power-stage lib_symbol_mismatch items under "/MCU Stuff/" although the parts are in buck_boost.kicad_sch. | #16. |
 | 24 | MIN | Docs | CALCULATIONS.typ reads the IRS21867 UVLO thresholds (5.34–6.66 V) as output current; the actual output current is 4 A typical. The README still says US1M bootstrap diodes. | Fix with #17. |
 | 25 | MIN | 200 kHz with 16-step dither | The dither produces an audible 12.5 kHz tone. 100–125 kHz would save about 4 W of switching loss. | Consider 100–125 kHz with 22–33 µH. |
 

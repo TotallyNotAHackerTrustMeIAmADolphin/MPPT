@@ -1,6 +1,6 @@
 # Boardproof feedback log (from the MPPT audit, issues #14–#18)
 
-Pending delivery to Boardproof session 3108fcbb-0351-4595-b9bc-dce36e710977 (not running when written).
+Delivered 2026-12-16 by SendMessage to the session named "boardproof" (items 1–21).
 Format: type · tool · what I did → what happened → what I expected.
 
 1. UX · project_open · opened openMPPT_v1.3.kicad_pro → `references` comes back lexically sorted (C1, C10, C11 … C2) as one 193-entry list → natural sort, plus a per-prefix count (C:n, R:n …).
