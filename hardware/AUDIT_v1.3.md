@@ -44,7 +44,7 @@ CRIT = the board cannot work or will fail. MAJ = out of spec, unbuildable or a r
 | 8 | MAJ | U1 pin 18 (VSS) | Sits alone on a net named `VSS`, so one MCU ground pin floats. | Tie it to GND. |
 | 9 | MAJ | D10/D11 5.0SMDJ85CA | Breakdown 104 V, clamping 137 V: no protection for 80 V or 100 V FETs. The part is bidirectional, so it does nothing for reverse polarity either, and it uses a unidirectional symbol. | Treat it as surge-only. Coordinate it with the 100 V FETs, or use a lower clamp. Add real protection (#13). |
 | 10 | MAJ | U2/U3 CC6937S8-3FB020 | Linear range ±20 A, which equals the system limit, so there is no headroom. Noise is 170 mA RMS and offset ±150 mA (±455 mA over temperature), about the size of the 500 mA backflow margin. U2 and U3 are mounted in opposite orientations, so output current reads with the wrong sign until calibrated. | Short term: the ±30 A variant (3FB030), both mounted the same way. For v1.4: a 0.5–1 mΩ shunt with INA241A3 (C6051860, −5 to 110 V), zeroed at startup. |
-| 11 | MAJ | Fault path | TIM1 break input is disabled, so every fault goes through the ~1.5 kHz software loop. The sensors sit in the DC paths and never see inductor current. | v1.3, firmware only: PA1 (VsenseIn) = COMP1_INP and PA3 (VsenseOut) = COMP2_INP already, so an input/output overvoltage trip (threshold from the internal VREFINT fractions) → TIM1 break works on this board. v1.4: move the current-sense outputs to PA1/PA3, voltage sense to other ADC pins, keep PA4/PA5 free for DAC thresholds. Trigger the ADC from the PWM timer. |
+| 11 | MAJ | Fault path | TIM1 break input is disabled, so every fault goes through the ~1.5 kHz software loop. The sensors sit in the DC paths and never see inductor current. | v1.3, firmware only: PA1 (VsenseIn) = COMP1_INP and PA3 (VsenseOut) = COMP2_INP already, so an input/output overvoltage trip (threshold from the internal VREFINT fractions) → TIM1 break works on this board. v1.4: pins are free to move, see the pin plan below. Trigger the ADC from the PWM timer. |
 | 12 | MAJ | Capacitors | Input bank sees about 10 A RMS in buck, output bank about 9 A in boost (LTspice at 80→48 V / 20 A: 8 A in the input bulk). Rated 4 × 2.14 A. Only 8–10 × 100 nF per side as HF bypass. The 100 nF C28233 caps are 100 V, which is fine; an earlier draft wrongly said 50 V. | Add 4–6 × 4.7 µF/100 V 1210 (C437430) per leg plus 100 V polymer caps. Re-rate the electrolytics. |
 | 13 | MAJ | Protection | No fuse and no reverse-polarity protection on either port. A reversed battery is shorted through the body diodes. No precharge or anti-spark. | Fuse both ports. N-FET in PV− or LTC4359 (C688238). Add precharge. |
 | 14 | MAJ | Bootstrap parts | D1/D4 are SS210 100 V Schottkys that see about 90 V reverse, so leakage is high when hot. V_BS is about 9.3 V, below the 10 V the IRS21867 datasheet recommends. C14/C25 are 1 µF 0402, about 0.4 µF effective at 10 V. | Ultrafast silicon diodes (ES1D/US1D, 200 V). 1–2.2 µF in 0603/0805. |
@@ -79,6 +79,18 @@ These are simulation results, not measurements. The model:
 - Uses BSC026N08NS5, the LTspice model closest to the fitted FET. The model has no avalanche voltage, so peaks above 80 V show unclamped ringing.
 
 Results: see the table in `sim/README.md`.
+
+## v1.4 analog pin plan (pins may move freely)
+
+| Pin | Function | Why |
+|---|---|---|
+| PA1 | I_L: inductor current, shunt + INA241A3 at the switch node | ADC_IN1 + COMP1_INP. The INA241 is built for PWM common-mode swing. Cycle-by-cycle overcurrent in both directions, and later peak-current-mode control. |
+| PA3 | I_OUT: battery/output current | ADC_IN3 + COMP2_INP. Backflow and battery overcurrent trip. MPPT can maximise V_OUT × I_OUT, so no input current sensor is needed. |
+| PA4 / PA5 | DAC1 / DAC2 = trip thresholds | They feed COMP1/COMP2 inverting inputs internally. The pins carry the DAC voltage, so nothing else goes there. |
+| — | COMP1/COMP2 outputs → TIM1_BKIN internally | No pin needed. |
+| PC0 / PC1 | V_IN / V_OUT sense | ADC_IN10/11. Fast overvoltage through the ADC analog watchdog interrupt (a few µs), since both comparators are used for current. |
+| PC2 | NTC on the FET heatsink | ADC_IN12 |
+| PA0 / PA2 | Spare ADC channels | For example a second NTC or aux-rail monitoring. |
 
 ## Ranked v1.4 list
 
