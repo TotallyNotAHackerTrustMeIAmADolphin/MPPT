@@ -13869,17 +13869,6 @@
 		)
 		(uuid "5dae032e-b558-5a53-94c2-51052957181f")
 	)
-	(label "AUX_FB"
-		(at 142.24 68.58 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "a6a3397c-2e38-5ccd-baed-1d7ead8fa3a5")
-	)
 	(label "AUX_SW"
 		(at 184.15 95.25 0)
 		(fields_autoplaced yes)
@@ -14163,5 +14152,16 @@
 			(justify left bottom)
 		)
 		(uuid "be3f8026-dc23-563a-9027-f8d06bf5ba24")
+	)
+	(label "AUX_FB"
+		(at 148.59 68.58 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "939aefc4-7401-5bc3-9eee-cbf1152120c3")
 	)
 )

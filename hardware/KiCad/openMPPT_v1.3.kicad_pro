@@ -559,6 +559,14 @@
       },
       {
         "netclass": "Power_20A",
+        "pattern": "*VIN_PORT"
+      },
+      {
+        "netclass": "Power_20A",
+        "pattern": "*VOUT_PORT"
+      },
+      {
+        "netclass": "Power_20A",
         "pattern": "*OUT_CAP"
       },
       {
