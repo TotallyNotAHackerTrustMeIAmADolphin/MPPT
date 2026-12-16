@@ -76,7 +76,7 @@ Replaces the unstable 12V XL7005A with a robust 100V-rated step-down (SCT2A25).
 )[
   *Aux power chain verified against datasheets.* `SCT2A25STER`: input range 5.5-100V
   (20V headroom over the 80V bus, comfortable margin below the 12.5V min startup
-  voltage), $V_"FB"$=1.2V±2% confirmed (validates the 110kΩ/15kΩ divider math above),
+  voltage), $V_"FB"$=1.2V±2% confirmed (validates the 110kΩ/15kΩ divider math above; v1.4 uses 220kΩ/30kΩ, both JLCPCB Basic, same 10.0 V, with C32 100 pF feedforward),
   2A continuous/4A peak output vs. an estimated ~150-500mA actual load (gate driver
   quiescent + switching current + SY8120's input-referred draw) — current isn't the
   sizing constraint, voltage range is. It's an *asynchronous* buck (only the high-side
