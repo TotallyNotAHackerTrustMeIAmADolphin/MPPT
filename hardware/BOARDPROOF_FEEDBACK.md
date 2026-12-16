@@ -24,3 +24,16 @@ Format: type · tool · what I did → what happened → what I expected.
 19. Feature · filter_parts / list_part_filters · refuse without a multi-GB local jlcparts index; no lightweight online parametric search ("100 V N-FET, Rds<5 mΩ, TDSON-8, in stock") → an online fallback.
 20. Feature · datasheet parameters · no helper extracts power-device parameters (MOSFET Qg/Qrr/Qoss/Rth/SOA; driver UVLO, prop delay, recommended VBS, source/sink current). The project's own CALCULATIONS.typ read the IRS21867 UVLO volts as amps; plain pdftotext garbles these tables too.
 21. Feature · simulation · BP's simulation toolset (compare_spice_netlist) assumes an existing SPICE netlist; there is no path from a KiCad power stage to a runnable LTspice testbench (FET model mapping, behavioural driver, parasitics). Writing the .asc by hand took most of the sim time.
+
+## 2026-12-17: schematic tidy-up (items 22–31, sent to "boardproof")
+
+22. Feature (most wanted) · move/redraw · no way to move a block (symbols + wires + junctions + labels) as a unit → I scripted the offsets, deleted 145+ wires and all labels, and re-added them. A `move_region(region, offset)` that keeps the netlist would have replaced about 10 calls of large JSON.
+23. Bug · move_symbols · `move_wires: false` was still refused with `ambiguous_drag` ("two moved items sit at [146.05, 43.18] and move differently") → nothing is dragged, so there is nothing ambiguous. Workaround: three separate calls.
+24. Gap · find_overlaps · returned 0 findings while the render still showed: a Value over a mirrored FET body (Q3), a resistor Reference over a +3V3 power symbol, and power-symbol Value texts printed over their own arrows.
+25. UX · find_overlaps · 121 of 188 findings were pin_on_wire / short_stub_to_power, and the result (180 KB) overflowed the client → default to text/symbol kinds or add summary/cap.
+26. UX · set_property_positions · `justify: "center"` is refused (only `""` works); stored justify is swapped on rotated/mirrored symbols, which cost several render-and-retry rounds → accept the side as drawn. No text size option.
+27. UX · set_properties · one duplicate reference (#FLG01 on two sheets) rejects the whole batch → apply the rest and report the skipped one, or allow a per-sheet edit. No selector (pattern/all) to hide one field on many symbols.
+28. UX · delete_wires / set_properties · results echo every item (55 KB and more) → a summary flag.
+29. Feature · library · no tool to derive a library symbol (KiCad's BSC040N10NS5 plus hidden stacked pins 6–8 to match the footprint); I wrote the .kicad_sym with a script.
+30. Related to 13 · replace_symbols · swapping to a symbol with fewer pins than the footprint has pads is accepted with allow_connectivity_change → warn that pads lose their net.
+31. Good · the netlist guard and its change list on every edit, set_paper's outside_page report, and replace_symbols keeping uuid/footprint/fields. These made a full sheet redraw safe.
