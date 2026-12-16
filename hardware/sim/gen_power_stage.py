@@ -111,7 +111,7 @@ two("ind",(-144,0),(-64,0),"Lloop_A","{Lhot}"); w((-64,0),(XA,0)); flag((XA,0),"
 leg(XA,+1,"A",1,2,"VB_A","VS_A","hA","lA")
 leg(XB,-1,"B",4,3,"VB_B","VS_B","hB","lB")
 w((XA,448),(XA+96,448)); two("res",(XA+96,448),(XA+176,448),"Rsh_L","1m"); flag((XA+176,448),"L_SENSE")   # v1.4 inductor shunt, VS_A side
-two("ind",(XA+176,448),(XA+256,448),"L4","{Lv}","Rser=4.85m"); w((XA+256,448),(XB,448))
+two("ind",(XA+176,448),(XA+256,448),"L4","Flux=15u*50*tanh(x/50)","Rser=2.2m"); w((XA+256,448),(XB,448))
 flag((XB,0),"DRN_B")
 # ---- output: caps, shunt, plug, cable, load
 OX=1728
@@ -131,28 +131,38 @@ for x,n in ((-896,"hA"),(-128,"lA"),(640,"hB"),(1408,"lB")):
     L=n[1]
     val=f"PULSE(3.3 0 {{t{L}}} {{tr}} {{tr}} {{h{L}}} {{P{L}}})" if n[0]=="h" else f"PULSE(0 {{a{L}}} {{t{L}+dt}} {{tr}} {{tr}} {{l{L}}} {{P{L}}})"
     b=vsrc("voltage",(x,y0),f"V{n}",val,None,["3 24 -40 Left 2"]); w((x,y0),(x,y0-48)); flag((x,y0-48),n); gnd(b)
+# ---- analysis 4 bench, isolated from the converter: Infineon's Qrr/trr test. IF (50 A BSC040, 25 A ISC030) freewheels in
+# QT's body diode to a 50 V rail; a switch (current ramp 100 A/us, clamped at 0 V by DCL once the diode blocks) takes it over.
+vb_=vsrc("voltage",(2800,-640),"VRT","50"); gnd(vb_)
+S.append("SYMBOL nmos 3000 -640 R0"); attrs("QT","QSW",None,None)   # D (3048,-640) S (3048,-544) G (3000,-560)
+w((2800,-640),(3048,-640)); flag((2800,-640),"BT")
+w((3000,-560),(3000,-544),(3048,-544)); flag((3048,-544),"SWT")
+w((3200,-624),(3200,-640),(3048,-640)); b_=vsrc("bv",(3200,-624),"BIF","I=table(fet,1,50,2,25)"); w(b_,(3048,-544))
+w((3048,-544),(2900,-544)); b_=vsrc("bv",(2900,-544),"BSW","I=min(max(100Meg*(time-1u),0),200)"); gnd(b_)
+two("diode",(2752,-480),(2752,-544),"DCL","DCLMP"); w((2752,-544),(2900,-544)); gnd((2752,-480),32)
 # ---- text: notes and setup left, measurements right
 # Q1-Q4: VDMOS fitted to Infineon's own _L0 models (fet=1 BSC040N10NS5, fet=2 ISC030N10NM6): Rds(on) 20 A, transfer at
 # Vds 40 V, Miller plateau and gate charge 50 V/20 A within ~10 %; diode, Coss (both junction caps summed), R, Rg copied over.
 # Infineon's subckts themselves stall LTspice 26.1.1 once a second FET hard-commutates (their switched Cgd network).
 QSW={"Vto":(3.8,3.67),"Kp":(171,77),"Bex":(-0.9,-0.9),"vtotc":("-1m","-1m"),"mtriode":(2,1.65),"Rg":(1.3,1.2),"Rd":("2.66m","1.2m"),"Trd1":("7m","10m"),
  "Rs":("373u","304u"),"Trs1":("3m","3m"),"Rb":("0.64m","0.56m"),"Trb1":("1m","1m"),"Cgs":("4.04n","3.99n"),"Cgdmax":("1.04n","0.9n"),"Cgdmin":("80p","70p"),
- "A":(0.3,0.3),"Cjo":("5.73n","7.47n"),"M":(0.75,0.77),"Vj":(2.5,2.5),"Is":("40.6p","196p"),"N":(1.12,1.12),"Tt":("20n","10n"),"Eg":(1.12,1.12),"BV":(107,105)}
+ "A":(0.3,0.3),"Cjo":("5.73n","7.47n"),"M":(0.75,0.77),"Vj":(2.5,2.5),"Is":("40.6p","196p"),"N":(1.12,1.12),"Tt":("12n","2n"),"Eg":(1.12,1.12),"BV":(107,105)}
 COMMON=[
  "!.model SWSRC SW(Ron={Rsrc} Roff=100Meg Vt=1.65 Vh=0)",
  "!.model SWSNK SW(Ron={Rsnk} Roff=100Meg Vt=-1.65 Vh=0)",
+ "!.model DCLMP D(Is=1n Rs=1m Cjo=10p)",
  "!.model SS210 D(Is=20u Rs=40m N=1.05 Cjo=120p M=0.5 Bv=100 Ibv=1m Iave=2 Vpk=100 type=Schottky)",
  "!.model QSW VDMOS("+" ".join(f"{k}={{table(fet,1,{a},2,{b})}}" if a!=b else f"{k}={a}" for k,(a,b) in QSW.items())+")",
- "!.param Tp={1/f} tr=10n Lv={22u*125k/f}",
+ "!.param Tp={1/f} tr=10n",
  # leg L: high side off from tL for wL (TIM1 notch) + dt, low side on from tL+dt for wL-dt; TIM1 drops a low pulse shorter than dt; repeats every RL periods
  "!.param hA={wA+dt-tr} lA={max(wA-dt-tr,1n)} aA={if(wA>dt+tr+20n,3.3,0)} PA={RA*Tp}",
  "!.param hB={wB+dt-tr} lB={max(wB-dt-tr,1n)} aB={if(wB>dt+tr+20n,3.3,0)} PB={RB*Tp}",
  "!.param Rl={Vo/Io}",
  "!.ic V(IN_CAP)={Vin} V(VIN_PLUG)={Vin} V(OUT_CAP)={Vo} V(VOUT_PLUG)={Vo} I(L4)={IL0} I(Lcable_in)={Iin0} I(Lcable_out)={Io} V(VB_A)={Vdrv-0.5} V(VB_B)={Vdrv-0.5}"]
 NOTES=[
- ";openMPPT v1.4 power path, plug to plug, 125 kHz: PV -> cable -> VIN plug -> C_in -> Q1/Q2 -> inductor shunt -> L4 -> Q4/Q3 -> C_out -> output shunt -> VOUT plug -> cable -> load",
+ ";openMPPT v1.4 power path, plug to plug, PV -> cable -> VIN plug -> C_in -> Q1/Q2 -> inductor shunt -> L4 -> Q4/Q3 -> C_out -> output shunt -> VOUT plug -> cable -> load",
  ";SIMULATION, not measurement. Open loop (fixed duty). Each leg: high side off from t for the TIM1 notch w plus dead time dt; low side on from t+dt for w-dt (dropped if w < dt, as TIM1 does); repeats every R periods.",
- ";Per side: 4x 330u LKML (47m) + 4x 100u polymer 217EC0028 (35m max) + 12u effective 1210 ceramics. L4 MSY2617 22u, DCR 4.85m max. Q1-Q4 = QSW, a VDMOS fitted to Infineon's model of the part chosen by fet (1 BSC040N10NS5, 2 ISC030N10NM6), incl. 105-107 V avalanche; package inductance not in it (part of Lloop).",
+ ";Per side: 4x 330u LKML (47m) + 4x 100u polymer 217EC0028 (35m max) + 12u effective 1210 ceramics. L4 HCZH-3218-150-M: 15u, DCR 2.2m typ; L = 15u*sech^2(I/50 A), through the datasheet's Isat 30 A = -30 % (no L(I) curve or core-loss data given, core loss not modelled). Q1-Q4 = QSW, a VDMOS fitted to Infineon's model of the part chosen by fet (1 BSC040N10NS5, 2 ISC030N10NM6), incl. 105-107 V avalanche; package inductance not in it (part of Lloop).",
  ";Gate drive = 4 switches per driver: source Rsrc, sink Rsnk (analyses 1-2: v1.3 IRS21867 1.7R/1.8R; analysis 3: v1.4 UCC27282 1.3R/0.85R); gate supply Vdrv, turn-on resistor Ron, matched 170 ns delays left out; IQBS 150 uA max. 100k gate-source pull-downs as on the board. Lloop = 4 nH hot loop per leg (assumed).",
  ";Current sensing v1.4: 1 mOhm shunt in series with L4 (switch-node side, I_L) and 1 mOhm output shunt, each + INA241A3 (ideal VCVS), 50 mV/A around REF 1.65 V, +-33 A, 1.1 MHz -> 145R/1n pole. The ideal VCVS has no PWM-step error: the real INA241 recovers from a 0-80 V switch-node edge within ~1 us (datasheet: check)."]
 MAIN=[
@@ -171,6 +181,15 @@ MEAS_MAIN=["VdsQ1_max MAX V(DRN_A,VS_A)","VdsQ2_max MAX V(VS_A)","VdsQ4_max MAX 
  "Isense_L_avg AVG V(ISENSE_L)","Isense_L_max MAX V(ISENSE_L)","Isense_L_pp PP V(ISENSE_L)","Isense_out_avg AVG V(ISENSE_OUT)","Isense_out_pp PP V(ISENSE_OUT)","Iin_avg AVG I(Lcable_in)",
  "Pin AVG V(VIN_PLUG)*I(Lcable_in)","Pout AVG V(VOUT_PLUG)*I(Lcable_out)","eff PARAM Pout/Pin","Ploss PARAM Pin-Pout"]
 import refresh_runs, switching_runs
+DIODE=[";BSC040 datasheet: Qrr 90 typ / 180 max nC, trr 54 / 108 ns, VSD 0.86 V (50 A). ISC030: Qrr 56 / 84 nC, trr 46.5 / 70 ns at 25 A; VSD 0.82 V at 50 A. All 50 V, 100 A/us",
+ "!.step param fet list 1 2",
+ "!.param f=200k Vdrv=12 dt=80n Ron=1 Lhot=4n Rsrc=1.3 Rsnk=0.85 Vin=80 Vo=48 Io=20 IL0=20 Iin0=12.6 RA=1 RB=1 tB=1 wB=480n",
+ "!.param dA=0.6 tA={dA*Tp} wA={(1-dA)*Tp}",   # converter only has to run, it is not measured here
+ "!.tran 0 2.2u 0 0.2n uic",
+ "!.save Id(QT) V(SWT) V(BT)"]
+M_DIODE=["!.meas TRAN "+m for m in ["VSD AVG V(SWT,BT) FROM 0.8u TO 0.98u","t0 WHEN Id(QT)=0 TD=1u RISE=1","Irrm MAX Id(QT) FROM 1.2u TO 2.2u",
+ "t25 WHEN Id(QT)=0.25*Irrm TD=1u FALL=1","trr PARAM t25-t0","Qrr INTEG Id(QT) FROM t0 TO t25"]]
+HEAD_D=[";=== ANALYSIS 4: body-diode recovery against the datasheet (inactive; batch: python gen_power_stage.py build/diode.asc diode) ==="]
 mode=sys.argv[2] if len(sys.argv)>2 else "main"   # one .asc; mode only picks which analysis block is active
 off=lambda L,on: L if on else [";"+x[1:] if x.startswith("!") else x for x in L]
 M_MAIN=["!.meas TRAN "+m for m in MEAS_MAIN]
@@ -178,11 +197,11 @@ HEAD_MAIN=[";=== ANALYSIS 1: main operating points (active). To run analysis 2 i
 HEAD_SW=[";=== ANALYSIS 3: switching-loss sweep, leg A buck (inactive; batch: python gen_power_stage.py build/switching.asc switching, then python switching_runs.py) ==="]
 HEAD_REF=[";=== ANALYSIS 2: bootstrap refresh timing sweep (inactive; batch: python gen_power_stage.py build/refresh.asc refresh, then python analyse_refresh.py) ==="]
 y=1312
-for s_ in NOTES+COMMON+[""]+HEAD_MAIN+off(MAIN,mode=="main")+[""]+HEAD_REF+off(refresh_runs.SETUP,mode=="refresh")+[""]+HEAD_SW+off(switching_runs.SETUP,mode=="switching"):
+for s_ in NOTES+COMMON+[""]+HEAD_MAIN+off(MAIN,mode=="main")+[""]+HEAD_REF+off(refresh_runs.SETUP,mode=="refresh")+[""]+HEAD_SW+off(switching_runs.SETUP,mode=="switching")+[""]+HEAD_D+off(DIODE,mode=="diode"):
     if s_: T.append(f"TEXT -2160 {y} Left 2 {s_}")
     y+=32
 y2=1312+32*(len(NOTES)+len(COMMON)+2)
-for s_ in [";measurements, analysis 1"]+off(M_MAIN,mode=="main")+["",";measurements, analysis 2"]+off(refresh_runs.MEAS,mode=="refresh")+["",";measurements, analysis 3"]+off(switching_runs.MEAS,mode=="switching"):
+for s_ in [";measurements, analysis 1"]+off(M_MAIN,mode=="main")+["",";measurements, analysis 2"]+off(refresh_runs.MEAS,mode=="refresh")+["",";measurements, analysis 3"]+off(switching_runs.MEAS,mode=="switching")+["",";measurements, analysis 4"]+off(M_DIODE,mode=="diode"):
     if s_: T.append(f"TEXT 1408 {y2} Left 2 {s_}")
     y2+=32
 with open(sys.argv[1],"w",encoding="ascii",newline="\r\n") as f:

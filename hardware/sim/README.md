@@ -2,17 +2,17 @@
 
 `power_stage.asc` covers the full power path:
 
-PV source → cable → input plug → input fuse (2 mΩ, cold resistance assumed) → input bulk + polymer + ceramic caps → leg A (Q1/Q2) → inductor shunt → L4 22 µH (MSY2617) → leg B (Q4/Q3) → output caps → output shunt → output plug → cable → resistive load.
+PV source → cable → input plug → input fuse (2 mΩ, cold resistance assumed) → input bulk + polymer + ceramic caps → leg A (Q1/Q2) → inductor shunt → L4 15 µH (HCZH-3218-150-M) → leg B (Q4/Q3) → output caps → output shunt → output plug → cable → resistive load.
 
 Current sensing is the v1.4 scheme: a 1 mΩ shunt in series with the inductor and a 1 mΩ high-side shunt at the output, each read by an INA241A3 (drawn as an ideal 50 V/V amplifier, output around REF = 1.65 V, so 50 mV/A and ±33 A full scale), with its 1.1 MHz bandwidth as a 145 Ω / 1 nF pole. The ISENSE_L / ISENSE_OUT nets are what the ADC would see. The inductor shunt sits on the switch-node side, so the real INA241 sees a common mode that jumps between 0 and 80 V every edge; the ideal amplifier here has no PWM-step error, so the bench has to confirm the ripple figures below.
 
-Caps per side: 4 × 330 µF electrolytic, 4 × 100 µF polymer and ceramics, each group modelled as one capacitor with its parallel ESR/ESL (1320 µF 11.75 mΩ 3.75 nH; 400 µF 8.75 mΩ 2 nH; 12 µF effective 0.3 mΩ 0.05 nH).
+Caps per side: 4 × 330 µF electrolytic, 4 × 100 µF polymer and ceramics, each group modelled as one capacitor with its parallel ESR/ESL (1320 µF 11.75 mΩ 3.75 nH; 400 µF 8.75 mΩ 2 nH; 12 µF effective 0.3 mΩ 0.05 nH). Electrolytic: Ymin LKM 100 V 330 µF 12.5×25, 47 mΩ max at 100 kHz and 2.14 A ripple (LCSC C443153 datasheet, LKM table p. 102). Polymer: 217EC0028, ESR ≤ 35 mΩ at 100 kHz. Ceramic: 12 µF effective from 4.7 µF 100 V X7S 1210 parts at 48–80 V is an assumption, the Murata catalog in `Datasheets/` has no DC-bias curve for GCJ32DC72A475.
 
 Each leg has a driver modelled as switches (analyses 1–2: IRS21867-like; analysis 3: UCC27282): source/sink switches, a bootstrap diode (SS210) with a 1 µF cap, and 2.2 Ω gate resistors with turn-off diodes. The PWM sources copy the firmware's TIM1 behaviour at the v1.4 frequency: 125 kHz, 333 ns dead time, and a fixed leg at 94 % with a 6 % refresh notch. A complementary pulse shorter than the dead time is dropped, as TIM1 does.
 
 ![schematic](power_stage_schematic.png) (still the v1.3 drawing)
 
-Everything is in the one file `power_stage.asc`. It holds three analyses: analysis 1 (main operating points, active), analysis 2 (bootstrap refresh sweep) and analysis 3 (switching-loss sweep), both commented out. To switch in the GUI, comment the `!` lines of one block and turn the `;` lines of the other into SPICE directives. Open it in LTspice and press Run. `gen_power_stage.py` regenerates the .asc (`python gen_power_stage.py power_stage.asc`). `power_stage.plt` sets up the plots (one curve per pane, fixed axes). Generated files (.raw .log .net .db) are git-ignored. A 4 ms run takes about 7 min.
+Everything is in the one file `power_stage.asc`. It holds four analyses: analysis 1 (main operating points, active), analysis 2 (bootstrap refresh sweep), analysis 3 (switching-loss sweep) and analysis 4 (body-diode recovery bench), the last three commented out. To switch in the GUI, comment the `!` lines of one block and turn the `;` lines of the other into SPICE directives. Open it in LTspice and press Run. `gen_power_stage.py` regenerates the .asc (`python gen_power_stage.py power_stage.asc`). `power_stage.plt` sets up the plots (one curve per pane, fixed axes). Generated files (.raw .log .net .db) are git-ignored. A 4 ms run takes about 7 min.
 
 **Simulation, not measurement.** Open loop, with the duty cycles the firmware map would set (tuned for v1.3, so V_out lands below target). Leg B is wired as intended; the swapped Q3/Q4 of the v1.3 schematic (audit #1) is fixed on the v1.4 branch. FET model: `QSW`, a VDMOS defined in the file and fitted to Infineon's own LTspice models (`.param fet=1` BSC040N10NS5, `fet=2` ISC030N10NM6). R_DS(on), transfer curve at 40 V, Miller plateau and gate charge match Infineon's within about 10 %; body diode, capacitances and the 105–107 V avalanche are copied over. Infineon's subcircuits themselves stall LTspice 26.1.1 as soon as a second FET hard-commutates. **The results of analyses 1 and 2 below were made with the earlier stand-in model (an 80 V BSC026N08NS5 with R_DS(on) raised, no avalanche) and are due for a rerun.** Hot-loop inductance (4 nH per leg) and cable inductance are assumptions.
 
@@ -71,7 +71,7 @@ Firmware recommendation (from simulation only, to be checked on the bench):
 
 ## Switching-loss sweep (analysis 3 of `power_stage.asc`)
 
-Buck 80→48 V at 20 A, leg A switching, leg B held on, FETs at the default 27 °C, with UCC27282-strength drivers (1.3 Ω source, 0.85 Ω sink). L4 scales with 1/f to keep the 125 kHz ripple. Batch: `python gen_power_stage.py build/switching.asc switching`, `LTspice.exe -b build/switching.asc`, then `python switching_runs.py` (35 runs, about 9 min). Losses are measured per FET (V_DS·I_D over the last 10 periods of 1 ms), because the output caps haven't settled enough for P_in − P_out. Open loop, so I_L drifts between 19.3 and 21.3 A, which skews the comparisons by a few percent.
+Buck 80→48 V at 20 A, leg A switching, leg B held on, FETs at the default 27 °C, with UCC27282-strength drivers (1.3 Ω source, 0.85 Ω sink). L4 is the 15 µH HCZH at every frequency. Batch: `python gen_power_stage.py build/switching.asc switching`, `LTspice.exe -b build/switching.asc`, then `python switching_runs.py` (37 runs, about 10 min). Losses are measured per FET (V_DS·I_D over the last 10 periods of 1 ms), because the output caps haven't settled enough for P_in − P_out. Open loop, so I_L drifts between 19.3 and 21.3 A, which skews the comparisons by a few percent.
 
 Leg A loss (Q1 + Q2), in W; dead time 333 → 80 ns:
 
