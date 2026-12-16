@@ -27,7 +27,7 @@
 | Ref | Part | LCSC | Role |
 |---|---|---|---|
 | U1 | STM32F072RBT6 | C46046 | MCU, TIM1 drives both legs at 200 kHz |
-| Q1–Q4 | BSC030N08NS5 (80 V, 3.0 mΩ, PG-TDSON-8) | C501507 | Power switches |
+| Q1–Q4 | BSC040N10NS5 (100 V, 4.0 mΩ, PG-TDSON-8) | C534334 | Power switches |
 | UA1, UB1 | IRS21867STRPBF | C52290 | Half-bridge drivers, bootstrap supply |
 | D1, D4 | SS210 | C14996 | Bootstrap diodes |
 | D2, D3, D5, D6 | SS210 | C14996 | Gate turn-off diodes |

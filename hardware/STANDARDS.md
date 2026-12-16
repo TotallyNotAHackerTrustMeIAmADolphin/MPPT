@@ -44,7 +44,7 @@ Pin 18 (VSS) is not connected in v1.3 (audit #8).
 ## 2. Components (v1.3)
 | Ref | Part Number | Function | LCSC # |
 | :--- | :--- | :--- | :--- |
-| Q1-Q4 | **BSC030N08NS5** | Power MOSFETs | C501507 |
+| Q1-Q4 | **BSC040N10NS5** (100 V; was BSC030N08NS5 C501507, audit #6), footprint openMPPT:PG-TDSON-8_5x6_ThermalVias (5x4 vias, 0.3 mm, bottom tented) | Power MOSFETs | C534334 |
 | U1 | **STM32F072RBT6** | MCU | C46046 |
 | UA1/UB1 | **IRS21867STRPBF** | Half-Bridge Gate Driver | C52290 |
 | R36-R39 | **2.2 Ω** | Gate resistors | C22939 |
