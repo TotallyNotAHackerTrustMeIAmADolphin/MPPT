@@ -26,6 +26,7 @@ KEYS = ["dt", "Vin", "Vo", "Io", "IL0", "Iin0", "tA", "wA", "RA", "tB", "wB", "R
 def tab(k): return f"{k}=table(run," + ",".join(f"{i+1},{p[k]:.6g}" for i, (_, p) in enumerate(RUNS)) + ")"
 SETUP = [f";run {i+1}: {l}" for i, (l, _) in enumerate(RUNS)] + [
  ";fixed leg refreshes every 16th period only; loss per refresh = that period minus its plain neighbours (analyse_refresh.py)",
+ "!.param fet=1 f=125k Vdrv=10 Ron=2.2 Rsrc=1.7 Rsnk=1.8 Lhot=4n",
  f"!.step param run 1 {len(RUNS)} 1"] + [
  "!.param " + " ".join(tab(k) for k in KEYS[i:i + 4]) for i in range(0, len(KEYS), 4)] + [
  "!.tran 0 640u 0 2n uic",   # 80 periods at 125 kHz, as before at 200 kHz

@@ -8,13 +8,13 @@ Current sensing is the v1.4 scheme: a 1 mΩ shunt in series with the inductor an
 
 Caps per side: 4 × 330 µF electrolytic, 4 × 100 µF polymer and ceramics, each group modelled as one capacitor with its parallel ESR/ESL (1320 µF 11.75 mΩ 3.75 nH; 400 µF 8.75 mΩ 2 nH; 12 µF effective 0.3 mΩ 0.05 nH).
 
-Each leg has an IRS21867-like driver (v1.4 moves to the UCC27282, not modelled yet): source/sink switches, a bootstrap diode (SS210) with a 1 µF cap, and 2.2 Ω gate resistors with turn-off diodes. The PWM sources copy the firmware's TIM1 behaviour at the v1.4 frequency: 125 kHz, 333 ns dead time, and a fixed leg at 94 % with a 6 % refresh notch. A complementary pulse shorter than the dead time is dropped, as TIM1 does.
+Each leg has a driver modelled as switches (analyses 1–2: IRS21867-like; analysis 3: UCC27282): source/sink switches, a bootstrap diode (SS210) with a 1 µF cap, and 2.2 Ω gate resistors with turn-off diodes. The PWM sources copy the firmware's TIM1 behaviour at the v1.4 frequency: 125 kHz, 333 ns dead time, and a fixed leg at 94 % with a 6 % refresh notch. A complementary pulse shorter than the dead time is dropped, as TIM1 does.
 
 ![schematic](power_stage_schematic.png) (still the v1.3 drawing)
 
-Everything is in the one file `power_stage.asc`. It holds two analyses: analysis 1 (main operating points, active) and analysis 2 (bootstrap refresh sweep, commented out). To switch in the GUI, comment the `!` lines of one block and turn the `;` lines of the other into SPICE directives. Open it in LTspice and press Run. `gen_power_stage.py` regenerates the .asc (`python gen_power_stage.py power_stage.asc`). `power_stage.plt` sets up the plots (one curve per pane, fixed axes). Generated files (.raw .log .net .db) are git-ignored. A 4 ms run takes about 7 min.
+Everything is in the one file `power_stage.asc`. It holds three analyses: analysis 1 (main operating points, active), analysis 2 (bootstrap refresh sweep) and analysis 3 (switching-loss sweep), both commented out. To switch in the GUI, comment the `!` lines of one block and turn the `;` lines of the other into SPICE directives. Open it in LTspice and press Run. `gen_power_stage.py` regenerates the .asc (`python gen_power_stage.py power_stage.asc`). `power_stage.plt` sets up the plots (one curve per pane, fixed axes). Generated files (.raw .log .net .db) are git-ignored. A 4 ms run takes about 7 min.
 
-**Simulation, not measurement.** Open loop, with the duty cycles the firmware map would set (tuned for v1.3, so V_out lands below target). Leg B is wired as intended; the swapped Q3/Q4 of the v1.3 schematic (audit #1) is fixed on the v1.4 branch. FET model: `BSC040N10NS5x`, defined in the file. LTspice has no BSC040N10NS5, so this is its BSC026N08NS5 with Rd raised to give about 4 mΩ R_DS(on) and V_DS rated 100 V; gate charge and body diode are the 80 V part's. It has no breakdown voltage, so peaks above 100 V are unclamped ringing. Hot-loop inductance (4 nH per leg) and cable inductance are assumptions.
+**Simulation, not measurement.** Open loop, with the duty cycles the firmware map would set (tuned for v1.3, so V_out lands below target). Leg B is wired as intended; the swapped Q3/Q4 of the v1.3 schematic (audit #1) is fixed on the v1.4 branch. FET model: `QSW`, a VDMOS defined in the file and fitted to Infineon's own LTspice models (`.param fet=1` BSC040N10NS5, `fet=2` ISC030N10NM6). R_DS(on), transfer curve at 40 V, Miller plateau and gate charge match Infineon's within about 10 %; body diode, capacitances and the 105–107 V avalanche are copied over. Infineon's subcircuits themselves stall LTspice 26.1.1 as soon as a second FET hard-commutates. **The results of analyses 1 and 2 below were made with the earlier stand-in model (an 80 V BSC026N08NS5 with R_DS(on) raised, no avalanche) and are due for a rerun.** Hot-loop inductance (4 nH per leg) and cable inductance are assumptions.
 
 ## Results (last 96 µs = 12 periods of a 30 ms run)
 
@@ -68,6 +68,24 @@ Firmware recommendation (from simulation only, to be checked on the bench):
 2. Buck: put the notch at the end of the period (CCR = ARR − notch), where leg A is off. Width at least dead time + 100 ns, for example dead time 120 ns and notch ≥ 230 ns.
 3. Boost: the high-side-off notch alone refreshes leg A. Leg B in PWM mode 2 places Q1's turn-on at IL minimum, but saves only about 1.4 µJ, so this is optional.
 4. Dead time 80–150 ns (audit #20). Add `_Static_assert(notch > deadtime + margin)` so the low-side pulse can never be dropped silently.
+
+## Switching-loss sweep (analysis 3 of `power_stage.asc`)
+
+Buck 80→48 V at 20 A, leg A switching, leg B held on, FETs at the default 27 °C, with UCC27282-strength drivers (1.3 Ω source, 0.85 Ω sink). L4 scales with 1/f to keep the 125 kHz ripple. Batch: `python gen_power_stage.py build/switching.asc switching`, `LTspice.exe -b build/switching.asc`, then `python switching_runs.py` (35 runs, about 9 min). Losses are measured per FET (V_DS·I_D over the last 10 periods of 1 ms), because the output caps haven't settled enough for P_in − P_out. Open loop, so I_L drifts between 19.3 and 21.3 A, which skews the comparisons by a few percent.
+
+Leg A loss (Q1 + Q2), in W; dead time 333 → 80 ns:
+
+| | BSC040, 10 V | BSC040, 12 V | ISC030, 10 V | ISC030, 12 V |
+|---|---|---|---|---|
+| 125 kHz | 4.42 → 3.49 | 3.69 → 2.77 | 3.95 → 3.09 | 3.22 → 2.36 |
+| 150 kHz | 5.26 → 4.09 | 4.40 → 3.23 | 4.72 → 3.63 | 3.85 → 2.76 |
+| 200 kHz | 6.79 → 5.16 | 5.53 → 3.97 | 6.08 → 4.61 | 5.03 → 3.51 |
+
+Turn-on resistor at BSC040, 200 kHz, 12 V, 80 ns: 0 Ω 2.96 W, 2.2 Ω 3.97 W, 4.7 Ω 5.65 W. Proposed setting 12 V, 80 ns, Ron 1 Ω, leg A loss at 125 / 150 / 200 kHz: BSC040 2.36 / 2.72 / 3.37 W, ISC030 1.97 / 2.29 / 2.86 W (0.4–0.6 W below 2.2 Ω). Gate-drive power is 0.14–0.31 W per leg (both FETs).
+
+- Each lever is worth about 1 W at 200 kHz: dead time 80 ns, 12 V gate drive, 0 Ω turn-on resistor. ISC030 saves another 0.4–0.5 W.
+- With all four, 200 kHz costs about the same as today's 125 kHz setup (BSC040, 10 V, 333 ns): roughly 2.5–3 W vs 4.4 W.
+- Q2 avalanches at about 105 V on every Q1 turn-on, in every case. Runs 33–35 (hot loop 0.5 / 1 / 2 nH, against 4 nH in run 29; BSC040, 200 kHz, 12 V, 80 ns, 1 Ω) show the loop inductance is not what drives it: Q2 still peaks at 107 V, and Q1's loss *rises* from 2.49 W (4 nH) to 3.41 / 5.06 / 6.70 W at 2 / 1 / 0.5 nH, leg A total from 3.37 to 4.30 / 5.99 / 7.66 W at 2 / 1 / 0.5 nH (3.4 W at 4 nH). The cause is Q2's body-diode reverse recovery: Q1 turns on into Q2's stored charge, the recovery current peaks at 120–220 A (more with less loop inductance to limit di/dt), and the snap-off rings Q2 into avalanche. The model's diode (Tt 20 ns, copied from Infineon's) stores about Tt × 20 A = 400 nC; the datasheet gives Qrr 90 nC typ / 180 nC max, but at 100 A/µs, far slower than the ~10 A/ns here, so how pessimistic the model is cannot be told from the datasheet. A bench double-pulse test on v1.4 decides it.
 
 ## v1.4 bulk caps and port surge (`v14_bulk_surge.cir`)
 

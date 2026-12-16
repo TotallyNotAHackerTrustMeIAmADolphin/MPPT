@@ -46,7 +46,7 @@ def driver_half(xd,gy,s,top_net,bot,logic,tag):
 def gate_net(gx,gy,s,n):
     """Rg 2.2R with antiparallel turn-off schottky between driver output N2 and gate G."""
     n1,n2=(gx-s*144,gy),(gx-s*320,gy)
-    w((gx,gy),(gx-s*64,gy),n1,(gx-s*192,gy)); two("res",(gx-s*192,gy),(gx-s*272,gy),f"Rg{n}","2.2")
+    w((gx,gy),(gx-s*64,gy),n1,(gx-s*192,gy)); two("res",(gx-s*192,gy),(gx-s*272,gy),f"Rg{n}","{Ron}")
     w((gx-s*272,gy),n2)
     two("schottky",(gx-s*208,gy+96),(gx-s*272,gy+96),f"Doff{n}","SS210")
     w((gx-s*208,gy+96),(n1[0],gy+96),n1); w((gx-s*272,gy+96),(n2[0],gy+96),n2)
@@ -57,8 +57,8 @@ def leg(X,s,L,qh,ql,vb,vs,hl,ll):
     rot="R0" if s>0 else "M0"
     gx=X-s*48
     gy1,gy2=304,832
-    S.append(f"SYMBOL nmos {gx} {gy1-80} {rot}"); attrs(f"Q{qh}","BSC040N10NS5x",None,None)   # D (X,224) S (X,320)
-    S.append(f"SYMBOL nmos {gx} {gy2-80} {rot}"); attrs(f"Q{ql}","BSC040N10NS5x",None,None)   # D (X,752) S (X,848)
+    S.append(f"SYMBOL nmos {gx} {gy1-80} {rot}"); attrs(f"Q{qh}","QSW",None,None)   # D (X,224) S (X,320)
+    S.append(f"SYMBOL nmos {gx} {gy2-80} {rot}"); attrs(f"Q{ql}","QSW",None,None)   # D (X,752) S (X,848)
     w((X,0),(X,224)); w((X,320),(X,384),(X,448),(X,560),(X,752)); gnd((X,848),64)
     for q,g in ((qh,gy1),(ql,gy2)):   # board: 100k gate-source pull-down (R9/R10/R17/R18)
         xr=X-s*112; two("res",(xr,g),(xr,g+80),f"Rgs{q}","100k",None,["0 0 40 Right 2","3 0 72 Right 2"] if s>0 else ["0 32 40 Left 2","3 32 72 Left 2"]); w((xr,g+80),(X,g+80))
@@ -106,16 +106,16 @@ w((-1680,0),(-1344,0),(-1152,0),(-144,0)); flag((-1344,0),"IN_CAP")
 two("cap",(-1344,64),(-1344,128),"C_in_bulk","1320u","Rser=11.75m Lser=3.75n"); w((-1344,0),(-1344,64)); gnd((-1344,128))
 two("cap",(-1248,64),(-1248,128),"C_in_poly","400u","Rser=8.75m Lser=2n"); w((-1248,0),(-1248,64)); gnd((-1248,128))
 two("cap",(-1152,64),(-1152,128),"C_in_cer","12u","Rser=0.3m Lser=0.05n"); w((-1152,0),(-1152,64)); gnd((-1152,128))
-two("ind",(-144,0),(-64,0),"Lloop_A","4n"); w((-64,0),(XA,0)); flag((XA,0),"DRN_A")
+two("ind",(-144,0),(-64,0),"Lloop_A","{Lhot}"); w((-64,0),(XA,0)); flag((XA,0),"DRN_A")
 # ---- legs and inductor
 leg(XA,+1,"A",1,2,"VB_A","VS_A","hA","lA")
 leg(XB,-1,"B",4,3,"VB_B","VS_B","hB","lB")
 w((XA,448),(XA+96,448)); two("res",(XA+96,448),(XA+176,448),"Rsh_L","1m"); flag((XA+176,448),"L_SENSE")   # v1.4 inductor shunt, VS_A side
-two("ind",(XA+176,448),(XA+256,448),"L4","22u","Rser=4.85m"); w((XA+256,448),(XB,448))
+two("ind",(XA+176,448),(XA+256,448),"L4","{Lv}","Rser=4.85m"); w((XA+256,448),(XB,448))
 flag((XB,0),"DRN_B")
 # ---- output: caps, shunt, plug, cable, load
 OX=1728
-two("ind",(XB+64,0),(XB+144,0),"Lloop_B","4n"); w((XB,0),(XB+64,0))
+two("ind",(XB+64,0),(XB+144,0),"Lloop_B","{Lhot}"); w((XB,0),(XB+64,0))
 w((XB+144,0),(OX,0),(OX+192,0),(OX+272,0)); flag((OX,0),"OUT_CAP")
 two("cap",(OX,64),(OX,128),"C_out_cer","12u","Rser=0.3m Lser=0.05n"); w((OX,0),(OX,64)); gnd((OX,128))
 two("cap",(OX+96,64),(OX+96,128),"C_out_poly","400u","Rser=8.75m Lser=2n"); w((OX+96,0),(OX+96,64)); gnd((OX+96,128))
@@ -126,32 +126,39 @@ two("ind",(OX+656,0),(OX+736,0),"Lcable_out","1u","Rser=5m"); w((OX+736,0),(OX+8
 two("res",(OX+816,64),(OX+816,144),"Rload","{Rl}"); gnd((OX+816,144))
 # ---- logic PWM (TIM1 CH1/CH1N leg A, CH2/CH2N leg B) and 10 V gate supply, one row under the legs
 y0=1120
-b=vsrc("voltage",(-1216,y0),"V10","10"); w((-1216,y0),(-1216,y0-48)); flag((-1216,y0-48),"+10V"); gnd(b)
+b=vsrc("voltage",(-1216,y0),"V10","{Vdrv}"); w((-1216,y0),(-1216,y0-48)); flag((-1216,y0-48),"+10V"); gnd(b)
 for x,n in ((-896,"hA"),(-128,"lA"),(640,"hB"),(1408,"lB")):
     L=n[1]
     val=f"PULSE(3.3 0 {{t{L}}} {{tr}} {{tr}} {{h{L}}} {{P{L}}})" if n[0]=="h" else f"PULSE(0 {{a{L}}} {{t{L}+dt}} {{tr}} {{tr}} {{l{L}}} {{P{L}}})"
     b=vsrc("voltage",(x,y0),f"V{n}",val,None,["3 24 -40 Left 2"]); w((x,y0),(x,y0-48)); flag((x,y0-48),n); gnd(b)
 # ---- text: notes and setup left, measurements right
+# Q1-Q4: VDMOS fitted to Infineon's own _L0 models (fet=1 BSC040N10NS5, fet=2 ISC030N10NM6): Rds(on) 20 A, transfer at
+# Vds 40 V, Miller plateau and gate charge 50 V/20 A within ~10 %; diode, Coss (both junction caps summed), R, Rg copied over.
+# Infineon's subckts themselves stall LTspice 26.1.1 once a second FET hard-commutates (their switched Cgd network).
+QSW={"Vto":(3.8,3.67),"Kp":(171,77),"Bex":(-0.9,-0.9),"vtotc":("-1m","-1m"),"mtriode":(2,1.65),"Rg":(1.3,1.2),"Rd":("2.66m","1.2m"),"Trd1":("7m","10m"),
+ "Rs":("373u","304u"),"Trs1":("3m","3m"),"Rb":("0.64m","0.56m"),"Trb1":("1m","1m"),"Cgs":("4.04n","3.99n"),"Cgdmax":("1.04n","0.9n"),"Cgdmin":("80p","70p"),
+ "A":(0.3,0.3),"Cjo":("5.73n","7.47n"),"M":(0.75,0.77),"Vj":(2.5,2.5),"Is":("40.6p","196p"),"N":(1.12,1.12),"Tt":("20n","10n"),"Eg":(1.12,1.12),"BV":(107,105)}
 COMMON=[
- "!.model SWSRC SW(Ron=1.7 Roff=100Meg Vt=1.65 Vh=0)",
- "!.model SWSNK SW(Ron=1.8 Roff=100Meg Vt=-1.65 Vh=0)",
+ "!.model SWSRC SW(Ron={Rsrc} Roff=100Meg Vt=1.65 Vh=0)",
+ "!.model SWSNK SW(Ron={Rsnk} Roff=100Meg Vt=-1.65 Vh=0)",
  "!.model SS210 D(Is=20u Rs=40m N=1.05 Cjo=120p M=0.5 Bv=100 Ibv=1m Iave=2 Vpk=100 type=Schottky)",
- "!.model BSC040N10NS5x VDMOS(Rg=1.9 Vto=3.0 Rd=1.55m Rs=412u Rb=1.37m Kp=70 Lambda=0.03 Cgdmin=29p Cgdmax=1.18n A=0.2 Cgs=4.9n Cjo=1.39n M=0.75 Is=49.5p VJ=2.5 N=1.12 TT=15n ksubthres=.1 mfg=Infineon Vds=100 Ron=4m)",
- "!.param Tp=8u tr=10n",
+ "!.model QSW VDMOS("+" ".join(f"{k}={{table(fet,1,{a},2,{b})}}" if a!=b else f"{k}={a}" for k,(a,b) in QSW.items())+")",
+ "!.param Tp={1/f} tr=10n Lv={22u*125k/f}",
  # leg L: high side off from tL for wL (TIM1 notch) + dt, low side on from tL+dt for wL-dt; TIM1 drops a low pulse shorter than dt; repeats every RL periods
  "!.param hA={wA+dt-tr} lA={max(wA-dt-tr,1n)} aA={if(wA>dt+tr+20n,3.3,0)} PA={RA*Tp}",
  "!.param hB={wB+dt-tr} lB={max(wB-dt-tr,1n)} aB={if(wB>dt+tr+20n,3.3,0)} PB={RB*Tp}",
  "!.param Rl={Vo/Io}",
- "!.ic V(IN_CAP)={Vin} V(VIN_PLUG)={Vin} V(OUT_CAP)={Vo} V(VOUT_PLUG)={Vo} I(L4)={IL0} I(Lcable_in)={Iin0} I(Lcable_out)={Io} V(VB_A)=9.5 V(VB_B)=9.5"]
+ "!.ic V(IN_CAP)={Vin} V(VIN_PLUG)={Vin} V(OUT_CAP)={Vo} V(VOUT_PLUG)={Vo} I(L4)={IL0} I(Lcable_in)={Iin0} I(Lcable_out)={Io} V(VB_A)={Vdrv-0.5} V(VB_B)={Vdrv-0.5}"]
 NOTES=[
  ";openMPPT v1.4 power path, plug to plug, 125 kHz: PV -> cable -> VIN plug -> C_in -> Q1/Q2 -> inductor shunt -> L4 -> Q4/Q3 -> C_out -> output shunt -> VOUT plug -> cable -> load",
  ";SIMULATION, not measurement. Open loop (fixed duty). Each leg: high side off from t for the TIM1 notch w plus dead time dt; low side on from t+dt for w-dt (dropped if w < dt, as TIM1 does); repeats every R periods.",
- ";Per side: 4x 330u LKML (47m) + 4x 100u polymer 217EC0028 (35m max) + 12u effective 1210 ceramics. L4 MSY2617 22u, DCR 4.85m max. BSC040N10NS5x = LTspice BSC026N08NS5 with Rd raised to 4 mOhm Rds(on) (no LTspice model of the 100 V part); no BV in the model, so peaks above 100 V are unclamped.",
- ";Gate drive still the v1.3 IRS21867 (v1.4: UCC27282, not modelled yet) = 4 switches (source ~1.7R, sink ~1.8R), matched 170 ns delays left out; IQBS 150 uA max. 100k gate-source pull-downs as on the board. Lloop = 4 nH hot loop per leg (assumed).",
+ ";Per side: 4x 330u LKML (47m) + 4x 100u polymer 217EC0028 (35m max) + 12u effective 1210 ceramics. L4 MSY2617 22u, DCR 4.85m max. Q1-Q4 = QSW, a VDMOS fitted to Infineon's model of the part chosen by fet (1 BSC040N10NS5, 2 ISC030N10NM6), incl. 105-107 V avalanche; package inductance not in it (part of Lloop).",
+ ";Gate drive = 4 switches per driver: source Rsrc, sink Rsnk (analyses 1-2: v1.3 IRS21867 1.7R/1.8R; analysis 3: v1.4 UCC27282 1.3R/0.85R); gate supply Vdrv, turn-on resistor Ron, matched 170 ns delays left out; IQBS 150 uA max. 100k gate-source pull-downs as on the board. Lloop = 4 nH hot loop per leg (assumed).",
  ";Current sensing v1.4: 1 mOhm shunt in series with L4 (switch-node side, I_L) and 1 mOhm output shunt, each + INA241A3 (ideal VCVS), 50 mV/A around REF 1.65 V, +-33 A, 1.1 MHz -> 145R/1n pole. The ideal VCVS has no PWM-step error: the real INA241 recovers from a 0-80 V switch-node edge within ~1 us (datasheet: check)."]
 MAIN=[
  ";run 1: buck 80 -> 48 V 20 A | run 2: boost 24 -> 48 V 10 A | run 3: deep buck 80 -> 13 V 20 A   (firmware today: dead time 333 ns, fixed leg at 94 %)",
  ";run 4: run 1 with the proposed fix: dead time 120 ns, fixed-leg notch 12 % (CEILING 88 %)",
+ "!.param fet=1 f=125k Vdrv=10 Ron=2.2 Rsrc=1.7 Rsnk=1.8 Lhot=4n",
  "!.step param run list 1 2 3 4",
  "!.param dt=table(run,1,333n,2,333n,3,333n,4,120n) Vin=table(run,1,80,2,24,3,80,4,80) Vo=table(run,1,48,2,48,3,13,4,48) Io=table(run,1,20,2,10,3,20,4,20)",
  "!.param dA=table(run,1,0.581,2,0.94,3,0.1574,4,0.544) dB=table(run,1,0.94,2,0.4563,3,0.94,4,0.88)",
@@ -163,18 +170,19 @@ MEAS_MAIN=["VdsQ1_max MAX V(DRN_A,VS_A)","VdsQ2_max MAX V(VS_A)","VdsQ4_max MAX 
  "Vout_avg AVG V(VOUT_PLUG)","Vout_pp PP V(OUT_CAP)","VBS_A_min MIN V(VB_A,VS_A)","VBS_B_min MIN V(VB_B,VS_B)",
  "Isense_L_avg AVG V(ISENSE_L)","Isense_L_max MAX V(ISENSE_L)","Isense_L_pp PP V(ISENSE_L)","Isense_out_avg AVG V(ISENSE_OUT)","Isense_out_pp PP V(ISENSE_OUT)","Iin_avg AVG I(Lcable_in)",
  "Pin AVG V(VIN_PLUG)*I(Lcable_in)","Pout AVG V(VOUT_PLUG)*I(Lcable_out)","eff PARAM Pout/Pin","Ploss PARAM Pin-Pout"]
-import refresh_runs
+import refresh_runs, switching_runs
 mode=sys.argv[2] if len(sys.argv)>2 else "main"   # one .asc; mode only picks which analysis block is active
 off=lambda L,on: L if on else [";"+x[1:] if x.startswith("!") else x for x in L]
 M_MAIN=["!.meas TRAN "+m for m in MEAS_MAIN]
 HEAD_MAIN=[";=== ANALYSIS 1: main operating points (active). To run analysis 2 instead, right-click each '!' line of this block -> Comment, and each line of analysis 2 -> SPICE directive. ==="]
+HEAD_SW=[";=== ANALYSIS 3: switching-loss sweep, leg A buck (inactive; batch: python gen_power_stage.py build/switching.asc switching, then python switching_runs.py) ==="]
 HEAD_REF=[";=== ANALYSIS 2: bootstrap refresh timing sweep (inactive; batch: python gen_power_stage.py build/refresh.asc refresh, then python analyse_refresh.py) ==="]
 y=1312
-for s_ in NOTES+COMMON+[""]+HEAD_MAIN+off(MAIN,mode=="main")+[""]+HEAD_REF+off(refresh_runs.SETUP,mode!="main"):
+for s_ in NOTES+COMMON+[""]+HEAD_MAIN+off(MAIN,mode=="main")+[""]+HEAD_REF+off(refresh_runs.SETUP,mode=="refresh")+[""]+HEAD_SW+off(switching_runs.SETUP,mode=="switching"):
     if s_: T.append(f"TEXT -2160 {y} Left 2 {s_}")
     y+=32
 y2=1312+32*(len(NOTES)+len(COMMON)+2)
-for s_ in [";measurements, analysis 1"]+off(M_MAIN,mode=="main")+["",";measurements, analysis 2"]+off(refresh_runs.MEAS,mode!="main"):
+for s_ in [";measurements, analysis 1"]+off(M_MAIN,mode=="main")+["",";measurements, analysis 2"]+off(refresh_runs.MEAS,mode=="refresh")+["",";measurements, analysis 3"]+off(switching_runs.MEAS,mode=="switching"):
     if s_: T.append(f"TEXT 1408 {y2} Left 2 {s_}")
     y2+=32
 with open(sys.argv[1],"w",encoding="ascii",newline="\r\n") as f:
