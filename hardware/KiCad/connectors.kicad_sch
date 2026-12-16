@@ -10343,7 +10343,7 @@
 				)
 			)
 		)
-		(property "Value" "+10V"
+		(property "Value" "+12V"
 			(at 187.96 135.89 0)
 			(show_name no)
 			(do_not_autoplace no)

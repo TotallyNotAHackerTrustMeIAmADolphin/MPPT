@@ -575,7 +575,7 @@
       },
       {
         "netclass": "AuxSupply",
-        "pattern": "+10V"
+        "pattern": "+12V"
       },
       {
         "netclass": "Default",
