@@ -1,0 +1,87 @@
+* v1.4 bulk caps and port surge (openMPPT). Run: LTspice.exe -b v14_bulk_surge.cir, then python v14_bulk_surge.py
+* Four independent circuits in one run. Converter legs are ideal current sources (125 kHz, 22 uH), not switched FETs.
+* Bank per side: 4x Ymin LKML 330u (ESR 47m, ESL 15n assumed), 3x KNSCHA 100u polymer (ESR Rp, ESL 8n assumed),
+* 10x GCJ32 4.7u 100V at about 1.2u effective under 80 V bias (ESR 3m, ESL 0.5n assumed).
+.param Rp=35m N=3
+.param T=8u
+
+* ---- 1: buck 80 -> 48 V, 20 A out: input bank. IL 16.5..23.5 A (7 A p-p) drawn while Q1 is on (D = 0.6)
+Vs1 s1 0 80
+Lc1 s1 in1 1u Rser=20m
+.ic V(in1)=80
+Ce1a in1 0 330u Rser=47m Lser=15n
+Ce2a in1 0 330u Rser=47m Lser=15n
+Ce3a in1 0 330u Rser=47m Lser=15n
+Ce4a in1 0 330u Rser=47m Lser=15n
+Cp1a in1 0 100u Rser={Rp} Lser=8n
+Cp2a in1 0 100u Rser={Rp} Lser=8n
+Cp3a in1 0 100u Rser={Rp} Lser=8n
+Cp4a in1 0 100u Rser={if(N>3,Rp,1e6)} Lser=8n
+Cma in1 0 12u Rser=0.3m Lser=0.05n
+I1 in1 0 PWL REPEAT FOREVER (0 0 20n 16.5 4.8u 23.5 4.82u 0 {T} 0) ENDREPEAT
+
+* ---- 2: boost 24 -> 48 V, 10 A out: output bank. IL 17.8..22.2 A delivered while Q3 is off (D = 0.5)
+Ce1b out2 0 330u Rser=47m Lser=15n
+Ce2b out2 0 330u Rser=47m Lser=15n
+Ce3b out2 0 330u Rser=47m Lser=15n
+Ce4b out2 0 330u Rser=47m Lser=15n
+Cp1b out2 0 100u Rser={Rp} Lser=8n
+Cp2b out2 0 100u Rser={Rp} Lser=8n
+Cp3b out2 0 100u Rser={Rp} Lser=8n
+Cp4b out2 0 100u Rser={if(N>3,Rp,1e6)} Lser=8n
+Cmb out2 0 12u Rser=0.3m Lser=0.05n
+I2 0 out2 PWL REPEAT FOREVER (0 0 20n 22.2 4u 17.8 4.02u 0 {T} 0) ENDREPEAT
+Rl2 out2 0 4.8
+.ic V(out2)=48
+
+* ---- 3: IEC 61000-4-5 surge on the panel port at 80 V. 1.2/50 us open circuit, 2 ohm, 18 uF line-line coupling.
+* Panel side: source behind 1k, so the surge is not absorbed by it (worst case; a panel is a current source).
+* Ideal double exponential behind 2 ohm: more charge than a real 8/20 generator, so conservative.
+Vp3 p3s 0 80
+Rp3 p3s p3 1k
+.ic V(p3)=80 V(port3)=80
+Lcab3 p3 port3 1u Rser=10m
+X3 port3 bank
+D3 0 port3 TVS
+Vg3 g3 0 EXP(0 1037 0 0.4074u 0 68.22u)
+Rg3 g3 g3c 2
+Cc3 g3c port3 18u
+* same at 2 kV
+Vp4 p4s 0 80
+Rp4 p4s p4 1k
+.ic V(p4)=80 V(port4)=80
+Lcab4 p4 port4 1u Rser=10m
+X4 port4 bank
+D4 0 port4 TVS
+Vg4 g4 0 EXP(0 2074 0 0.4074u 0 68.22u)
+Rg4 g4 g4c 2
+Cc4 g4c port4 18u
+
+* ---- 5: the TVS's own rating pulse, 10/1000 us at its full I_PP (41.3 A), injected at the port on top of 80 V
+Vp5 p5s 0 80
+Rp5 p5s port5 1k
+.ic V(port5)=80
+X5 port5 bank
+D5 0 port5 TVS
+I5 0 port5 EXP(0 42.2 0 3.3u 0 1.443m)
+
+.subckt bank n
+Ce1 n 0 330u Rser=47m Lser=15n
+Ce2 n 0 330u Rser=47m Lser=15n
+Ce3 n 0 330u Rser=47m Lser=15n
+Ce4 n 0 330u Rser=47m Lser=15n
+Cp1 n 0 100u Rser={Rp} Lser=8n
+Cp2 n 0 100u Rser={Rp} Lser=8n
+Cp3 n 0 100u Rser={Rp} Lser=8n
+Cm n 0 12u Rser=0.3m Lser=0.05n
+.ends
+
+* 5.0SMDJ75A worst case for clamping: V_BR at its maximum (92.1 V), slope so V_C = 121 V at 41.3 A
+.model TVS D(BV=92.1 IBV=1m RS=0.7 IS=1e-12 N=1.8 CJO=3n)
+
+.save V(in1) V(out2) V(port3) V(port4) V(port5) I(D3) I(D4) I(D5) I(Ce1a) I(Cp1a) I(Cma) I(Ce1b) I(Cp1b) I(Cmb)
+.step param N list 3 4
+.step param Rp list 35m 15m
+.tran 0 3m 0 20n
+.options plotwinsize=0 numdgt=7
+.end
