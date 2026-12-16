@@ -1,44 +1,105 @@
-# openMPPT v1.3 design audit (issue #14) — DRAFT, in progress
+# openMPPT v1.3 design audit (issue #14)
 
-Tool: Boardproof MCP (ERC/DRC via kicad-cli 10.0.7, JLCPCB 2-layer 1 oz profile, local JLCPCB tier index).
-Date: 2026-12-16. Status: schematic net review + BOM pass done; datasheet checks for items marked *verify* still open.
+Status: audit complete (2026-12-16). No design file has been changed yet. Fixes follow in #15 (library), #16 (tidy-up), #17 (schematic) and #18 (PCB).
 
-## Baseline numbers
+Method:
+- Boardproof checks: ERC, DRC (JLCPCB profile), BOM vs LCSC.
+- kicad-cli netlist and BOM export.
+- Vendored datasheets in `hardware/Datasheets`.
+- Firmware cross-check against `power.c` and `MPPT.ioc`.
+- LTspice power-stage simulation in `hardware/sim/` (see the Simulation section below).
+
+Detailed reports (calculations and evidence) are in `hardware/audit/`:
+- `library.md`: every part checked symbol ↔ footprint ↔ datasheet ↔ LCSC.
+- `circuit.md`: block-by-block review with calculations and the firmware cross-check.
+- `architecture.md`: topology, MCU, FETs, drivers, sensing, passives, protection, alternatives with LCSC numbers, ranked v1.4 list.
+
+**Bottom line**
+- v1.3 cannot work as drawn: it does not power up (#3, #4), and leg B shorts the output (#1).
+- With those fixed, the firmware's bootstrap scheme would destroy Q4 within milliseconds in buck mode (#5).
+- The 4-switch buck-boost topology and the STM32F072 can stay.
+- The FETs, gate drive, current sensing, capacitors, protection and copper weight need to change.
+
+## Baseline (Boardproof, KiCad 10.0.7)
 
 | Check | Result |
 |---|---|
-| ERC | 13 errors, 350 warnings (190 = JLCPCB symbol/footprint libs not in the project's lib tables, 140 pin-type warnings from easyeda2kicad symbols with "Unspecified" pins) |
-| DRC | 402 violations (28 courtyard overlaps, 24 mask bridges, 18 clearance, **12 shorts**, 8 malformed courtyards, invalid board outline), **310 unconnected items** |
-| JLCPCB floor | board rules below fab minimums: track/clearance 0.09 mm (inner-layer rule on a 2-layer board), annular ring 0, hole-to-hole 0.25 mm, silk text 0.8 mm / 0.08 mm |
-| BOM | 137 lines: 88 Basic, 5 Preferred Extended, 44 with **no/unknown LCSC number** (all easyeda2kicad parts, Q1–Q4, U1–U5, UA1/UB1, L2–L4, C15–C23, C_IN1/2, USB1, XT60, LEDs, R19–R24, C29) |
-| verify_board | not run yet (PCB will be re-laid out, #18) |
+| ERC | 363 violations. 13 errors (5 pin not connected, 4 power pin not driven, 4 pin not driven). About 190 warnings come only from missing libraries. |
+| DRC (JLCPCB profile) | 402 violations, 310 unconnected items, 12 shorts. The layout is unfinished. |
+| BOM vs LCSC | 137 lines: 88 Basic, 5 Preferred Extended, 44 unknown. 34 parts have no number in the `LCSC` field that JLCPCB reads. |
 
-Conclusion on the PCB: it is far from routed and has shorts; it is a rework from scratch, not a fix-up.
+## Findings
 
-## Findings (severity: CRIT = board won't work or will fail in the field, MAJ = out of spec / unbuildable at JLCPCB, MIN = cleanup)
+CRIT = the board cannot work or will fail. MAJ = out of spec, unbuildable or a real risk. MIN = cleanup.
 
-| # | Sev | Where | Finding | Proposed fix |
+| # | Sev | Where | Finding | Fix |
 |---|---|---|---|---|
-| 1 | CRIT | U4 (SCT2A25 aux buck) | U4 VIN (pin 3) is on net `SHUNT_IN+`, which connects only C_IN1/2, C_IN_BYPASS1 and R34 — **nothing feeds it**. The +10 V rail (gate drivers, 3V3 buck, MCU) never comes up. | Feed `SHUNT_IN+` from VIN; for bidirectional/e-bike mode, diode-OR VIN and VOUT into it. |
-| 2 | CRIT | U4 feedback | R31 pin 2 unconnected: FB divider has no bottom leg (R30 110k to +10 V, R31 15k to nothing). | R31 pin 2 → GND (110k/15k gives 10 V at 1.2 V ref — *verify* SCT2A25 V_FB). |
-| 3 | CRIT | Q1–Q4 BSC030N08NS5 | 80 V V_DS on a design with 80 V max Vin/Vout (system_config.h) — zero margin before ringing on the switch node. | 100 V FETs, same PG-TDSON-8 footprint (e.g. BSC040N10NS5 / BSC070N10NS5 — pick by LCSC stock). Or derate the system to ≤60 V. |
-| 4 | CRIT | D10/D11 TVS "85V" | 85 V standoff ⇒ clamps ≈130+ V, far above the FETs' 80 V. They protect nothing. | Coordinate: TVS standoff ≥ max operating V (80 V), clamp < FET V_DS — only possible with 100 V+ FETs (#3) or a lower system max. |
-| 5 | CRIT | C1–C8, C37–C48 (100 nF 0805, C28233) | C28233 is a 50 V part, placed on IN_CAP / OUT_CAP (up to 80 V). | 100 V X7R 0805/1206 (e.g. C1206 100 nF 100 V, Basic if available). |
-| 6 | MAJ | C15–C23 330 µF (LKML2502A331MF) | No LCSC number; voltage rating unconfirmed (*verify* — must be ≥100 V for 80 V bus, plus ripple-current rating at 20 A). 8× 12.5 mm THT cans. | Pick a JLCPCB-stocked 100 V low-ESR part; add LCSC number. |
-| 7 | MAJ | C_IN1/C_IN2 2.2 µF 1210 | No LCSC number, voltage unknown; sit on the (to-be-fixed) VIN aux input. | 100 V X7R 1210. |
-| 8 | MAJ | U2/U3 CC6937S8-3FB020 hall current sensors | Range *verify*: if ±20 A, full scale = max current (no headroom for ripple peaks / overcurrent detection at 20 A limit). | Confirm range; if 20 A, use a higher-range variant. |
-| 9 | MAJ | L4 HCZH-3218-150-M 15 µH THT | Saturation/RMS current *verify* vs 20 A + ripple. No LCSC number. | Confirm I_sat ≥ ~25 A. |
-| 10 | MAJ | D7 SS510 (C7420368) | Boardproof package check: LCSC part's package does not match the D_SMA footprint. | Use an SMA SS510 part number or change the footprint. |
-| 11 | MAJ | Board rules (.kicad_dru / .kicad_pro) | Inner-layer 0.09 mm track rule and 0 annular ring on a 2-layer board; silk text below JLCPCB minimum. | Reset to JLCPCB 2-layer rules (0.127/0.127 mm, 0.3 mm drill, 0.15 mm ring, 1 mm/0.15 mm text). |
-| 12 | MIN | R15 (110k) | Completely unconnected leftover. | Delete. |
-| 13 | MIN | USB1 pins 13/14 (shell) | Unconnected. | Shell → GND (or via RC to GND). |
-| 14 | MIN | IRS21867 at 10 V VCC | V_BS after the SS210 bootstrap diode ≈ 9.4 V, close to the driver's VBS UVLO (≈8–9 V, *verify*). Low margin at long on-times (also why BOOTSTRAP_REFRESH_TICKS exists in firmware). | Consider 12 V aux rail (D8 is already a 12 V TVS — re-check). |
-| 15 | MIN | Libraries | 190 ERC warnings: symbols/footprints point at `PCM_JLCPCB`, `JLCPCB-*`, `easyeda2kicad`, `ProPrj_STM-easyedapro` libraries that the project tables don't contain; 16 symbols differ from their library copy. | Issue #15: one project-local library. |
-| 16 | MIN | Sheet structure | Power-stage parts (Q1–Q4, L4) and aux supplies show up under the sheet named "MCU Stuff"; sheet names like "Buck-Boost Stuff", "auxilary power". Mixed ref-des schemes (C_IN1, CC_Boot1, UA1, gaps R16/R27/R28). | Issue #16. |
-| 17 | MIN | ERC power flags | 4× power_pin_not_driven (VIN, +10V, ...) and 4× pin_not_driven on Connectors sheet (R19/R21/R24/C29). | PWR_FLAGs on VIN/VOUT/GND; check connector-sheet nets. |
+| 1 | CRIT | Q3/Q4 (leg B) | **Drain and source are swapped.** Q3 has D = GND and S = VS_B. Q4 has D = VS_B and S = OUT_CAP. The two body diodes short OUT_CAP to GND, so a battery on VOUT is shorted with no limit. Q4's gate drive is also referenced to the wrong node. Leg A is correct. | Mirror leg A: Q3 D = VS_B, S = GND; Q4 D = OUT_CAP, S = VS_B. |
+| 2 | CRIT | Q1–Q4 symbol | **Drain tab and pads 6–8 have no net.** The schematic's embedded copy of the symbol has only pins 1–5; the library symbol has all of them. 20 A has to go through one 1.3 × 0.75 mm pad, and there is no thermal path. | Update the symbols from the library and re-sync the PCB. Give the exposed pad the drain net. |
+| 3 | CRIT | U4 SCT2A25 aux buck | VIN is on the global label `SHUNT_IN+`. That label appears once and nothing feeds it, so +10 V never comes up and nothing on the board starts. | Feed it from VIN. For battery/e-bike mode, use a diode-OR of VIN and VOUT (2× SS210, C14996). |
+| 4 | CRIT | U4 feedback | R31 pad 2 is unconnected and R15 is fully unconnected, so "+10 V" regulates to about 1.2 V. | Connect R31 pad 2 to GND (110k/15k with the 1.2 V reference gives 10.0 V). Delete R15. |
+| 5 | CRIT | Firmware + gate drive | **The fixed leg's bootstrap never refreshes.** The refresh notch is 6 % = 300 ns, but TIM1 dead time is 16 ticks = 333 ns, and TIM1 drops a complementary pulse shorter than the dead time. In buck mode C25 (leg B) drains until Q4 loses its gate drive, and 20 A then runs through Q4's body diode (about 18 W). LTspice confirms it: V_BS(B) falls to under 3 V. In boost mode leg A survives, because Q2's body diode pulls VS_A low during the notch. | Dead time 80–150 ns. Refresh notch ≥ 2 × dead time + 200 ns, enforced with a `_Static_assert`. Or refresh with one low-side pulse every N cycles. |
+| 6 | CRIT | Q1–Q4 BSC030N08NS5 | 80 V FETs on an 80 V system: 0 % margin. In LTspice the switch node rings to about 100 V even at 80 V in. | 100 V parts: BSC040N10NS5 (C534334) is a drop-in on the same footprint. Also tighten the hot loop and add MLCCs (#12). |
+| 7 | CRIT | SCT2A25 EN pin | At 80 V input, the R34/R35 divider puts 7.9 V on EN. EN's absolute maximum is 6 V, exceeded above 60.9 V input. This bites as soon as #3 is fixed. | 5.1 V zener on EN, or a new divider. |
+| 8 | MAJ | U1 pin 18 (VSS) | Sits alone on a net named `VSS`, so one MCU ground pin floats. | Tie it to GND. |
+| 9 | MAJ | D10/D11 5.0SMDJ85CA | Breakdown 104 V, clamping 137 V: no protection for 80 V or 100 V FETs. The part is bidirectional, so it does nothing for reverse polarity either, and it uses a unidirectional symbol. | Treat it as surge-only. Coordinate it with the 100 V FETs, or use a lower clamp. Add real protection (#13). |
+| 10 | MAJ | U2/U3 CC6937S8-3FB020 | Linear range ±20 A, which equals the system limit, so there is no headroom. Noise is 170 mA RMS and offset ±150 mA (±455 mA over temperature), about the size of the 500 mA backflow margin. U2 and U3 are mounted in opposite orientations, so output current reads with the wrong sign until calibrated. | Short term: the ±30 A variant (3FB030), both mounted the same way. For v1.4: a 0.5–1 mΩ shunt with INA241A3 (C6051860, −5 to 110 V), zeroed at startup. |
+| 11 | MAJ | Fault path | TIM1 break input is disabled, so every fault goes through the ~1.5 kHz software loop. The sensors sit in the DC paths and never see inductor current. | v1.3, firmware only: PA1 (VsenseIn) = COMP1_INP and PA3 (VsenseOut) = COMP2_INP already, so an input/output overvoltage trip (threshold from the internal VREFINT fractions) → TIM1 break works on this board. v1.4: move the current-sense outputs to PA1/PA3, voltage sense to other ADC pins, keep PA4/PA5 free for DAC thresholds. Trigger the ADC from the PWM timer. |
+| 12 | MAJ | Capacitors | Input bank sees about 10 A RMS in buck, output bank about 9 A in boost (LTspice at 80→48 V / 20 A: 8 A in the input bulk). Rated 4 × 2.14 A. Only 8–10 × 100 nF per side as HF bypass. The 100 nF C28233 caps are 100 V, which is fine; an earlier draft wrongly said 50 V. | Add 4–6 × 4.7 µF/100 V 1210 (C437430) per leg plus 100 V polymer caps. Re-rate the electrolytics. |
+| 13 | MAJ | Protection | No fuse and no reverse-polarity protection on either port. A reversed battery is shorted through the body diodes. No precharge or anti-spark. | Fuse both ports. N-FET in PV− or LTC4359 (C688238). Add precharge. |
+| 14 | MAJ | Bootstrap parts | D1/D4 are SS210 100 V Schottkys that see about 90 V reverse, so leakage is high when hot. V_BS is about 9.3 V, below the 10 V the IRS21867 datasheet recommends. C14/C25 are 1 µF 0402, about 0.4 µF effective at 10 V. | Ultrafast silicon diodes (ES1D/US1D, 200 V). 1–2.2 µF in 0603/0805. |
+| 15 | MAJ | Thermal / copper | A 3.5 mm trace in 1 oz copper rises about 160 K at 20 A. About 8 W lands in Q1. The NTC is a 2-pin probe about 45 mm from the FETs, and the firmware never checks it. | 2 oz copper with pours on both layers. Heatsink. NTC at the FETs, wired into the fault logic. |
+| 16 | MAJ | USB | No crystal, and the firmware never starts the CRS (clock recovery). Untrimmed HSI48 is about ±3 %; USB needs ±0.25 %. | Enable CRS synced to USB SOF. |
+| 17 | MAJ | D7 SS510 | C7420368 is an SS510B in an SMB package, but the footprint is SMA. | Use an SMA part number or change the footprint. |
+| 18 | MAJ | BOM fields | Three field names are in use (`LCSC`, `LCSC Part`, `Supplier Part`). JLCPCB reads only `LCSC`, so 34 parts (power parts, MCU, drivers, connectors) would be skipped. | One `LCSC` field (#15). |
+| 19 | MAJ | Board rules | 0.09 mm track/clearance, 0 annular ring and 0.8/0.08 mm text are all below JLCPCB minimums. | JLCPCB 2-layer rules (#18). |
+| 20 | MAJ | Dead time 333 ns | Costs about 2.4 W of extra body-diode loss per switching leg. | 80–150 ns (see #5). |
+| 21 | MIN | Libraries | PCM_JLCPCB, JLCPCB-* and the `JLCPCB` footprint library are not registered anywhere. That causes ~95 ERC and ~97 DRC warnings that hide real issues. 3D model paths use an undefined variable. | One project-local library (#15). |
+| 22 | MIN | USB1 | Shell pins 13/14 unconnected; the locating pegs are plated. | Shell to GND via RC. Make the pegs NPTH. |
+| 23 | MIN | Sheets / ref-des | The power stage sits on the sheet called "MCU Stuff". Mixed ref-des schemes (UA1, CC_Boot1, C_IN1). ERC names the wrong sheet for some errors. | #16. |
+| 24 | MIN | Docs | CALCULATIONS.typ reads the IRS21867 UVLO thresholds (5.34–6.66 V) as output current; the actual output current is 4 A typical. The README still says US1M bootstrap diodes. | Fix with #17. |
+| 25 | MIN | 200 kHz with 16-step dither | The dither produces an audible 12.5 kHz tone. 100–125 kHz would save about 4 W of switching loss. | Consider 100–125 kHz with 22–33 µH. |
 
-## Still to check
-- Datasheet confirmation of items marked *verify* (Boardproof live search was down: LCSC 500 behind bot protection).
-- Gate resistor / dead-time values vs IRS21867 and BSC0xx Qg; bootstrap cap sizing.
-- Sense dividers: R5/R6 200k/4.7k ⇒ 80 V → 1.84 V (OK for 3.3 V ADC); check NTC divider and ADC filter caps.
-- USB-C CC resistors 5.1k (R21/R24) — OK for sink; confirm wiring once connector sheet is cleaned.
+## Verdicts on the premise
+
+| Question | Verdict |
+|---|---|
+| Topology (4-switch buck-boost) | **KEEP.** It is the only simple topology that covers MPPT, bench supply and bidirectional use. No controller IC covers 80 V + bidirectional + buck-boost: LM5176 (55 V), LM5177 (60 V) and LT8390 (60 V) are too low; LT8210 is not bidirectional. |
+| MCU STM32F072 | **KEEP for v1.4.** It has 2 comparators and a DAC that can stop the PWM in hardware; v1.3 just doesn't use them. **Later option: STM32G474RBT3** (C1235414), for high-resolution PWM, which would drop the dither and its audible tone. The F334 has no USB. RP2040/RP2350 have no comparators and no break input. |
+| FETs | **CHANGE to 100 V** (BSC040N10NS5, drop-in). |
+| Gate driver IRS21867 | **CHANGE:** UCC27211A (C1848363, 120 V, integrated bootstrap diode) or UCC27282. |
+| Current sensors CC6937 | **CHANGE** to a shunt + INA241A3, with a comparator trip into the timer break input. |
+| Capacitors / protection / copper | **CHANGE / ADD**, see #12, #13, #15. |
+
+## Simulation (LTspice, `hardware/sim/power_stage.asc`)
+
+These are simulation results, not measurements. The model:
+- Covers the whole power path from plug to plug, with the hall sensors and bootstrap gate drivers.
+- Runs open loop with the firmware's duty-cycle map.
+- Uses BSC026N08NS5, the LTspice model closest to the fitted FET. The model has no avalanche voltage, so peaks above 80 V show unclamped ringing.
+
+Results: see the table in `sim/README.md`.
+
+## Ranked v1.4 list
+
+1. Blockers: #1 to #5 and #7.
+2. 100 V FETs.
+3. Comparator + DAC into the break input; ADC triggered by the timer.
+4. Fuses, reverse-polarity protection, precharge.
+5. 2 oz copper, heatsink, NTC at the FETs.
+6. New gate driver and bootstrap parts.
+7. Shunt + INA241.
+8. MLCC and polymer caps.
+9. Aux supply diode-OR.
+10. 100–125 kHz switching.
+
+Firmware follow-up is about 1 week: power.c, tim.c/.ioc, sensors.c, settings.c, system_config.h and the tests.
+
+## Not verified
+
+- D8 (H12VH22U) pinout: the datasheet download was blocked.
+- XT60 polarity and hole size: no drawing in the repo.
+- L4 saturation current and stock: LCSC lists it as SMD, but the footprint is THT.
+- Voltage rating of C_IN1/C_IN2.
+- Full land-pattern dimensions: only spot-checked.
+- All loss figures are first-order estimates.
