@@ -58,7 +58,7 @@ Pin 18 (VSS) is not connected in v1.3 (audit #8).
 | C15-C18,C20-C23 | **LKML2502A331MF** | 330uF 100 V Bulk Electrolytic Cap | C443153 |
 | C_IN1/C_IN2 | **TCC1210X7R225K101MT** | U4 (SCT2A25) input caps | C5449052 |
 | D10/D11 | **5.0SMDJ85CA** | Bus surge TVS (85 V standoff) | C42394457 |
-| D8 | **H12VH22U** | Aux rail (11.35 V) TVS | C20615799 |
+| D8 | **H12VH22U** | +12V aux rail TVS | C20615799 |
 | D1/D4 | **SS210** | Bootstrap Diode | C14996 |
 | D2/D3/D5/D6 | **SS210** | Gate Discharge Diode | C14996 |
 | D7 | SS510 (SMA, matches D_SMA; was SS510B C7420368, audit #17) | Aux Buck Catch Diode | C18199171 |
@@ -80,7 +80,7 @@ a pattern pick up the right width automatically.
 | Class | Track Width | Clearance | Pattern(s) | Nets covered |
 | :--- | :--- | :--- | :--- | :--- |
 | `Power_20A` | 3.5mm | 0.5mm | `VIN`, `IN_CAP`, `VOUT`, `OUT_CAP`, `VS_*` | Input/output current path traces — the actual 20A-carrying nets, confirmed at the pad level (CC6937 `IP+`/`IP-` primary pins on U2/U3 sit on `IN_CAP`/`VIN` and `OUT_CAP`/`VOUT`, not on `ISENSEIN`/`ISENSEOUT`) |
-| `AuxSupply` | 0.6mm | 0.2mm (default) | `3V3`, `+10V` | Logic and gate-driver supply rails — meaningful current but nowhere near 20A |
+| `AuxSupply` | 0.6mm | 0.2mm (default) | `3V3`, `+12V` | Logic and gate-driver supply rails — meaningful current but nowhere near 20A |
 | `Default` | 0.2mm | 0.2mm | everything else, **including `GND`** | Signal/control, plus GND — a poured zone doesn't care about netclass `track_width` (that only governs hand-drawn trace segments; zone fill width is set by the zone's own "minimum thickness"), so forcing GND to 3.5mm would only have added friction on incidental GND stub traces. Isolation is unaffected: DRC clearance between two nets uses the larger of the two netclasses' clearance, so the GND pour still gets pushed 0.5mm off `VIN`/`VOUT`/etc. via *their* clearance regardless of what class GND itself is in. |
 
 **Deliberately excluded from `Power_20A` despite the naming**: `ISENSEIN`/`ISENSEOUT` are the
