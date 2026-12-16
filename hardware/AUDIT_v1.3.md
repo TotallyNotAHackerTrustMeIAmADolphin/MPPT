@@ -116,3 +116,28 @@ Firmware follow-up is about 1 week: power.c, tim.c/.ioc, sensors.c, settings.c, 
 - Voltage rating of C_IN1/C_IN2.
 - Full land-pattern dimensions: only spot-checked.
 - All loss figures are first-order estimates.
+
+## Delta audit: what the PCB_v1.3 branch changed (2026-12-16)
+
+This audit was written against `main`. The unmerged branch `hardware/PCB_v1.3` (Aug–Sep 2026) had already changed parts of the design; it is now merged into `hardware/v1.4`. This section audits only those differences: a kicad-cli netlist of `main` against the merge commit `0c99775`, plus DRC of the merged PCB.
+
+### Status of the 25 findings
+
+| Status | Findings |
+|---|---|
+| Fixed by the branch | #2 (drain pins 5–8), #4 (R31 to GND, R15 deleted), #8 (VSS to GND), #17 (D7 = C18199171, SMA), #19 (`.kicad_dru` rewritten to the JLCPCB 2 oz floor; power rules moved to net classes), #22 (shell to GND directly, no RC; pegs now NPTH) |
+| Fixed on `hardware/v1.4` | #1 (leg B swap; the branch still had it). #18: every part now has exactly one `LCSC` field (48 `LCSC Part` and 14 duplicate `Supplier Part` fields renamed, 2026-12-16). The 29 parts that seemed to have no number had it under `LCSC Part`. Only the H1/H3 mounting holes have none. |
+| Still open | #3, #5, #6, #7, #9–#16, #20, #21, #23–#25 |
+
+### New findings from the delta
+
+| # | Sev | Where | Finding | Fix |
+|---|---|---|---|---|
+| Δ1 | MIN | U5 SY8120B1ABC | Its LCSC number (C88474, correct) was in a field named `LCSC Part`, which JLCPCB does not read (#18). An earlier note here said the field held a resistor; that was a parser error in this audit (U5 is the last component, and the parse ran into the netlist's library section). | Done 2026-12-16: field renamed to `LCSC`. |
+| Δ2 | MIN | R30 (110k), R34 (430k) | Preferred, not Basic. All other resistors are Basic. | Done 2026-12-16: R30/R31 110k/15k → **220k/30k** (C22961/C22984, both Basic), still exactly 10.0 V with V_FB = 1.2 V. R34 is redone with #7; use a Basic 0805 part there (0603 is rated 75 V, B2 in `REVIEW_FINDINGS.md`). |
+| Δ3 | MIN | R19/R20/R21/R24 | Stock KiCad `R_0402_1005Metric` footprint and no `Class` field, unlike the other 0402s (`PCM_JLCPCB:R_0402`). Parts are Basic. | Use the house footprint. |
+| Δ4 | MAJ | PCB DRC | 6 errors: USB1 pads A1B12/A4B9/B1A12/B4A9 are 0.22 mm from the NPTH pegs (rule 0.25 mm); the L4 slots are 6.6 mm (rule max 6.3 mm). 182 unconnected (partial autoroute), 5 dangling vias, 3 dangling tracks. | USB: footprint check against the datasheet. L4: goes away with the MSY2617. Routing is redone in v1.4. |
+| Δ5 | MIN | UA1/UB1, Q1/Q3/Q4 | UA1/UB1 moved from the unregistered `JLCPCB` SOIC-8 to `easyeda2kicad` SOP-8; pin nets unchanged. DRC reports these five footprints differ from their library copies. | Compare before any "update from library". |
+| Δ6 | MIN | Docs | The merge brought `KiCad/docs/` copies of CALCULATIONS/ROADMAP/STANDARDS and `REVIEW_FINDINGS.md`. | Delete the copies; fold REVIEW_FINDINGS sections D–H into the v1.4 layout notes. |
+
+Schematic-to-PCB parity was 0 at the merge. After today's leg B fix the PCB needs "Update PCB from schematic".
