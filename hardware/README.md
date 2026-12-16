@@ -36,7 +36,7 @@
 | L4 | HCZH-3218-150-M, 15 µH | C53699952 | Power inductor |
 | C15–C18, C20–C23 | LKML2502A331MF 330 µF 100 V | C443153 | Input / output bulk caps (4 + 4) |
 | U2, U3 | CC6937S8-3FB020 | C41421919 | Hall current sensors, input and output |
-| U4 + L2 + D7 | SCT2A25STER + GXDR1207-470MT + SS510B | C5124114, C52196367, C7420368 | 10 V gate-drive supply from the input bus |
+| U4 + L2 + D7 | SCT2A25STER + GXDR1207-470MT + SS510 (SMA) | C5124114, C52196367, C18199171 | 10 V gate-drive supply from the input bus |
 | U5 + L3 | SY8120B1ABC + FTC201610S4R7MBCA | C88474, C5832346 | 3.3 V logic supply from 10 V |
 | D10, D11 | 5.0SMDJ85CA | C42394457 | Bus surge TVS (85 V standoff, so it does not protect the 80 V FETs) |
 | D8 | H12VH22U | C20615799 | 10 V rail TVS |
