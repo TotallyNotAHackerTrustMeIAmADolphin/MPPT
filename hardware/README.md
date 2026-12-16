@@ -1,50 +1,50 @@
-# openMPPT Hardware Documentation
+# openMPPT hardware (v1.3)
 
-## ⚙️ Setup Requirements (per machine)
-Before opening `hardware/KiCad/openMPPT_v1.3.kicad_pro`:
-- **KiCad 10.0** — matches this project's file format (`generator_version "10.0"`); an older
-  major version will prompt to upgrade the files.
-- **Install the [`JLCPCB-Kicad-Library`](https://github.com/CDFER/JLCPCB-Kicad-Library) package**
-  via KiCad's **Tools → Plugin and Content Manager**. This is the *official* PCM package — don't
-  manually download/vendor a copy of it yourself, that's what causes the `KICAD8_3RD_PARTY`
-  environment variable to stay unset and 3D models (switches, TVS diodes, generic passives -
-  anything from the `PCM_JLCPCB` footprint library) to silently fail to render. Restart KiCad
-  after installing so the variable takes effect.
-- Everything else (the `easyeda2kicad`-sourced symbols/footprints/3D models for parts not on
-  LCSC's basic-parts list) is already vendored in `hardware/KiCad/libraries/` and needs no setup.
+80 V / 20 A four-switch non-inverting buck-boost with an STM32F072RBT6. The v1.3 board is designed but **not built**. The audit found blockers that must be fixed before ordering: see [`AUDIT_v1.3.md`](AUDIT_v1.3.md), with the ranked fix list at its end.
 
-## v1.3 Component Selection Summary
-| Component | Part Number | Function | Rationale |
-| :--- | :--- | :--- | :--- |
-| Primary Buck IC | SCT2A25STER | 10V Aux Supply | High efficiency, 100V rating for 80V VIN |
-| Logic Buck IC | SY8120B1ABC | 3.3V Logic Supply | Cascaded architecture for MCU safety |
-| Power MOSFET | BSC030N08NS5 | Buck-Boost Stage | SMD (PG-TDSON-8-EP), 80V/100A, $R_{DS(on)}$ 3.0mΩ, $Q_g$ 76nC max |
-| Bootstrap Diode | US1M | Gate Driver Supply | 1kV rating for transient protection |
-| Gate-Off Diode | 1N4148W | MOSFET Turn-off | 4ns high-speed switching for low loss |
-| Current Sensor | CC6937S8-3FB020 | Hall Effect Sensing | 3.3V compatible, isolated, 20A range |
-| 10V TVS Diode | H12VH22U | Gate Drive Protection | 12V standoff, 6kW surge handled |
-| 80V TVS Diode | 5.0SMDJ85CA | Main Rail Protection | 85V standoff, industrial 5kW capacity |
+## Folders
 
-*(See `CALCULATIONS.typ` for full design justification and E24/E96 resistor value derivations.)*
+| Path | Contents |
+|---|---|
+| `KiCad/` | KiCad 10 project `openMPPT_v1.3.kicad_pro`: root sheet plus `buck_boost`, `power`, `mcu`, `connectors`. Vendored parts in `KiCad/libraries/easyeda2kicad/`. |
+| `Datasheets/` | Datasheets of the fitted parts and of the replacement candidates named in the audit. |
+| `sim/` | LTspice simulation of the power path, plug to plug, plus the bootstrap-refresh timing sweep. See `sim/README.md`. |
+| `audit/` | Audit details: `circuit.md`, `architecture.md`, `library.md`, `docs.md` (fact-check of the older docs). |
+| `scripts/swap_part.py` | Swaps a part for another LCSC part (symbol, footprint, 3D model). |
+| `STANDARDS.md` | Design rules and the Hardware Universe (parts and MCU pin map). |
+| `CALCULATIONS.typ` / `.pdf` | Older design derivations. Several conclusions are wrong; check `audit/docs.md` before relying on a number. |
+| `BOARDPROOF_FEEDBACK.md` | Boardproof tool problems found during this work. |
+| `archive/` | Superseded files (v1.3 roadmap, datasheets of parts no longer on the board). |
 
-## v1.1 Build Status: SUCCESS (Verified 2026-05-29)
-The v1.1 PCB has been fully assembled and verified, v1.1 means the v1.0 but with some patches hand soldered to the board. However, several physical patches are required to achieve full functionality. These must be implemented in the next KiCad revision.
+## Opening the project
 
-## 🛠 Critical Design Fixes (Implemented in v1.3)
-- **Voltage Sensing**: Updated to **200k/4.7k** for 80V range.
-- **Current Filter**: C10, C11 removed; moved to isolated **CC6937**.
-- **Aux Power**: Replaced XL7005A with **SCT2A25/SY8120** cascaded setup.
-- **Connectors**: Standardized on **Male XT60PW-M**.
-- **Gate Drive**: Standardized on **5.1Ω** resistors with high-speed **1N4148W** bypass.
-- **Protection**: TVS protection on the 80V main rail and 10V gate-drive rail. The 3.3V logic
-  rail's originally-planned TVS (H3V3L06B, D9) was removed after datasheet verification showed
-  it's an ESD-class part whose own clamping voltage exceeds the STM32's 4.0V absolute max at any
-  current beyond a trivial ESD event — no purpose-built power-rail TVS clears 4.0V either (a
-  physics limit of 3.3V-class parts). That rail's fault protection now rests on the SY8120B1's
-  own regulation and the upstream Vin OV/UV limits already enforced in firmware.
+- **KiCad 10.0** (the files are `generator_version "10.0"`).
+- Install the [`JLCPCB-Kicad-Library`](https://github.com/CDFER/JLCPCB-Kicad-Library) package with KiCad's Plugin and Content Manager, then restart KiCad.
+- Known library problems (audit #21, ticket #15): the footprints point at `${KICAD8_3RD_PARTY}`, but KiCad 10 defines `KICAD10_3RD_PARTY`, so those 3D models do not show unless you define `KICAD8_3RD_PARTY` yourself. UA1/UB1 use the footprint nickname `JLCPCB:`, which is in no library table. The fix is a project-local library (#15).
 
-## PCB Design Files
-- **KiCad Source**: `hardware/KiCad/`
-- **Production Files**: `hardware/PCB manufacturing/`
-- **Vendored 3D Models/Symbols/Footprints**: `hardware/KiCad/libraries/easyeda2kicad/` (see
-  "Setup Requirements" above for the one library that isn't vendored)
+## Main parts
+
+| Ref | Part | LCSC | Role |
+|---|---|---|---|
+| U1 | STM32F072RBT6 | C46046 | MCU, TIM1 drives both legs at 200 kHz |
+| Q1–Q4 | BSC030N08NS5 (80 V, 3.0 mΩ, PG-TDSON-8) | C501507 | Power switches |
+| UA1, UB1 | IRS21867STRPBF | C52290 | Half-bridge drivers, bootstrap supply |
+| D1, D4 | SS210 | C14996 | Bootstrap diodes |
+| D2, D3, D5, D6 | SS210 | C14996 | Gate turn-off diodes |
+| R36–R39 | 2.2 Ω | C22939 | Gate resistors |
+| R9, R10, R17, R18 | 100 kΩ | C25803 | Gate-source pull-downs |
+| L4 | HCZH-3218-150-M, 15 µH | C53699952 | Power inductor |
+| C15–C18, C20–C23 | LKML2502A331MF 330 µF 100 V | C443153 | Input / output bulk caps (4 + 4) |
+| U2, U3 | CC6937S8-3FB020 | C41421919 | Hall current sensors, input and output |
+| U4 + L2 + D7 | SCT2A25STER + GXDR1207-470MT + SS510B | C5124114, C52196367, C7420368 | 10 V gate-drive supply from the input bus |
+| U5 + L3 | SY8120B1ABC + FTC201610S4R7MBCA | C88474, C5832346 | 3.3 V logic supply from 10 V |
+| D10, D11 | 5.0SMDJ85CA | C42394457 | Bus surge TVS (85 V standoff, so it does not protect the 80 V FETs) |
+| D8 | H12VH22U | C20615799 | 10 V rail TVS |
+| VIN1, VOUT1 | XT60PW-M | C98732 | Power connectors |
+| USB1 | TYPE-C-16PIN-2MD | C2765186 | USB CDC / DFU |
+
+The full list, with the MCU pin map, is in `STANDARDS.md`.
+
+## History
+
+v1.0/v1.1 used through-hole CSD19505KCS FETs, isolated B1212S high-side supplies, INA240 current amplifiers and XL7005A aux bucks. v1.1 was built and run with hand patches. v1.3 is a new SMD design and has not been built yet.
