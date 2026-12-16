@@ -1,0 +1,68 @@
+# LTspice power-stage simulation (v1.3)
+
+`power_stage.asc` covers the full power path:
+
+PV source → cable → input plug → input shunt → input bulk + ceramic caps → leg A (Q1/Q2) → L4 15 µH → leg B (Q4/Q3) → output caps → output shunt → output plug → cable → resistive load.
+
+Current sensing is the shunt scheme planned for v1.4, not the CC6937 hall sensors fitted on v1.3: a 1 mΩ high-side shunt, read by an INA241A3 (drawn as an ideal 50 V/V amplifier, output around REF = 1.65 V, so 50 mV/A and ±33 A full scale), with its 1.1 MHz bandwidth as a 145 Ω / 1 nF pole. The ISENSE_IN / ISENSE_OUT nets are what the ADC would see.
+
+Each leg has an IRS21867-like driver: source/sink switches, a bootstrap diode (SS210) with a 1 µF cap, and 2.2 Ω gate resistors with turn-off diodes. The PWM sources copy the firmware's TIM1 behaviour: 200 kHz, 333 ns dead time, and a fixed leg at 94 % with a 6 % refresh notch. A complementary pulse shorter than the dead time is dropped, as TIM1 does.
+
+![schematic](power_stage_schematic.png)
+
+Everything is in the one file `power_stage.asc`. It holds two analyses: analysis 1 (main operating points, active) and analysis 2 (bootstrap refresh sweep, commented out). To switch in the GUI, comment the `!` lines of one block and turn the `;` lines of the other into SPICE directives. Open it in LTspice and press Run. `gen_power_stage.py` regenerates the .asc (`python gen_power_stage.py power_stage.asc`). `power_stage.plt` sets up the plots (one curve per pane, fixed axes). Generated files (.raw .log .net .db) are git-ignored. A run takes about 7 min.
+
+**Simulation, not measurement.** Open loop, with the duty cycles the firmware map would set. Leg B is wired as intended, not with the swapped Q3/Q4 of the v1.3 schematic (audit #1). FET model: BSC026N08NS5, the closest LTspice model to the fitted BSC030N08NS5. It has no breakdown voltage, so peaks above 80 V are unclamped ringing. Hot-loop inductance (4 nH per leg) and cable inductance are assumptions.
+
+## Results (last 100 µs of 4 ms)
+
+| | Run 1: buck 80→48 V, 20 A | Run 2: boost 24→48 V, 10 A | Run 3: deep buck 80→13 V, 20 A | Run 4: run 1 with fixed timing (dead time 120 ns, notch 12 %) |
+|---|---|---|---|---|
+| Leg B bootstrap V_BS min | **−0.05 V** | 9.7 V | **2.5 V** | 9.7 V |
+| Q4 gate drive max | **0 V, never on** | 9.7 V | **2.5 V, never on** | 9.7 V |
+| V_out avg (target 48 / 48 / 13 / 48 V) | 40.2 V | 39.0 V | 6.6 V | 45.8 V |
+| Efficiency | 95.7 % | 95.0 % | 80.6 % | 96.8 % |
+| Loss | 30.1 W | 16.6 W | 16.1 W | 28.5 W |
+| Input bulk cap RMS | 8.6 A | 5.5 A | 3.3 A | 10.8 A |
+| Output bulk cap RMS | 1.9 A | 8.3 A | 0.6 A | 7.1 A |
+| Inductor ripple p-p | 6.6 A | 3.3 A | 2.3 A | 5.8 A |
+| Peak V_DS Q1 / Q2 / Q4 | 104 / 103 / – V | 43 / 102 / **211** V | 93 / 102 / – V | 108 / 104 / **207** V |
+| Input current: shunt amp avg → A (true) | 2.090 V → 8.8 A (8.8 A) | 2.351 V → 14.0 A (13.9 A) | 1.702 V → 1.0 A (1.0 A) | 2.214 V → 11.3 A (11.3 A) |
+| Output current: shunt amp avg → A | 2.486 V → 16.7 A | 2.056 V → 8.1 A | 2.156 V → 10.1 A | 2.602 V → 19.0 A |
+| Ripple at the ADC pin p-p, in / out | 24 / 2.6 mV | 10 / 4.3 mV | 5.3 / 1.5 mV | 30 / 8.0 mV |
+
+How to read this:
+- **Leg B never switches in buck (runs 1 and 3).** The 300 ns refresh notch is shorter than the 333 ns dead time, so TIM1 drops Q3's pulse and C_boot B drains. All output current then flows through Q4's body diode. The output can't reach its target, and Q4 dissipates about 0.8 V × 20 A, roughly 16 W. Run 4, with dead time 120 ns and notch 12 %, keeps V_BS at 9.7 V. (Audit #5.)
+- **Boost spikes on Q4 (runs 2 and 4).** These come from body-diode reverse recovery. During the dead time, Q4's body diode carries the inductor current. Q3's turn-on then recovers it hard: a −26 A spike into the 4 nH loop gives about 200 V for about 2 ns, ringing at about 50 MHz for about 300 ns. A real part would avalanche at about 85–90 V every cycle. Shorter dead time does not remove it. Fixes: hot loop as small as possible with 100 V MLCCs right at each leg, an RC snubber on each switch node, 100 V FETs with low Qrr. (Audit #6, #12.)
+- Peaks of about 103 V on Q1/Q2 have the same cause, at a lower level.
+- The input bulk capacitor carries about 10 A RMS in buck, and the output bulk about 8 A in boost, against 4 × 2.14 A rated. (Audit #12.)
+- The efficiency figures are open-loop and exclude driver, aux supply and copper losses. The two 1 mΩ shunts add about 0.5 W at run 1 (8.8² + 16.7² A² × 1 mΩ).
+- **Shunt sensing reads true current.** Amplifier output averages match the source and load currents within 0.1 A. The input and output caps keep the switching ripple off the shunts, so the ADC sees at most 30 mV p-p (0.6 A): no extra filtering needed for a 12-bit ADC averaged over a period. No common-mode or switching artefacts are modelled (ideal amplifier).
+
+## Bootstrap refresh timing (analysis 2 of `power_stage.asc`)
+
+Question: in single-mode operation one leg sits with its high side on. When and how should that leg briefly turn its low side on so its bootstrap cap recharges, at the lowest cost?
+
+It is analysis 2 in the same `power_stage.asc` (run table in `refresh_runs.py`). For a batch run, `python gen_power_stage.py build/refresh.asc refresh` writes a copy with analysis 2 active into the git-ignored `build/` folder; run it with `LTspice.exe -b build/refresh.asc`, then `python analyse_refresh.py`. The fixed leg refreshes only **once every 16 periods** (one pass of the 16-step DMA dither table). The cost of one refresh is the loss of that period, minus the loss the 15 plain periods around it predict. `python analyse_refresh.py` reads the .raw file and prints the table below. Dead time is 120 ns unless noted. Each run is 400 µs long, with 3 refreshes analysed after 160 µs. Takes about 2 min, and the .raw file is about 0.5 GB.
+
+| Run | Case | Cost per refresh | Cost at 1 refresh / 16 periods | V_BS of the fixed leg |
+|---|---|---|---|---|
+| 1 | buck 80→48 V 20 A, notch 600 ns at the period end (IL minimum) | 25.4 ± 1.4 µJ | 0.32 W | 9.64–9.73 V |
+| 2 | buck, notch 230 ns at the period end | 24.1 ± 0.6 µJ | 0.30 W | 9.54–9.65 V |
+| 3 | buck, notch 600 ns inside Q1's on-time (IL near maximum) | 34.2 ± 1.5 µJ | 0.43 W | 9.63–9.72 V |
+| 4 | as run 1, dead time 333 ns (today's value) | 31.0 ± 2.0 µJ | 0.39 W | 9.61–9.71 V |
+| 5 | boost 24→48 V 10 A, notch 600 ns at the period end, leg B PWM mode 1 (Q1 back on at IL maximum) | 14.6 ± 0.3 µJ | 0.18 W | 10.06–10.53 V |
+| 6 | as run 5, leg B PWM mode 2 (Q1 back on at IL minimum) | 13.2 ± 0.2 µJ | 0.17 W | 10.08–10.53 V |
+| 7 | as run 6, notch 100 ns (low-side pulse dropped) | 13.0 ± 0.1 µJ | 0.16 W | 10.07–10.53 V |
+
+How to read this:
+- **Buck (leg B fixed).** The refresh is a hard edge: Q3 turns on while Q4's body diode carries the output current, so it recovers hard. That costs less at low inductor current. A notch at the end of the period, where leg A is off and IL is at its minimum, costs 25 µJ. The same notch in the middle of Q1's on-time costs 34 µJ. Notch width barely matters (230 vs 600 ns). The 333 ns dead time adds about 6 µJ.
+- **Boost (leg A fixed).** The refresh needs no low-side pulse at all: during the notch the inductor current pulls VS_A down through Q2's body diode, and that recharges C_boot A (run 7, V_BS up to 10.5 V). Phase hardly matters, 13–15 µJ, because IL ripple (about 3.5 A) is small next to 20 A.
+- **How often matters most.** 25 µJ once per 16 periods is 0.3 W. The same notch in every period, which is today's firmware scheme and the fix in run 4 of the main simulation, is 16 times that: about 5 W at 960 W (main run 4 shows 28.5 W loss against 20.3 W for the plain periods here). Droop between refreshes is small: about 250 µA of bootstrap drain from 1 µF gives 0.25 V/ms, so 80 µs between refreshes costs about 20 mV.
+- Each buck refresh also produces the same roughly 207 V reverse-recovery spike on Q4 as boost does in every period (main run 2). Rarer refreshes mean fewer avalanche events; the layout and snubber fixes (audit #6) are still needed.
+
+Firmware recommendation (from simulation only, to be checked on the bench):
+1. Do not notch every period. Refresh the fixed leg once per 16-period dither pass, for example by writing one entry of the DMA table, or once per N update events with a counter.
+2. Buck: put the notch at the end of the period (CCR = ARR − notch), where leg A is off. Width at least dead time + 100 ns, for example dead time 120 ns and notch ≥ 230 ns.
+3. Boost: the high-side-off notch alone refreshes leg A. Leg B in PWM mode 2 places Q1's turn-on at IL minimum, but saves only about 1.4 µJ, so this is optional.
+4. Dead time 80–150 ns (audit #20). Add `_Static_assert(notch > deadtime + margin)` so the low-side pulse can never be dropped silently.
