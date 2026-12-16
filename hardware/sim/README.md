@@ -66,3 +66,24 @@ Firmware recommendation (from simulation only, to be checked on the bench):
 2. Buck: put the notch at the end of the period (CCR = ARR − notch), where leg A is off. Width at least dead time + 100 ns, for example dead time 120 ns and notch ≥ 230 ns.
 3. Boost: the high-side-off notch alone refreshes leg A. Leg B in PWM mode 2 places Q1's turn-on at IL minimum, but saves only about 1.4 µJ, so this is optional.
 4. Dead time 80–150 ns (audit #20). Add `_Static_assert(notch > deadtime + margin)` so the low-side pulse can never be dropped silently.
+
+## v1.4 bulk caps and port surge (`v14_bulk_surge.cir`)
+
+A plain netlist with four independent circuits, for the v1.4 part list (`../V1.4_PARTS.md`). The converter legs are ideal current sources at 125 kHz with 22 µH ripple, not switched FETs. Bank per side: 4 × 330 µF electrolytic (47 mΩ, 15 nH assumed), 3 or 4 × 100 µF polymer (35 mΩ datasheet max, or 15 mΩ as a low case; 8 nH assumed), and ceramics as 12 µF effective. The TVS (5.0SMDJ75A) is modelled at its worst-case clamp: V_BR 92.1 V, 121 V at 41.3 A. Run `LTspice.exe -b v14_bulk_surge.cir`, then `python v14_bulk_surge.py`. About 40 s; the .raw is about 0.4 GB.
+
+| | 3 polymers, ESR 35 mΩ | 3 polymers, ESR 15 mΩ | 4 polymers, ESR 35 mΩ | 4 polymers, ESR 15 mΩ |
+|---|---|---|---|---|
+| Buck input bank: per electrolytic / per polymer / ceramics (A RMS) | 1.26 / 1.78 / 3.9 | 0.89 / **2.43** / 4.6 | 1.08 / 1.52 / 3.8 | 0.73 / 1.98 / 4.5 |
+| Boost output bank: same | 1.27 / 1.79 / 3.9 | 0.90 / **2.45** / 4.5 | 1.09 / 1.53 / 3.8 | 0.74 / 2.00 / 4.5 |
+
+Ratings: electrolytic 2.14 A, polymer 2.5 A. Bus ripple is about 0.4 V p-p in all cases. The polymers take more than their share because, with these ESL guesses, the electrolytics are already inductive at 125 kHz and the two groups resonate near 150 kHz; layout inductance moves this.
+
+v1.4 uses 4 polymers per side (part list). Port surge (80 V on the port, the panel side behind 1 kΩ so it absorbs nothing; bank with 3 polymers, so v1.4's 4th makes it slightly better):
+
+| Pulse | Port peak | TVS peak current | TVS energy | Time above 100 V |
+|---|---|---|---|---|
+| IEC 61000-4-5 1 kV, 2 Ω, 18 µF coupling | 85.9 V | 0 A | 0 | 0 |
+| IEC 61000-4-5 2 kV | 91.9 V | 0.1 A | 0 | 0 |
+| 10/1000 µs at the TVS's full 41 A | 100.4 V | 11.5 A | 2.3 J | 0.8 ms |
+
+The bank, not the TVS, absorbs IEC surges: 1.6 mF swallows the charge the 18 µF coupling capacitor can deliver. The IEC source is an ideal 1.2/50 µs double exponential, which delivers more charge than a real generator. Only a long pulse brings the TVS into play, and then the bus sits at the FETs' 100 V minimum breakdown. Not modelled: common-mode surge to earth, cable resonances, and the FET breakdown itself.
