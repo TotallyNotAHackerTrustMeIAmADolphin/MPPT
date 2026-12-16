@@ -16,14 +16,14 @@ Checked against the v1.3 netlist and `MPPT.ioc` (audit, 2026-12). The KiCad file
 ## 1. MCU Pin Mapping (STM32F072RBT6)
 | MCU Pin | Signal | Function | Notes |
 | :--- | :--- | :--- | :--- |
-| PA8 | TIM1_CH1 | Leg B high side (UB1 HIN) | 10k pull-down. TIM1 pins are fixed. |
-| PA7 | TIM1_CH1N | Leg B low side (UB1 LIN) | 10k pull-down |
-| PA9 | TIM1_CH2 | Leg A high side (UA1 HIN) | 10k pull-down |
-| PB0 | TIM1_CH2N | Leg A low side (UA1 LIN) | 10k pull-down |
+| PA8 | TIM1_CH1 | Leg B high side (UB1 HI), net PWM_BH | 10k pull-down. TIM1 pins are fixed. |
+| PA7 | TIM1_CH1N | Leg B low side (UB1 LI), net PWM_BL | 10k pull-down |
+| PA9 | TIM1_CH2 | Leg A high side (UA1 HI), net PWM_AH | 10k pull-down |
+| PB0 | TIM1_CH2N | Leg A low side (UA1 LI), net PWM_AL | 10k pull-down |
 | PA1 | ADC_IN1 | Vin sense | 200k/4.7k divider (R5/R6) |
-| PA2 | ADC_IN2 | Iin sense (U2) | |
+| PA2 | ADC_IN2 | Inductor current I_L (U2 INA241A4 via R44; net name ISENSEIN kept) | 1.65 V = 0 A, 50 mV/A (±20 A = ±1 V) |
 | PA3 | ADC_IN3 | Vout sense | 200k/4.7k divider (R13/R14) |
-| PA4 | ADC_IN4 | Iout sense (U3) | |
+| PA4 | ADC_IN4 | Output current (U3 INA241A4 via R45) | 1.65 V = 0 A, 50 mV/A (±20 A = ±1 V) |
 | PA5 | ADC_IN5 | NTC | |
 | PA11 / PA12 | USB DM / DP | USB CDC, DFU | |
 | PC13 | usbDetect | VBUS detect | R19/R20 10k/10k from VBUS |
@@ -44,26 +44,31 @@ Pin 18 (VSS) is not connected in v1.3 (audit #8).
 ## 2. Components (v1.3)
 | Ref | Part Number | Function | LCSC # |
 | :--- | :--- | :--- | :--- |
-| Q1-Q4 | **BSC040N10NS5** (100 V; was BSC030N08NS5 C501507, audit #6), footprint openMPPT:PG-TDSON-8_5x6_ThermalVias (5x4 vias, 0.3 mm, bottom tented) | Power MOSFETs | C534334 |
+| Q1-Q4 | **BSC040N10NS5** (100 V; was BSC030N08NS5 C501507, audit #6), footprint openMPPT:PG-TDSON-8_5x6_ThermalVias (5x4 vias, 0.3 mm, bottom tented) | Power MOSFETs, symbol openMPPT:BSC040N10NS5_TDSON8 (1-3 S, 4 G, 5-8 D, pins 6-8 hidden on 5) | C534334 |
 | U1 | **STM32F072RBT6** | MCU | C46046 |
-| UA1/UB1 | **IRS21867STRPBF** | Half-Bridge Gate Driver | C52290 |
+| UA1/UB1 | **UCC27282DRC** | Half-Bridge Gate Driver, EN = DRV_EN | C2677035 |
 | R36-R39 | **2.2 Ω** | Gate resistors | C22939 |
 | R9/R10/R17/R18 | **100 kΩ** | Gate-source pull-downs | C25803 |
-| U2/U3 | **CC6937S8-3FB020** | Hall Current Sensor (IP+ → IP− reads positive) | C41421919 |
-| U4 | **SCT2A25STER** | 10V Aux Buck | C5124114 |
+| U2/U3 | **INA241A4IDDFR** | Current-sense amp, gain 100, CM -5..110 V. U2 on the inductor shunt R42, U3 on the output shunt R43. REF1 to 3V3, REF2 to GND (midpoint 1.65 V); NC pin to GND per datasheet; C12/C28 100 nF on VS | C20345440 |
+| R42/R43 | **RLM25FEGMR50M** | 0.5 mΩ 2512 shunt. R42 between VS_A and L4, R43 between OUT_CAP and VOUT. Kelvin sense via net ties NT1–NT4 (nets ISNS_L_P/N, ISNS_O_P/N, P on the VS_A / OUT_CAP side; IN+/IN- may be swapped at layout if it places better, firmware just flips the sign, Sebastian 2026-12-16). R42-L4 node is the global net VS_L (Power_20A via VS_*) | C710260 |
+| NT1–NT4 | **NetTie_2** (NetTie-2_SMD_Pad0.5mm) | Kelvin taps at the R42/R43 pads, so the sense pair leaves the shunt as its own nets | — |
+| R44/R45 | **0402WGF1000TCE** | 100 Ω between INA241 OUT and the 1 nF ADC caps C11/C27 (INA241 drives at most 1 nF directly) | C25076 |
+| U4 | **LM5164DDAR** (SO-8 PowerPAD) | 12V aux buck, 100 V 1 A sync COT, EN/UVLO divider straight from VIN | C477928 |
+| R40 | 100k 0603 | U4 RON, 300 kHz at 12 V | C25803 |
+| R41/C51/C32 | 470k 0805 / 3.3nF 0603 / 100pF C0G 0603 | U4 Type-3 ripple injection RA/CA/CB | C17709 / C1613 / C14858 |
+| R34/R35 | 330k / 47k 0603 | U4 EN/UVLO: on 12.0 V, off 11.2 V | C23137 / (unchanged) |
 | U5 | **SY8120B1ABC** | 3.3V Logic Buck | C88474 |
 | L4 | **HCZH-3218-150-M** | Buck-Boost Inductor, 15 µH | C53699952 |
 | L2 | **GXDR1207-470MT** | 10V Aux Buck Inductor, 47 µH | C52196367 |
-| L3 | **FTC201610S4R7MBCA** | 3.3V Buck Inductor, 4.7 µH | C5832346 |
+| L3 | **FXL0530-4R7-M** | 3.3V Buck Inductor, 4.7 µH, molded (shielded), 5.4x5.2 mm | C177246 |
 | C15-C18,C20-C23 | **LKML2502A331MF** | 330uF 100 V Bulk Electrolytic Cap | C443153 |
-| C_IN1/C_IN2 | **TCC1210X7R225K101MT** | U4 (SCT2A25) input caps | C5449052 |
+| C_IN1/C_IN2 | **TCC1210X7R225K101MT** | U4 (LM5164) input caps | C5449052 |
 | D10/D11 | **5.0SMDJ85CA** | Bus surge TVS (85 V standoff) | C42394457 |
 | D8 | **H12VH22U** | +12V aux rail TVS | C20615799 |
-| D1/D4 | **SS210** | Bootstrap Diode | C14996 |
+| C14/C25 | 1 uF 50 V 0603 | Bootstrap caps (diode inside UCC27282) | C15849 |
+| C9/C19 | 22 uF 25 V 0805 | Gate-driver VDD caps | C45783 |
+| R46 / C52, C53 | 10k / 1 nF 0402 | DRV_EN pull-down (drivers off until the MCU drives it) and EN filter | C25744 / C1523 |
 | D2/D3/D5/D6 | **SS210** | Gate Discharge Diode | C14996 |
-| D7 | SS510 (SMA, matches D_SMA; was SS510B C7420368, audit #17) | Aux Buck Catch Diode | C18199171 |
-| D12/D13 | SS210 (SMA) | Aux supply diode-OR from VIN / VOUT (audit #3) | C14996 |
-| D14 | BZT52C5V1 (SOD-123) | U4 EN clamp 5.1 V (audit #7) | C19077401 |
 | C49 | 22 µF 6.3 V X5R 0603 | Second 3V3 output cap beside C36 | C59461 |
 | GPIO1/SPI-I2C1 | **2541WV-08P** | 8-pin Header (GPIO/SPI/I2C) | C5383116 |
 | ST_LINK1/UART1 | **B4B-XH-A** | 4-pin JST-XH (ST-Link/UART) | C144395 |
@@ -82,14 +87,12 @@ a pattern pick up the right width automatically.
 
 | Class | Track Width | Clearance | Pattern(s) | Nets covered |
 | :--- | :--- | :--- | :--- | :--- |
-| `Power_20A` | 3.5mm | 0.5mm | `VIN`, `IN_CAP`, `VOUT`, `OUT_CAP`, `VS_*` | Input/output current path traces — the actual 20A-carrying nets, confirmed at the pad level (CC6937 `IP+`/`IP-` primary pins on U2/U3 sit on `IN_CAP`/`VIN` and `OUT_CAP`/`VOUT`, not on `ISENSEIN`/`ISENSEOUT`) |
-| `AuxSupply` | 0.6mm | 0.2mm (default) | `3V3`, `+12V` | Logic and gate-driver supply rails — meaningful current but nowhere near 20A |
+| `Power_20A` | 3.5mm | 0.5mm | `VIN`, `VOUT`, `OUT_CAP`, `VS_*` (incl. `VS_L`) | Input/output current path traces — the actual 20A-carrying nets, plus the shunts R42/R43 in series with L4 and the output (since v1.4 the former VIN and IN_CAP are one net, named VIN) |
+| `AuxSupply` | 0.6mm | 0.2mm (default) | `+3V3`, `+12V` | Logic and gate-driver supply rails — meaningful current but nowhere near 20A |
 | `Default` | 0.2mm | 0.2mm | everything else, **including `GND`** | Signal/control, plus GND — a poured zone doesn't care about netclass `track_width` (that only governs hand-drawn trace segments; zone fill width is set by the zone's own "minimum thickness"), so forcing GND to 3.5mm would only have added friction on incidental GND stub traces. Isolation is unaffected: DRC clearance between two nets uses the larger of the two netclasses' clearance, so the GND pour still gets pushed 0.5mm off `VIN`/`VOUT`/etc. via *their* clearance regardless of what class GND itself is in. |
 
 **Deliberately excluded from `Power_20A` despite the naming**: `ISENSEIN`/`ISENSEOUT` are the
-CC6937's isolated analog *output* pins (mA-level signal to the MCU ADC), and `SHUNT_IN+` is
-U4's (aux 10V buck) local input tap off VIN with its own bypass caps — also low current. Traced
-via pad `pinfunction` in the PCB, not assumed from the name.
+INA241 analog *outputs*; `ISNS_*` are the Kelvin sense pairs (route them as tight pairs, not as power) (mA-level signal to the MCU ADC). (v1.3 also excluded `SHUNT_IN+`, U4's input tap; since v1.4 U4 sits directly on VIN.)
 
 **Open items, not yet resolved**:
 - `Power_20A`'s 3.5mm width assumes **2oz copper** per the Core Mandate above, but the board has

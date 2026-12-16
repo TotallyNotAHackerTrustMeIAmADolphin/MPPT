@@ -555,23 +555,19 @@
       },
       {
         "netclass": "Power_20A",
-        "pattern": "IN_CAP"
-      },
-      {
-        "netclass": "Power_20A",
         "pattern": "VOUT"
       },
       {
         "netclass": "Power_20A",
-        "pattern": "OUT_CAP"
+        "pattern": "*OUT_CAP"
       },
       {
         "netclass": "Power_20A",
-        "pattern": "VS_*"
+        "pattern": "*VS_*"
       },
       {
         "netclass": "AuxSupply",
-        "pattern": "3V3"
+        "pattern": "+3V3"
       },
       {
         "netclass": "AuxSupply",
