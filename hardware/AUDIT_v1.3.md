@@ -12,6 +12,7 @@ Method:
 Detailed reports (calculations and evidence) are in `hardware/audit/`:
 - `library.md`: every part checked symbol ↔ footprint ↔ datasheet ↔ LCSC.
 - `circuit.md`: block-by-block review with calculations and the firmware cross-check.
+- `docs.md`: claim-by-claim fact-check of CALCULATIONS.typ, STANDARDS.md, ROADMAP_V1.3.md and the READMEs. Verdicts: rewrite CALCULATIONS, the STANDARDS pin table and both READMEs; delete ROADMAP_V1.3 (its "DONE" items describe parts that are not on the board); fix CLAUDE.md lines 65 and 92.
 - `architecture.md`: topology, MCU, FETs, drivers, sensing, passives, protection, alternatives with LCSC numbers, ranked v1.4 list.
 
 **Bottom line**
