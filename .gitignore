@@ -415,3 +415,6 @@ hardware/KiCad/*.lck
 hardware/drc_report_*.txt
 *.rar
 
+
+# 70 MB vendor PDF (L3 inductor), too big for the repo; source: https://www.lcsc.com/product-detail/C5832346.html
+hardware/Datasheets/FTC201610S4R7MBCA.pdf
