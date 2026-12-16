@@ -13,39 +13,41 @@ This directory contains the KiCad electronic design files for the openMPPT contr
 
 Checked against the v1.3 netlist and `MPPT.ioc` (audit, 2026-12). The KiCad files win if this table disagrees with them. Known schematic errors are listed in `AUDIT_v1.3.md`.
 
-## 1. MCU Pin Mapping (STM32F072RBT6)
+## 1. MCU Pin Mapping (STM32G474RBT3, v1.4; the firmware still targets the v1.3 STM32F072)
 | MCU Pin | Signal | Function | Notes |
 | :--- | :--- | :--- | :--- |
-| PA8 | TIM1_CH1 | Leg B high side (UB1 HI), net PWM_BH | 10k pull-down. TIM1 pins are fixed. |
-| PA7 | TIM1_CH1N | Leg B low side (UB1 LI), net PWM_BL | 10k pull-down |
-| PA9 | TIM1_CH2 | Leg A high side (UA1 HI), net PWM_AH | 10k pull-down |
-| PB0 | TIM1_CH2N | Leg A low side (UA1 LI), net PWM_AL | 10k pull-down |
-| PA1 | ADC_IN1 | Vin sense | 200k/4.7k divider (R5/R6) |
-| PA2 | ADC_IN2 | Inductor current I_L (U2 INA241A4 via R44; net name ISENSEIN kept) | 1.65 V = 0 A, 50 mV/A (±20 A = ±1 V) |
-| PA3 | ADC_IN3 | Vout sense | 200k/4.7k divider (R13/R14) |
-| PA4 | ADC_IN4 | Output current (U3 INA241A4 via R45) | 1.65 V = 0 A, 50 mV/A (±20 A = ±1 V) |
-| PA5 | ADC_IN5 | NTC | |
+| PA8 / PA9 | HRTIM CHA1 / CHA2 | Leg A high / low (UA1 HI / LI), PWM_AH / PWM_AL | 10k pull-downs |
+| PC8 / PC9 | HRTIM CHE1 / CHE2 | Leg B high / low (UB1 HI / LI), PWM_BH / PWM_BL | 10k pull-downs |
+| PB12 | GPIO | DRV_EN, both gate drivers | R46 10k pull-down |
+| PA1, PB11 | ADC12_IN2, COMP1 / COMP6 | Inductor current I_L (net I_L_SENSE), OC trip both directions | 1.65 V = 0 A, 50 mV/A |
+| PA0 | ADC12_IN1 | Output current (net I_OUT_SENSE) | 1.65 V = 0 A, 50 mV/A |
+| PA7 | ADC2_IN4, COMP2 | Vout sense, OV trip | 200k/4.7k (R13/R14) |
+| PB13 | ADC3_IN5, COMP5 | Vin sense, OV trip | 200k/4.7k (R5/R6) |
+| PC0 | ADC12_IN6 | NTC connector (NTC_TEMP) | |
+| PC1 | ADC12_IN7 | On-board FET NTC (NTC_FET) | 10k NTC to GND, 10k to +3.3VA |
 | PA11 / PA12 | USB DM / DP | USB CDC, DFU | |
-| PC13 | usbDetect | VBUS detect | R19/R20 10k/10k from VBUS |
-| PB3 / PB4 / PB5 | SPI1 SCK / MISO / MOSI | LCD and GPIO1 header | |
-| PD2 | CS | SPI chip select | |
-| PB12 / PB13 / PB14 | LCD RST / DC / CE | Nokia 5110 on GPIO1 | |
-| PB10 / PB11 | I2C2 SCL / SDA | Header | |
-| PC4 / PC5 | USART3 TX / RX | UART header | |
-| PC8 | TIM3_CH3 | Fan PWM | |
-| PC10 | LED | Heartbeat / fault code | **Active-high**: R2 510 Ω to LED2 anode, cathode to GND |
-| PA13 | SWDIO | Debug data | R25 10k pull-up, R7 47 Ω series |
-| PA14 | SWCLK | Debug clock | R26 10k pull-down, R8 47 Ω series |
-| NRST | NRST | Reset | R23 10k pull-up, C30 1 µF, RESET1 button |
-| BOOT0 | BOOT0 | Boot mode | 10k pull-down |
+| PC13 | GPIO | VBUS detect | R19/R20 10k/10k |
+| PA13 / PA14 / PB3 | SWDIO / SWCLK / SWO | Dev header pins 2, 3, 5 (100R) | R25 pull-up, R26 pull-down |
+| PG10 | NRST | Reset, dev header pin 4 (100R) | R23, C30, RESET1 |
+| PA2 / PA3 | USART2 TX / RX | Dev header pins 6, 7 (100R) | |
+| PB8 | BOOT0 | BOOT1 button to 3V3, R22 10k pull-down | |
+| PA5 / PB5 | SPI1 SCK / MOSI | J_LCD1 pins 5, 4 (CAN mode: PB5 = FDCAN2 RX) | 100R |
+| PB6 | GPIO / FDCAN2 TX | J_LCD1 pin 2 (LCD CE) | 100R |
+| PC10 / PC11 / PB7 | GPIO / GPIO / TIM4_CH2 | J_LCD1 pins 1, 3, 7 (LCD RST, DC, backlight) | 100R |
+| PA15 / PB9 | I2C1 SCL / SDA | J_IO1 pins 3, 4 (nets I2C_SCL, I2C_SDA) | |
+| PB14, PB15, PC7, PC2 | GPIO | J_IO1 pins 5-8: nets GPIO1, GPIO2, GPIO3, GPIO4_AIN | PC2 is ADC-capable |
+| PC6 | TIM3_CH1 | Fan PWM | |
+| PC12 | GPIO | LED, active-high | R2 510R, LED2 |
+| VDDA 29 / VREF+ 28 | +3.3VA | From 3V3 through FB1; C_VDDA1/2, C_VREF1/2 | |
 
-Pin 18 (VSS) is not connected in v1.3 (audit #8).
+J_DEV1 (JST S8B-XH-A): 1 3V3, 2 SWDIO, 3 SWCLK, 4 NRST, 5 SWO, 6 UART TX, 7 UART RX, 8 GND.
+J_LCD1 (1x8 socket, Nokia 5110 module order assumed, check against a bought module): 1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 3V3, 7 BL, 8 GND.
 
-## 2. Components (v1.3)
+## 2. Components
 | Ref | Part Number | Function | LCSC # |
 | :--- | :--- | :--- | :--- |
 | Q1-Q4 | **BSC040N10NS5** (100 V; was BSC030N08NS5 C501507, audit #6), footprint openMPPT:PG-TDSON-8_5x6_ThermalVias (5x4 vias, 0.3 mm, bottom tented) | Power MOSFETs, symbol openMPPT:BSC040N10NS5_TDSON8 (1-3 S, 4 G, 5-8 D, pins 6-8 hidden on 5) | C534334 |
-| U1 | **STM32F072RBT6** | MCU | C46046 |
+| U1 | **STM32G474RBT3** (LQFP64 10x10, KiCad stock symbol and footprint) | MCU | C1235414 |
 | UA1/UB1 | **UCC27282DRC** | Half-Bridge Gate Driver, EN = DRV_EN | C2677035 |
 | R36-R39 | **2.2 Ω** | Gate resistors | C22939 |
 | R9/R10/R17/R18 | **100 kΩ** | Gate-source pull-downs | C25803 |
@@ -63,15 +65,22 @@ Pin 18 (VSS) is not connected in v1.3 (audit #8).
 | L3 | **FXL0530-4R7-M** | 3.3V Buck Inductor, 4.7 µH, molded (shielded), 5.4x5.2 mm | C177246 |
 | C15-C18,C20-C23 | **LKML2502A331MF** | 330uF 100 V Bulk Electrolytic Cap | C443153 |
 | C_IN1/C_IN2 | **TCC1210X7R225K101MT** | U4 (LM5164) input caps | C5449052 |
-| D10/D11 | **5.0SMDJ85CA** | Bus surge TVS (85 V standoff) | C42394457 |
+| D10/D11 | **5.0SMDJ75A** (unidirectional, cathode to +, SMC) | Port TVS and reverse-polarity diode behind the fuse (V1.4_PARTS.md) | C2990379 |
+| F1/F2 | **XF-509P** ATO blade-fuse holder, footprint openMPPT:XF-509P, symbol openMPPT:Fuse_XF-509P (pads 1+2 = one blade clip, 3+4 = the other, confirmed against the XFCN drawing rev A1; holder 50 A) | In series with VIN1+ / VOUT1+; 30 A fuse bought separately | C41371872 |
+| C55-C58, C63-C66 | 217EC0028, 100 uF 100 V polymer, D10 P5 | 4 per side beside the electrolytics | C42371899 |
+| C59-C62, C67-C70 | GCJ32DC72A475KE01L, 4.7 uF 100 V 1210 | 4 per side, place at the hot loops | C437430 |
+| RT1 / R47 / C54 | NCP18XH103F03RB 10k NTC, 10k 0603 to +3.3VA, 100 nF | FET temperature, net NTC_FET on PC1 (ADC12_IN7); place beside Q1-Q4 | C13564 / C25804 / C1525 |
 | D8 | **H12VH22U** | +12V aux rail TVS | C20615799 |
 | C14/C25 | 1 uF 50 V 0603 | Bootstrap caps (diode inside UCC27282) | C15849 |
 | C9/C19 | 22 uF 25 V 0805 | Gate-driver VDD caps | C45783 |
 | R46 / C52, C53 | 10k / 1 nF 0402 | DRV_EN pull-down (drivers off until the MCU drives it) and EN filter | C25744 / C1523 |
 | D2/D3/D5/D6 | **SS210** | Gate Discharge Diode | C14996 |
 | C49 | 22 µF 6.3 V X5R 0603 | Second 3V3 output cap beside C36 | C59461 |
-| GPIO1/SPI-I2C1 | **2541WV-08P** | 8-pin Header (GPIO/SPI/I2C) | C5383116 |
-| ST_LINK1/UART1 | **B4B-XH-A** | 4-pin JST-XH (ST-Link/UART) | C144395 |
+| J_IO1 | **2541WV-08P** | 8-pin Header (GPIO/I2C) | C5383116 |
+| J_LCD1 | 1x8 2.54 mm female header | LCD / CAN module socket | C27438 |
+| J_DEV1 | **S8B-XH-A** | Dev header (SWD, SWO, UART) | C157914 |
+| R50-R61 | 100R 0603 | Series resistors on J_DEV1 and J_LCD1 | C22775 |
+| FB1 | GZ1608D601TF, 600R@100MHz 0603 | VDDA/VREF+ filter | C1002 |
 | NTC1 | **PZ254V-11-02P** | 2-pin Header (NTC) | C492401 |
 | H2 | **PZ254V-11-04P** | 4-pin Header | C2691448 |
 | USB1 | **TYPE-C16PIN2MD** | USB-C Connector | C2765186 |
