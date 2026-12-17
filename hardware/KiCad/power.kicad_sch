@@ -14165,13 +14165,13 @@
 		(uuid "939aefc4-7401-5bc3-9eee-cbf1152120c3")
 	)
 	(label "3V3_BST"
-		(at 91.44 142.24 0)
+		(at 88.9 137.16 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
 		(uuid "be8f1d5c-830f-5316-9d6d-8a466d78491d")
 	)
@@ -14187,7 +14187,7 @@
 		(uuid "5437c945-2ab3-5275-b4a9-764625090e79")
 	)
 	(label "3V3_SW"
-		(at 111.76 142.24 0)
+		(at 114.3 140.97 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14204,7 +14204,7 @@
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right top)
 		)
 		(uuid "cfca66bb-b500-59a5-8f6e-79ddb26b35ca")
 	)

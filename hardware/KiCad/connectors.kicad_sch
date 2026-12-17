@@ -14281,7 +14281,7 @@
 		(uuid "be9f120c-7ccf-5b94-8d4d-a4f74a2a46f2")
 	)
 	(label "VBUS"
-		(at 60.96 152.4 0)
+		(at 53.34 152.4 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
