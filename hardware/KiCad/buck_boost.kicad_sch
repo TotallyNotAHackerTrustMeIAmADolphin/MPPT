@@ -14622,7 +14622,7 @@
 		(dnp no)
 		(uuid "84cd8a6f-fbc9-46bf-811f-2a653761d582")
 		(property "Reference" "R211"
-			(at 112.014 124.46 0)
+			(at 113.538 123.19 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15801,7 +15801,7 @@
 		(dnp no)
 		(uuid "a62ed68d-5bcc-4c27-9832-7af3f973efd3")
 		(property "Reference" "R220"
-			(at 232.664 124.46 0)
+			(at 234.188 123.19 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25523,7 +25523,7 @@
 		(dnp no)
 		(uuid "8c1f3e24-9874-5230-855b-eec53767d733")
 		(property "Reference" "C206"
-			(at 41.91 101.6 0)
+			(at 41.91 99.06 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -25601,7 +25601,7 @@
 		(dnp no)
 		(uuid "34812321-c131-514d-ab92-5584ddf3cc5e")
 		(property "Reference" "C234"
-			(at 161.29 101.6 0)
+			(at 161.29 99.06 0)
 			(effects
 				(font
 					(size 1.27 1.27)
