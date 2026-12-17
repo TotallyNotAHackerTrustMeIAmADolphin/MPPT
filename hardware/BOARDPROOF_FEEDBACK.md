@@ -37,3 +37,6 @@ Format: type · tool · what I did → what happened → what I expected.
 29. Feature · library · no tool to derive a library symbol (KiCad's BSC040N10NS5 plus hidden stacked pins 6–8 to match the footprint); I wrote the .kicad_sym with a script.
 30. Related to 13 · replace_symbols · swapping to a symbol with fewer pins than the footprint has pads is accepted with allow_connectivity_change → warn that pads lose their net.
 31. Good · the netlist guard and its change list on every edit, set_paper's outside_page report, and replace_symbols keeping uuid/footprint/fields. These made a full sheet redraw safe.
+
+- 2026-12-17: confirm_schematic_import with replace_footprints=true failed twice with parse_check_failed: kicad-cli pcb upgrade exited 0xC0000005 (KiCad 10.0.7, 2-layer board, 56 footprints added, 21 replaced, all copper and groups removed first). Without replace_footprints it refused because UA1/UB1 pads were missing. Worked around with a pcbnew script. Also: propose_orphan_footprint_removal keeps footprints that are group members (EasyEDA imports group everything).
+
