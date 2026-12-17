@@ -65,7 +65,7 @@ u1=fps['U1']
 def u1pin(n): return [p for p in u1.Pads() if p.GetNumber()==n][0]
 vdd=[p.GetNumber() for p in u1.Pads() if p.GetNetname()=='+3V3']
 vda=[p.GetNumber() for p in u1.Pads() if p.GetNetname()=='+3.3VA']
-for r,n in zip(['C_VDD1','C_VDD2','C_VDD3','C_VDD5','C_VBAT','C_VDD4'],vdd+vdd): PIN[r]=('U1',n)
+for r,n in zip(['C_VDD1','C_VDD2','C_VDD3','C_VDD5','C_VBAT1','C_VDD4'],vdd+vdd): PIN[r]=('U1',n)
 for i,r in enumerate(['C_VDDA1','C_VDDA2','C_VREF1','C_VREF2']): PIN[r]=('U1',vda[(i//2)%len(vda)] if vda else vdd[0])
 free=[]
 def pintarget(r):

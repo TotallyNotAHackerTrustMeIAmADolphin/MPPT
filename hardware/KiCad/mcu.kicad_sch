@@ -9539,7 +9539,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "5ba9912b-2641-5e03-b4ca-4671625acfc6")
-		(property "Reference" "C_VBAT"
+		(property "Reference" "C_VBAT1"
 			(at 95.504 172.72 0)
 			(effects
 				(font
@@ -9719,7 +9719,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "C_VBAT")
+					(reference "C_VBAT1")
 					(unit 1)
 				)
 			)
