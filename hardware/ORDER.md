@@ -56,4 +56,6 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; nothi
 - Economic PCBA is greyed out for these specs: only Standard PCBA is offered.
 - Economic PCBA availability seen on the quote page (HASL, tented vias): 2 layers 1 oz yes (bare USD 12.40),
   4 layers 1 oz / 0.5 oz inner yes (USD 101.90), 2 layers 2 oz no.
+- 4 layers with 1 oz outer and 1 oz inner also gets Economic PCBA (bare USD 119.16). The 2-layer results were read
+  with the 4-layer gerbers loaded, so they show which specs are allowed, not a 2-layer quote.
 - Parts check and assembly price need the next page: sign-in and accepting JLCPCB's assembly terms.
