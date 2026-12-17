@@ -68,6 +68,23 @@ Top + bottom, in mm. Target is about 10 for 20 A.
   emulator's `scripts/routing/bild.py` instead of own scripts (owner).
 - Ground return J403 side: bottom copper is narrowest (about 10 mm, plus 4 mm on top) in the lower right.
 
+## Routing inspection: what hand routing must get right
+
+Findings on the autorouted board (old placement, thrown away). Worst first.
+
+| # | Finding | Numbers | Do when hand routing |
+|---|---|---|---|
+| 1 | Gate drive and bootstrap traces thin and long, no width rule, DRC silent | all 0.2 mm; HO_A 33 mm for 16 straight, LO_A 30 for 15, BOOT_B 26 for 5 | add net classes (HO, LO, BOOT, about 0.5 mm or more); route first after power, each with its return (VS_A, VS_B, GND) close by |
+| 2 | Regulator switch nodes wander | 3V3_SW 27 mm for 10, AUX_SW 23 for 7, 0.2 mm | own net class, shortest and widest |
+| 3 | Open connections | 33 | DRC unconnected must be 0, GND islands included |
+| 4 | USB not routed as a pair | USB_DP 37 mm, 4 vias; USB_DM incomplete | route as a pair, few vias, over unbroken ground |
+| 5 | Long detours | DRV_EN 85 mm for 30, LCD_CE 71 for 38, VBUS 36 for 18 | plan the path before drawing |
+| 6 | Untidy | 122 jogs, 12 end near-misses, 122 pieces under 0.15 mm, 116 signal vias | finders after every stage |
+| 7 | Clearance errors | 7 | DRC every stage |
+| 8 | Sense beside switching nets | NTC_TEMP 4 mm beside BOOT_B, V_OUT_SENSE 3 mm beside LCD_CLK | keep sense lines apart |
+
+Good on that board: crystal traces and shunt sense traces are short. Keep the shunt and crystal placement.
+
 ## Traps found today
 
 - Autorouting: Freerouting left 33 real connections open at best; a custom grid router left 26.
