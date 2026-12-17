@@ -32,8 +32,12 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; nothi
 
 ## Before ordering
 
-- [ ] L4, XT60 and other hand-soldered footprints checked against datasheets
-- [ ] Switching loops and current-sense routing reviewed
+- [ ] L4 footprint against its datasheet (6.6 x 1.6 mm slots, 12 mm pitch: vendor footprint, unchecked)
+- [x] XT60PW-M: pin pitch, tabs and polarity (pin 1 = minus) match KiCad's AMASS footprint; drill 2.9 vs 2.7 mm
+- [x] Switching loops reviewed (geometry only, not measured): 4.7 uF caps 10-13 mm (path to both FETs)
+      over the ground plane, 100 nF 15-25 mm; gate tracks 20-32 mm; sense pairs 6-12 mm. Watch switch-node
+      ringing at first power-up
+- [ ] Gerbers looked at in JLCPCB's viewer before paying
 - [ ] Temperature rise at 20 A not verified (copper widths: `scripts/powercheck.py`)
 - [ ] J_LCD1 module pin order is assumed
 - [ ] F1/F2: fit fuses rated for the pack voltage (80 V type above 36 V nominal)
