@@ -59,6 +59,15 @@ Top + bottom, in mm. Target is about 10 for 20 A.
 - First prototype: measure the crystal frequency (load capacitor value is calculated, not proven).
 - Firmware still targets the STM32F072 and does not enable the crystal.
 
+## Added later on 2026-12-17
+
+- Output side mirrored onto the input side (owner): J403 x=108, F402 x=112, D402; R212 moved to the corner.
+- Routing inspection of the autorouted board: no net class for gate drive or regulator switch nets
+  (routed at 0.2 mm). **Add those classes before hand routing.** Use Boardproof's finders
+  (`find_track_detours`, `find_track_jogs`, `find_track_end_misses`, `report_critical_nets`) and the cell
+  emulator's `scripts/routing/bild.py` instead of own scripts (owner).
+- Ground return J403 side: bottom copper is narrowest (about 10 mm, plus 4 mm on top) in the lower right.
+
 ## Traps found today
 
 - Autorouting: Freerouting left 33 real connections open at best; a custom grid router left 26.
