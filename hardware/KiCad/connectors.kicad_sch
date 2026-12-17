@@ -10358,7 +10358,7 @@
 		(in_bom no)
 		(on_board yes)
 		(in_pos_files no)
-		(dnp no)
+		(dnp yes)
 		(uuid "c8e2abe7-d48d-44dd-8c7a-f29baedde5d4")
 		(property "Reference" "J407"
 			(at 254 92.075 0)
@@ -12038,7 +12038,7 @@
 				)
 			)
 		)
-		(property "Value" "DEV S8B-XH-A"
+		(property "Value" "DEV B8B-XH-A"
 			(at 170.18 64.77 0)
 			(effects
 				(font
@@ -12046,7 +12046,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_XH_S8B-XH-A_1x08_P2.50mm_Horizontal"
+		(property "Footprint" "Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical"
 			(at 170.18 48.26 0)
 			(effects
 				(font
@@ -12073,7 +12073,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C157914"
+		(property "LCSC" "C157972"
 			(at 170.18 48.26 0)
 			(effects
 				(font
@@ -12122,7 +12122,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "b80ed8bf-f318-54dd-b6da-e1141b748711")
 		(property "Reference" "J406"
 			(at 255.27 71.12 0)
@@ -12132,7 +12132,7 @@
 				)
 			)
 		)
-		(property "Value" "LCD/CAN 1x8"
+		(property "Value" "LCD/CAN XH"
 			(at 255.27 73.66 0)
 			(effects
 				(font
@@ -12140,7 +12140,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x08_P2.54mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical"
 			(at 255.27 57.15 0)
 			(effects
 				(font
