@@ -5619,7 +5619,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "0126e465-4e20-43d0-8ee2-9ca7bd7027b4")
-		(property "Reference" "C_VREF1"
+		(property "Reference" "C309"
 			(at 143.764 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5838,7 +5838,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "C_VREF1")
+					(reference "C309")
 					(unit 1)
 				)
 			)
@@ -5934,7 +5934,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "23f945a8-06d8-400e-a8c8-768392ed520e")
-		(property "Reference" "C_VDD4"
+		(property "Reference" "C304"
 			(at 59.944 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6153,7 +6153,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "C_VDD4")
+					(reference "C304")
 					(unit 1)
 				)
 			)
@@ -6170,7 +6170,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "302f6b12-2015-44fd-b421-4029940a3f0c")
-		(property "Reference" "R1"
+		(property "Reference" "R301"
 			(at 212.344 99.568 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6419,7 +6419,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "R1")
+					(reference "R301")
 					(unit 1)
 				)
 			)
@@ -6436,7 +6436,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "395fd25a-4698-41a0-b376-f68bd2b27395")
-		(property "Reference" "C_VDD1"
+		(property "Reference" "C301"
 			(at 21.844 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6655,7 +6655,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "C_VDD1")
+					(reference "C301")
 					(unit 1)
 				)
 			)
@@ -6672,7 +6672,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "479bbc47-75ff-46f4-8b1a-1a31da6698b7")
-		(property "Reference" "R2"
+		(property "Reference" "R302"
 			(at 212.344 110.998 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6921,7 +6921,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "R2")
+					(reference "R302")
 					(unit 1)
 				)
 			)
@@ -6938,7 +6938,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "4e14f6a1-822d-4191-a149-2870570c584a")
-		(property "Reference" "LED1"
+		(property "Reference" "D301"
 			(at 220.98 96.774 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7054,7 +7054,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "LED1")
+					(reference "D301")
 					(unit 1)
 				)
 			)
@@ -7385,7 +7385,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "64d028e7-291b-4536-b1af-9110a8acc961")
-		(property "Reference" "LED2"
+		(property "Reference" "D302"
 			(at 220.98 108.204 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7501,7 +7501,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "LED2")
+					(reference "D302")
 					(unit 1)
 				)
 			)
@@ -7595,7 +7595,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "73515b08-1d2b-4253-b321-20cc4d348f14")
-		(property "Reference" "C_VDDA2"
+		(property "Reference" "C308"
 			(at 131.064 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7814,7 +7814,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "C_VDDA2")
+					(reference "C308")
 					(unit 1)
 				)
 			)
@@ -7831,7 +7831,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b4f3c8a5-a635-4436-94d3-57ab6f9c9c3f")
-		(property "Reference" "C_VDD3"
+		(property "Reference" "C303"
 			(at 47.244 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8050,7 +8050,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "C_VDD3")
+					(reference "C303")
 					(unit 1)
 				)
 			)
@@ -8067,7 +8067,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "b9a3080a-96b3-4d6a-81be-d25437d09b8e")
-		(property "Reference" "C_VDD5"
+		(property "Reference" "C305"
 			(at 82.804 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8286,7 +8286,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "C_VDD5")
+					(reference "C305")
 					(unit 1)
 				)
 			)
@@ -8303,7 +8303,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "bd28911a-fbe3-4b5f-b57e-7ff76e9f2041")
-		(property "Reference" "C_VDDA1"
+		(property "Reference" "C307"
 			(at 118.364 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8522,7 +8522,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "C_VDDA1")
+					(reference "C307")
 					(unit 1)
 				)
 			)
@@ -8539,7 +8539,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "d3a13c74-950f-4f43-b650-c6329f0a9313")
-		(property "Reference" "C_VDD2"
+		(property "Reference" "C302"
 			(at 34.544 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8758,7 +8758,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "C_VDD2")
+					(reference "C302")
 					(unit 1)
 				)
 			)
@@ -9201,7 +9201,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "f4b787cd-735d-599b-b5d6-710c7c9ff11e")
-		(property "Reference" "U1"
+		(property "Reference" "U301"
 			(at 100.33 85.09 0)
 			(effects
 				(font
@@ -9448,7 +9448,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "U1")
+					(reference "U301")
 					(unit 1)
 				)
 			)
@@ -9463,7 +9463,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "2849d71d-dba9-5077-be17-c10307dd7ce0")
-		(property "Reference" "FB1"
+		(property "Reference" "FB301"
 			(at 106.68 171.45 90)
 			(effects
 				(font
@@ -9524,7 +9524,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "FB1")
+					(reference "FB301")
 					(unit 1)
 				)
 			)
@@ -9539,7 +9539,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "5ba9912b-2641-5e03-b4ca-4671625acfc6")
-		(property "Reference" "C_VBAT1"
+		(property "Reference" "C306"
 			(at 95.504 172.72 0)
 			(effects
 				(font
@@ -9719,7 +9719,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "C_VBAT1")
+					(reference "C306")
 					(unit 1)
 				)
 			)
@@ -9799,7 +9799,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3VA"
+		(property "Value" "+3V3A"
 			(at 113.03 35.814 0)
 			(effects
 				(font
@@ -9855,7 +9855,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3VA"
+		(property "Value" "+3V3A"
 			(at 77.47 45.974 0)
 			(effects
 				(font
@@ -10024,7 +10024,7 @@
 				(hide yes)
 			)
 		)
-		(property "Value" "+3.3VA"
+		(property "Value" "+3V3A"
 			(at 123.19 165.354 0)
 			(effects
 				(font
@@ -10731,7 +10731,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "2edc5d6b-f3eb-5148-bf12-752a027febd4")
-		(property "Reference" "C_VREF2"
+		(property "Reference" "C310"
 			(at 156.464 172.72 0)
 			(effects
 				(font
@@ -10911,7 +10911,7 @@
 		(instances
 			(project "openMPPT_v1.3"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "C_VREF2")
+					(reference "C310")
 					(unit 1)
 				)
 			)
