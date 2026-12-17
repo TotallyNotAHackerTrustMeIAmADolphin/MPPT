@@ -11,16 +11,71 @@
 		(comment 1 "4-switch buck-boost solar charge controller, 80 V / 20 A, STM32G474")
 	)
 	(lib_symbols)
+	(text "4-switch non-inverting buck-boost, 80 V / 20 A\nTwo UCC27282 half-bridge drivers, 15 uH inductor\nInductor and output current (INA241), voltage sensing, FET NTC"
+		(exclude_from_sim no)
+		(at 162.56 50.8 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "418f66f2-3894-4c13-96b1-b82820755c4c")
+	)
+	(text "STM32G474: PWM, current and voltage measurement\nUSB, display, status LEDs\nTestpoints"
+		(exclude_from_sim no)
+		(at 162.56 116.84 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "817f04f6-315a-4335-b513-855c819409f9")
+	)
+	(text "Power input and output on XT60, each with fuse and TVS\nUSB-C, programming / UART header (J404)\nLCD / CAN and GPIO headers, reset and boot buttons"
+		(exclude_from_sim no)
+		(at 40.64 50.8 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "e8554814-994e-46f9-a4ce-550d76ad3d2d")
+	)
+	(text "VIN to +12 V (LM5164) for the gate drivers and fan\n+12 V to +3V3 (SY8120B) for logic"
+		(exclude_from_sim no)
+		(at 40.64 116.84 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "c79e59c5-763d-48a4-a26a-48ad822109fd")
+	)
+	(text "openMPPT v1.4: solar MPPT charge controller. Sheets connect through global labels and power nets."
+		(exclude_from_sim no)
+		(at 38.1 27.94 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left top)
+		)
+		(uuid "866f45ac-ae98-45da-9a6a-7aa12d2c0b46")
+	)
 	(sheet
-		(at 5.08 13.97)
-		(size 12.7 3.81)
+		(at 160.02 45.72)
+		(size 99.06 45.72)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
 		(stroke
-			(width 0)
+			(width 0.1524)
 			(type solid)
 		)
 		(fill
@@ -28,18 +83,18 @@
 		)
 		(uuid "00737124-27db-4b6e-998e-5bf0fe27f985")
 		(property "Sheetname" "Buck-Boost Stuff"
-			(at 5.08 13.2584 0)
+			(at 160.02 45.0084 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 2 2)
 				)
 				(justify left bottom)
 			)
 		)
 		(property "Sheetfile" "buck_boost.kicad_sch"
-			(at 5.08 18.3646 0)
+			(at 160.02 92.0246 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58,15 +113,15 @@
 		)
 	)
 	(sheet
-		(at 5.08 5.08)
-		(size 12.7 3.81)
+		(at 160.02 111.76)
+		(size 99.06 45.72)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
 		(stroke
-			(width 0)
+			(width 0.1524)
 			(type solid)
 		)
 		(fill
@@ -74,18 +129,18 @@
 		)
 		(uuid "c1155cc8-1b64-4d3f-ad18-5ff50ee2add8")
 		(property "Sheetname" "MCU Stuff"
-			(at 5.08 4.3684 0)
+			(at 160.02 111.0484 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 2 2)
 				)
 				(justify left bottom)
 			)
 		)
 		(property "Sheetfile" "mcu.kicad_sch"
-			(at 5.08 9.4746 0)
+			(at 160.02 158.0646 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -104,15 +159,15 @@
 		)
 	)
 	(sheet
-		(at 5.08 22.86)
-		(size 12.7 3.81)
+		(at 38.1 45.72)
+		(size 99.06 45.72)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
 		(stroke
-			(width 0)
+			(width 0.1524)
 			(type solid)
 		)
 		(fill
@@ -120,18 +175,18 @@
 		)
 		(uuid "c80fb01e-2760-4d9b-a0d8-6c17bba01cdd")
 		(property "Sheetname" "Connectors"
-			(at 5.08 22.1484 0)
+			(at 38.1 45.0084 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 2 2)
 				)
 				(justify left bottom)
 			)
 		)
 		(property "Sheetfile" "connectors.kicad_sch"
-			(at 5.08 27.2546 0)
+			(at 38.1 92.0246 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -150,8 +205,8 @@
 		)
 	)
 	(sheet
-		(at 29.21 45.72)
-		(size 38.1 25.4)
+		(at 38.1 111.76)
+		(size 99.06 45.72)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -166,18 +221,18 @@
 		)
 		(uuid "ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d")
 		(property "Sheetname" "auxilary power"
-			(at 29.21 45.0084 0)
+			(at 38.1 111.0484 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
-					(size 1.27 1.27)
+					(size 2 2)
 				)
 				(justify left bottom)
 			)
 		)
 		(property "Sheetfile" "power.kicad_sch"
-			(at 29.21 71.7046 0)
+			(at 38.1 158.0646 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
