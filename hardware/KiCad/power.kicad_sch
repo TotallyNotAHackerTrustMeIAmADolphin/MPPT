@@ -4,6 +4,12 @@
 	(generator_version "10.0")
 	(uuid "d1706a5f-9b56-4454-b339-e08bf09e19b7")
 	(paper "A4")
+	(title_block
+		(title "openMPPT - auxiliary supply")
+		(date "2026-12-17")
+		(rev "1.4")
+		(comment 1 "VIN to +12 V (LM5164), +12 V to +3V3 (SY8120B)")
+	)
 	(lib_symbols
 		(symbol "FTC201610S4R7MBCA_1"
 			(exclude_from_sim no)
@@ -14204,7 +14210,7 @@
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right top)
+			(justify left top)
 		)
 		(uuid "cfca66bb-b500-59a5-8f6e-79ddb26b35ca")
 	)
