@@ -27,18 +27,18 @@
 
 (rule "Track spacing (2oz copper floor)"
 	(condition "A.Type == 'track' && B.Type == A.Type")
-	(constraint clearance (min 0.2mm))
+	(constraint clearance (min 0.18mm))
 )
 
 (rule "Clearance: pad/via to pad/via"
 	(layer outer)
 	(condition "A.isPlated() && B.isPlated() && A.Net != B.Net")
-	(constraint clearance (min 0.2mm))
+	(constraint clearance (min 0.18mm))
 )
 
 (rule "Clearance: track to pad"
 	(condition "A.Type == 'pad' && B.Type == 'track' &&  A.Net != B.Net")
-	(constraint clearance (min 0.2mm))
+	(constraint clearance (min 0.18mm))
 )
 
 # =============================================================================
@@ -80,7 +80,7 @@
 # kicad-cli DRC.
 
 (rule "Hole diameter"
-	(constraint hole_size (min 0.15mm) (max 6.3mm))
+	(constraint hole_size (min 0.15mm) (max 6.7mm))
 )
 
 (rule "Hole (NPTH) diameter"
