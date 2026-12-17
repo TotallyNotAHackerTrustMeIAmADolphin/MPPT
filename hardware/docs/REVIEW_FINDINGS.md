@@ -31,7 +31,7 @@ Placement checker: 6 (2 pad-overlap errors, 4 near-miss warnings).
 | B5 | MOSFET thermal at the real 200kHz: ≈5.2W/device vs 2.5W PCB-only ceiling (your own CALCULATIONS §8 flag). 2-layer, SMD PG-TDSON-8, no heatsink. The 12×0.3mm thermal vias per MOSFET are in place (Q1–Q4 consistent). | CALCULATIONS.typ; PCB pads. | Layout must give Q1–Q4 a large B.Cu copper area under the vias and generous F.Cu drain copper. Consider whether a bottom-side heatsink/thermal pad to the enclosure is planned (v1.1 used a top heatsink on TO-220s). This is the design's #1 physical risk; flagging, not changing. |
 | B6 | BSC030N08NS5 VDS(max) = 80V = bus max, zero margin (your own doc flags it; TVS floor is 94.4V). | CALCULATIONS.typ §4. | Acknowledged design decision. A 100V part (e.g. the CSD19505 family already on the v1.1 board, or a 100V PG-TDSON-8) would be the conservative call; leaving as-is per your documented reasoning. |
 | B7 | ROADMAP Phase 1 says gate resistors "permanently changed to 5.1Ω with 1N4148W turn-off diodes [DONE]"; the actual design is **2.2Ω (R36–R39) + SS210 (D2/D3/D5/D6)** and CALCULATIONS agrees with 2.2Ω. 1N4148W datasheet is vendored but no 1N4148W is used. | BOM; ROADMAP_V1.3.md; CALCULATIONS §3. | Doc drift — ROADMAP is stale. Fix the doc, not the design. |
-| B8 | Stale vendored datasheets: INA240 (replaced by CC6937), XL7005A (replaced by SCT2A25), SY8120E1 (superseded by B1). | `hardware/Datasheets/`. | Cosmetic; prune or note. |
+| B8 | Stale vendored datasheets: INA240 (replaced by CC6937), XL7005A (replaced by SCT2A25), SY8120E1 (superseded by B1). | `hardware/docs/Datasheets/`. | Cosmetic; prune or note. |
 
 ## C. BOM scrub (ROADMAP Phase 5 "Final LCSC part verification")
 

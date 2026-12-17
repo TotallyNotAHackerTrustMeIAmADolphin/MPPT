@@ -1,20 +1,16 @@
 # openMPPT hardware (v1.3)
 
-80 V / 20 A four-switch non-inverting buck-boost with an STM32F072RBT6. The v1.3 board is designed but **not built**. The audit found blockers that must be fixed before ordering: see [`AUDIT_v1.3.md`](AUDIT_v1.3.md), with the ranked fix list at its end.
+80 V / 20 A four-switch non-inverting buck-boost with an STM32F072RBT6. The v1.3 board is designed but **not built**. The audit found blockers that must be fixed before ordering: see [`AUDIT_v1.3.md`](docs/AUDIT_v1.3.md), with the ranked fix list at its end.
 
 ## Folders
 
 | Path | Contents |
 |---|---|
-| `KiCad/` | KiCad 10 project `openMPPT_v1.3.kicad_pro`: root sheet plus `buck_boost`, `power`, `mcu`, `connectors`. Vendored parts in `KiCad/libraries/easyeda2kicad/`. |
-| `Datasheets/` | Datasheets of the fitted parts and of the replacement candidates named in the audit. |
-| `sim/` | LTspice simulation of the power path, plug to plug, plus the bootstrap-refresh timing sweep. See `sim/README.md`. |
-| `audit/` | Audit details: `circuit.md`, `architecture.md`, `library.md`, `docs.md` (fact-check of the older docs). |
-| `scripts/swap_part.py` | Swaps a part for another LCSC part (symbol, footprint, 3D model). |
-| `STANDARDS.md` | Design rules and the Hardware Universe (parts and MCU pin map). |
-| `CALCULATIONS.typ` / `.pdf` | Older design derivations. Several conclusions are wrong; check `audit/docs.md` before relying on a number. |
-| `BOARDPROOF_FEEDBACK.md` | Boardproof tool problems found during this work. |
-| `archive/` | Superseded files (v1.3 roadmap, datasheets of parts no longer on the board). |
+| [`KiCad/`](KiCad/) | KiCad 10 project `openMPPT_v1.3.kicad_pro`, libraries in `KiCad/libraries/`, order files in `KiCad/fab/`. |
+| [`docs/`](docs/) | [Design rules and Hardware Universe](docs/STANDARDS.md), [audit](docs/AUDIT_v1.3.md) with details in `docs/audit/`, [v1.4 worklist](docs/V1.4_WORKLIST.md) and [parts](docs/V1.4_PARTS.md), [reference designators](docs/REFDES.md), datasheets, `CALCULATIONS.typ` (older derivations, check `docs/audit/docs.md` before relying on a number), superseded files in `docs/archive/`. |
+| [`tools/`](tools/) | `tools/scripts/` (order files, copper check, part swap, layout) and `tools/sim/` (LTspice, see its README). |
+
+[`ORDER.md`](ORDER.md) describes how to order the board.
 
 ## Opening the project
 
@@ -43,7 +39,7 @@
 | VIN1, VOUT1 | XT60PW-M | C98732 | Power connectors |
 | USB1 | TYPE-C-16PIN-2MD | C2765186 | USB CDC / DFU |
 
-The full list, with the MCU pin map, is in `STANDARDS.md`.
+The full list, with the MCU pin map, is in `docs/STANDARDS.md`.
 
 ## History
 

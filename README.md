@@ -100,7 +100,7 @@ python scripts/tune_mppt.py --port /dev/ttyACM0
 ```
 
 ## 📐 Hardware Design
-The KiCad 10 project is in `hardware/KiCad/`. Datasheets, the LTspice power-stage simulation, the v1.3 audit and the design rules are under `hardware/`; see [`hardware/README.md`](hardware/README.md). No Gerbers are published: v1.3 has open blockers (`hardware/AUDIT_v1.3.md`).
+The KiCad 10 project is in `hardware/KiCad/`. Datasheets, the LTspice power-stage simulation, the v1.3 audit and the design rules are under `hardware/`; see [`hardware/README.md`](hardware/README.md). No Gerbers are published: v1.3 has open blockers (`hardware/docs/AUDIT_v1.3.md`).
 
 ---
 

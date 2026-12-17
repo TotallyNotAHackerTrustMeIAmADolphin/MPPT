@@ -21,7 +21,7 @@ re-indented - not hand-modeled - so this doesn't silently turn every part
 into a generic circle.
 
 Usage:
-    python hardware/scripts/swap_part.py \\
+    python hardware/tools/scripts/swap_part.py \\
         --ref L2 \\
         --old-lib-id easyeda2kicad:APS0650M470A \\
         --new-lcsc C52196367 \\
@@ -37,7 +37,7 @@ says so and you insert that one by hand).
 
 Does NOT touch STANDARDS.md/CALCULATIONS.typ - update those by hand
 afterward, same as always. Does NOT run kicad-cli ERC/DRC - that stays a
-people job, per hardware/STANDARDS.md.
+people job, per hardware/docs/STANDARDS.md.
 """
 
 import argparse
@@ -48,7 +48,7 @@ import sys
 import uuid
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 LIBRARY_DIR = REPO_ROOT / "hardware" / "KiCad" / "libraries" / "easyeda2kicad"
 
 

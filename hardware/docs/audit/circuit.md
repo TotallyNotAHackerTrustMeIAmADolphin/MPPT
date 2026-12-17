@@ -1,6 +1,6 @@
 # openMPPT v1.3 schematic audit (power electronics)
 
-Scope: netlist `net.net` (KiCad 10.0.7 export, 2026-12-16 13:17), `bom.csv`, the KiCad sheets, the PCB (only read to check pads and placement), the datasheets in `hardware/Datasheets`, and the firmware (`MPPT.ioc`, `tim.c`, `power.c`, `sensors.c`, `settings.c`, `main.h`). I changed no project file. The parser scripts are in the scratchpad (`parse.py` -> `nets.txt`, `comps.txt`).
+Scope: netlist `net.net` (KiCad 10.0.7 export, 2026-12-16 13:17), `bom.csv`, the KiCad sheets, the PCB (only read to check pads and placement), the datasheets in `hardware/docs/Datasheets`, and the firmware (`MPPT.ioc`, `tim.c`, `power.c`, `sensors.c`, `settings.c`, `main.h`). I changed no project file. The parser scripts are in the scratchpad (`parse.py` -> `nets.txt`, `comps.txt`).
 
 Not re-reported (already known): U4 VIN / SHUNT_IN+ has no source, R31 pin 2 is floating, Q1-Q4 are 80 V parts on an 80 V system, D10/D11 are 85 V TVS, R15 is unconnected. Correction to the known list: C28233 is **CL21B104KCFNNNE**. In Samsung's code, the letter "C" means **100 V**, not 50 V, so the "50 V caps on 80 V rails" item looks wrong. Please verify against the LCSC page.
 

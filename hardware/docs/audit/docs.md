@@ -5,8 +5,8 @@ Date: 2026-12-16. Branch `hardware/audit-v1.3`. Read-only: only this file was wr
 Ground truth used:
 - kicad-cli 10.0.7 netlist + BOM of `hardware/KiCad/openMPPT_v1.3.kicad_sch`, PCB footprint positions from `openMPPT_v1.3.kicad_pcb`.
 - Firmware: `MPPT.ioc`, `Core/Src/tim.c`, `power.c`, `settings.c`, `gpio.c`, `Core/Inc/system_config.h`, `main.h`, `mppt.h`, `platformio.ini`, `scripts/setup_cubemx_env_auto.py`, git history of `MPPT.ioc`.
-- Datasheets in `hardware/Datasheets` (pdftotext; Ymin LKM read as images). No new datasheets had arrived when this was written.
-- Known findings are cited as `#n` (= `hardware/AUDIT_v1.3.md`) and `F-nn` (= `hardware/audit/circuit.md`).
+- Datasheets in `hardware/docs/Datasheets` (pdftotext; Ymin LKM read as images). No new datasheets had arrived when this was written.
+- Known findings are cited as `#n` (= `hardware/docs/AUDIT_v1.3.md`) and `F-nn` (= `hardware/docs/audit/circuit.md`).
 
 Verdicts: **WRONG** = contradicts the design, firmware or datasheet. **STALE** = was true for an older revision or plan. **UNVERIFIABLE** = no source in the repo. **CORRECT** = checked and true.
 
@@ -14,8 +14,8 @@ Verdicts: **WRONG** = contradicts the design, firmware or datasheet. **STALE** =
 
 | Document | Verdict | Why |
 |---|---|---|
-| `hardware/CALCULATIONS.typ` | **Rewrite** | Most single numbers and arithmetic check out. But it describes the board as intended, not as drawn (aux supply dead, #3/#4), and several conclusions are wrong: the "200 kHz since the first commit" story, the bootstrap-safe claim, driver current, capacitor RMS current, boost-mode ripple, current-sensor polarity. Keep the datasheet tables; redo sections 2, 3, 6, 9, 10. |
-| `hardware/STANDARDS.md` | **Rewrite the Hardware Universe, keep the mandates** | The pin table has 4 of ~30 used pins, and one of them (LED) is wrong. One LCSC number is wrong (D7). The long part-change notes are stale or duplicate CALCULATIONS. |
+| `hardware/docs/CALCULATIONS.typ` | **Rewrite** | Most single numbers and arithmetic check out. But it describes the board as intended, not as drawn (aux supply dead, #3/#4), and several conclusions are wrong: the "200 kHz since the first commit" story, the bootstrap-safe claim, driver current, capacitor RMS current, boost-mode ripple, current-sensor polarity. Keep the datasheet tables; redo sections 2, 3, 6, 9, 10. |
+| `hardware/docs/STANDARDS.md` | **Rewrite the Hardware Universe, keep the mandates** | The pin table has 4 of ~30 used pins, and one of them (LED) is wrong. One LCSC number is wrong (D7). The long part-change notes are stale or duplicate CALCULATIONS. |
 | `hardware/ROADMAP_V1.3.md` | **Delete** (replace with the ranked v1.4 list in `AUDIT_v1.3.md`) | Several "[DONE]" items are not done or describe parts not on the board (5.1 Ω, 1N4148W, 33-47 µH, R1/R3). One open item cannot be done (SWO on Cortex-M0). |
 | `hardware/README.md` | **Rewrite** | The part table and "Critical Design Fixes" list parts that are not on the board (US1M, 1N4148W, 5.1 Ω). Points to a folder that does not exist. Setup notes miss two library problems. |
 | `README.md` (hardware parts) | **Rewrite the hardware section** | The "Board" section is entirely v1.1 (CSD19505KCS, isolated B1212S supplies, INA240, XL7005A). Three of four hardware folders it lists do not exist. Vout limit and upload method are wrong. |
@@ -23,7 +23,7 @@ Verdicts: **WRONG** = contradicts the design, firmware or datasheet. **STALE** =
 
 ## Claims
 
-Sorted WRONG, STALE, UNVERIFIABLE, CORRECT. Line numbers refer to the current files. CALC = `hardware/CALCULATIONS.typ`, STD = `hardware/STANDARDS.md`, RM = `hardware/ROADMAP_V1.3.md`, HWR = `hardware/README.md`, README = root `README.md`.
+Sorted WRONG, STALE, UNVERIFIABLE, CORRECT. Line numbers refer to the current files. CALC = `hardware/docs/CALCULATIONS.typ`, STD = `hardware/docs/STANDARDS.md`, RM = `hardware/ROADMAP_V1.3.md`, HWR = `hardware/README.md`, README = root `README.md`.
 
 ### WRONG
 
@@ -79,7 +79,7 @@ Sorted WRONG, STALE, UNVERIFIABLE, CORRECT. Line numbers refer to the current fi
 | RM:13-15 | Reset & debug pinout open: add 10 k SWDIO pull-up, 10 k SWCLK pull-down, 47 Ω series | STALE (done) | Already in the schematic: R25 10 k SWDIO→3V3, R26 10 k SWCLK→GND, R7/R8 47 Ω to ST_LINK1, RESET1 on NRST with R23 10 k pull-up. |
 | RM:41 | "...or keeping BRCS030N10SHRA (TO-220)" | STALE | BSC030N08NS5 is fitted. The 100 V option in the audit is BSC040N10NS5 (#6). |
 | HWR:30-31 | v1.1 build status | STALE | v1.1 history; not v1.3. Date unverifiable. |
-| README:47-55 | Board = openMPPT v1.1: 4× CSD19505KCS, isolated B1212S-1W high-side supplies, INA240A4DR (+ACS712 footprints), XL7005A for 12 V and 3.3 V | STALE | v1.3: BSC030N08NS5 (SMD), bootstrap-only high side, CC6937S8-3FB020 Hall sensors, SCT2A25 (10 V) + SY8120B1 (3.3 V). CSD19505KCS / INA240 / XL7005A / 1N4148W datasheets in `hardware/Datasheets` belong to old revisions. |
+| README:47-55 | Board = openMPPT v1.1: 4× CSD19505KCS, isolated B1212S-1W high-side supplies, INA240A4DR (+ACS712 footprints), XL7005A for 12 V and 3.3 V | STALE | v1.3: BSC030N08NS5 (SMD), bootstrap-only high side, CC6937S8-3FB020 Hall sensors, SCT2A25 (10 V) + SY8120B1 (3.3 V). CSD19505KCS / INA240 / XL7005A / 1N4148W datasheets in `hardware/docs/Datasheets` belong to old revisions. |
 
 ### UNVERIFIABLE
 
@@ -126,7 +126,7 @@ Sorted WRONG, STALE, UNVERIFIABLE, CORRECT. Line numbers refer to the current fi
 | STD:17-19 | SWDIO 10 k pull-up + 47 Ω; SWCLK 10 k pull-down + 47 Ω; BOOT0 10 k pull-down | CORRECT | R25, R7; R26, R8; R22. |
 | STD:25-34, 36-39, 41-46 | LCSC numbers for Q1-Q4, U1, UA1/UB1 (C52290), U2/U3, U4, U5, L2, L3, L4, C15-C23, D8, D10/D11, D1-D6, all connectors | CORRECT | Netlist fields. UA1/UB1's C52290 is in `Supplier Part`, not `LCSC`, so JLCPCB would skip it (**#18**). |
 | STD:86-92 | D2/D3/D5/D6 are now D_SMA on the PCB; board not routed | CORRECT | PCB footprints; 310 unconnected items (audit baseline). |
-| STD:95-98 | kicad-cli path; 16 vendored parts; `hardware/scripts/swap_part.py` | CORRECT | Files exist; 16 easyeda2kicad parts in use (18 symbols in the lib). |
+| STD:95-98 | kicad-cli path; 16 vendored parts; `hardware/tools/scripts/swap_part.py` | CORRECT | Files exist; 16 easyeda2kicad parts in use (18 symbols in the lib). |
 | RM:9, 11, 16, 29, 30 | Male XT60PW-M both ports; SY8120 10→3.3 V; 3.47 kHz filter; 4 × 330 µF 100 V; CC6937 replaces INA240 | CORRECT | Netlist/BOM. |
 | RM:21-22, 31-33, 54-56 | Nokia header, UI header, thermal design, DRC/ERC audit still open | CORRECT | LCD split over GPIO1 + SPI/I2C1 (F-21); ERC 363 / DRC 402 violations. |
 | RM:37; RM:41 | D9 removed; BSC030N08NS5 SMD migration done | CORRECT | Netlist. (80 V margin: **#6**.) |

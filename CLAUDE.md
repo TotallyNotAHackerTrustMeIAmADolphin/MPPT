@@ -62,7 +62,7 @@ python scripts/tune_mppt.py --port /dev/ttyACM0  # hybrid (random search + local
 
 ### PWM / sensing hardware details
 
-- 200kHz PWM via TIM1 (`TIMER_PERIOD=240`), with a 4-bit dither table (16 cycles) raising effective resolution from 240 to 3840 steps; DMA auto-updates duty per dither cycle. v1.3 has no isolated high-side gate supply (bootstrap caps only), so `POWER_PWM_Set` (`Core/Src/power.c`) reserves a low-side window (`BOOTSTRAP_REFRESH_TICKS`/`CEILING_TICKS`) meant to recharge the non-switching leg's bootstrap cap. **It does not work as configured:** the 6 % window (300 ns) is shorter than the 333 ns TIM1 dead time, so TIM1 drops the low-side pulse and leg B never refreshes in buck mode (audit #5; LTspice in `hardware/sim/`, which also gives the recommended refresh scheme).
+- 200kHz PWM via TIM1 (`TIMER_PERIOD=240`), with a 4-bit dither table (16 cycles) raising effective resolution from 240 to 3840 steps; DMA auto-updates duty per dither cycle. v1.3 has no isolated high-side gate supply (bootstrap caps only), so `POWER_PWM_Set` (`Core/Src/power.c`) reserves a low-side window (`BOOTSTRAP_REFRESH_TICKS`/`CEILING_TICKS`) meant to recharge the non-switching leg's bootstrap cap. **It does not work as configured:** the 6 % window (300 ns) is shorter than the 333 ns TIM1 dead time, so TIM1 drops the low-side pulse and leg B never refreshes in buck mode (audit #5; LTspice in `hardware/tools/sim/`, which also gives the recommended refresh scheme).
 - ADC uses circular DMA with double buffering (ping-pong) across 6 channels — CPU processes one half while DMA fills the other.
 - Nokia 5110 (PCD8544) LCD on SPI1: CLK=PB3, DIN=PB5, DC=PB13, CE=PB14, RST=PB12. Non-blocking 10Hz refresh, isolated from the control loop.
 - Onboard LED (PC10) is the diagnostic heartbeat (slow blink = STATE_ACTIVE) and fault code indicator (N pulses + 1s pause; 1=Input OV, 2=Input UV, 3=Input OC, 4=Output OV, 5=Output OC, 6=Backflow, 7=Overtemp) — see `FaultReason_t` in `system_types.h`.
@@ -87,9 +87,9 @@ Web Serial dashboard served at the GitHub Pages link in README.md; talks to the 
 
 ## Hardware (`hardware/`)
 
-KiCad source lives in `hardware/KiCad/`; component rationale and E24/E96 resistor derivations are in `hardware/CALCULATIONS.typ` (Typst — compile with `typst compile hardware/CALCULATIONS.typ` or read the source directly); current component/pinout mapping ("Hardware Universe") and engineering mandates are in `hardware/STANDARDS.md`; the v1.3 audit with its ranked fix list is `hardware/AUDIT_v1.3.md` (the old `ROADMAP_V1.3.md` is in `hardware/archive/`). `CALCULATIONS.typ` has known errors, listed in `hardware/audit/docs.md`.
+KiCad source lives in `hardware/KiCad/`; component rationale and E24/E96 resistor derivations are in `hardware/docs/CALCULATIONS.typ` (Typst — compile with `typst compile hardware/docs/CALCULATIONS.typ` or read the source directly); current component/pinout mapping ("Hardware Universe") and engineering mandates are in `hardware/docs/STANDARDS.md`; the v1.3 audit with its ranked fix list is `hardware/docs/AUDIT_v1.3.md` (the old `ROADMAP_V1.3.md` is in `hardware/docs/archive/`). `CALCULATIONS.typ` has known errors, listed in `hardware/docs/audit/docs.md`.
 
-- High-power traces (VIN, VOUT, GND, VS_A, VS_B) must carry 20A continuous at ≤ 30 K rise for the stackup's copper weight (3.5 mm in 1 oz is not enough; see `hardware/STANDARDS.md`).
+- High-power traces (VIN, VOUT, GND, VS_A, VS_B) must carry 20A continuous at ≤ 30 K rise for the stackup's copper weight (3.5 mm in 1 oz is not enough; see `hardware/docs/STANDARDS.md`).
 - Prefer the PCM-JLCPCB library for new parts.
-- Any new component mapping or pinout must be added to the "Hardware Universe" table in `hardware/STANDARDS.md` immediately.
-- No hardware changes merge to `main` without a clean DRC/ERC report (`kicad-cli`, path noted in `hardware/STANDARDS.md`).
+- Any new component mapping or pinout must be added to the "Hardware Universe" table in `hardware/docs/STANDARDS.md` immediately.
+- No hardware changes merge to `main` without a clean DRC/ERC report (`kicad-cli`, path noted in `hardware/docs/STANDARDS.md`).

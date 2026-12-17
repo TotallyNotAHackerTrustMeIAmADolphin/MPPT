@@ -11,7 +11,7 @@
 ]
 
 #block(fill: rgb("#fff3cd"), inset: 8pt, radius: 3pt, width: 100%)[
-  *Status (2026-12 audit):* this document describes the board as intended, and several of its conclusions are wrong for the v1.3 design: bootstrap-refresh safety, driver output current, bulk-capacitor ripple current, boost-mode output ripple, trace width vs. copper weight, current-sensor polarity, and the aux supply (whose input is not connected). The datasheet tables and most single numbers are correct. Check `hardware/audit/docs.md` (fact-check, line by line) and `hardware/AUDIT_v1.3.md` before relying on any value here. A rewrite is planned together with the schematic fix (#17).
+  *Status (2026-12 audit):* this document describes the board as intended, and several of its conclusions are wrong for the v1.3 design: bootstrap-refresh safety, driver output current, bulk-capacitor ripple current, boost-mode output ripple, trace width vs. copper weight, current-sensor polarity, and the aux supply (whose input is not connected). The datasheet tables and most single numbers are correct. Check `hardware/docs/audit/docs.md` (fact-check, line by line) and `hardware/docs/AUDIT_v1.3.md` before relying on any value here. A rewrite is planned together with the schematic fix (#17).
 ]
 
 #v(0.5cm)
