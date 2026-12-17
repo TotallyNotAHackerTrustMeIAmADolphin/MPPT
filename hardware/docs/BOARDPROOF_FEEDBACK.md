@@ -45,3 +45,13 @@ Format: type · tool · what I did → what happened → what I expected.
 33. Rule + feature · labels · owner's rule: at least one grid unit of wire between a pin and a label → find_overlaps should report a label anchored on a pin, add_labels/connect_pins should draw the stub by default, plus a bulk fix that moves such labels outward and wires them.
 
 34. Missing tools · sheet symbols · nothing moves, resizes or restyles an existing sheet symbol or renames its Sheetname (with the net-path changes reported) → `move_sheet_symbols` and `rename_sheet` with the netlist guard. Without them the root sheet was edited by script.
+
+## 2026-12-17: routing and placement work
+
+35. UX · discovery · I wrote my own render, detour and placement scripts although BP has find_track_detours / jogs / end_misses. The owner had to ask why. The finders are deferred and nothing points to them when routing starts → one "inspect this routing" entry point that lists or runs them.
+36. Missing tool · render · I found no 2D copper image of a board region (tracks, pads, vias, open connections); I used my own PIL script (the cell emulator has bild.py).
+37. Missing tool · placement · per passive, the distance from its pad to the pin or part it serves. A script of mine found filter and divider resistors 24 to 57 mm off. (check_decoupling_placement covers capacitors; not tried here.)
+38. Missing tool · power · narrowest copper width per layer between two pads of a net (max-flow over the fill), for any net, not only ground.
+39. Related · find_track_detours · 19 of the nets were not measured (zones, T junctions, one unproven pad outline); find_track_jogs returned 51 KB and overflowed the result → summary by default.
+40. Missing check · widths · gate-drive and regulator switch nets had no net class and were routed at 0.2 mm with a clean DRC → report power-like nets (driver outputs, SW, BOOT) that fall in the Default class.
+41. Missing check · mechanics · the owner noticed by eye that the input and output connectors and fuses were not mirrored (16 mm vs 21 mm from the edge) → report near-symmetric connector and fuse pairs.

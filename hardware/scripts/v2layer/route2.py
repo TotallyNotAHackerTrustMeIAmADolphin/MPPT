@@ -25,12 +25,12 @@ POURS = {
     BS + 'VS_L': ([F, B], [(48.4, 24.8), (62, 24.8), (62, 31.5), (48.4, 31.5)]),
     BS + 'VS_B': ([F, B], [(64, 24), (76, 17.7), (83.6, 17.7), (83.6, 19.6), (85.3, 19.6), (85.3, 25.4), (80, 27.5), (70, 35), (64, 35)]),
     BS + 'OUT_CAP': ([F], [(79, 6), (81, 1), (115.5, 1), (116, 6), (118, 8), (123, 8.5), (123, 61), (116.3, 61), (116.3, 55), (98, 55), (98, 32), (83, 32), (83, 29.8), (85.8, 29.8), (85.8, 17.3), (79, 17.3)]),
-    'VOUT': ([F], [(106.8, 55.6), (115.8, 55.6), (115.8, 61.6), (123, 61.6), (123, 69.6), (106.8, 69.6)]),
-    '/Connectors/VOUT_PORT': ([F], [(94, 63), (106.4, 63), (106.4, 70.5), (103, 76.6), (94, 76.6)]),
+    'VOUT': ([F], [(106.8, 55.6), (115.8, 55.6), (115.8, 61.6), (123, 61.6), (123, 70.5), (111, 70.5), (111, 61.6), (106.8, 61.6)]),
+    '/Connectors/VOUT_PORT': ([F], [(99, 63), (110.3, 63), (110.3, 70.5), (108, 76.6), (99, 76.6)]),
 }
 # VS_A also goes on B beside the low-side source vias
 EXTRA = [(BS + 'VS_A', B, [(35.5, 17.7), (47.4, 17.7), (47.4, 30.8), (43.0, 30.8), (43.0, 25.4), (35.5, 25.4)]),
-         ('VOUT', B, [(106.8, 55.6), (117, 55.6), (117, 69.6), (106.8, 69.6)])]   # right of x117 stays ground: J403 return
+         ('VOUT', B, [(111, 55.6), (122, 55.6), (122, 70), (111, 70)])]   # under the shunt and fuse; ground passes left of it
 
 def add_zone(net, layer, pts, prio, clear, solid=True):
     z = pcbnew.ZONE(b)
@@ -432,7 +432,7 @@ print()
 # Protected copper is a hard block, not a cost: in a long run any cost gets paid and the plane is cut to pieces.
 GND_CORRIDORS = [   # back side only: the 20 A ground return
     [(14, 66), (28, 66), (45, 36), (45, 28), (33, 28), (33, 38), (14, 62)],      # input connector to Q202
-    [(76, 28), (87, 28), (97, 58), (97, 72), (86, 72), (76, 40)],                # Q204 to output connector
+    [(76, 28), (87, 28), (102, 58), (102, 72), (91, 72), (76, 40)],                # Q204 to output connector
     [(14, 70), (112, 70), (112, 81.4), (14, 81.4)]]                              # input to output connector
 gme = nid('GND')
 for poly in GND_CORRIDORS:
