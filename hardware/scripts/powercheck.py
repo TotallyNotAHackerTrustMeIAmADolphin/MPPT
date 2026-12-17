@@ -6,7 +6,8 @@ M, G = pcbnew.ToMM, 0.25
 fps = {f.GetReference(): f for f in b.GetFootprints()}
 PATHS = [('VIN1', '2', 'F1', '3'), ('F1', '1', 'Q1', '5'), ('F1', '1', 'C15', '1'), ('Q1', '1', 'R42', '1'), ('Q2', '5', 'R42', '1'),
          ('R42', '2', 'L4', '1'), ('L4', '2', 'Q4', '1'), ('L4', '2', 'Q3', '5'), ('Q4', '5', 'R43', '1'), ('Q4', '5', 'C20', '1'),
-         ('R43', '2', 'F2', '1'), ('F2', '3', 'VOUT1', '2'), ('VIN1', '1', 'Q2', '1+2+3'), ('VOUT1', '1', 'Q3', '1+2+3')]
+         ('R43', '2', 'F2', '1'), ('F2', '3', 'VOUT1', '2'), ('VIN1', '1', 'Q2', '1+2+3'), ('VOUT1', '1', 'Q3', '1+2+3'),
+         ('VOUT1', '1', 'VIN1', '1'), ('Q3', '1+2+3', 'VIN1', '1')]
 fills = collections.defaultdict(list)
 for z in b.Zones():
     for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
