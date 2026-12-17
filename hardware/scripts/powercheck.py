@@ -1,13 +1,14 @@
-"""Copper width (minimum cut, capped at 50 mm) of each high-current path through the filled zones, per layer.
+"""Copper width (minimum cut, capped at 50 mm) of each high-current path through the filled zones, per layer,
+with the board position (mm from the outline corner) of the narrowest point on F.
 Run from hardware/KiCad with KiCad's python: python ../scripts/powercheck.py"""
 import pcbnew, collections
 b = pcbnew.LoadBoard('openMPPT_v1.3.kicad_pcb')
 M, G = pcbnew.ToMM, 0.25
 fps = {f.GetReference(): f for f in b.GetFootprints()}
-PATHS = [('J402', '2', 'F401', '3'), ('F401', '1', 'Q201', '5'), ('F401', '1', 'C202', '1'), ('Q201', '1', 'R209', '1'), ('Q202', '5', 'R209', '1'),
-         ('R209', '2', 'L201', '1'), ('L201', '2', 'Q203', '1'), ('L201', '2', 'Q204', '5'), ('Q203', '5', 'R216', '1'), ('Q203', '5', 'C204', '1'),
-         ('R216', '2', 'F402', '1'), ('F402', '3', 'J403', '2'), ('J402', '1', 'Q202', '1+2+3'), ('J403', '1', 'Q204', '1+2+3'),
-         ('J403', '1', 'J402', '1'), ('Q204', '1+2+3', 'J402', '1')]
+PATHS = [('J402', '2', 'F401', '3+4'), ('F401', '1+2', 'Q201', '5+6+7+8'), ('F401', '1+2', 'C202', '1'), ('Q201', '1+2+3', 'R209', '1'),
+         ('Q202', '5+6+7+8', 'R209', '1'), ('R209', '2', 'L201', '1'), ('L201', '2', 'Q203', '1+2+3'), ('L201', '2', 'Q204', '5+6+7+8'),
+         ('Q203', '5+6+7+8', 'R216', '1'), ('Q203', '5+6+7+8', 'C204', '1'), ('R216', '2', 'F402', '1+2'), ('F402', '3+4', 'J403', '2'),
+         ('J402', '1', 'Q202', '1+2+3'), ('J403', '1', 'Q204', '1+2+3'), ('J403', '1', 'J402', '1'), ('Q204', '1+2+3', 'J402', '1')]
 fills = collections.defaultdict(list)
 for z in b.Zones():
     for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
@@ -37,6 +38,7 @@ def near(cells, ps, m=2):
                 if (i, j) in cells:
                     out.add((i, j))
     return out
+where = []
 def cutwidth(cells, src, dst, cap=200):
     """Minimum cut between two cell sets = number of node-disjoint 4-connected lanes (max flow)."""
     used, flow_edge, n = set(), set(), 0      # used: interior cells carrying a lane
@@ -80,6 +82,8 @@ def cutwidth(cells, src, dst, cap=200):
                 flow_edge.discard((d, c))
             s = p
         n += 1
+    cut = [c for c in used if (c, 0) in prev and (c, 1) not in prev] if end is None and n < cap else []
+    where.append((min(i for i, _ in cut) * G - 50, max(i for i, _ in cut) * G - 50, min(j for _, j in cut) * G - 40, max(j for _, j in cut) * G - 40) if cut else None)
     return n
 for r1, n1, r2, n2 in PATHS:
     net = pads(r1, n1)[0].GetNetname()
@@ -89,4 +93,6 @@ for r1, n1, r2, n2 in PATHS:
         m = 20 if net == 'GND' else 2     # ground enters and leaves through via arrays around the pads
         best = cutwidth(cells, near(cells, pads(r1, n1), m), near(cells, pads(r2, n2), m)) * G
         res.append('%s %s' % (name, best))
+    if net != 'GND' and where[-2]:
+        res.append('neck x%.0f..%.0f y%.0f..%.0f' % where[-2])
     print('%-10s %s.%s -> %s.%s  cut width mm: %s' % (net.split('/')[-1], r1, n1, r2, n2, ', '.join(res)))
