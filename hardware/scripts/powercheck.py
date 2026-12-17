@@ -1,4 +1,4 @@
-"""Copper width (minimum cut, capped at 16 mm) of each high-current path through the filled zones, per layer.
+"""Copper width (minimum cut, capped at 50 mm) of each high-current path through the filled zones, per layer.
 Run from hardware/KiCad with KiCad's python: python ../scripts/powercheck.py"""
 import pcbnew, collections
 b = pcbnew.LoadBoard('openMPPT_v1.3.kicad_pcb')
@@ -6,7 +6,7 @@ M, G = pcbnew.ToMM, 0.25
 fps = {f.GetReference(): f for f in b.GetFootprints()}
 PATHS = [('VIN1', '2', 'F1', '3'), ('F1', '1', 'Q1', '5'), ('F1', '1', 'C15', '1'), ('Q1', '1', 'R42', '1'), ('Q2', '5', 'R42', '1'),
          ('R42', '2', 'L4', '1'), ('L4', '2', 'Q4', '1'), ('L4', '2', 'Q3', '5'), ('Q4', '5', 'R43', '1'), ('Q4', '5', 'C20', '1'),
-         ('R43', '2', 'F2', '1'), ('F2', '3', 'VOUT1', '2'), ('VIN1', '1', 'Q2', '1'), ('VOUT1', '1', 'Q3', '1')]
+         ('R43', '2', 'F2', '1'), ('F2', '3', 'VOUT1', '2'), ('VIN1', '1', 'Q2', '1+2+3'), ('VOUT1', '1', 'Q3', '1+2+3')]
 fills = collections.defaultdict(list)
 for z in b.Zones():
     for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
@@ -26,17 +26,17 @@ def raster(net, layer):
         cache[net, layer] = cells
     return cache[net, layer]
 def pads(ref, num):
-    return [p for p in fps[ref].Pads() if p.GetNumber() == num]
-def near(cells, ps):
+    return [p for p in fps[ref].Pads() if p.GetNumber() in num.split('+')]
+def near(cells, ps, m=2):
     out = set()
     for p in ps:
         r = p.GetBoundingBox()
-        for j in range(int(M(r.GetTop()) / G) - 2, int(M(r.GetBottom()) / G) + 3):
-            for i in range(int(M(r.GetLeft()) / G) - 2, int(M(r.GetRight()) / G) + 3):
+        for j in range(int(M(r.GetTop()) / G) - m, int(M(r.GetBottom()) / G) + m + 1):
+            for i in range(int(M(r.GetLeft()) / G) - m, int(M(r.GetRight()) / G) + m + 1):
                 if (i, j) in cells:
                     out.add((i, j))
     return out
-def cutwidth(cells, src, dst, cap=64):
+def cutwidth(cells, src, dst, cap=200):
     """Minimum cut between two cell sets = number of node-disjoint 4-connected lanes (max flow)."""
     used, flow_edge, n = set(), set(), 0      # used: interior cells carrying a lane
     src = src - dst
@@ -85,6 +85,7 @@ for r1, n1, r2, n2 in PATHS:
     res = []
     for layer, name in [(pcbnew.F_Cu, 'F'), (pcbnew.B_Cu, 'B')] + ([(pcbnew.In1_Cu, 'In1'), (pcbnew.In2_Cu, 'In2')] if net == 'GND' else []):
         cells = raster(net, layer)
-        best = cutwidth(cells, near(cells, pads(r1, n1)), near(cells, pads(r2, n2))) * G
+        m = 20 if net == 'GND' else 2     # ground enters and leaves through via arrays around the pads
+        best = cutwidth(cells, near(cells, pads(r1, n1), m), near(cells, pads(r2, n2), m)) * G
         res.append('%s %s' % (name, best))
     print('%-10s %s.%s -> %s.%s  cut width mm: %s' % (net.split('/')[-1], r1, n1, r2, n2, ', '.join(res)))

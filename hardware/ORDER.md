@@ -20,6 +20,16 @@ Assembly: top side only. In the placement preview check the rotation of every IC
 
 Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; nothing was uploaded or ordered.
 
+## Checked
+
+- kicad-cli DRC with schematic parity: 0 errors, 0 unconnected
+- Ground return runs on In1/In2, not on the outer layers: on the output side the OUT_CAP copper crosses
+  its path, so F/B carry none of it (commit 30bbc4f's "every power path" did not include ground).
+  Width: about 26 + 26 mm (input side) and 21 + 15 mm (output side). IPC-2221 asks about 25 mm of 1 oz
+  inner copper in total for 20 A at 30 K, so this holds with 1 oz inner and not with 0.5 oz
+- JLCPCB 4-layer 2 oz limits: all hole-to-hole gaps >= 0.55 mm. Ring below 0.254 mm only on the
+  thermal vias of Q1-Q4/UA1/UB1 (0.15, vias) and on J_IO1 and the USB shell (0.25)
+
 ## Before ordering
 
 - [ ] L4, XT60 and other hand-soldered footprints checked against datasheets
