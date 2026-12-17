@@ -11372,7 +11372,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100nF"
+		(property "Value" "2.2nF"
 			(at 142.24 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11394,7 +11394,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2211101700_YAGEO-CC0603KRX7R9BB104_C14663.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C1604.pdf"
 			(at 139.7 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -11405,7 +11405,7 @@
 				)
 			)
 		)
-		(property "Description" "50V 100nF X7R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+		(property "Description" "50V 2.2nF X7R 10% 0603 MLCC, LM5164 bootstrap (datasheet: 1.5-2.5 nF)"
 			(at 139.7 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -11416,7 +11416,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C14663"
+		(property "LCSC" "C1604"
 			(at 139.7 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -11504,7 +11504,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "FH(Guangdong Fenghua Advanced Tech)"
 			(at 139.7 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -11515,7 +11515,7 @@
 				)
 			)
 		)
-		(property "Part" "CC0603KRX7R9BB104"
+		(property "Part" "0603B222K500NT"
 			(at 139.7 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -11548,7 +11548,7 @@
 				)
 			)
 		)
-		(property "Capacitance" "100nF"
+		(property "Capacitance" "2.2nF"
 			(at 139.7 59.69 0)
 			(hide yes)
 			(show_name no)
