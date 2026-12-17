@@ -20,11 +20,11 @@ def rect(x0, y0, x1, y1): return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 POURS = {
     'VIN': ([F, B], [(12, 17.5), (21, 4), (68, 4), (68, 15), (57, 15), (57, 20.8), (48, 20.8), (48, 30), (45, 30), (45, 55), (18, 55), (18, 33), (12, 33)]),
     '/Connectors/VIN_PORT': ([F, B], rect(5.5, 8, 19.5, 17)),
-    BS + 'VS_A': ([F], [(49, 21.3), (60.5, 21.3), (60.5, 27), (49, 27)]),
+    BS + 'VS_A': ([F, B], [(49, 21.3), (60.5, 21.3), (60.5, 27), (49, 27)]),
     BS + 'VS_L': ([F, B], [(61.8, 20), (70, 20), (84, 34), (85, 41), (76, 41), (61.8, 28)]),
-    BS + 'VS_B': ([F, B], [(89, 34), (103, 34), (105, 21.5), (113, 21.5), (113, 27.5), (110, 27.5), (105, 43), (89, 43)]),
-    BS + 'OUT_CAP': ([F, B], [(80, 4), (126, 4), (126, 13.8), (120.8, 13.8), (120.8, 36), (137, 36), (137, 63), (104, 63), (104, 49), (114, 49), (114, 20.8), (104, 20.8), (80, 11)]),
-    'VOUT': ([F, B], [(123, 14.5), (131, 11.5), (137, 11.5), (137, 22), (131, 31), (124.5, 31), (123, 19)]),
+    BS + 'VS_B': ([F, B], [(88, 33), (94, 31), (104, 21.6), (113, 21.6), (113, 27), (108, 27), (103, 43), (88, 43)]),
+    BS + 'OUT_CAP': ([F, B], [(80, 4), (126, 4), (126, 13.8), (120.8, 13.8), (120.8, 18.8), (126, 20), (126, 36), (137, 36), (137, 63), (104, 63), (104, 49), (114, 49), (114, 20.8), (104, 20.8), (80, 11)]),
+    'VOUT': ([F, B], [(122.5, 14.5), (131, 11.5), (137, 11.5), (137, 22), (131, 31), (127, 31), (127, 22), (122.5, 19)]),
     '/Connectors/VOUT_PORT': ([F, B], rect(132, 23, 145.5, 31.5)),
 }
 
@@ -50,6 +50,15 @@ for net, (layers, pts) in POURS.items():
         add_zone(net, layer, pts, 2 if 'VS_A' in net or 'PORT' in net else 1, 0.4)
 for layer in (F, I1, I2, B):
     add_zone('GND', layer, ALL, 0, 0.25, solid=layer != F)
+
+# low-side FET sources: their own ground copper on both outer layers
+QS = []
+for ref in ('Q2', 'Q3'):
+    q = [f for f in b.GetFootprints() if f.GetReference() == ref][0].GetPosition()
+    QS.append((ref, MM(q.x) - OX, MM(q.y) - OY))
+for ref, x, y in QS:
+    for layer in (F, B):
+        add_zone('GND', layer, rect(x - 3.2, y + 1.6, x + 1.2, y + 7.2), 3, 0.25)
 
 # ---------------- router ----------------
 G = 0.25
@@ -374,6 +383,49 @@ def route(net):
         conn.update(path); conn.update(padcells(p))
     return out, bad
 
+# no signal tracks on B.Cu where it has to carry the whole output current
+for ww in CLASSES:
+    mark(occ[ww][1], 114.5, 17.0, 126.2, 50.0, CLR, nid(BS + 'OUT_CAP'))
+
+for ww in CLASSES:
+    mark(occ[ww][1], 123.0, 11.5, 136.0, 20.0, CLR, nid('VOUT'))
+
+# via arrays for the high-current ground pads, placed before routing
+def fanout(boxes, n, reach):
+    gme = nid('GND')
+    cx = sum((a[0] + a[2]) / 2 for a in boxes) / len(boxes)
+    cy = sum((a[1] + a[3]) / 2 for a in boxes) / len(boxes)
+    cand = []
+    for j in range(int((cy - reach) / G), int((cy + reach) / G) + 1):
+        for i in range(int((cx - reach) / G), int((cx + reach) / G) + 1):
+            x, y = i * G, j * G
+            d = min(max(a[0] - x, 0, x - a[2]) + max(a[1] - y, 0, y - a[3]) for a in boxes)
+            cand.append((d, (x - cx) ** 2 + (y - cy) ** 2, j * NX + i))
+    got = 0
+    for d, _, k in sorted(cand):
+        if got >= n:
+            break
+        if viaocc[k] != 0:
+            continue
+        x, y = (k % NX) * G, (k // NX) * G
+        add_via(k, 'GND')
+        for ww in CLASSES:
+            for l in range(NL):
+                mark(occ[ww][l], x, y, x, y, CLR + ww / 2 + VIA_D / 2, gme)
+        mark(viaocc, x, y, x, y, VIA_D + 0.25, -1)
+        got += 1
+    return got
+for ref, x, y in QS:   # keep the gate pin's escape free of source vias
+    mark(viaocc, x + 1.4, y + 2.0, x + 3.0, y + 8.0, 0.3, -1)
+for ref in ('Q2', 'Q3'):
+    boxes = [p[5] for p in pads if p[0] == ref and p[1] in ('1', '2', '3')]
+    print(ref, 'source vias', fanout(boxes, 28, 6.0))
+for ref in ('C59', 'C60', 'C61', 'C62', 'C67', 'C68', 'C69', 'C70', 'D10', 'D11'):
+    boxes = [p[5] for p in pads if p[0] == ref and p[2] == 'GND']
+    if boxes:
+        print(ref, fanout(boxes, 10 if ref[0] == 'D' else 4, 4.0), end=';  ')
+print()
+
 # ground drops are jobs too, so they can be moved
 gnd = [p for p in bynet.get('GND', []) if len(p[6]) == 1]
 for p in gnd:
@@ -446,18 +498,19 @@ for g, d in dyn.items():
 
 # 3) stitching and power vias
 def via_free(k, me):
-    return viaocc[k] in (0, me)
+    return viaocc[k] == 0
 count = 0
 for net, (layers, poly) in POURS.items():
     if len(layers) < 2:
         continue
     me = nid(net)
-    step = int(2.0 / G)
+    step = int(3.0 / G)
     for j in range(0, NY, step):
         for i in range(0, NX, step):
             x, y = i * G, j * G
             if all(inside(x + dx, y + dy, poly) for dx in (-0.8, 0.8) for dy in (-0.8, 0.8)) and via_free(j * NX + i, me):
                 add_via(j * NX + i, net)
+                mark(viaocc, x, y, x, y, CLR + VIA_D, -1)
                 count += 1
 me = nid('GND')
 step = int(3.0 / G)
@@ -468,6 +521,23 @@ for j in range(4, NY, step):
             add_via(j * NX + i, 'GND')
             count += 1
 print('stitch vias', count, round(time.time() - t0), flush=True)
+
+# two same-net vias with touching holes: keep one, bridge the other position with stubs
+vias = [t for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T]
+gone = []
+for i, a in enumerate(vias):
+    for c in vias[i + 1:]:
+        if c in gone or a in gone or a.GetNetname() != c.GetNetname():
+            continue
+        d = math.hypot(MM(a.GetPosition().x - c.GetPosition().x), MM(a.GetPosition().y - c.GetPosition().y))
+        if d < VIA_DRILL + 0.16:
+            if d > 0.01:
+                for l in range(NL):
+                    add_seg(c.GetPosition(), a.GetPosition(), l, 0.2, a.GetNetname())
+            gone.append(c)
+for c in gone:
+    b.Remove(c)
+print('merged vias', len(gone))
 
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 pcbnew.SaveBoard(P, b)
