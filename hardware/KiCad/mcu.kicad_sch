@@ -7760,7 +7760,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C1002"
 			(at 106.68 168.91 0)
 			(hide yes)
 			(show_name no)
