@@ -7067,7 +7067,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "2.2uF"
+		(property "Value" "4.7uF"
 			(at 48.26 69.85 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7133,7 +7133,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5449052"
+		(property "LCSC" "C437430"
 			(at 63.5 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -10036,7 +10036,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "2.2uF"
+		(property "Value" "4.7uF"
 			(at 60.96 69.85 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10102,7 +10102,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5449052"
+		(property "LCSC" "C437430"
 			(at 76.2 68.58 0)
 			(hide yes)
 			(show_name no)

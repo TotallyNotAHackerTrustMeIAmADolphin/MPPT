@@ -64,7 +64,7 @@ J_LCD1 (1x8 socket, Nokia 5110 module order assumed, check against a bought modu
 | L2 | **GXDR1207-470MT** | 10V Aux Buck Inductor, 47 µH | C52196367 |
 | L3 | **FXL0530-4R7-M** | 3.3V Buck Inductor, 4.7 µH, molded (shielded), 5.4x5.2 mm | C177246 |
 | C15-C18,C20-C23 | **LKML2502A331MF** | 330uF 100 V Bulk Electrolytic Cap | C443153 |
-| C_IN1/C_IN2 | **TCC1210X7R225K101MT** | U4 (LM5164) input caps | C5449052 |
+| C_IN1/C_IN2 | **GCJ32DC72A475KE01L**, 4.7 uF 100 V 1210 | U4 (LM5164) input caps | C437430 |
 | D10/D11 | **5.0SMDJ75A** (unidirectional, cathode to +, SMC) | Port TVS and reverse-polarity diode behind the fuse (V1.4_PARTS.md) | C2990379 |
 | F1/F2 | **XF-509P** ATO blade-fuse holder, footprint openMPPT:XF-509P, symbol openMPPT:Fuse_XF-509P (pads 1+2 = one blade clip, 3+4 = the other, confirmed against the XFCN drawing rev A1; holder 50 A) | In series with VIN1+ / VOUT1+; 30 A fuse bought separately | C41371872 |
 | C55-C58, C63-C66 | 217EC0028, 100 uF 100 V polymer, D10 P5 | 4 per side beside the electrolytics | C42371899 |
