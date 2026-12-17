@@ -5,11 +5,11 @@ Status: audit complete (2026-12-16). No design file has been changed yet. Fixes 
 Method:
 - Boardproof checks: ERC, DRC (JLCPCB profile), BOM vs LCSC.
 - kicad-cli netlist and BOM export.
-- Vendored datasheets in `hardware/Datasheets`.
+- Vendored datasheets in `hardware/docs/Datasheets`.
 - Firmware cross-check against `power.c` and `MPPT.ioc`.
-- LTspice power-stage simulation in `hardware/sim/` (see the Simulation section below).
+- LTspice power-stage simulation in `hardware/tools/sim/` (see the Simulation section below).
 
-Detailed reports (calculations and evidence) are in `hardware/audit/`:
+Detailed reports (calculations and evidence) are in `hardware/docs/audit/`:
 - `library.md`: every part checked symbol ↔ footprint ↔ datasheet ↔ LCSC.
 - `circuit.md`: block-by-block review with calculations and the firmware cross-check.
 - `docs.md`: claim-by-claim fact-check of CALCULATIONS.typ, STANDARDS.md, ROADMAP_V1.3.md and the READMEs. Verdicts: rewrite CALCULATIONS, the STANDARDS pin table and both READMEs; delete ROADMAP_V1.3 (its "DONE" items describe parts that are not on the board); fix CLAUDE.md lines 65 and 92.
@@ -72,7 +72,7 @@ CRIT = the board cannot work or will fail. MAJ = out of spec, unbuildable or a r
 | Current sensors CC6937 | **CHANGE** to a shunt + INA241A3, with a comparator trip into the timer break input. |
 | Capacitors / protection / copper | **CHANGE / ADD**, see #12, #13, #15. |
 
-## Simulation (LTspice, `hardware/sim/power_stage.asc`)
+## Simulation (LTspice, `hardware/tools/sim/power_stage.asc`)
 
 These are simulation results, not measurements. The model:
 - Covers the whole power path from plug to plug, with the hall sensors and bootstrap gate drivers.

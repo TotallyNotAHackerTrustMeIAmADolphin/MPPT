@@ -1,7 +1,7 @@
 # openMPPT v1.3 – KiCad part library integrity audit
 
 Date: 2026-12-16. Branch `hardware/audit-v1.3` @ 060cc01. Read-only: no project file was changed. kicad-cli ERC/DRC wrote their output to the scratchpad only.
-Method: I parsed every schematic `lib_symbols` copy, every placed symbol and every PCB footprint (with the pad nets) using a script (`scratchpad/lib/a1.py`, `a2.py`, dump in `scratchpad/db.json`, `table.txt`). I covered all 137 placed parts, ran kicad-cli ERC and DRC (`erc.json`, `drc.json`) and checked against the datasheets in `hardware/Datasheets/`, the Boardproof JLCPCB index and LCSC/JLCPCB part pages.
+Method: I parsed every schematic `lib_symbols` copy, every placed symbol and every PCB footprint (with the pad nets) using a script (`scratchpad/lib/a1.py`, `a2.py`, dump in `scratchpad/db.json`, `table.txt`). I covered all 137 placed parts, ran kicad-cli ERC and DRC (`erc.json`, `drc.json`) and checked against the datasheets in `hardware/docs/Datasheets/`, the Boardproof JLCPCB index and LCSC/JLCPCB part pages.
 Schematic-to-PCB parity: 0 issues. Every schematic footprint field equals the footprint placed on the PCB. No part is missing from either side.
 
 ## CRIT – board would not work or would be damaged
@@ -56,7 +56,7 @@ Schematic-to-PCB parity: 0 issues. Every schematic footprint field equals the fo
 - Ymin LKM datasheet: no text layer (pdftotext gave 0 lines). The rating was taken from the LCSC page instead.
 - Footprint land patterns vs manufacturer recommendations for the LQFP64, SOT-23-6, L2/L3, B4B-XH, 2541WV and PZ254 headers: only spot-checked, not dimensioned in full.
 - The PCM_JLCPCB library files were not installed, so these footprints could not be diffed against their library source.
-- `hardware/sim/` is untracked in git. It was not created by this audit.
+- `hardware/tools/sim/` is untracked in git. It was not created by this audit.
 
 ## Boardproof feedback
 | Tool | What I did | What happened | Expected |

@@ -1,6 +1,6 @@
 # Ordering openMPPT v1.4 at JLCPCB (DRAFT, not yet cleared to order)
 
-Files in `fab/` (regenerate with `sh hardware/scripts/fab.sh`):
+Files in `KiCad/fab/` (regenerate with `sh hardware/tools/scripts/fab.sh`):
 
 | Upload | File |
 |---|---|
