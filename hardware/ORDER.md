@@ -1,6 +1,6 @@
 # Ordering openMPPT v1.4 at JLCPCB (DRAFT, not yet cleared to order)
 
-Files in `KiCad/fab/` (regenerate with `sh hardware/tools/scripts/fab.sh`):
+Files in `fab/` (regenerate with `sh hardware/scripts/fab.sh`):
 
 | Upload | File |
 |---|---|
@@ -44,7 +44,7 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; nothi
       over the ground plane, 100 nF 15-25 mm; gate tracks 20-32 mm; sense pairs 6-12 mm. Watch switch-node
       ringing at first power-up
 - [ ] Gerbers looked at in JLCPCB's viewer before paying
-- [ ] Temperature rise at 20 A not verified (copper widths: `tools/scripts/powercheck.py`)
+- [ ] Temperature rise at 20 A not verified (copper widths: `scripts/powercheck.py`)
 - [ ] J406 module pin order is assumed
 - [ ] F401/F402: fit fuses rated for the pack voltage (80 V type above 36 V nominal)
 - Firmware in the repo still targets the STM32F072; v1.4 has an STM32G474

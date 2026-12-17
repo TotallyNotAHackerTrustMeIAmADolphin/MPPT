@@ -1,4 +1,4 @@
-# Generates hardware/tools/sim/power_stage.asc: openMPPT v1.4 power path plug-to-plug incl. shunt current sensing and
+# Generates hardware/sim/power_stage.asc: openMPPT v1.4 power path plug-to-plug incl. shunt current sensing and
 # bootstrap gate drivers (IRS21867 modelled as 4 switches). Pin math from LTspice SCHEMATIC-REFERENCE.md.
 import sys
 S,W,F,T=[],[],[],[]

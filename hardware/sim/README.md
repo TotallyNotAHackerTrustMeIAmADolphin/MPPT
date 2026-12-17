@@ -89,7 +89,7 @@ Turn-on resistor at BSC040, 200 kHz, 12 V, 80 ns: 0 Ω 2.96 W, 2.2 Ω 3.97 W, 4.
 
 ## v1.4 bulk caps and port surge (`v14_bulk_surge.cir`)
 
-A plain netlist with four independent circuits, for the v1.4 part list (`../../docs/V1.4_PARTS.md`). The converter legs are ideal current sources at 125 kHz with 22 µH ripple, not switched FETs. Bank per side: 4 × 330 µF electrolytic (47 mΩ, 15 nH assumed), 3 or 4 × 100 µF polymer (35 mΩ datasheet max, or 15 mΩ as a low case; 8 nH assumed), and ceramics as 12 µF effective. The TVS (5.0SMDJ75A) is modelled at its worst-case clamp: V_BR 92.1 V, 121 V at 41.3 A. Run `LTspice.exe -b v14_bulk_surge.cir`, then `python v14_bulk_surge.py`. About 40 s; the .raw is about 0.4 GB.
+A plain netlist with four independent circuits, for the v1.4 part list (`../docs/V1.4_PARTS.md`). The converter legs are ideal current sources at 125 kHz with 22 µH ripple, not switched FETs. Bank per side: 4 × 330 µF electrolytic (47 mΩ, 15 nH assumed), 3 or 4 × 100 µF polymer (35 mΩ datasheet max, or 15 mΩ as a low case; 8 nH assumed), and ceramics as 12 µF effective. The TVS (5.0SMDJ75A) is modelled at its worst-case clamp: V_BR 92.1 V, 121 V at 41.3 A. Run `LTspice.exe -b v14_bulk_surge.cir`, then `python v14_bulk_surge.py`. About 40 s; the .raw is about 0.4 GB.
 
 | | 3 polymers, ESR 35 mΩ | 3 polymers, ESR 15 mΩ | 4 polymers, ESR 35 mΩ | 4 polymers, ESR 15 mΩ |
 |---|---|---|---|---|

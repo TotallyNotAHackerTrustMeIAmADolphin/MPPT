@@ -56,7 +56,7 @@ Schematic-to-PCB parity: 0 issues. Every schematic footprint field equals the fo
 - Ymin LKM datasheet: no text layer (pdftotext gave 0 lines). The rating was taken from the LCSC page instead.
 - Footprint land patterns vs manufacturer recommendations for the LQFP64, SOT-23-6, L2/L3, B4B-XH, 2541WV and PZ254 headers: only spot-checked, not dimensioned in full.
 - The PCM_JLCPCB library files were not installed, so these footprints could not be diffed against their library source.
-- `hardware/tools/sim/` is untracked in git. It was not created by this audit.
+- `hardware/sim/` is untracked in git. It was not created by this audit.
 
 ## Boardproof feedback
 | Tool | What I did | What happened | Expected |

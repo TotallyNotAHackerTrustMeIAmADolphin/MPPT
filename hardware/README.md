@@ -6,9 +6,12 @@
 
 | Path | Contents |
 |---|---|
-| [`KiCad/`](KiCad/) | KiCad 10 project `openMPPT_v1.3.kicad_pro`, libraries in `KiCad/libraries/`, order files in `KiCad/fab/`. |
+| [`KiCad/`](KiCad/) | KiCad 10 project `openMPPT_v1.3.kicad_pro`, libraries in `KiCad/libraries/`. |
 | [`docs/`](docs/) | [Design rules and Hardware Universe](docs/STANDARDS.md), [audit](docs/AUDIT_v1.3.md) with details in `docs/audit/`, [v1.4 worklist](docs/V1.4_WORKLIST.md) and [parts](docs/V1.4_PARTS.md), [reference designators](docs/REFDES.md), datasheets, `CALCULATIONS.typ` (older derivations, check `docs/audit/docs.md` before relying on a number), superseded files in `docs/archive/`. |
-| [`tools/`](tools/) | `tools/scripts/` (order files, copper check, part swap, layout) and `tools/sim/` (LTspice, see its README). |
+| [`fab/`](fab/) | JLCPCB order files. |
+| [`sim/`](sim/) | LTspice simulation, see its README. |
+| [`scripts/`](scripts/) | Order files, copper check, part swap, layout. |
+| [`CAD/`](CAD/) | Housing and other mechanical models. |
 
 [`ORDER.md`](ORDER.md) describes how to order the board.
 
