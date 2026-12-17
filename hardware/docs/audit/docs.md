@@ -126,7 +126,7 @@ Sorted WRONG, STALE, UNVERIFIABLE, CORRECT. Line numbers refer to the current fi
 | STD:17-19 | SWDIO 10 k pull-up + 47 Ω; SWCLK 10 k pull-down + 47 Ω; BOOT0 10 k pull-down | CORRECT | R25, R7; R26, R8; R22. |
 | STD:25-34, 36-39, 41-46 | LCSC numbers for Q1-Q4, U1, UA1/UB1 (C52290), U2/U3, U4, U5, L2, L3, L4, C15-C23, D8, D10/D11, D1-D6, all connectors | CORRECT | Netlist fields. UA1/UB1's C52290 is in `Supplier Part`, not `LCSC`, so JLCPCB would skip it (**#18**). |
 | STD:86-92 | D2/D3/D5/D6 are now D_SMA on the PCB; board not routed | CORRECT | PCB footprints; 310 unconnected items (audit baseline). |
-| STD:95-98 | kicad-cli path; 16 vendored parts; `hardware/tools/scripts/swap_part.py` | CORRECT | Files exist; 16 easyeda2kicad parts in use (18 symbols in the lib). |
+| STD:95-98 | kicad-cli path; 16 vendored parts; `hardware/scripts/swap_part.py` | CORRECT | Files exist; 16 easyeda2kicad parts in use (18 symbols in the lib). |
 | RM:9, 11, 16, 29, 30 | Male XT60PW-M both ports; SY8120 10→3.3 V; 3.47 kHz filter; 4 × 330 µF 100 V; CC6937 replaces INA240 | CORRECT | Netlist/BOM. |
 | RM:21-22, 31-33, 54-56 | Nokia header, UI header, thermal design, DRC/ERC audit still open | CORRECT | LCD split over GPIO1 + SPI/I2C1 (F-21); ERC 363 / DRC 402 violations. |
 | RM:37; RM:41 | D9 removed; BSC030N08NS5 SMD migration done | CORRECT | Netlist. (80 V margin: **#6**.) |

@@ -21,7 +21,7 @@ re-indented - not hand-modeled - so this doesn't silently turn every part
 into a generic circle.
 
 Usage:
-    python hardware/tools/scripts/swap_part.py \\
+    python hardware/scripts/swap_part.py \\
         --ref L2 \\
         --old-lib-id easyeda2kicad:APS0650M470A \\
         --new-lcsc C52196367 \\
@@ -48,7 +48,7 @@ import sys
 import uuid
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 LIBRARY_DIR = REPO_ROOT / "hardware" / "KiCad" / "libraries" / "easyeda2kicad"
 
 

@@ -1,6 +1,6 @@
 """Copper width (minimum cut, capped at 50 mm) of each high-current path through the filled zones, per layer,
 with the board position (mm from the outline corner) of the narrowest point on F.
-Run from hardware/KiCad with KiCad's python: python ../tools/scripts/powercheck.py"""
+Run from hardware/KiCad with KiCad's python: python ../scripts/powercheck.py"""
 import pcbnew, collections
 b = pcbnew.LoadBoard('openMPPT_v1.3.kicad_pcb')
 M, G = pcbnew.ToMM, 0.25
