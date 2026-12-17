@@ -55,3 +55,4 @@ Format: type · tool · what I did → what happened → what I expected.
 39. Related · find_track_detours · 19 of the nets were not measured (zones, T junctions, one unproven pad outline); find_track_jogs returned 51 KB and overflowed the result → summary by default.
 40. Missing check · widths · gate-drive and regulator switch nets had no net class and were routed at 0.2 mm with a clean DRC → report power-like nets (driver outputs, SW, BOOT) that fall in the Default class.
 41. Missing check · mechanics · the owner noticed by eye that the input and output connectors and fuses were not mirrored (16 mm vs 21 mm from the edge) → report near-symmetric connector and fuse pairs.
+42. Inventory sent · the routing scripts of this repo (route2.py, powercheck.py, freeroute.py, finish.py, throwaway placement and render scripts) and of the cell emulator (`scripts/routing/`, `docs/routing-skill/`), as candidates for BP tools. Source offered on request.
