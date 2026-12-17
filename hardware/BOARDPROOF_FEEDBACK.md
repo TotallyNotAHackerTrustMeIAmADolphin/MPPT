@@ -40,3 +40,4 @@ Format: type · tool · what I did → what happened → what I expected.
 
 - 2026-12-17: confirm_schematic_import with replace_footprints=true failed twice with parse_check_failed: kicad-cli pcb upgrade exited 0xC0000005 (KiCad 10.0.7, 2-layer board, 56 footprints added, 21 replaced, all copper and groups removed first). Without replace_footprints it refused because UA1/UB1 pads were missing. Worked around with a pcbnew script. Also: propose_orphan_footprint_removal keeps footprints that are group members (EasyEDA imports group everything).
 
+32. Rule + feature · testpoints · owner's rule: testpoints may be anywhere; route the net first, then put each one on that route → a tool that moves testpoint footprints onto their routed net (track or zone, courtyard and clearance checked, GND via if needed); placement checks should ignore testpoints before routing.
