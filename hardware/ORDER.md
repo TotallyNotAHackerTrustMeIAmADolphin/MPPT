@@ -32,7 +32,11 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; nothi
 
 ## Before ordering
 
-- [ ] L4 footprint against its datasheet (6.6 x 1.6 mm slots, 12 mm pitch: vendor footprint, unchecked)
+- [x] L4 matches its datasheet: leads 6.0 x 0.8 mm at 12 mm pitch in 6.6 x 1.6 mm slots, body outline
+      33.6 x 23 mm, 0.7 mm to C63/C64. Lead pitch tolerance is +-1 mm, so the leads may need a slight bend.
+      Not assembled by JLCPCB: buy it at LCSC (33 in stock on 2026-12-17)
+- [x] 330 uF, 100 uF and L2 footprints match their datasheets; "+" is on the positive net on all 16
+      capacitors. C20/C21 have 0.3 mm between cans (touching if both are at maximum diameter)
 - [x] XT60PW-M: pin pitch, tabs and polarity (pin 1 = minus) match KiCad's AMASS footprint; drill 2.9 vs 2.7 mm
 - [x] Switching loops reviewed (geometry only, not measured): 4.7 uF caps 10-13 mm (path to both FETs)
       over the ground plane, 100 nF 15-25 mm; gate tracks 20-32 mm; sense pairs 6-12 mm. Watch switch-node
