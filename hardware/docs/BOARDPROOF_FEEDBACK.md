@@ -43,3 +43,5 @@ Format: type · tool · what I did → what happened → what I expected.
 32. Rule + feature · testpoints · owner's rule: testpoints may be anywhere; route the net first, then put each one on that route → a tool that moves testpoint footprints onto their routed net (track or zone, courtyard and clearance checked, GND via if needed); placement checks should ignore testpoints before routing.
 
 33. Rule + feature · labels · owner's rule: at least one grid unit of wire between a pin and a label → find_overlaps should report a label anchored on a pin, add_labels/connect_pins should draw the stub by default, plus a bulk fix that moves such labels outward and wires them.
+
+34. Missing tools · sheet symbols · nothing moves, resizes or restyles an existing sheet symbol or renames its Sheetname (with the net-path changes reported) → `move_sheet_symbols` and `rename_sheet` with the netlist guard. Without them the root sheet was edited by script.
