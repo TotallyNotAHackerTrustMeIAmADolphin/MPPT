@@ -37387,11 +37387,11 @@
 	(footprint "PCM_JLCPCB:D_SMC"
 		(layer "F.Cu")
 		(uuid "7809d94d-7b2e-4cdd-ae2e-8074da320f7a")
-		(at 77 106.5 -90)
+		(at 67.945 99.06)
 		(descr "Diode SMC (DO-214AB)")
 		(tags "Diode SMC (DO-214AB)")
 		(property "Reference" "D401"
-			(at 0 -4.1 270)
+			(at 0 -4.1 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "17a346e5-de15-41bf-b16f-bde139f3d142")
@@ -37403,7 +37403,7 @@
 			)
 		)
 		(property "Value" "75V"
-			(at 0 4.2 270)
+			(at 0 4.2 0)
 			(layer "F.Fab")
 			(uuid "7a0fcd89-175b-47b3-a904-6a7f09918904")
 			(effects
@@ -37414,7 +37414,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.lcsc.com/product-detail/C2990379.html"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37427,7 +37427,7 @@
 			)
 		)
 		(property "Description" "Unidirectional TVS 75 V, 5 kW 10/1000us, SMC; pin 1 = cathode"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37440,7 +37440,7 @@
 			)
 		)
 		(property "LCSC" "C2990379"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37453,7 +37453,7 @@
 			)
 		)
 		(property "Stock" "1070"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37466,7 +37466,7 @@
 			)
 		)
 		(property "Price" "0.373USD"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37479,7 +37479,7 @@
 			)
 		)
 		(property "Process" "SMT"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37492,7 +37492,7 @@
 			)
 		)
 		(property "Minimum Qty" "2"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37505,7 +37505,7 @@
 			)
 		)
 		(property "Attrition Qty" "0"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37518,7 +37518,7 @@
 			)
 		)
 		(property "Class" "Extended Component"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37531,7 +37531,7 @@
 			)
 		)
 		(property "Category" "Circuit Protection,ESD And Surge Protection (TVS/ESD)"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37544,7 +37544,7 @@
 			)
 		)
 		(property "Manufacturer" "Liown"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37557,7 +37557,7 @@
 			)
 		)
 		(property "Part" "5.0SMDJ75A"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37570,7 +37570,7 @@
 			)
 		)
 		(property "Operating Temperature" "-55°C~+150°C"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37583,7 +37583,7 @@
 			)
 		)
 		(property "Peak Pulse Power Dissipation (Ppp)" "5kW"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37596,7 +37596,7 @@
 			)
 		)
 		(property "Clamping Voltage" "121V"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37609,7 +37609,7 @@
 			)
 		)
 		(property "Peak Pulse Current (Ipp)" "41A"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37622,7 +37622,7 @@
 			)
 		)
 		(property "Voltage - Breakdown" "83.3V"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37635,7 +37635,7 @@
 			)
 		)
 		(property "Reverse Stand-Off Voltage (Vrwm)" "75V"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37648,7 +37648,7 @@
 			)
 		)
 		(property "Reverse Leakage Current (Ir)" "5uA"
-			(at 0 0 270)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -37674,14 +37674,14 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -4.91 3.25)
-			(end 3.6 3.25)
+			(start -4.91 -3.25)
+			(end 3.6 -3.25)
 			(stroke
 				(width 0.15)
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "f4316549-cb1a-4fbe-881f-21352ef21f7b")
+			(uuid "1316388d-1b39-40cf-aae6-889aff8d6410")
 		)
 		(fp_line
 			(start -4.91 3.25)
@@ -37694,34 +37694,14 @@
 			(uuid "159c9f6f-4b82-40f5-9459-34bd35e607bf")
 		)
 		(fp_line
-			(start -4.91 -3.25)
-			(end 3.6 -3.25)
+			(start -4.91 3.25)
+			(end 3.6 3.25)
 			(stroke
 				(width 0.15)
 				(type solid)
 			)
 			(layer "F.SilkS")
-			(uuid "1316388d-1b39-40cf-aae6-889aff8d6410")
-		)
-		(fp_line
-			(start -4.9 3.35)
-			(end -4.9 -3.35)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "f82e42c9-820e-499b-a526-6e9425aaf502")
-		)
-		(fp_line
-			(start 4.9 3.35)
-			(end -4.9 3.35)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "a1e99801-457f-4254-b398-b9ae74c6bafb")
+			(uuid "f4316549-cb1a-4fbe-881f-21352ef21f7b")
 		)
 		(fp_line
 			(start -4.9 -3.35)
@@ -37734,6 +37714,16 @@
 			(uuid "9daadc80-4e17-4470-8b26-6b2cafdfea0e")
 		)
 		(fp_line
+			(start -4.9 3.35)
+			(end -4.9 -3.35)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "f82e42c9-820e-499b-a526-6e9425aaf502")
+		)
+		(fp_line
 			(start 4.9 -3.35)
 			(end 4.9 3.35)
 			(stroke
@@ -37742,6 +37732,16 @@
 			)
 			(layer "F.CrtYd")
 			(uuid "d46d9329-0714-4e56-93ff-eabc80020a90")
+		)
+		(fp_line
+			(start 4.9 3.35)
+			(end -4.9 3.35)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "a1e99801-457f-4254-b398-b9ae74c6bafb")
 		)
 		(fp_line
 			(start -3.55 3.1)
@@ -37754,34 +37754,14 @@
 			(uuid "55bebc9e-a670-4c89-9d43-01cc54bf6692")
 		)
 		(fp_line
-			(start 3.55 3.1)
-			(end -3.55 3.1)
+			(start -0.65 -0.8)
+			(end -0.65 0.8)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "6ea8c1cb-37e6-48d9-9276-d9ea17d86739")
-		)
-		(fp_line
-			(start 0.5 0.75)
-			(end 0.5 -0.8)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "24f4aad7-77cb-404c-9ae6-9e2c5b3a71e2")
-		)
-		(fp_line
-			(start -0.65 0)
-			(end 0.5 0.75)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "5279d72b-2f48-4b97-92f4-47f931914786")
+			(uuid "d5b0d02a-2919-4b28-aa69-0815ccc0735c")
 		)
 		(fp_line
 			(start -0.65 0)
@@ -37804,6 +37784,16 @@
 			(uuid "0df0c373-c4fa-4807-93e2-1d5b39f6a19f")
 		)
 		(fp_line
+			(start -0.65 0)
+			(end 0.5 0.75)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "5279d72b-2f48-4b97-92f4-47f931914786")
+		)
+		(fp_line
 			(start 0.5 0)
 			(end 1.5 0)
 			(stroke
@@ -37814,14 +37804,24 @@
 			(uuid "30fa68c1-21a6-4669-bce7-8583d004ee73")
 		)
 		(fp_line
-			(start -0.65 -0.8)
-			(end -0.65 0.8)
+			(start 0.5 0.75)
+			(end 0.5 -0.8)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "d5b0d02a-2919-4b28-aa69-0815ccc0735c")
+			(uuid "24f4aad7-77cb-404c-9ae6-9e2c5b3a71e2")
+		)
+		(fp_line
+			(start 3.55 -3.1)
+			(end -3.55 -3.1)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "402a8a4b-f9db-407b-aa5c-0312cd1b86ae")
 		)
 		(fp_line
 			(start 3.55 -3.1)
@@ -37834,17 +37834,17 @@
 			(uuid "843b43d2-9a27-4ba2-ad45-2eb810d4d435")
 		)
 		(fp_line
-			(start 3.55 -3.1)
-			(end -3.55 -3.1)
+			(start 3.55 3.1)
+			(end -3.55 3.1)
 			(stroke
 				(width 0.1)
 				(type solid)
 			)
 			(layer "F.Fab")
-			(uuid "402a8a4b-f9db-407b-aa5c-0312cd1b86ae")
+			(uuid "6ea8c1cb-37e6-48d9-9276-d9ea17d86739")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 -1.9 270)
+			(at 0 -1.9 0)
 			(layer "F.Fab")
 			(uuid "57245e29-1902-4384-b61c-5c3958218b92")
 			(effects
@@ -37855,7 +37855,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -3.4 0)
+			(at -3.4 0 90)
 			(size 3.3 2.5)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
@@ -37864,7 +37864,7 @@
 			(uuid "096dbce4-c9a4-4335-ba43-bcce19789a38")
 		)
 		(pad "2" smd roundrect
-			(at 3.4 0)
+			(at 3.4 0 90)
 			(size 3.3 2.5)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
@@ -61551,11 +61551,11 @@
 	(footprint "PCM_JLCPCB:D_SMC"
 		(layer "F.Cu")
 		(uuid "c64f8728-009c-424b-ac10-8cac23e60a92")
-		(at 170.4 109 -90)
+		(at 155.448 99.695 180)
 		(descr "Diode SMC (DO-214AB)")
 		(tags "Diode SMC (DO-214AB)")
 		(property "Reference" "D402"
-			(at 0 -4.1 270)
+			(at 0 -4.1 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "24e1d5b6-9a62-4c04-8849-99ee14e948a6")
@@ -61567,7 +61567,7 @@
 			)
 		)
 		(property "Value" "75V"
-			(at 0 4.2 270)
+			(at 0 4.2 0)
 			(layer "F.Fab")
 			(uuid "d5b1fb00-1fc9-4268-b9b2-d58391a82cca")
 			(effects
@@ -61578,7 +61578,7 @@
 			)
 		)
 		(property "Datasheet" "https://www.lcsc.com/product-detail/C2990379.html"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61591,7 +61591,7 @@
 			)
 		)
 		(property "Description" "Unidirectional TVS 75 V, 5 kW 10/1000us, SMC; pin 1 = cathode"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61604,7 +61604,7 @@
 			)
 		)
 		(property "LCSC" "C2990379"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61617,7 +61617,7 @@
 			)
 		)
 		(property "Stock" "1070"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61630,7 +61630,7 @@
 			)
 		)
 		(property "Price" "0.373USD"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61643,7 +61643,7 @@
 			)
 		)
 		(property "Process" "SMT"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61656,7 +61656,7 @@
 			)
 		)
 		(property "Minimum Qty" "2"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61669,7 +61669,7 @@
 			)
 		)
 		(property "Attrition Qty" "0"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61682,7 +61682,7 @@
 			)
 		)
 		(property "Class" "Extended Component"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61695,7 +61695,7 @@
 			)
 		)
 		(property "Category" "Circuit Protection,ESD And Surge Protection (TVS/ESD)"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61708,7 +61708,7 @@
 			)
 		)
 		(property "Manufacturer" "Liown"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61721,7 +61721,7 @@
 			)
 		)
 		(property "Part" "5.0SMDJ75A"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61734,7 +61734,7 @@
 			)
 		)
 		(property "Operating Temperature" "-55°C~+150°C"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61747,7 +61747,7 @@
 			)
 		)
 		(property "Peak Pulse Power Dissipation (Ppp)" "5kW"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61760,7 +61760,7 @@
 			)
 		)
 		(property "Clamping Voltage" "121V"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61773,7 +61773,7 @@
 			)
 		)
 		(property "Peak Pulse Current (Ipp)" "41A"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61786,7 +61786,7 @@
 			)
 		)
 		(property "Voltage - Breakdown" "83.3V"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61799,7 +61799,7 @@
 			)
 		)
 		(property "Reverse Stand-Off Voltage (Vrwm)" "75V"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61812,7 +61812,7 @@
 			)
 		)
 		(property "Reverse Leakage Current (Ir)" "5uA"
-			(at 0 0 270)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -61868,16 +61868,6 @@
 			(uuid "127abbca-1306-440b-b0fd-6576624b0630")
 		)
 		(fp_line
-			(start -4.9 3.35)
-			(end -4.9 -3.35)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "ad8d0d9f-a907-4194-9057-ef0c27eeba49")
-		)
-		(fp_line
 			(start 4.9 3.35)
 			(end -4.9 3.35)
 			(stroke
@@ -61886,16 +61876,6 @@
 			)
 			(layer "F.CrtYd")
 			(uuid "7f583898-89ea-44c7-8e27-c8d8bf06f633")
-		)
-		(fp_line
-			(start -4.9 -3.35)
-			(end 4.9 -3.35)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "dac7a8c3-497c-4b24-9623-3beb395e703b")
 		)
 		(fp_line
 			(start 4.9 -3.35)
@@ -61908,14 +61888,24 @@
 			(uuid "0a68e009-e836-48f1-8d72-55d8bea5fa17")
 		)
 		(fp_line
-			(start -3.55 3.1)
-			(end -3.55 -3.1)
+			(start -4.9 3.35)
+			(end -4.9 -3.35)
 			(stroke
-				(width 0.1)
+				(width 0.05)
 				(type solid)
 			)
-			(layer "F.Fab")
-			(uuid "ba0fd290-649d-4fc3-b3f4-39e71e9b3952")
+			(layer "F.CrtYd")
+			(uuid "ad8d0d9f-a907-4194-9057-ef0c27eeba49")
+		)
+		(fp_line
+			(start -4.9 -3.35)
+			(end 4.9 -3.35)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "dac7a8c3-497c-4b24-9623-3beb395e703b")
 		)
 		(fp_line
 			(start 3.55 3.1)
@@ -61926,66 +61916,6 @@
 			)
 			(layer "F.Fab")
 			(uuid "3ee7dc33-9f8e-485d-8f12-d15743ce9727")
-		)
-		(fp_line
-			(start 0.5 0.75)
-			(end 0.5 -0.8)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "80b2a3fa-8deb-4acf-87d1-ad13786193ae")
-		)
-		(fp_line
-			(start -0.65 0)
-			(end 0.5 0.75)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "052f0cde-abcd-4b63-96ea-20b83ca01183")
-		)
-		(fp_line
-			(start -0.65 0)
-			(end -1.55 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "370e026f-4d58-460b-87ad-341148d7284c")
-		)
-		(fp_line
-			(start -0.65 0)
-			(end 0.5 -0.8)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "fa969b4a-7919-4e28-b271-6150a1760039")
-		)
-		(fp_line
-			(start 0.5 0)
-			(end 1.5 0)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "7f3799bb-3337-4103-a5e5-a5be5dab2fa7")
-		)
-		(fp_line
-			(start -0.65 -0.8)
-			(end -0.65 0.8)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "b369d323-22b9-4f14-a2b6-aa67d5171a0c")
 		)
 		(fp_line
 			(start 3.55 -3.1)
@@ -62007,8 +61937,78 @@
 			(layer "F.Fab")
 			(uuid "941c169d-99c4-473f-aa38-640dd5a11ab0")
 		)
+		(fp_line
+			(start 0.5 0.75)
+			(end 0.5 -0.8)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "80b2a3fa-8deb-4acf-87d1-ad13786193ae")
+		)
+		(fp_line
+			(start 0.5 0)
+			(end 1.5 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "7f3799bb-3337-4103-a5e5-a5be5dab2fa7")
+		)
+		(fp_line
+			(start -0.65 0)
+			(end 0.5 0.75)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "052f0cde-abcd-4b63-96ea-20b83ca01183")
+		)
+		(fp_line
+			(start -0.65 0)
+			(end 0.5 -0.8)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "fa969b4a-7919-4e28-b271-6150a1760039")
+		)
+		(fp_line
+			(start -0.65 0)
+			(end -1.55 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "370e026f-4d58-460b-87ad-341148d7284c")
+		)
+		(fp_line
+			(start -0.65 -0.8)
+			(end -0.65 0.8)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "b369d323-22b9-4f14-a2b6-aa67d5171a0c")
+		)
+		(fp_line
+			(start -3.55 3.1)
+			(end -3.55 -3.1)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "ba0fd290-649d-4fc3-b3f4-39e71e9b3952")
+		)
 		(fp_text user "${REFERENCE}"
-			(at 0 -1.9 270)
+			(at 0 -1.9 0)
 			(layer "F.Fab")
 			(uuid "aa0ea9f5-82a9-4245-8285-8b31222bd138")
 			(effects
@@ -62019,7 +62019,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -3.4 0)
+			(at -3.4 0 270)
 			(size 3.3 2.5)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
@@ -62028,7 +62028,7 @@
 			(uuid "88d1a508-1a81-4887-9530-ce9355945fa6")
 		)
 		(pad "2" smd roundrect
-			(at 3.4 0)
+			(at 3.4 0 270)
 			(size 3.3 2.5)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.1)
