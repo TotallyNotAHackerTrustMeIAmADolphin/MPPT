@@ -14182,7 +14182,7 @@
 		(uuid "be8f1d5c-830f-5316-9d6d-8a466d78491d")
 	)
 	(label "3V3_FB"
-		(at 91.44 147.32 0)
+		(at 88.9 147.32 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14204,13 +14204,13 @@
 		(uuid "5eaa75d3-f05a-565a-af89-d2e155d57c2e")
 	)
 	(label "AUX_RIPPLE"
-		(at 207.01 92.71 0)
+		(at 207.01 95.25 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left top)
+			(justify right bottom)
 		)
 		(uuid "cfca66bb-b500-59a5-8f6e-79ddb26b35ca")
 	)
