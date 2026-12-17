@@ -86,7 +86,7 @@ J406 (1x8 socket, Nokia 5110 module order assumed, check against a bought module
 | J401 | **TYPE-C16PIN2MD** | USB-C Connector | C2765186 |
 | J402/J403 | **XT60PW-M** | Power Connector (In/Out) | C98732 |
 
-Part choices and their known problems (bootstrap diode reverse voltage, bulk-cap ripple current, TVS clamp level, driver supply margin) are covered in `AUDIT_v1.3.md` and `audit/circuit.md`. The older rationale notes are in git history and in `CALCULATIONS.typ`.
+Part choices and their known problems (bootstrap diode reverse voltage, bulk-cap ripple current, TVS clamp level, driver supply margin) are covered in `AUDIT_v1.3.md` and `audit/circuit.md`. The older rationale notes are in git history and in `archive/CALCULATIONS.typ`.
 
 ## 3. PCB Net Classes (Design Rules)
 
@@ -154,7 +154,7 @@ framing above as a reasonable rule of thumb, not a guarantee.
 - **KiCad CLI**: `C:\Program Files\KiCad\10.0\bin\kicad-cli.exe`
 - **Vendored Library**: `hardware\KiCad\libraries\easyeda2kicad\` (16 parts not available via PCM — symbols/footprints/3D models fetched with the `easyeda2kicad` tool, registered in `sym-lib-table`/`fp-lib-table`).
 - **JLCPCB Passives**: install the `CDFER/JLCPCB-Kicad-Library` package per-machine via KiCad's Plugin & Content Manager — not vendored into the repo.
-- **Component swap script**: `hardware/scripts/swap_part.py` — vendors a new LCSC part and swaps it into a schematic (and optionally the PCB), handling the reformatting/UUID/net-preservation details that are easy to get wrong by hand (and have been, repeatedly). Doesn't touch STANDARDS.md/CALCULATIONS.typ or run ERC/DRC — update the docs and open KiCad to check the result yourself, same as always. See the script's own docstring for usage and its current limitations (simple passives/2-terminal parts, legacy `module`-format footprints only).
+- **Component swap script**: `hardware/scripts/swap_part.py` — vendors a new LCSC part and swaps it into a schematic (and optionally the PCB), handling the reformatting/UUID/net-preservation details that are easy to get wrong by hand (and have been, repeatedly). Doesn't touch STANDARDS.md/HARDWARE_v1.4.typ or run ERC/DRC — update the docs and open KiCad to check the result yourself, same as always. See the script's own docstring for usage and its current limitations (simple passives/2-terminal parts, legacy `module`-format footprints only).
 
 ## 6. Working with Claude
 
@@ -163,7 +163,7 @@ files) — it cannot open KiCad's GUI or judge layout/routing visually without a
 Workflow:
 
 - **Visual review**: paste a screenshot of a schematic sheet, PCB layout, or 3D view. Claude
-  cross-checks what's visible against this Hardware Universe table and `CALCULATIONS.typ`, and
+  cross-checks what's visible against this Hardware Universe table and `HARDWARE_v1.4.typ`, and
   reads the underlying `.kicad_sch`/`.kicad_pcb` for anything a screenshot can't show precisely
   (exact net names, trace widths, footprint bindings).
 - **Anti-staleness check**: before a hardware PR, or on request, Claude greps every reference
@@ -175,13 +175,13 @@ Workflow:
   the operating envelope (MOSFET Vds/Rds(on)/Qg vs. 200kHz switching losses, inductor Isat/DCR vs.
   the 20A continuous rating, TVS clamping voltage vs. the 80V rail margin, sensor bandwidth vs. the
   ~1.5kHz control loop), checks LCSC/JLCPCB stock/package availability, and documents the
-  derivation in `CALCULATIONS.typ` — not just the final part number.
+  derivation in `HARDWARE_v1.4.typ` — not just the final part number.
 - **DRC/ERC**: Claude may run `kicad-cli` DRC/ERC directly (installed in the Linux dev environment,
   see §5) to check its own edits and report actual violations, rather than reasoning about
   geometry by hand or waiting on a pasted screenshot. This doesn't change the merge gate in
   `CLAUDE.md`: a clean report from Claude is informative, not sign-off — the user still confirms
   hardware verification (or explicit simulation) before a PR touching control/safety logic merges,
   same as before.
-- **Change mechanics**: hardware edits (this file, `CALCULATIONS.typ`, KiCad files) go through a
+- **Change mechanics**: hardware edits (this file, `HARDWARE_v1.4.typ`, KiCad files) go through a
   `hardware/<name>` branch and PR, per `CLAUDE.md` — never committed straight to `main`. Example:
   `hardware/fix-resistor-values`.

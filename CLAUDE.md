@@ -87,7 +87,7 @@ Web Serial dashboard served at the GitHub Pages link in README.md; talks to the 
 
 ## Hardware (`hardware/`)
 
-KiCad source lives in `hardware/KiCad/`; component rationale and E24/E96 resistor derivations are in `hardware/docs/CALCULATIONS.typ` (Typst — compile with `typst compile hardware/docs/CALCULATIONS.typ` or read the source directly); current component/pinout mapping ("Hardware Universe") and engineering mandates are in `hardware/docs/STANDARDS.md`; the v1.3 audit with its ranked fix list is `hardware/docs/AUDIT_v1.3.md` (the old `ROADMAP_V1.3.md` is in `hardware/docs/archive/`). `CALCULATIONS.typ` has known errors, listed in `hardware/docs/audit/docs.md`.
+KiCad source lives in `hardware/KiCad/`; the v1.4 design document is `hardware/docs/HARDWARE_v1.4.typ` (Typst, `typst compile hardware/docs/HARDWARE_v1.4.typ`); current component/pinout mapping ("Hardware Universe") and engineering mandates are in `hardware/docs/STANDARDS.md`; the v1.3 audit with its ranked fix list is `hardware/docs/AUDIT_v1.3.md` (the old `ROADMAP_V1.3.md` is in `hardware/docs/archive/`). The old `CALCULATIONS.typ` (v1.3, known errors listed in `hardware/docs/audit/docs.md`) is in `hardware/docs/archive/`.
 
 - High-power traces (VIN, VOUT, GND, VS_A, VS_B) must carry 20A continuous at ≤ 30 K rise for the stackup's copper weight (3.5 mm in 1 oz is not enough; see `hardware/docs/STANDARDS.md`).
 - Prefer the PCM-JLCPCB library for new parts.
