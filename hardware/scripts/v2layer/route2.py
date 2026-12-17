@@ -18,17 +18,19 @@ ALL = [(0.6, 0.6), (W - 0.6, 0.6), (W - 0.6, H - 0.6), (0.6, H - 0.6)]
 def rect(x0, y0, x1, y1): return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 # net -> (layers, polygon). Power runs wide on F; B stays ground except under the switch nodes.
 POURS = {
-    'VIN': ([F], [(1, 6), (46, 6), (46, 17.3), (38, 17.3), (38, 29.7), (41.5, 29.7), (41.5, 32), (33.5, 32), (33.5, 61.5), (29, 61.5), (29, 65.5), (21.5, 68.5), (12, 68.5), (12, 61), (1, 58)]),
-    '/Connectors/VIN_PORT': ([F], [(1.2, 61.8), (11.5, 61.8), (11.5, 69.5), (15, 70), (15, 77.5), (10.3, 77.5), (10.3, 74), (1.2, 70)]),
-    BS + 'VS_A': ([F], [(38.5, 17.7), (42.8, 17.7), (42.8, 19.6), (50, 19.6), (50, 35), (48.8, 39.6), (44.6, 39.6), (44.6, 25.4), (38.5, 25.4)]),
-    BS + 'VS_L': ([F, B], [(50.6, 24), (62, 24), (62, 31), (57, 39.6), (50.6, 39.6)]),
-    BS + 'VS_B': ([F, B], [(64, 24), (76, 17.7), (83.6, 17.7), (83.6, 19.6), (85.3, 19.6), (85.3, 25.4), (80, 25.4), (70, 32), (64, 32)]),
-    BS + 'OUT_CAP': ([F], [(79, 6), (123, 6), (123, 61), (116.3, 61), (116.3, 55), (98, 55), (98, 32), (83, 32), (83, 29.8), (85.8, 29.8), (85.8, 17.3), (79, 17.3)]),
+    'VIN': ([F], [(0.6, 8.5), (4, 8.3), (7, 7), (8, 4), (8.5, 1), (44, 1), (46, 6), (46, 17.3), (38, 17.3), (38, 29.7), (41.5, 29.7), (41.5, 32), (33.5, 32), (33.5, 61.5), (29, 61.5), (29, 65.5), (21.5, 68.5), (12, 68.5), (12, 61.3), (0.6, 61.3)]),
+    '/Connectors/VIN_PORT': ([F, B], [(0.6, 61.8), (11.8, 61.8), (11.8, 68.5), (17, 71), (17, 81.4),
+                            (8.2, 81.4), (8.2, 77), (7, 74.8), (5, 73.8), (0.6, 73.5)]),
+    BS + 'VS_A': ([F], [(36.5, 17.7), (42.8, 17.7), (42.8, 19.6), (47.4, 19.6), (47.4, 30.8), (44, 30.8), (44, 25.4), (36.5, 25.4)]),
+    BS + 'VS_L': ([F, B], [(48.4, 24.8), (62, 24.8), (62, 31.5), (48.4, 31.5)]),
+    BS + 'VS_B': ([F, B], [(64, 24), (76, 17.7), (83.6, 17.7), (83.6, 19.6), (85.3, 19.6), (85.3, 25.4), (80, 27.5), (70, 35), (64, 35)]),
+    BS + 'OUT_CAP': ([F], [(79, 6), (81, 1), (115.5, 1), (116, 6), (118, 8), (123, 8.5), (123, 61), (116.3, 61), (116.3, 55), (98, 55), (98, 32), (83, 32), (83, 29.8), (85.8, 29.8), (85.8, 17.3), (79, 17.3)]),
     'VOUT': ([F], [(106.8, 55.6), (115.8, 55.6), (115.8, 61.6), (123, 61.6), (123, 69.6), (106.8, 69.6)]),
-    '/Connectors/VOUT_PORT': ([F], [(95.5, 63), (106.4, 63), (106.4, 70.5), (103, 77.5), (95.5, 77.5)]),
+    '/Connectors/VOUT_PORT': ([F], [(94, 63), (106.4, 63), (106.4, 70.5), (103, 76.6), (94, 76.6)]),
 }
 # VS_A also goes on B beside the low-side source vias
-EXTRA = [(BS + 'VS_A', B, [(38.5, 17.7), (50, 17.7), (50, 39.6), (43.6, 39.6), (43.6, 25.4), (38.5, 25.4)])]
+EXTRA = [(BS + 'VS_A', B, [(35.5, 17.7), (47.4, 17.7), (47.4, 30.8), (43.0, 30.8), (43.0, 25.4), (35.5, 25.4)]),
+         ('VOUT', B, [(106.8, 55.6), (117, 55.6), (117, 69.6), (106.8, 69.6)])]   # right of x117 stays ground: J403 return
 
 def add_zone(net, layer, pts, prio, clear, solid=True):
     z = pcbnew.ZONE(b)
@@ -60,7 +62,7 @@ G = 0.25
 NX, NY = int(W / G) + 1, int(H / G) + 1
 N = NX * NY
 LAYERS = [F, B]
-BCOST = 1.6                   # keep the ground plane whole where possible
+BCOST = 4.0                   # keep the ground plane whole where possible
 NL = len(LAYERS)
 CLR = 0.205
 VIA_D, VIA_DRILL = 0.6, 0.3
@@ -177,6 +179,12 @@ for net, (layers, poly) in POURS.items():
             if inside(i * G, j * G, poly):
                 for l in ls:
                     penalty[l][j * NX + i] = 6.0
+# the switch nodes and their back-side copper are the narrowest power paths: cut them last
+for net, l, poly in [(n, LAYERS.index(x), v[1]) for n, v in POURS.items() if 'VS_' in n for x in v[0]] + [(n, LAYERS.index(x), p) for n, x, p in EXTRA]:
+    for j in range(NY):
+        for i in range(NX):
+            if inside(i * G, j * G, poly):
+                penalty[l][j * NX + i] = 14.0
 
 DIRS = [(1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0), (1, 1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (-1, -1, 1.414)]
 VIACOST = 12.0
@@ -337,7 +345,7 @@ def route(net):
         gme = nid('GND')
         def ok(l, k, free):
             x, y = (k % NX) * G, (k // NX) * G
-            return viaocc[k] == 0 and not (free and dyn['v'].get(k)) and not (p[5][0] - 0.35 < x < p[5][2] + 0.35 and p[5][1] - 0.35 < y < p[5][3] + 0.35)
+            return viaocc[k] in (0, gme) and not (free and dyn['v'].get(k)) and not (p[5][0] - 0.35 < x < p[5][2] + 0.35 and p[5][1] - 0.35 < y < p[5][3] + 0.35)
         for free in (True, False):
             path = astar(padcells(p), lambda l, k: ok(l, k, free), lambda s: 0.0, gme, 0.2, 4000, dnet=nid(net))
             if path:
@@ -384,7 +392,7 @@ def route(net):
     return out, bad
 
 # via arrays for the high-current ground pads, placed before routing
-def fanout(boxes, n, reach):
+def fanout(boxes, n, reach, keep=()):
     gme = nid('GND')
     cx = sum((a[0] + a[2]) / 2 for a in boxes) / len(boxes)
     cy = sum((a[1] + a[3]) / 2 for a in boxes) / len(boxes)
@@ -401,6 +409,10 @@ def fanout(boxes, n, reach):
         if viaocc[k] != 0:
             continue
         x, y = (k % NX) * G, (k // NX) * G
+        if any(inside(x + dx, y + dy, pl) for pl in [v[1] for n, v in POURS.items() if 'VS_' in n] + [p for n, _, p in EXTRA if 'VS_' in n] for dx in (-0.6, 0.6) for dy in (-0.6, 0.6)):
+            continue          # a ground via there punches a hole in a switch-node pour
+        if any(math.hypot(max(a[0] - x, 0, x - a[2]), max(a[1] - y, 0, y - a[3])) < 1.6 for a in keep):
+            continue          # leave the gate pad a way out
         add_via(k, 'GND')
         for ww in CLASSES:
             for l in range(NL):
@@ -410,12 +422,38 @@ def fanout(boxes, n, reach):
     return got
 for q in ('Q202', 'Q204'):
     boxes = [p[5] for p in pads if p[0] == q and p[2] == 'GND']
-    print(q, 'source vias', fanout(boxes, 28, 6.0))
+    print(q, 'source vias', fanout(boxes, 28, 6.0, [p[5] for p in pads if p[0] == q and p[1] == '4']))
 for ref in ('C241', 'C248', 'C249', 'C255', 'C243', 'C252', 'C253', 'C257', 'D401', 'D402'):
     boxes = [p[5] for p in pads if p[0] == ref and p[2] == 'GND']
     if boxes:
         print(ref, fanout(boxes, 10 if ref[0] == 'D' else 6, 4.0), end=';  ')
 print()
+
+# Protected copper is a hard block, not a cost: in a long run any cost gets paid and the plane is cut to pieces.
+GND_CORRIDORS = [   # back side only: the 20 A ground return
+    [(14, 66), (28, 66), (45, 36), (45, 28), (33, 28), (33, 38), (14, 62)],      # input connector to Q202
+    [(76, 28), (87, 28), (97, 58), (97, 72), (86, 72), (76, 40)],                # Q204 to output connector
+    [(14, 70), (112, 70), (112, 81.4), (14, 81.4)]]                              # input to output connector
+gme = nid('GND')
+for poly in GND_CORRIDORS:
+    for j in range(NY):
+        for i in range(NX):
+            if inside(i * G, j * G, poly):
+                k = j * NX + i
+                for w in CLASSES:
+                    if occ[w][1][k] == 0: occ[w][1][k] = gme
+                if viaocc[k] == 0: viaocc[k] = gme
+for net, l, poly in [(n, x, v[1]) for n, v in POURS.items() for x in v[0]] + EXTRA:
+    me, l = nid(net), LAYERS.index(l)
+    escape = [p[5] for p in pads if p[2] != net and l in p[6] and inside(p[3], p[4], poly)]
+    for j in range(NY):
+        for i in range(NX):
+            x, y = i * G, j * G
+            if inside(x, y, poly) and not any(a - 2 < x < c + 2 and bb - 2 < y < d + 2 for a, bb, c, d in escape):
+                k = j * NX + i
+                for w in CLASSES:
+                    if occ[w][l][k] == 0: occ[w][l][k] = me
+                if viaocc[k] == 0: viaocc[k] = me
 
 # ground drops are jobs too, so they can be moved
 gnd = [p for p in bynet.get('GND', []) if len(p[6]) == 1]
@@ -451,12 +489,12 @@ def conflicts(net):
 
 if POURS_ONLY:
     jobs = {}
-queue = sorted(jobs, key=lambda n: (0 if n.startswith('GND:') and jobs[n][1][0][0] in FINE else 1 if 'ISNS' in n else 2, jobs[n][0]))
+queue = sorted(jobs, key=lambda n: (0.5 if n == '+3V3' else 0 if n.startswith('GND:') and jobs[n][1][0][0] in FINE else 1 if 'ISNS' in n else 2, jobs[n][0]))
 for n in queue:
     names[nid(n)] = n
 t0 = time.time()
 count = 0
-while queue and count < 4000 and time.time() - t0 < 540:
+while queue and count < 20000 and time.time() - t0 < float(os.environ.get('ROUTE_SECONDS', '540')):
     net = queue.pop(0)
     rip(net)
     routes[net] = route(net)
@@ -491,11 +529,10 @@ for g, d in dyn.items():
 
 # 3) stitching and power vias
 def via_free(k, me):
-    return viaocc[k] == 0
+    return viaocc[k] in (0, me)
 count = 0
-for net, (layers, poly) in POURS.items():
-    if len(layers) < 2:
-        continue
+# power vias are part of the pours: always placed, before any routing (NO_STITCH only skips the ground grid)
+for net, (layers, poly) in [(n, v) for n, v in POURS.items() if len(v[0]) > 1] + [(n, ([l], p)) for n, l, p in EXTRA]:
     me = nid(net)
     step = int((1.5 if 'VS_' in net else 3.0) / G)
     for j in range(0, NY, step):
@@ -507,10 +544,10 @@ for net, (layers, poly) in POURS.items():
                 count += 1
 me = nid('GND')
 step = int(3.0 / G)
-for j in range(4, NY, step):
+for j in [] if os.environ.get('NO_STITCH') else range(4, NY, step):
     for i in range(4, NX, step):
         x, y = i * G, j * G
-        if via_free(j * NX + i, me) and not any(inside(x, y, poly) for _, poly in POURS.values()):
+        if viaocc[j * NX + i] in (0, me) and not any(inside(x, y, poly) for _, poly in POURS.values()):
             add_via(j * NX + i, 'GND')
             count += 1
 print('stitch vias', count, round(time.time() - t0), flush=True)

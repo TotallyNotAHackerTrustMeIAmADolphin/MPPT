@@ -20,6 +20,7 @@ Checked against the v1.3 netlist and `MPPT.ioc` (audit, 2026-12). The KiCad file
 | PC8 / PC9 | HRTIM CHE1 / CHE2 | Leg B high / low (U202 HI / LI), PWM_BH / PWM_BL | 10k pull-downs |
 | PB12 | GPIO | DRV_EN, both gate drivers | R201 10k pull-down |
 | PA1, PB11 | ADC12_IN2, COMP1 / COMP6 | Inductor current I_L (net I_L_SENSE), OC trip both directions | 1.65 V = 0 A, 50 mV/A; sign inverted from 2026-12-17 (inputs crossed for the layout) |
+| PF0 / PF1 (5, 6) | HSE OSC_IN / OSC_OUT | 16 MHz crystal, for CAN bit timing | Y301 X322516MLB4SI (C13738), C311 / C312 12 pF (C1547); measure the frequency on the first prototype |
 | PA0 | ADC12_IN1 | Output current (net I_OUT_SENSE) | 1.65 V = 0 A, 50 mV/A |
 | PA7 | ADC2_IN4, COMP2 | Vout sense, OV trip | 200k/4.7k (R212/R213) |
 | PB13 | ADC3_IN5, COMP5 | Vin sense, OV trip | 200k/4.7k (R202/R203) |
