@@ -5776,7 +5776,7 @@
 	)
 	(text "Status LEDs"
 		(exclude_from_sim no)
-		(at 200.66 90.6272 0)
+		(at 172.72 106.68 0)
 		(effects
 			(font
 				(face "宋体")
@@ -10332,7 +10332,7 @@
 	)
 	(global_label "NRST"
 		(shape bidirectional)
-		(at 82.55 54.61 180)
+		(at 80.01 54.61 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10344,7 +10344,7 @@
 	)
 	(global_label "NTC_TEMP"
 		(shape bidirectional)
-		(at 82.55 72.39 180)
+		(at 80.01 72.39 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10356,7 +10356,7 @@
 	)
 	(global_label "GPIO4_AIN"
 		(shape bidirectional)
-		(at 82.55 77.47 180)
+		(at 80.01 77.47 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10368,7 +10368,7 @@
 	)
 	(global_label "FAN_PWM"
 		(shape bidirectional)
-		(at 82.55 87.63 180)
+		(at 80.01 87.63 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10380,7 +10380,7 @@
 	)
 	(global_label "GPIO3"
 		(shape bidirectional)
-		(at 82.55 90.17 180)
+		(at 80.01 90.17 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10392,7 +10392,7 @@
 	)
 	(global_label "PWM_BH"
 		(shape bidirectional)
-		(at 82.55 92.71 180)
+		(at 80.01 92.71 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10404,7 +10404,7 @@
 	)
 	(global_label "PWM_BL"
 		(shape bidirectional)
-		(at 82.55 95.25 180)
+		(at 80.01 95.25 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10416,7 +10416,7 @@
 	)
 	(global_label "LCD_RST"
 		(shape bidirectional)
-		(at 82.55 97.79 180)
+		(at 80.01 97.79 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10428,7 +10428,7 @@
 	)
 	(global_label "LCD_DC"
 		(shape bidirectional)
-		(at 82.55 100.33 180)
+		(at 80.01 100.33 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10440,7 +10440,7 @@
 	)
 	(global_label "LED_STATUS"
 		(shape bidirectional)
-		(at 82.55 102.87 180)
+		(at 80.01 102.87 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10452,7 +10452,7 @@
 	)
 	(global_label "VBUS_SENSE"
 		(shape bidirectional)
-		(at 82.55 105.41 180)
+		(at 80.01 105.41 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10464,7 +10464,7 @@
 	)
 	(global_label "I_OUT_SENSE"
 		(shape bidirectional)
-		(at 118.11 49.53 0)
+		(at 120.65 49.53 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10476,7 +10476,7 @@
 	)
 	(global_label "I_L_SENSE"
 		(shape bidirectional)
-		(at 118.11 52.07 0)
+		(at 120.65 52.07 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10488,7 +10488,7 @@
 	)
 	(global_label "UART_TX"
 		(shape bidirectional)
-		(at 118.11 54.61 0)
+		(at 120.65 54.61 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10500,7 +10500,7 @@
 	)
 	(global_label "UART_RX"
 		(shape bidirectional)
-		(at 118.11 57.15 0)
+		(at 120.65 57.15 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10512,7 +10512,7 @@
 	)
 	(global_label "LCD_CLK"
 		(shape bidirectional)
-		(at 118.11 62.23 0)
+		(at 120.65 62.23 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10524,7 +10524,7 @@
 	)
 	(global_label "V_OUT_SENSE"
 		(shape bidirectional)
-		(at 118.11 67.31 0)
+		(at 120.65 67.31 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10536,7 +10536,7 @@
 	)
 	(global_label "PWM_AH"
 		(shape bidirectional)
-		(at 118.11 69.85 0)
+		(at 120.65 69.85 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10548,7 +10548,7 @@
 	)
 	(global_label "PWM_AL"
 		(shape bidirectional)
-		(at 118.11 72.39 0)
+		(at 120.65 72.39 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10560,7 +10560,7 @@
 	)
 	(global_label "USB_DM"
 		(shape bidirectional)
-		(at 118.11 77.47 0)
+		(at 120.65 77.47 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10572,7 +10572,7 @@
 	)
 	(global_label "USB_DP"
 		(shape bidirectional)
-		(at 118.11 80.01 0)
+		(at 120.65 80.01 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10584,7 +10584,7 @@
 	)
 	(global_label "SWDIO"
 		(shape bidirectional)
-		(at 118.11 82.55 0)
+		(at 120.65 82.55 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10596,7 +10596,7 @@
 	)
 	(global_label "SWCLK"
 		(shape bidirectional)
-		(at 118.11 85.09 0)
+		(at 120.65 85.09 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10608,7 +10608,7 @@
 	)
 	(global_label "I2C_SCL"
 		(shape bidirectional)
-		(at 118.11 87.63 0)
+		(at 120.65 87.63 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10620,7 +10620,7 @@
 	)
 	(global_label "SWO"
 		(shape bidirectional)
-		(at 118.11 100.33 0)
+		(at 120.65 100.33 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10632,7 +10632,7 @@
 	)
 	(global_label "LCD_DIN_CAN_RX"
 		(shape bidirectional)
-		(at 118.11 105.41 0)
+		(at 120.65 105.41 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10644,7 +10644,7 @@
 	)
 	(global_label "LCD_CE_CAN_TX"
 		(shape bidirectional)
-		(at 118.11 107.95 0)
+		(at 120.65 107.95 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10656,7 +10656,7 @@
 	)
 	(global_label "LCD_BL"
 		(shape bidirectional)
-		(at 118.11 110.49 0)
+		(at 120.65 110.49 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10668,7 +10668,7 @@
 	)
 	(global_label "BOOT0"
 		(shape bidirectional)
-		(at 118.11 113.03 0)
+		(at 120.65 113.03 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10680,7 +10680,7 @@
 	)
 	(global_label "I2C_SDA"
 		(shape bidirectional)
-		(at 118.11 115.57 0)
+		(at 120.65 115.57 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10692,7 +10692,7 @@
 	)
 	(global_label "I_L_SENSE"
 		(shape bidirectional)
-		(at 118.11 120.65 0)
+		(at 120.65 120.65 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10704,7 +10704,7 @@
 	)
 	(global_label "DRV_EN"
 		(shape bidirectional)
-		(at 118.11 123.19 0)
+		(at 120.65 123.19 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10716,7 +10716,7 @@
 	)
 	(global_label "V_IN_SENSE"
 		(shape bidirectional)
-		(at 118.11 125.73 0)
+		(at 120.65 125.73 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10728,7 +10728,7 @@
 	)
 	(global_label "GPIO1"
 		(shape bidirectional)
-		(at 118.11 128.27 0)
+		(at 120.65 128.27 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -10740,7 +10740,7 @@
 	)
 	(global_label "GPIO2"
 		(shape bidirectional)
-		(at 118.11 130.81 0)
+		(at 120.65 130.81 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -11307,7 +11307,7 @@
 	)
 	(global_label "NTC_FET"
 		(shape bidirectional)
-		(at 82.55 74.93 180)
+		(at 80.01 74.93 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12760,7 +12760,7 @@
 	)
 	(global_label "VIN"
 		(shape bidirectional)
-		(at 152.4 48.26 270)
+		(at 152.4 50.8 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12772,7 +12772,7 @@
 	)
 	(global_label "VOUT"
 		(shape bidirectional)
-		(at 165.1 48.26 270)
+		(at 165.1 50.8 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12784,7 +12784,7 @@
 	)
 	(global_label "PWM_AH"
 		(shape bidirectional)
-		(at 152.4 73.66 270)
+		(at 152.4 76.2 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12796,7 +12796,7 @@
 	)
 	(global_label "PWM_AL"
 		(shape bidirectional)
-		(at 165.1 73.66 270)
+		(at 165.1 76.2 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12808,7 +12808,7 @@
 	)
 	(global_label "PWM_BH"
 		(shape bidirectional)
-		(at 177.8 73.66 270)
+		(at 177.8 76.2 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12820,7 +12820,7 @@
 	)
 	(global_label "PWM_BL"
 		(shape bidirectional)
-		(at 190.5 73.66 270)
+		(at 190.5 76.2 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12832,7 +12832,7 @@
 	)
 	(global_label "DRV_EN"
 		(shape bidirectional)
-		(at 203.2 73.66 270)
+		(at 203.2 76.2 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12844,7 +12844,7 @@
 	)
 	(global_label "I_L_SENSE"
 		(shape bidirectional)
-		(at 215.9 73.66 270)
+		(at 215.9 76.2 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12856,7 +12856,7 @@
 	)
 	(global_label "I_OUT_SENSE"
 		(shape bidirectional)
-		(at 228.6 73.66 270)
+		(at 228.6 76.2 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12868,7 +12868,7 @@
 	)
 	(global_label "V_IN_SENSE"
 		(shape bidirectional)
-		(at 241.3 73.66 270)
+		(at 241.3 76.2 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12880,7 +12880,7 @@
 	)
 	(global_label "V_OUT_SENSE"
 		(shape bidirectional)
-		(at 254 73.66 270)
+		(at 254 76.2 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12900,5 +12900,475 @@
 			(justify left bottom)
 		)
 		(uuid "791534b6-ab63-4f77-8888-577f13168f6e")
+	)
+	(wire
+		(pts
+			(xy 82.55 54.61) (xy 80.01 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "692610e4-f711-5af5-911f-45b625c781c7")
+	)
+	(wire
+		(pts
+			(xy 82.55 72.39) (xy 80.01 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5291588a-8d30-508a-be58-c443786c08d9")
+	)
+	(wire
+		(pts
+			(xy 82.55 77.47) (xy 80.01 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6e27fb76-189f-5f13-878a-f9496c4b808a")
+	)
+	(wire
+		(pts
+			(xy 82.55 87.63) (xy 80.01 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3e972d88-b6e9-5b23-8774-980da7e49cbe")
+	)
+	(wire
+		(pts
+			(xy 82.55 90.17) (xy 80.01 90.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3be4d6e7-5d03-5a26-bb56-a21e15bffe62")
+	)
+	(wire
+		(pts
+			(xy 82.55 92.71) (xy 80.01 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5e3d0f85-2411-5ae3-82b1-518f96db5807")
+	)
+	(wire
+		(pts
+			(xy 82.55 95.25) (xy 80.01 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "085463f1-d248-52c5-85f4-b44433b11f41")
+	)
+	(wire
+		(pts
+			(xy 82.55 97.79) (xy 80.01 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3ac8b1be-621a-54ce-a9ab-27e016e96518")
+	)
+	(wire
+		(pts
+			(xy 82.55 100.33) (xy 80.01 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9569e685-1b8b-58ca-bd2b-7d6e82e502a6")
+	)
+	(wire
+		(pts
+			(xy 82.55 102.87) (xy 80.01 102.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d89f9c92-a22f-59c2-ac50-4c6187c4409d")
+	)
+	(wire
+		(pts
+			(xy 82.55 105.41) (xy 80.01 105.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0fcc90bb-eae2-5aed-b369-f321da55661d")
+	)
+	(wire
+		(pts
+			(xy 118.11 49.53) (xy 120.65 49.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5216cf4b-3b6d-58f7-8d33-1755afb14fcf")
+	)
+	(wire
+		(pts
+			(xy 118.11 52.07) (xy 120.65 52.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "883c4f51-8dfc-5296-b3b8-c31f0867963f")
+	)
+	(wire
+		(pts
+			(xy 118.11 54.61) (xy 120.65 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0c8be719-0c97-52a1-9e8f-577a6440d404")
+	)
+	(wire
+		(pts
+			(xy 118.11 57.15) (xy 120.65 57.15)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9db8853f-f8ea-5cb4-90e8-89df7d0ebde8")
+	)
+	(wire
+		(pts
+			(xy 118.11 62.23) (xy 120.65 62.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "23edcf70-a42c-5b0e-88d3-22f277d1b3af")
+	)
+	(wire
+		(pts
+			(xy 118.11 67.31) (xy 120.65 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8885842c-6651-55ea-b412-0b05b2767836")
+	)
+	(wire
+		(pts
+			(xy 118.11 69.85) (xy 120.65 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1fd7e8d9-ae09-5b09-8070-a3902e4f3654")
+	)
+	(wire
+		(pts
+			(xy 118.11 72.39) (xy 120.65 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bb791a57-140b-5687-bfa3-c8e41d383cdb")
+	)
+	(wire
+		(pts
+			(xy 118.11 77.47) (xy 120.65 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "266d014f-d221-5f9d-aa9f-53679e92a90e")
+	)
+	(wire
+		(pts
+			(xy 118.11 80.01) (xy 120.65 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bfd14f7a-ba00-555f-8491-699c38dec8eb")
+	)
+	(wire
+		(pts
+			(xy 118.11 82.55) (xy 120.65 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4f29d64a-99e2-5daf-81c5-ebd312fb7e53")
+	)
+	(wire
+		(pts
+			(xy 118.11 85.09) (xy 120.65 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b86f81de-9410-58d6-a4ce-ed4736946819")
+	)
+	(wire
+		(pts
+			(xy 118.11 87.63) (xy 120.65 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "41ac369c-7fad-5834-babf-d5253ce121d9")
+	)
+	(wire
+		(pts
+			(xy 118.11 100.33) (xy 120.65 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6f051e2b-8892-554b-a9c0-197d979806aa")
+	)
+	(wire
+		(pts
+			(xy 118.11 105.41) (xy 120.65 105.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9fc1eff6-acb0-5264-aa15-1420a4c05041")
+	)
+	(wire
+		(pts
+			(xy 118.11 107.95) (xy 120.65 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "03092039-7e1c-53b7-be34-d51604592505")
+	)
+	(wire
+		(pts
+			(xy 118.11 110.49) (xy 120.65 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d5065fe5-fbfe-5153-9983-c3244e3ebd69")
+	)
+	(wire
+		(pts
+			(xy 118.11 113.03) (xy 120.65 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7cdd0efc-70a9-5c92-9509-86e800938ccb")
+	)
+	(wire
+		(pts
+			(xy 118.11 115.57) (xy 120.65 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1cb04883-0167-5e80-a3ef-f8ea565bbbff")
+	)
+	(wire
+		(pts
+			(xy 118.11 120.65) (xy 120.65 120.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "75c5136f-4e91-524d-a8a4-70ffa914c97b")
+	)
+	(wire
+		(pts
+			(xy 118.11 123.19) (xy 120.65 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "65092d48-630d-56d6-ad5f-1f1e134b9d1e")
+	)
+	(wire
+		(pts
+			(xy 118.11 125.73) (xy 120.65 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "28015c5c-83d1-5c71-8aca-9f0b3fb0a429")
+	)
+	(wire
+		(pts
+			(xy 118.11 128.27) (xy 120.65 128.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d3d44817-43af-5515-be39-11d001a2b578")
+	)
+	(wire
+		(pts
+			(xy 118.11 130.81) (xy 120.65 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "31054ee8-edc9-54d2-bd74-459c46f9d797")
+	)
+	(wire
+		(pts
+			(xy 82.55 74.93) (xy 80.01 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ca02d6c0-8edb-5119-bcde-24d8dcf32928")
+	)
+	(wire
+		(pts
+			(xy 152.4 48.26) (xy 152.4 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "69fd93e4-30ce-5e72-a2f6-02bcd93a3d6c")
+	)
+	(wire
+		(pts
+			(xy 165.1 48.26) (xy 165.1 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3fb644cb-1c62-54be-b78e-1e037f3a1518")
+	)
+	(wire
+		(pts
+			(xy 152.4 73.66) (xy 152.4 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ce2711cf-9212-5a25-b93c-26a3503d3a17")
+	)
+	(wire
+		(pts
+			(xy 165.1 73.66) (xy 165.1 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "04f96e0f-6e59-5b86-8c6a-1f551aba7337")
+	)
+	(wire
+		(pts
+			(xy 177.8 73.66) (xy 177.8 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e995e697-b782-547f-81ff-24d36c799d23")
+	)
+	(wire
+		(pts
+			(xy 190.5 73.66) (xy 190.5 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d303980d-cdab-5030-a261-f87cdb849bfc")
+	)
+	(wire
+		(pts
+			(xy 203.2 73.66) (xy 203.2 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1bec5b03-003a-5fce-8807-be181b1bfb87")
+	)
+	(wire
+		(pts
+			(xy 215.9 73.66) (xy 215.9 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3d68128c-b169-5289-a555-f6a0d25cce48")
+	)
+	(wire
+		(pts
+			(xy 228.6 73.66) (xy 228.6 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "693d47ea-d23b-5c16-b1d1-c0cade246630")
+	)
+	(wire
+		(pts
+			(xy 241.3 73.66) (xy 241.3 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0473e4ec-bb96-5dac-acb5-8e1410e39aa0")
+	)
+	(wire
+		(pts
+			(xy 254 73.66) (xy 254 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aac43723-af62-5deb-819c-cae535981015")
 	)
 )
