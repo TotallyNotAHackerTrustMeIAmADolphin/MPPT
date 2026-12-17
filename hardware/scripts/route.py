@@ -53,7 +53,7 @@ for layer in (F, I1, I2, B):
 
 # low-side FET sources: their own ground copper on both outer layers
 QS = []
-for ref in ('Q2', 'Q3'):
+for ref in ('Q202', 'Q204'):
     q = [f for f in b.GetFootprints() if f.GetReference() == ref][0].GetPosition()
     QS.append((ref, MM(q.x) - OX, MM(q.y) - OY))
 for ref, x, y in QS:
@@ -79,7 +79,7 @@ def width_of(net):
         return 0.5
     return 0.2
 CLASSES = [0.2, 0.3, 0.5]
-FINE = ('U1', 'U2', 'U3', 'UA1', 'UB1', 'U5', 'USB1')
+FINE = ('U301', 'U203', 'U204', 'U201', 'U202', 'U501', 'J401')
 
 netid = {}
 def nid(name):
@@ -149,7 +149,7 @@ for j in range(NY):
         if i * G < 0.9 or j * G < 0.9 or i * G > W - 0.9 or j * G > H - 0.9:
             viaocc[j * NX + i] = -1
 for f in b.GetFootprints():
-    if f.GetReference().startswith('H') and f.GetReference() in ('H1', 'H3', 'H4', 'H5'):
+    if f.GetReference().startswith('H') and f.GetReference() in ('H1', 'H2', 'H3', 'H4'):
         q = f.GetPosition()
         x, y = MM(q.x) - OX, MM(q.y) - OY
         block(x - 3.1, y - 3.1, x + 3.1, y + 3.1, range(NL), -1)
@@ -417,10 +417,10 @@ def fanout(boxes, n, reach):
     return got
 for ref, x, y in QS:   # keep the gate pin's escape free of source vias
     mark(viaocc, x + 1.4, y + 2.0, x + 3.0, y + 8.0, 0.3, -1)
-for ref in ('Q2', 'Q3'):
+for ref in ('Q202', 'Q204'):
     boxes = [p[5] for p in pads if p[0] == ref and p[1] in ('1', '2', '3')]
     print(ref, 'source vias', fanout(boxes, 28, 6.0))
-for ref in ('C59', 'C60', 'C61', 'C62', 'C67', 'C68', 'C69', 'C70', 'D10', 'D11'):
+for ref in ('C241', 'C248', 'C249', 'C255', 'C243', 'C252', 'C253', 'C257', 'D401', 'D402'):
     boxes = [p[5] for p in pads if p[0] == ref and p[2] == 'GND']
     if boxes:
         print(ref, fanout(boxes, 10 if ref[0] == 'D' else 4, 4.0), end=';  ')
