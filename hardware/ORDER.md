@@ -48,3 +48,12 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; nothi
 - [ ] J406 module pin order is assumed
 - [ ] F401/F402: fit fuses rated for the pack voltage (80 V type above 36 V nominal)
 - Firmware in the repo still targets the STM32F072; v1.4 has an STM32G474
+
+## JLCPCB quote check (2026-12-17, this gerber zip uploaded, nothing ordered)
+
+- Detected as 4 layers, 105 x 150 mm. Bare boards, 5 pcs, 2 oz outer / 1 oz inner, epoxy filled and capped:
+  USD 112.29 plus 24.82 shipping (UPS DDP).
+- Economic PCBA is greyed out for these specs: only Standard PCBA is offered.
+- Economic PCBA availability seen on the quote page (HASL, tented vias): 2 layers 1 oz yes (bare USD 12.40),
+  4 layers 1 oz / 0.5 oz inner yes (USD 101.90), 2 layers 2 oz no.
+- Parts check and assembly price need the next page: sign-in and accepting JLCPCB's assembly terms.
