@@ -14,7 +14,9 @@ PCB settings:
 - 4 layers, 150 x 105 mm, 1.6 mm
 - Outer copper 2 oz, inner copper 1 oz (In1/In2 carry most of the ground return; do not take 0.5 oz)
 - Vias 0.3 mm drill / 0.6 mm; smallest track and gap 0.18 mm
-- Via covering: epoxy filled and capped (there are vias in the thermal pads of Q1-Q4, UA1, UB1)
+- Via covering: epoxy filled and capped. The 0.3 mm holes in the thermal pads of Q1-Q4, UA1 and UB1 are
+  footprint holes, not vias: add the order remark "fill and cap the 0.3 mm holes inside the thermal pads"
+  and expect the DFM check to flag their 0.15 mm ring
 
 Assembly: top side only. In the placement preview check the rotation of every IC, diode and connector.
 
