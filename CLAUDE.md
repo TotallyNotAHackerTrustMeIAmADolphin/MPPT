@@ -27,7 +27,7 @@ pio test -e native -f test_mppt --filter test_mppt_increase_power
 
 - The `native` PlatformIO environment compiles `Core/Src/mppt.c` (and `controller.c` via test includes) directly against Unity, with hand-written mocks for HAL/sensors/power/comms — see `test/test_controller/test_controller.c` and `test/test_mppt/test_mppt.c` for the mocking pattern used when adding new tests.
 - `-Werror -Wall` is set globally in `platformio.ini`; the firmware must compile warning-free.
-- `TIMER_PERIOD` and other PWM constants are auto-extracted from `MPPT.ioc` at build time by `scripts/pre:setup_cubemx_env_auto.py` — don't hardcode them separately.
+- `TIMER_PERIOD` and other PWM constants are auto-extracted from `MPPT.ioc` at build time by `scripts/setup_cubemx_env_auto.py` (registered in `platformio.ini` as `pre:scripts/setup_cubemx_env_auto.py`) — don't hardcode them separately.
 
 ### Diagnostic / tuning scripts (Python, `pyserial`)
 
