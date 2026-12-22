@@ -342,7 +342,7 @@
 		(descr "CP, Radial series, Radial, pin pitch=5.00mm, diameter=10mm, height=16mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 5.00mm diameter 10mm height 16mm Electrolytic Capacitor")
 		(property "Reference" "C250"
-			(at 2.5 -6.25 90)
+			(at 8.67325 -6.305573 0)
 			(layer "F.SilkS")
 			(uuid "7d37dc1c-8274-4ce2-bad4-0d04b415f7bb")
 			(effects
@@ -2811,7 +2811,7 @@
 		(descr "VSON 10 Thermal on 11 3x3mm Pitch 0.5mm http://chip.tomsk.ru/chip/chipdoc.nsf/Package/D8A64DD165C2AAD9472579400024FC41!OpenDocument")
 		(tags "VSON 10 Thermal on 11 3x3mm Pitch 0.5mm")
 		(property "Reference" "U201"
-			(at 0 -2.9 180)
+			(at 4.302381 -2.483981 0)
 			(layer "F.SilkS")
 			(uuid "7b6a1c49-4e9e-40d7-9680-c92c2727289c")
 			(effects
@@ -4150,7 +4150,7 @@
 		(descr "LQFP, 64 Pin (https://www.analog.com/media/en/technical-documentation/data-sheets/ad7606_7606-6_7606-4.pdf)")
 		(tags "LQFP QFP")
 		(property "Reference" "U301"
-			(at 0 -7.4 0)
+			(at 8.852381 -2.371988 0)
 			(layer "F.SilkS")
 			(uuid "576f7f8c-6e47-4a30-8574-247559e8a871")
 			(effects
@@ -5608,7 +5608,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP312"
-			(at 0 -1.648 0)
+			(at 2.72325 2.72325 0)
 			(layer "F.SilkS")
 			(uuid "5e915e24-7c87-4aa0-aaf4-cd0ffa8e5476")
 			(effects
@@ -5709,7 +5709,7 @@
 		(descr "Capacitor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C252"
-			(at 0 -2.3 270)
+			(at 3.22325 -0.863667 0)
 			(layer "F.SilkS")
 			(uuid "5b62a56f-8ed6-490c-8566-1868380db6d1")
 			(effects
@@ -7228,7 +7228,7 @@
 		(descr "Capacitor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C243"
-			(at 0 -2.3 270)
+			(at -3.22325 -0.863667 0)
 			(layer "F.SilkS")
 			(uuid "a2c9d64f-50ce-40a4-86c7-277788be41bf")
 			(effects
@@ -10144,7 +10144,7 @@
 		(uuid "1e18044a-415c-4b79-9860-3cdb0835eae6")
 		(at 91.5 56)
 		(property "Reference" "Q201"
-			(at 0 -4.064 0)
+			(at 0 -4.47325 0)
 			(layer "F.SilkS")
 			(uuid "6208b8d5-df7a-4de9-96a4-172a9cd53ae6")
 			(effects
@@ -11323,7 +11323,7 @@
 		(descr "CP, Radial series, Radial, pin pitch=5.00mm, diameter=10mm, height=16mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 5.00mm diameter 10mm height 16mm Electrolytic Capacitor")
 		(property "Reference" "C256"
-			(at 2.5 -6.25 270)
+			(at 2.367678 -6.42325 90)
 			(layer "F.SilkS")
 			(uuid "80392418-9345-4b02-a536-3ee297d5af1a")
 			(effects
@@ -13512,7 +13512,7 @@
 		(uuid "2473e281-1b4c-4d68-9649-2c2f40744178")
 		(at 166 97.8 180)
 		(property "Reference" "R216"
-			(at 0 -4 180)
+			(at -5.54325 -0.000001 90)
 			(layer "F.SilkS")
 			(uuid "f6daf8e3-9dc7-402d-afa5-39bcc9588b22")
 			(effects
@@ -14325,7 +14325,7 @@
 		(descr "CP, Radial series, Radial, pin pitch=5.00mm, diameter=10mm, height=16mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 5.00mm diameter 10mm height 16mm Electrolytic Capacitor")
 		(property "Reference" "C240"
-			(at 2.5 -6.25 90)
+			(at 8.67325 6.305573 0)
 			(layer "F.SilkS")
 			(uuid "8b5ac2e2-4c91-4620-a4e2-14be18b9af45")
 			(effects
@@ -16420,7 +16420,7 @@
 		(uuid "289b157e-a211-428f-b62f-1264ac2c33b7")
 		(at 162 107 180)
 		(property "Reference" "F402"
-			(at 0 -4 180)
+			(at 12.557143 -1.1 0)
 			(layer "F.SilkS")
 			(uuid "875b434e-2a4f-4a9c-aa67-98b7fb1af5d0")
 			(effects
@@ -18575,7 +18575,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP303"
-			(at 0 -1.648 0)
+			(at -3.759524 2.170562 0)
 			(layer "F.SilkS")
 			(uuid "904ce76c-9c8a-43b0-94d2-440fdd363a6e")
 			(effects
@@ -19976,7 +19976,7 @@
 		(descr "Capacitor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C253"
-			(at 0 -2.3 270)
+			(at -5.17325 2.986777 0)
 			(layer "F.SilkS")
 			(uuid "ca91d95a-a8cb-460f-b4f3-891564f08abb")
 			(effects
@@ -20526,7 +20526,7 @@
 		(descr "CP, Radial series, Radial, pin pitch=5.00mm, diameter=10mm, height=16mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 5.00mm diameter 10mm height 16mm Electrolytic Capacitor")
 		(property "Reference" "C251"
-			(at 2.5 -6.25 270)
+			(at -1.892343 7.378572 0)
 			(layer "F.SilkS")
 			(uuid "9f17b2b4-e8a2-4de3-9812-46c0ab870cea")
 			(effects
@@ -23279,7 +23279,7 @@
 		(at 103.25 88.75 -90)
 		(descr "SMD3225/4, Crystal, 3.2x2.5mm package, SMD, http://www.txccrystal.com/images/pdf/7m-accuracy.pdf")
 		(property "Reference" "Y301"
-			(at 0 -2.45 270)
+			(at 0 -6.357143 0)
 			(layer "F.SilkS")
 			(uuid "1275fec0-47f8-4da3-b977-259559d9728e")
 			(effects
@@ -23500,7 +23500,7 @@
 		(descr "Capacitor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C255"
-			(at 0 -2.3 270)
+			(at 3.22325 -0.863667 0)
 			(layer "F.SilkS")
 			(uuid "c6ad915d-a833-4bb7-b375-a16d71a8ef9f")
 			(effects
@@ -27468,7 +27468,7 @@
 		(uuid "4e22db05-2621-4ecd-9bf5-0bcf2e64efa3")
 		(at 86 103)
 		(property "Reference" "U502"
-			(at 0 -7 0)
+			(at -7.247381 7.244881 0)
 			(layer "F.SilkS")
 			(uuid "6081dcd3-08ec-40e4-a450-9199c02eb2af")
 			(effects
@@ -30457,7 +30457,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP317"
-			(at 0 -1.648 0)
+			(at -3.759524 0 0)
 			(layer "F.SilkS")
 			(uuid "832ef160-13d4-4d2c-a0e9-3ac62c35f432")
 			(effects
@@ -30969,7 +30969,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP305"
-			(at 0 -1.648 0)
+			(at -2.17325 1.254726 90)
 			(layer "F.SilkS")
 			(uuid "b8b9f3b0-3b14-4172-895c-a47677c1c711")
 			(effects
@@ -31482,7 +31482,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP306"
-			(at 0 -1.648 0)
+			(at 2.72697 4.72325 0)
 			(layer "F.SilkS")
 			(uuid "780941ab-f34a-4533-854e-d7f2b5a2cb67")
 			(effects
@@ -32238,7 +32238,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP309"
-			(at 0 -1.648 0)
+			(at 0 -2.17325 0)
 			(layer "F.SilkS")
 			(uuid "ef6e62fd-154f-43ea-bbca-16651db04bba")
 			(effects
@@ -32710,7 +32710,7 @@
 		(uuid "67c5fb71-e49d-4cb0-abb8-49dc16b36cab")
 		(at 62 105 180)
 		(property "Reference" "F401"
-			(at 0 -4 180)
+			(at 0 -5.52325 0)
 			(layer "F.SilkS")
 			(uuid "507825bc-3290-4d95-8f0f-7fb8a412cf8a")
 			(effects
@@ -33048,7 +33048,7 @@
 		(descr "CP, Radial series, Radial, pin pitch=5.00mm, diameter=10mm, height=16mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 5.00mm diameter 10mm height 16mm Electrolytic Capacitor")
 		(property "Reference" "C254"
-			(at 2.5 -6.25 270)
+			(at 2.367677 -7.628572 0)
 			(layer "F.SilkS")
 			(uuid "a2d38a20-40b7-4cee-8952-d4ccd9339e49")
 			(effects
@@ -35143,7 +35143,7 @@
 		(uuid "6c65acd2-b6f6-434d-bfcf-d8b416316bc8")
 		(at 166 102 180)
 		(property "Reference" "U204"
-			(at 0 -4.975 180)
+			(at 6.498381 -1.588736 0)
 			(layer "F.SilkS")
 			(uuid "101830e3-fe63-49b0-b9e7-caf59279e4b6")
 			(effects
@@ -36891,7 +36891,7 @@
 		(uuid "745b90c9-172e-4069-a883-1a61bb2dfaa4")
 		(at 114 101)
 		(property "Reference" "J407"
-			(at 0 -4 0)
+			(at 0 2.54325 0)
 			(layer "F.SilkS")
 			(uuid "4700b333-5989-4406-a638-59b1d6cec69d")
 			(effects
@@ -40547,7 +40547,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP308"
-			(at 0 -1.648 0)
+			(at 0 -2.17325 0)
 			(layer "F.SilkS")
 			(uuid "a20f03a8-ab4c-4d9a-be53-9c1ab8cdab3d")
 			(effects
@@ -43271,7 +43271,7 @@
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R206"
-			(at 0 -1.43 90)
+			(at -5.85325 0 0)
 			(layer "F.SilkS")
 			(uuid "eb6bb99b-b910-45ed-9f53-f837604f47cb")
 			(effects
@@ -43785,7 +43785,7 @@
 		(descr "VSON 10 Thermal on 11 3x3mm Pitch 0.5mm http://chip.tomsk.ru/chip/chipdoc.nsf/Package/D8A64DD165C2AAD9472579400024FC41!OpenDocument")
 		(tags "VSON 10 Thermal on 11 3x3mm Pitch 0.5mm")
 		(property "Reference" "U202"
-			(at 0 -2.9 180)
+			(at -4.52325 -4.52325 0)
 			(layer "F.SilkS")
 			(uuid "bef71d39-0105-4939-a615-4d6c285f86c8")
 			(effects
@@ -44651,7 +44651,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP316"
-			(at 0 -1.648 0)
+			(at 4.009524 1.074349 0)
 			(layer "F.SilkS")
 			(uuid "9196e361-9c85-44bb-a2a4-166d79f7fa39")
 			(effects
@@ -45886,7 +45886,7 @@
 		(descr "JST XH series connector, B8B-XH-A (http://www.jst-mfg.com/product/pdf/eng/eXH.pdf)")
 		(tags "connector JST XH vertical")
 		(property "Reference" "J404"
-			(at 8.75 -3.55 0)
+			(at 8.75 4.82325 0)
 			(layer "F.SilkS")
 			(uuid "743f670f-7c6e-4ebb-a6be-93778c09f611")
 			(effects
@@ -46226,7 +46226,7 @@
 		(descr "Capacitor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C248"
-			(at 0 -2.3 270)
+			(at 9.17325 5.296178 0)
 			(layer "F.SilkS")
 			(uuid "c226af25-0715-4556-b5ea-6e6a9dc24edb")
 			(effects
@@ -46387,7 +46387,7 @@
 		(uuid "9ab51bab-f410-4b29-8a6a-3b3f6df44f03")
 		(at 91.5 64)
 		(property "Reference" "Q202"
-			(at 0 -4.064 0)
+			(at 6.392381 -3.330643 0)
 			(layer "F.SilkS")
 			(uuid "d16c3d5c-61b3-4af6-88b5-58b0deb69b1e")
 			(effects
@@ -48119,7 +48119,7 @@
 		(descr "Capacitor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C249"
-			(at 0 -2.3 270)
+			(at -3.22325 -0.863667 0)
 			(layer "F.SilkS")
 			(uuid "e9acae50-e1cd-4017-bd73-f15930732755")
 			(effects
@@ -48282,7 +48282,7 @@
 		(descr "CP, Radial series, Radial, pin pitch=5.00mm, diameter=10mm, height=16mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 5.00mm diameter 10mm height 16mm Electrolytic Capacitor")
 		(property "Reference" "C246"
-			(at 2.5 -6.25 90)
+			(at 2.367677 7.628572 0)
 			(layer "F.SilkS")
 			(uuid "da70ab07-fb89-4746-854b-54c62537f2d1")
 			(effects
@@ -54183,7 +54183,7 @@
 		(descr "Through hole straight socket strip, 1x08, 2.54mm pitch, single row (from Kicad 4.0.7), script generated")
 		(tags "Through hole socket strip THT 1x08 2.54mm single row")
 		(property "Reference" "J406"
-			(at 0 -2.77 90)
+			(at -2.69325 8.89 0)
 			(layer "F.SilkS")
 			(uuid "d00ec06f-f8bb-4aab-82f3-9252cad47f26")
 			(effects
@@ -54504,7 +54504,7 @@
 		(uuid "af33bbba-3cd0-4058-83d1-25f6aae5d0cd")
 		(at 132.5 64)
 		(property "Reference" "Q204"
-			(at 0 -4.064 0)
+			(at -4.58325 4.94325 0)
 			(layer "F.SilkS")
 			(uuid "1bb53352-1129-44d1-af96-ab8969be2628")
 			(effects
@@ -55488,7 +55488,7 @@
 		(descr "Capacitor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C214"
-			(at 0 -1.16 180)
+			(at 0 1.63325 0)
 			(layer "F.SilkS")
 			(uuid "92977aa2-b98d-444a-9837-ef63f1a1651d")
 			(effects
@@ -55651,7 +55651,7 @@
 		(descr "Capacitor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C257"
-			(at 0 -2.3 270)
+			(at 3.77325 -2.178487 0)
 			(layer "F.SilkS")
 			(uuid "20fc8a56-89b6-4261-b564-704179031347")
 			(effects
@@ -56575,7 +56575,7 @@
 		(uuid "b572723e-acc7-4b6b-a8d1-62e9e2f315db")
 		(at 145 96)
 		(property "Reference" "L501"
-			(at 0 -4 0)
+			(at -5.258334 0 0)
 			(layer "F.SilkS")
 			(uuid "7bc3639a-9d10-45c3-ae56-7e678c8e91aa")
 			(effects
@@ -57788,7 +57788,7 @@
 		(descr "CP, Radial series, Radial, pin pitch=5.00mm, diameter=10mm, height=16mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 5.00mm diameter 10mm height 16mm Electrolytic Capacitor")
 		(property "Reference" "C242"
-			(at 2.5 -6.25 90)
+			(at 2.367677 -7.628572 0)
 			(layer "F.SilkS")
 			(uuid "ee39a56d-8234-4f68-b93c-609eb42b2005")
 			(effects
@@ -61119,7 +61119,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP304"
-			(at 0 -1.648 0)
+			(at 3.759524 0 0)
 			(layer "F.SilkS")
 			(uuid "aba02480-2730-4b6d-bbf5-1ee4242e2b9d")
 			(effects
@@ -61674,7 +61674,7 @@
 		(uuid "c29f69b9-3afe-450e-a626-8da242b7d950")
 		(at 97.85 73 180)
 		(property "Reference" "U203"
-			(at 0 -4.975 180)
+			(at 0.778593 -2.75325 0)
 			(layer "F.SilkS")
 			(uuid "dfed0f79-17a0-43b1-b15b-2edc1561d563")
 			(effects
@@ -61986,7 +61986,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP314"
-			(at 0 -1.648 0)
+			(at 3.759524 0 0)
 			(layer "F.SilkS")
 			(uuid "68b620e4-900b-47d7-89e5-0b7bc5009862")
 			(effects
@@ -62087,7 +62087,7 @@
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "TH201"
-			(at 0 -1.43 90)
+			(at 3.009919 5.213334 0)
 			(layer "F.SilkS")
 			(uuid "c9e5c6d4-ecc1-434a-bc2e-49a7ed5ce4e8")
 			(effects
@@ -62250,7 +62250,7 @@
 		(descr "Capacitor SMD 1210 (3225 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C241"
-			(at 0 -2.3 270)
+			(at -5.17325 0 0)
 			(layer "F.SilkS")
 			(uuid "7b902710-2b75-477d-aea7-1131d172cd7c")
 			(effects
@@ -63285,7 +63285,7 @@
 		(uuid "c77ae993-4518-494c-82a6-3b8cf86ba5ac")
 		(at 97.85 68.8)
 		(property "Reference" "R209"
-			(at 0 -4 0)
+			(at 5.513551 3.18325 0)
 			(layer "F.SilkS")
 			(uuid "7efa77d6-26cf-400a-8afe-e5b74a4fa2f2")
 			(effects
@@ -67082,7 +67082,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP311"
-			(at 0 -1.648 0)
+			(at -3.759524 0 0)
 			(layer "F.SilkS")
 			(uuid "e4cd1b96-b442-4217-9c6d-fa3ea7f12419")
 			(effects
@@ -69378,7 +69378,7 @@
 		(uuid "dcea2cad-2965-4b27-b0e6-a30ed8fe22f6")
 		(at 132.5 56)
 		(property "Reference" "Q203"
-			(at 0 -4.064 0)
+			(at 0 -4.47325 0)
 			(layer "F.SilkS")
 			(uuid "907c561e-60b4-43f9-8f12-b1e435f8cf53")
 			(effects
@@ -69990,7 +69990,7 @@
 		(descr "Inductor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf)")
 		(tags "inductor")
 		(property "Reference" "FB301"
-			(at 0 -1.43 0)
+			(at -3.10325 3.10325 0)
 			(layer "F.SilkS")
 			(uuid "c574cd82-4c4b-4cf5-9118-7610d031d17f")
 			(effects
@@ -70525,7 +70525,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP301"
-			(at 0 -1.648 0)
+			(at 3.759524 0 0)
 			(layer "F.SilkS")
 			(uuid "8f8d1d2b-ff2c-405c-aeb5-802b340f3fb8")
 			(effects
@@ -71644,7 +71644,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP302"
-			(at 0 -1.648 0)
+			(at -8.209524 0 0)
 			(layer "F.SilkS")
 			(uuid "43d3f2c6-91fc-4bef-8cd2-c89e0b19d2df")
 			(effects
@@ -71745,7 +71745,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP307"
-			(at 0 -1.648 0)
+			(at -3.759524 0 0)
 			(layer "F.SilkS")
 			(uuid "181c3d54-4cf9-43dd-a005-985f015482d0")
 			(effects
@@ -73604,7 +73604,7 @@
 		(descr "CP, Radial series, Radial, pin pitch=5.00mm, diameter=10mm, height=16mm, Electrolytic Capacitor")
 		(tags "CP Radial series Radial pin pitch 5.00mm diameter 10mm height 16mm Electrolytic Capacitor")
 		(property "Reference" "C247"
-			(at 2.5 -6.25 270)
+			(at 8.92325 0 0)
 			(layer "F.SilkS")
 			(uuid "8391f1df-f8b0-4a67-bfb2-7db960e5cc20")
 			(effects
@@ -77349,7 +77349,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP313"
-			(at 0 -1.648 0)
+			(at 3.759524 0 0)
 			(layer "F.SilkS")
 			(uuid "5dd528a3-2905-4a24-b7f5-289852651cab")
 			(effects
@@ -77450,7 +77450,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP310"
-			(at 0 1.648 0)
+			(at 3.759524 0 0)
 			(layer "B.SilkS")
 			(uuid "df98060a-cf28-43ec-9c6d-41880ff12dd3")
 			(effects
@@ -77556,7 +77556,7 @@
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R223"
-			(at 0 1.83 180)
+			(at 0 2.05325 0)
 			(layer "B.SilkS")
 			(uuid "a20ef8f9-e849-4162-8e6b-3a764cff9d98")
 			(effects
@@ -77710,7 +77710,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor")
 		(property "Reference" "C258"
-			(at 0 1.68 180)
+			(at 0 -1.90325 0)
 			(layer "B.SilkS")
 			(uuid "e8b0682b-510e-4c20-a9d3-a28488926ea3")
 			(effects
@@ -77864,7 +77864,7 @@
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP315"
-			(at 0 1.648 0)
+			(at 3.759524 0 0)
 			(layer "B.SilkS")
 			(uuid "88d97121-a7e8-49b7-9d79-8ed65cf126a6")
 			(effects
@@ -77970,7 +77970,7 @@
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor")
 		(property "Reference" "C259"
-			(at 0 1.68 270)
+			(at 0 -3.108572 0)
 			(layer "B.SilkS")
 			(uuid "f0e2ed15-69d4-4f39-8883-0636a88c2efb")
 			(effects
@@ -78124,7 +78124,7 @@
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R224"
-			(at 0 1.83 270)
+			(at 0 -3.258572 0)
 			(layer "B.SilkS")
 			(uuid "85331b06-b733-4f09-8ced-f1667ac9fc4e")
 			(effects
