@@ -1,119 +1,264 @@
 # LTspice power-stage simulation (v1.4)
 
-`power_stage.asc` covers the full power path:
+`power_stage.asc` covers the full power path of the board, plug to plug: PV source → cable → plug → input fuse → capacitor bank → leg A → inductor shunt → inductor → leg B → capacitor bank → output shunt → plug → cable → load, with gate drivers, bootstrap and current sensing.
 
-PV source → cable → input plug → input fuse (2 mΩ, cold resistance assumed) → input bulk + polymer + ceramic caps → leg A (Q1/Q2) → inductor shunt → L4 15 µH (HCZH-3218-150-M) → leg B (Q4/Q3) → output caps → output shunt → output plug → cable → resistive load.
+**Simulation, not measurement.** No v1.4 board has been built. It runs open loop, with fixed duty cycles. The results are explained with plots in [HARDWARE_v1.4.pdf](../docs/HARDWARE_v1.4.pdf), chapter "Simulation".
 
-Current sensing is the v1.4 scheme: a 1 mΩ shunt in series with the inductor and a 1 mΩ high-side shunt at the output, each read by an INA241A3 (drawn as an ideal 50 V/V amplifier, output around REF = 1.65 V, so 50 mV/A and ±33 A full scale), with its 1.1 MHz bandwidth as a 145 Ω / 1 nF pole. The ISENSE_L / ISENSE_OUT nets are what the ADC would see. The inductor shunt sits on the switch-node side, so the real INA241 sees a common mode that jumps between 0 and 80 V every edge; the ideal amplifier here has no PWM-step error, so the bench has to confirm the ripple figures below.
+![schematic](../docs/img/power_stage_schematic.png)
 
-Caps per side: 4 × 330 µF electrolytic, 4 × 100 µF polymer and ceramics, each group modelled as one capacitor with its parallel ESR/ESL (1320 µF 11.75 mΩ 3.75 nH; 400 µF 8.75 mΩ 2 nH; 12 µF effective 0.3 mΩ 0.05 nH). Electrolytic: Ymin LKM 100 V 330 µF 12.5×25, 47 mΩ max at 100 kHz and 2.14 A ripple (LCSC C443153 datasheet, LKM table p. 102). Polymer: 217EC0028, ESR ≤ 35 mΩ at 100 kHz. Ceramic: 12 µF effective from 4.7 µF 100 V X7S 1210 parts at 48–80 V is an assumption, the Murata catalog in `Datasheets/` has no DC-bias curve for GCJ32DC72A475.
+Part names are older than the board: Q1 = Q201, Q2 = Q202, **Q4 = Q203, Q3 = Q204**, L4 = L201.
 
-Each leg has a driver modelled as switches (analyses 1–2: IRS21867-like; analysis 3: UCC27282): source/sink switches, a bootstrap diode (SS210) with a 1 µF cap, and 2.2 Ω gate resistors with turn-off diodes. The PWM sources copy the firmware's TIM1 behaviour at the v1.4 frequency: 125 kHz, 333 ns dead time, and a fixed leg at 94 % with a 6 % refresh notch. A complementary pulse shorter than the dead time is dropped, as TIM1 does.
+## Run it
 
-![schematic](power_stage_schematic.png) (an old drawing, from before the v1.4 changes)
+- In LTspice: open `power_stage.asc` and press Run. Analysis 1 (operating points) is active. `power_stage.plt` sets up the plots.
+- Everything: `python run_all.py` (about 15 min). Single parts: `python run_all.py main refresh switching diode bulk`. It starts one LTspice process per run, one after another. LTspice uses every CPU thread; several at once take many times as long.
+- Gate resistor, frequency, limits and snubbers: `python gate_runs.py` (103 runs, about 45 min), or single runs with their numbers.
+- A run that takes longer than 5 min is stopped, and the script prints how far it got and where the time steps pile up.
+- Results: `python analyse_refresh.py`, `python switching_runs.py`, `python v14_bulk_surge.py`, `python gate_runs.py table`, and `python ../docs/figures.py` for all numbers and plots of the document.
+- `power_stage.asc` is generated: change `gen_power_stage.py` or a run table (`main_runs.py`, `refresh_runs.py`, `switching_runs.py`), then run `python gen_power_stage.py power_stage.asc`. Everything generated in `build/` is git-ignored.
 
-Everything is in the one file `power_stage.asc`. It holds four analyses: analysis 1 (main operating points, active), analysis 2 (bootstrap refresh sweep), analysis 3 (switching-loss sweep) and analysis 4 (body-diode recovery bench), the last three commented out. To switch in the GUI, comment the `!` lines of one block and turn the `;` lines of the other into SPICE directives. Open it in LTspice and press Run. `gen_power_stage.py` regenerates the .asc (`python gen_power_stage.py power_stage.asc`). `power_stage.plt` sets up the plots (one curve per pane, fixed axes). Generated files (.raw .log .net .db) are git-ignored. A 4 ms run takes about 7 min.
+## The model
 
-**Simulation, not measurement.** Open loop, with the duty cycles the firmware map would set (tuned for v1.3, so V_out lands below target). Leg B is wired as intended; Part names (Q1 to Q4, L4) are the old ones: Q1 to Q4 are now Q201 to Q204, L4 is L201. FET model: `QSW`, a VDMOS defined in the file and fitted to Infineon's own LTspice models (`.param fet=1` BSC040N10NS5, `fet=2` ISC030N10NM6). R_DS(on), transfer curve at 40 V, Miller plateau and gate charge match Infineon's within about 10 %; body diode, capacitances and the 105–107 V avalanche are copied over. Infineon's subcircuits themselves stall LTspice 26.1.1 as soon as a second FET hard-commutates. **The results of analyses 1 and 2 below were made with the earlier stand-in model (an 80 V BSC026N08NS5 with R_DS(on) raised, no avalanche) and are due for a rerun.** Hot-loop inductance (4 nH per leg) and cable inductance are assumptions.
+| Part | Model |
+|---|---|
+| FETs | `QSW`, a VDMOS fitted to Infineon's LTspice models (`fet=1` BSC040N10NS5, `fet=2` ISC030N10NM6): R_DS(on), transfer curve, Miller plateau and gate charge within about 10 %, breakdown at 105 to 107 V. Infineon's own subcircuits stall LTspice 26.1.1 as soon as a second FET hard-commutates |
+| Driver UCC27282 | switches with 1.3 Ω source, 0.85 Ω sink; 12 V; internal bootstrap diode; no propagation delay |
+| Gate | 10 Ω with an SS210 across it, 100 kΩ gate to source |
+| Inductor | 15 µH · sech²(I / 50 A), so −30 % at 30 A as in the datasheet; 2.2 mΩ; no core loss |
+| Capacitors per side | 4 × 330 µF (47 mΩ, 15 nH), 4 × 100 µF polymer (35 mΩ, 8 nH), ceramics 5.3 µF effective. ESL and ceramic value are assumed |
+| Current sensing | 0.5 mΩ, ideal 100 V/V around 1.66 V; bandwidth and output filter as one 245 Ω / 1 nF pole. The inductor signal is inverted, as on the board |
+| Hot loop | 5 nH and 1 mΩ per leg, estimated from the pad positions with `loop_inductance.py` |
+| Body diode | storage time 8.5 ns, so 170 nC at 20 A, assumed: between 90 nC (typical) and 180 nC (maximum) of the datasheet test |
 
-## Results (last 96 µs = 12 periods of a 30 ms run)
+Not in the model: copper resistance, output fuse, core loss, amplifier disturbance from the switching edges, temperature (27 °C throughout).
 
-A 4 ms run gives the same numbers within about 1 %, except run 2's input power, which needs longer to settle.
+## Corrected on 2026-12-22
 
-| | Run 1: buck 80→48 V, 20 A | Run 2: boost 24→48 V, 10 A | Run 3: deep buck 80→13 V, 20 A | Run 4: run 1 with dead time 120 ns, notch 12 % |
+- **Shunts, amplifiers, ceramics, frequency and dead time** now match the board.
+- **Hidden clamp:** the bootstrap diode was an SS210 with 100 V breakdown. Bootstrap diode and bootstrap capacitor lie between the switch node and the gate supply, so the diode clamped the ringing and burnt about 13 W that no result showed. The driver's own diode replaces it. All switching losses published before are too low (3.97 W for leg A).
+- **Gate resistor, hot loop, diode:** the board changed from 2.2 Ω to 10 Ω for turn-on. The model now has 5 nH instead of 4 nH and 170 nC instead of 240 nC at 20 A.
+- **Stalled runs:** the bench for the diode recovery (analysis 4) sat in the same circuit as the converter. Before its ramp starts at 1 µs it forced time steps of 0.6 ps on everything. It is now only in the diode file; a 4 ms run takes about 80 s.
+
+## Results
+
+### Analysis 1: operating points (last 32 periods of 4 ms, FET loss measured)
+
+| | Buck 80 → 48 V, 20 A | Boost 24 → 48 V, 10 A | Buck 80 → 13 V, 20 A | Boost 40 → 80 V, 10 A |
 |---|---|---|---|---|
-| Leg A / B bootstrap V_BS min | 9.8 / 9.6 V | 10.1 / 9.7 V | 9.9 / 9.6 V | 9.7 / 9.7 V |
-| V_out avg (target 48 / 48 / 13 / 48 V) | 43.7 V | 42.2 V | 9.3 V | 47.0 V |
-| Efficiency | 97.9 % | 97.0 % | 92.3 % | 97.8 % |
-| Loss | 17.2 W | 11.5 W | 11.0 W | 20.5 W |
-| Input caps RMS: bulk group / polymer group / ceramics | 4.1 / 5.7 / 4.2 A | 2.4 / 3.7 / 4.3 A | 2.1 / 3.1 / 3.3 A | 4.8 / 6.7 / 4.9 A |
-| Output caps RMS: same | 1.5 / 2.2 / 3.9 A | 3.9 / 5.4 / 4.6 A | 0.9 / 1.4 / 2.7 A | 3.2 / 4.5 / 5.0 A |
-| Inductor current avg / ripple p-p | 18.5 / 7.0 A | 18.0 / 3.8 A | 14.5 / 3.0 A | 21.6 / 6.3 A |
-| Peak V_DS Q1 / Q2 / Q4 | 106 / 103 / **213** V | 45 / 102 / **213** V | 100 / 103 / 122 V | 109 / 104 / **209** V |
-| Inductor amp avg → A (true) | 2.577 V → 18.54 A (18.53) | 2.551 V → 18.02 A (18.01) | 2.373 V → 14.46 A (14.46) | 2.732 V → 21.64 A (21.64) |
-| Output amp avg → A (true) | 2.559 V → 18.18 A (18.17) | 2.089 V → 8.78 A (8.79) | 2.359 V → 14.18 A (14.19) | 2.627 V → 19.54 A (19.54) |
-| Ripple at the ADC pin p-p, inductor / output | 334 / 1.5 mV | 184 / 1.6 mV | 141 / 1.5 mV | 298 / 2.8 mV |
+| Output | 957 W, 48.0 V | 475 W, 47.8 V | 274 W, 13.4 V | 791 W, 79.6 V |
+| Inductor current average | 20.0 A | 20.5 A | 20.5 A | 20.3 A |
+| Loss Q1 / Q2 | 5.5 / 2.5 W | 1.5 / 0.0 W | 5.1 / 3.4 W | 1.5 / 0.1 W |
+| Loss Q4 / Q3 | 1.5 / 0.1 W | 2.2 / 2.6 W | 1.5 / 0.0 W | 2.9 / 5.1 W |
+| Gate drive | 0.34 W | 0.32 W | 0.34 W | 0.33 W |
+| Peak V_DS Q1 / Q2 / Q4 / Q3 | 98 / 108 / 108 / 108 V | 45 / 108 / 108 / 70 V | 101 / 108 / 69 / 38 V | 50 / 108 / 108 / 101 V |
+| Input capacitors RMS: electrolytic / polymer / ceramic group | 4.2 / 6.4 / 5.4 A | 0.8 / 1.2 / 1.7 A | 3.4 / 5.5 / 5.5 A | 1.1 / 1.6 / 1.8 A |
+| Output capacitors RMS: same | 1.0 / 1.4 / 1.6 A | 4.5 / 6.6 / 6.8 A | 0.6 / 1.0 / 1.2 A | 4.4 / 6.6 / 5.6 A |
+| Bootstrap minimum, leg A / B | 11.3 / 9.7 V | 11.2 / 11.1 V | 11.3 / 9.8 V | 11.1 / 11.1 V |
+| Inductor sense signal | 0.660 V = 19.99 A | 0.635 V = 20.51 A | 0.634 V = 20.52 A | 0.643 V = 20.33 A |
+| Output sense signal | 2.657 V = 19.94 A | 2.157 V = 9.94 A | 2.684 V = 20.48 A | 2.157 V = 9.94 A |
 
-How to read this:
-- **The v1.3 buck failure is gone at 125 kHz.** The 6 % notch is now 480 ns, longer than the 333 ns dead time, so TIM1 no longer drops Q3's pulse and leg B's bootstrap holds 9.6 V. The firmware should still not rely on this margin (see the refresh section).
-- **The Q4 spike of about 210 V is still there** in buck and boost, at the settled operating point, so it is not a start-up transient. It is body-diode reverse recovery: during the dead time Q4's body diode carries the inductor current, Q3's turn-on recovers it hard, and the current step rings in the assumed 4 nH loop for a few ns. the model's body diode is the 80 V part's, and a real 100 V FET avalanches at about 105–110 V instead. Fixes are unchanged: small hot loop, 100 V MLCCs at each leg, RC snubber on each switch node.
-- **Caps.** Per part (÷4), the worst case is run 4: 1.2 A per electrolytic and 1.7 A per polymer on the input, against 2.14 A and 2.5 A ratings. The split between the groups depends on the ESL guesses.
-- **Losses** are open-loop and exclude driver, aux supply and copper losses. They fell from 30 W (v1.3, run 1) to 17 W, from the lower frequency, the 4 mΩ FETs and the lower-DCR inductor. The two shunts add about 0.7 W at run 1 (18.5² + 18.2² A² × 1 mΩ), the fuse about 0.2 W.
-- **Shunt sensing reads true current.** Both amplifiers average to the true current within 0.02 A. The inductor amp carries the full inductor ripple (up to 7 A p-p, 334 mV at the pin), so the firmware has to average over whole PWM periods or sample at mid-on-time; the output amp sees under 3 mV.
+The copper and fuse losses are added in `../docs/figures.py`; total 15.5 / 11.8 / 15.2 / 15.1 W.
 
-## Bootstrap refresh timing (analysis 2 of `power_stage.asc`)
+### Analysis 2: bootstrap refresh
 
-Question: in single-mode operation one leg sits with its high side on. When and how should that leg briefly turn its low side on so its bootstrap cap recharges, at the lowest cost?
+The leg that stands still pulses once in 16 periods. Cost of one refresh = loss of that period minus the loss its neighbours predict.
 
-It is analysis 2 in the same `power_stage.asc` (run table in `refresh_runs.py`). For a batch run, `python gen_power_stage.py build/refresh.asc refresh` writes a copy with analysis 2 active into the git-ignored `build/` folder; run it with `LTspice.exe -b build/refresh.asc`, then `python analyse_refresh.py`. The fixed leg refreshes only **once every 16 periods** (one pass of the 16-step DMA dither table). The cost of one refresh is the loss of that period, minus the loss the 15 plain periods around it predict. `python analyse_refresh.py` reads the .raw file and prints the table below. Dead time is 120 ns unless noted. Each run is 640 µs long (80 periods at 125 kHz), with 3 refreshes analysed after 160 µs. Takes about 2.5 min, and the .raw file is about 0.6 GB.
+| run | case | excess per refresh (uJ) | = W at 1/16 | base loss (W) | VBS min..max (V) | Vds fixed HS max (V) | Id peak LS / HS (A) | Vout (V) | IL avg (A) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | buck, notch 600 ns at period end (IL near minimum) | 16.56 ± 0.93 (n=6) | 0.21 | 10.2 | 10.90..11.12 | 108 | 59 / 41 | 48.07 | 18.1 |
+| 2 | buck, notch 180 ns at period end | 15.75 ± 0.66 (n=6) | 0.20 | 10.2 | 10.65..11.10 | 108 | 57 / 40 | 48.05 | 18.2 |
+| 3 | buck, notch 600 ns inside Q1 on-time (IL near maximum) | 21.62 ± 1.28 (n=6) | 0.27 | 10.2 | 10.89..11.11 | 108 | 66 / 43 | 48.07 | 18.1 |
+| 4 | buck, notch 600 ns at period end, dead time 333 ns | 21.83 ± 1.11 (n=6) | 0.27 | 11.1 | 10.80..11.11 | 108 | 59 / 41 | 48.02 | 17.8 |
+| 5 | boost, notch 600 ns at period end, leg B PWM mode 1 (Q1 back on at IL maximum) | 8.94 ± 0.34 (n=6) | 0.11 | 7.4 | 11.22..11.38 | 51 | 34 / 50 | 47.84 | 18.8 |
+| 6 | boost, notch 600 ns at period end, leg B PWM mode 2 (Q1 back on at IL minimum) | 8.02 ± 0.15 (n=6) | 0.10 | 7.6 | 11.23..11.37 | 48 | 32 / 45 | 48.04 | 19.1 |
+| 7 | boost, notch 100 ns (low side dropped), leg B PWM mode 2 | 7.26 ± 0.65 (n=6) | 0.09 | 7.5 | 11.18..11.35 | 45 | 34 / 46 | 48.07 | 19.0 |
 
-| Run | Case | Cost per refresh | Cost at 1 refresh / 16 periods | V_BS of the fixed leg |
-|---|---|---|---|---|
-| 1 | buck 80→48 V 20 A, notch 600 ns at the period end (IL minimum) | 24.6 ± 2.0 µJ | 0.19 W | 9.61–9.73 V |
-| 2 | buck, notch 230 ns at the period end | 23.3 ± 2.6 µJ | 0.18 W | 9.50–9.65 V |
-| 3 | buck, notch 600 ns inside Q1's on-time (IL near maximum) | 35.3 ± 2.4 µJ | 0.28 W | 9.58–9.70 V |
-| 4 | as run 1, dead time 333 ns (today's value) | 29.2 ± 2.5 µJ | 0.23 W | 9.58–9.70 V |
-| 5 | boost 24→48 V 10 A, notch 600 ns at the period end, leg B PWM mode 1 (Q1 back on at IL maximum) | 15.5 ± 0.2 µJ | 0.12 W | 10.05–10.53 V |
-| 6 | as run 5, leg B PWM mode 2 (Q1 back on at IL minimum) | 13.4 ± 0.2 µJ | 0.10 W | 10.08–10.53 V |
-| 7 | as run 6, notch 100 ns (low-side pulse dropped) | 12.9 ± 0.3 µJ | 0.10 W | 10.07–10.53 V |
+Refreshing in every period would cost 16 times as much, 3.3 W in buck mode. Best: low-side pulse at the end of the period, at least dead time + 100 ns wide. In boost mode, switching the high side off briefly is enough (run 7).
 
-How to read this:
-- **Buck (leg B fixed).** The refresh is a hard edge: Q3 turns on while Q4's body diode carries the output current, so it recovers hard. That costs less at low inductor current. A notch at the end of the period, where leg A is off and IL is at its minimum, costs 25 µJ. The same notch in the middle of Q1's on-time costs 34 µJ. Notch width barely matters (230 vs 600 ns). The 333 ns dead time adds about 5 µJ.
-- **Boost (leg A fixed).** The refresh needs no low-side pulse at all: during the notch the inductor current pulls VS_A down through Q2's body diode, and that recharges C_boot A (run 7, V_BS up to 10.5 V). Phase hardly matters, 13–16 µJ, because IL ripple (about 3.5 A) is small next to 20 A.
-- **How often matters most.** 25 µJ once per 16 periods (128 µs at 125 kHz) is 0.2 W. The same notch in every period, which is today's firmware scheme and run 4 of the main simulation, is 16 times that: about 3 W at 960 W (main run 4 shows 20.5 W loss against 15.1 W for the plain periods here). Droop between refreshes is small: about 250 µA of bootstrap drain from 1 µF gives 0.25 V/ms, so 128 µs between refreshes costs about 30 mV.
-- Each buck refresh also produces the same roughly 210 V reverse-recovery spike on Q4 as boost does in every period (main run 2). Rarer refreshes mean fewer avalanche events; a small hot loop and possibly snubbers are still needed.
+### Analysis 3: first switching sweep, with the old model and 2.2 Ω (buck 80 → 48 V, 20 A, last 10 periods of 1 ms)
 
-Firmware recommendation (from simulation only, to be checked on the bench):
-1. Do not notch every period. Refresh the fixed leg once per 16-period dither pass, for example by writing one entry of the DMA table, or once per N update events with a counter.
-2. Buck: put the notch at the end of the period (CCR = ARR − notch), where leg A is off. Width at least dead time + 100 ns, for example dead time 120 ns and notch ≥ 230 ns.
-3. Boost: the high-side-off notch alone refreshes leg A. Leg B in PWM mode 2 places Q1's turn-on at IL minimum, but saves only about 1.4 µJ, so this is optional.
-4. Dead time 80–150 ns. Add `_Static_assert(notch > deadtime + margin)` so the low-side pulse can never be dropped silently.
+**Not the board of today:** run 1 has 2.2 Ω, 4 nH and 240 nC. The sweep shows which assumptions matter; analysis 5 has the numbers for the board. The inductor current drifts a little between runs (open loop), so differences below about 10 % mean nothing.
 
-## Switching-loss sweep (analysis 3 of `power_stage.asc`)
+| run | change against run 1 | P_Q1 W | P_Q2 W | snubber W | leg A W | driver W | IL A | Q1 peak A | VS_A max V | ns above 100 V |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | none | 3.43 | 10.40 | 0.00 | 13.84 | 0.31 | 21.5 | 100 | 108 | 139 |
+| 2 | f 1.25e+05 | 2.72 | 6.30 | 0.00 | 9.02 | 0.20 | 22.2 | 95 | 108 | 137 |
+| 3 | f 1.5e+05 | 3.02 | 7.53 | 0.00 | 10.55 | 0.24 | 21.8 | 96 | 108 | 137 |
+| 4 | dt 3.33e-07 | 3.26 | 12.56 | 0.00 | 15.81 | 0.32 | 21.6 | 101 | 108 | 140 |
+| 5 | f 1.25e+05, dt 3.33e-07 | 2.66 | 7.71 | 0.00 | 10.37 | 0.20 | 22.3 | 97 | 108 | 138 |
+| 6 | f 1.5e+05, dt 3.33e-07 | 2.95 | 9.09 | 0.00 | 12.04 | 0.24 | 22.0 | 98 | 108 | 138 |
+| 7 | Vdrv 10 | 4.62 | 7.21 | 0.00 | 11.83 | 0.22 | 21.3 | 90 | 108 | 129 |
+| 8 | Ron 1 | 2.81 | 12.23 | 0.00 | 15.03 | 0.31 | 21.5 | 105 | 108 | 137 |
+| 9 | Ron 4.7 | 4.99 | 6.38 | 0.00 | 11.37 | 0.32 | 21.4 | 87 | 108 | 132 |
+| 10 | Ron 10 | 6.63 | 2.91 | 0.00 | 9.54 | 0.32 | 21.1 | 71 | 108 | 110 |
+| 11 | Ron 22 | 8.82 | 1.49 | 0.00 | 10.31 | 0.33 | 20.8 | 54 | 108 | 73 |
+| 12 | fet 2 | 2.82 | 4.46 | 0.00 | 7.29 | 0.30 | 21.5 | 69 | 106 | 47 |
+| 13 | fet 2, Ron 10 | 5.07 | 1.31 | 0.00 | 6.38 | 0.31 | 21.2 | 47 | 106 | 42 |
+| 14 | Lhot 2e-09 | 4.69 | 6.53 | 0.00 | 11.22 | 0.31 | 21.5 | 117 | 108 | 100 |
+| 15 | Lhot 8e-09 | 2.84 | 11.88 | 0.00 | 14.72 | 0.31 | 21.4 | 78 | 108 | 180 |
+| 16 | Rloop 0.01 | 3.29 | 9.29 | 0.00 | 12.57 | 0.31 | 20.7 | 96 | 108 | 107 |
+| 17 | Rloop 0.03 | 3.16 | 8.05 | 0.00 | 11.21 | 0.31 | 20.1 | 94 | 108 | 79 |
+| 18 | Rloop 0.1 | 2.82 | 5.27 | 0.00 | 8.09 | 0.31 | 18.5 | 87 | 108 | 47 |
+| 19 | TtA 4.5e-09 | 3.16 | 5.32 | 0.00 | 8.48 | 0.31 | 21.5 | 74 | 108 | 78 |
+| 20 | Ron 10, TtA 4.5e-09 | 5.40 | 1.76 | 0.00 | 7.16 | 0.32 | 21.2 | 52 | 108 | 67 |
+| 21 | Rloop 0.03, TtA 4.5e-09 | 2.91 | 4.41 | 0.00 | 7.31 | 0.31 | 20.1 | 70 | 108 | 39 |
+| 22 | Csn 4.7e-09 | 3.45 | 2.27 | 6.31 | 12.02 | 0.31 | 21.2 | 102 | 108 | 15 |
+| 23 | Ron 10, Csn 4.7e-09 | 7.57 | 1.07 | 3.82 | 12.46 | 0.32 | 21.0 | 74 | 91 | 0 |
+| 24 | f 1.25e+05, Ron 10 | 4.54 | 2.02 | 0.00 | 6.56 | 0.20 | 22.0 | 68 | 108 | 109 |
 
-Buck 80→48 V at 20 A, leg A switching, leg B held on, FETs at the default 27 °C, with UCC27282-strength drivers (1.3 Ω source, 0.85 Ω sink). L4 is the 15 µH HCZH at every frequency. Batch: `python gen_power_stage.py build/switching.asc switching`, `LTspice.exe -b build/switching.asc`, then `python switching_runs.py` (37 runs, about 10 min). Losses are measured per FET (V_DS·I_D over the last 10 periods of 1 ms), because the output caps haven't settled enough for P_in − P_out. Open loop, so I_L drifts between 19.3 and 21.3 A, which skews the comparisons by a few percent.
+Lhot, Rloop and TtA (charge storage time of the body diode) are assumptions about parts nobody has measured. Csn is the snubber capacitor on the empty pads, with 1 Ω. In all runs but 23 the switch node reaches the breakdown voltage.
 
-Leg A loss (Q1 + Q2), in W; dead time 333 → 80 ns:
+### Analysis 4: body diode in the datasheet test (50 V, 100 A/µs)
 
-| | BSC040, 10 V | BSC040, 12 V | ISC030, 10 V | ISC030, 12 V |
-|---|---|---|---|---|
-| 125 kHz | 4.42 → 3.49 | 3.69 → 2.77 | 3.95 → 3.09 | 3.22 → 2.36 |
-| 150 kHz | 5.26 → 4.09 | 4.40 → 3.23 | 4.72 → 3.63 | 3.85 → 2.76 |
-| 200 kHz | 6.79 → 5.16 | 5.53 → 3.97 | 6.08 → 4.61 | 5.03 → 3.51 |
+| | model | datasheet |
+|---|---|---|
+| BSC040N10NS5, 50 A: Qrr / trr / V_SD | 86 nC / 42 ns / 0.84 V | 90 nC typ., 180 nC max. / 54 ns / 0.86 V |
+| ISC030N10NM6, 25 A: Qrr / trr | 96 nC / 44 ns | 56 nC typ., 84 nC max. / 46.5 ns |
 
-Turn-on resistor at BSC040, 200 kHz, 12 V, 80 ns: 0 Ω 2.96 W, 2.2 Ω 3.97 W, 4.7 Ω 5.65 W. Proposed setting 12 V, 80 ns, Ron 1 Ω, leg A loss at 125 / 150 / 200 kHz: BSC040 2.36 / 2.72 / 3.37 W, ISC030 1.97 / 2.29 / 2.86 W (0.4–0.6 W below 2.2 Ω). Gate-drive power is 0.14–0.31 W per leg (both FETs).
+### Analysis 5: gate resistor, frequency, limits and snubbers (`gate_runs.py`)
 
-- Each lever is worth about 1 W at 200 kHz: dead time 80 ns, 12 V gate drive, 0 Ω turn-on resistor. ISC030 saves another 0.4–0.5 W.
-- With all four, 200 kHz costs about the same as today's 125 kHz setup (BSC040, 10 V, 333 ns): roughly 2.5–3 W vs 4.4 W.
-- Q2 avalanches at about 105 V on every Q1 turn-on, in every case. Runs 33–35 (hot loop 0.5 / 1 / 2 nH, against 4 nH in run 29; BSC040, 200 kHz, 12 V, 80 ns, 1 Ω) show the loop inductance is not what drives it: Q2 still peaks at 107 V, and Q1's loss *rises* from 2.49 W (4 nH) to 3.41 / 5.06 / 6.70 W at 2 / 1 / 0.5 nH, leg A total from 3.37 to 4.30 / 5.99 / 7.66 W at 2 / 1 / 0.5 nH (3.4 W at 4 nH). The cause is Q2's body-diode reverse recovery: Q1 turns on into Q2's stored charge, the recovery current peaks at 120–220 A (more with less loop inductance to limit di/dt), and the snap-off rings Q2 into avalanche. The model's diode (Tt 20 ns, copied from Infineon's) stores about Tt × 20 A = 400 nC; the datasheet gives Qrr 90 nC typ / 180 nC max, but at 100 A/µs, far slower than the ~10 A/ns here, so how pessimistic the model is cannot be told from the datasheet. A bench double-pulse test on v1.4 decides it.
+Buck 80 → 48 V at 20 A or boost 40 → 80 V at 10 A unless the row says otherwise; last 16 periods of 1 ms. "Switching FET" is the one that turns on (buck Q201, boost Q204), "diode FET" the one that rings (buck Q202, boost Q203). Best estimate: 5 nH hot loop, 170 nC, 0.3 nH source inductance in the gate loop. The range of the stored charge comes from the datasheet, 360 nC stands for a hot worst-case part.
 
-## v1.4 bulk caps and port surge (`v14_bulk_surge.cir`)
+| case | R_G Ω | switching FET W | diode FET W | leg W | peak A | V_DS max V | ns above 100 V | slope V/ns |
+|---|---|---|---|---|---|---|---|---|
+| best estimate | 2.2 | 3.9 | 6.7 | 10.6 | 73 | 108 | 104 | 58 |
+| best estimate | 4.7 | 4.9 | 4.5 | 9.3 | 66 | 108 | 106 | 52 |
+| best estimate | 10 | 6.2 | 2.4 | 8.6 | 56 | 108 | 107 | 41 |
+| best estimate | 22 | 8.3 | 1.5 | 9.8 | 45 | 108 | 98 | 29 |
+| stored charge 90 nC | 2.2 | 3.6 | 4.5 | 8.1 | 62 | 108 | 74 | 46 |
+| stored charge 90 nC | 4.7 | 4.4 | 3.0 | 7.4 | 56 | 108 | 77 | 41 |
+| stored charge 90 nC | 10 | 5.6 | 1.8 | 7.4 | 47 | 108 | 79 | 32 |
+| stored charge 360 nC (hot or worst part) | 2.2 | 4.5 | 12.5 | 17.0 | 96 | 108 | 175 | 82 |
+| stored charge 360 nC (hot or worst part) | 4.7 | 5.9 | 8.9 | 14.8 | 87 | 108 | 176 | 74 |
+| stored charge 360 nC (hot or worst part) | 10 | 7.8 | 4.6 | 12.4 | 74 | 108 | 169 | 62 |
+| hot loop 3 nH | 2.2 | 4.8 | 4.3 | 9.0 | 77 | 108 | 68 | 61 |
+| hot loop 3 nH | 4.7 | 5.6 | 2.7 | 8.3 | 69 | 108 | 68 | 53 |
+| hot loop 3 nH | 10 | 6.6 | 1.6 | 8.2 | 58 | 108 | 66 | 43 |
+| hot loop 9 nH | 2.2 | 3.2 | 8.7 | 11.9 | 64 | 108 | 162 | 49 |
+| hot loop 9 nH | 4.7 | 4.0 | 6.9 | 10.9 | 60 | 108 | 164 | 45 |
+| hot loop 9 nH | 10 | 5.6 | 3.8 | 9.4 | 52 | 108 | 167 | 38 |
+| no source inductance | 2.2 | 3.0 | 8.7 | 11.7 | 83 | 108 | 126 | 67 |
+| no source inductance | 4.7 | 4.2 | 5.7 | 9.9 | 74 | 108 | 125 | 59 |
+| no source inductance | 10 | 5.8 | 2.8 | 8.6 | 61 | 108 | 114 | 48 |
+| source inductance 0.6 nH | 2.2 | 4.8 | 4.8 | 9.6 | 64 | 108 | 67 | 46 |
+| source inductance 0.6 nH | 4.7 | 5.6 | 3.4 | 9.0 | 59 | 108 | 69 | 42 |
+| source inductance 0.6 nH | 10 | 6.6 | 2.1 | 8.7 | 51 | 108 | 71 | 35 |
+| soft diode | 2.2 | 3.8 | 6.1 | 9.8 | 68 | 108 | 28 | 40 |
+| soft diode | 4.7 | 4.8 | 4.4 | 9.2 | 62 | 108 | 28 | 37 |
+| soft diode | 10 | 6.2 | 2.8 | 9.0 | 54 | 108 | 45 | 31 |
+| boost 40 to 80 V | 2.2 | 3.2 | 6.6 | 9.8 | 71 | 108 | 80 | 6 |
+| boost 40 to 80 V | 4.7 | 4.0 | 4.4 | 8.4 | 63 | 108 | 75 | 5 |
+| boost 40 to 80 V | 10 | 5.0 | 2.3 | 7.2 | 52 | 108 | 64 | 4 |
+| boost 40 to 80 V | 22 | 6.0 | 1.2 | 7.3 | 40 | 108 | 40 | 3 |
+| boost, 90 nC | 2.2 | 2.9 | 4.5 | 7.5 | 60 | 108 | 52 | 6 |
+| boost, 90 nC | 4.7 | 3.6 | 3.0 | 6.6 | 53 | 108 | 49 | 5 |
+| boost, 90 nC | 10 | 4.4 | 1.7 | 6.1 | 44 | 108 | 45 | 4 |
+| boost, 360 nC | 2.2 | 3.6 | 12.5 | 16.1 | 94 | 108 | 145 | 5 |
+| boost, 360 nC | 4.7 | 4.8 | 8.8 | 13.6 | 84 | 108 | 138 | 4 |
+| boost, 360 nC | 10 | 6.3 | 4.2 | 10.6 | 70 | 108 | 117 | 3 |
+| old model (cross-check) | 2.2 | 3.5 | 10.3 | 13.8 | 100 | 108 | 144 | 82 |
+| old model (cross-check) | 4.7 | 4.8 | 6.7 | 11.5 | 89 | 108 | 138 | 73 |
+| old model (cross-check) | 10 | 6.6 | 3.0 | 9.6 | 72 | 108 | 120 | 58 |
+| 150 kHz | 2.2 | 3.3 | 5.0 | 8.3 | 72 | 108 | 104 | 57 |
+| 150 kHz | 4.7 | 4.0 | 3.4 | 7.4 | 64 | 108 | 105 | 50 |
+| 150 kHz | 10 | 4.9 | 2.0 | 6.9 | 54 | 108 | 106 | 41 |
+| 125 kHz | 2.2 | 3.0 | 4.2 | 7.2 | 70 | 108 | 104 | 56 |
+| 125 kHz | 4.7 | 3.6 | 2.9 | 6.5 | 63 | 108 | 104 | 50 |
+| 125 kHz | 10 | 4.3 | 1.8 | 6.1 | 53 | 108 | 104 | 40 |
+| boost, 150 kHz | 2.2 | 2.5 | 4.8 | 7.3 | 67 | 108 | 79 | 6 |
+| boost, 150 kHz | 4.7 | 3.1 | 3.2 | 6.3 | 60 | 108 | 75 | 5 |
+| boost, 150 kHz | 10 | 3.8 | 1.7 | 5.5 | 49 | 108 | 64 | 4 |
+| boost, 125 kHz | 2.2 | 2.1 | 3.8 | 6.0 | 64 | 108 | 78 | 6 |
+| boost, 125 kHz | 4.7 | 2.6 | 2.6 | 5.2 | 57 | 108 | 74 | 5 |
+| boost, 125 kHz | 10 | 3.1 | 1.4 | 4.6 | 47 | 108 | 63 | 4 |
 
-A plain netlist with four independent circuits, for the v1.4 parts. The converter legs are ideal current sources at 125 kHz with 22 µH ripple, not switched FETs. Bank per side: 4 × 330 µF electrolytic (47 mΩ, 15 nH assumed), 3 or 4 × 100 µF polymer (35 mΩ datasheet max, or 15 mΩ as a low case; 8 nH assumed), and ceramics as 12 µF effective. The TVS in the netlist is the 5.0SMDJ78A at its worst-case clamp: V_BR 95.8 V, 126 V at 39.7 A. The surge table below was made with the earlier 5.0SMDJ75A (V_BR 92.1 V, 121 V at 41.3 A). Run `LTspice.exe -b v14_bulk_surge.cir`, then `python v14_bulk_surge.py`. About 40 s; the .raw is about 0.4 GB.
+10 Ω has the lowest loss of 2.2, 4.7 and 10 Ω in every case (level with 4.7 Ω at 90 nC). A lower frequency lowers the loss, not the spike.
 
-| | 3 polymers, ESR 35 mΩ | 3 polymers, ESR 15 mΩ | 4 polymers, ESR 35 mΩ | 4 polymers, ESR 15 mΩ |
-|---|---|---|---|---|
-| Buck input bank: per electrolytic / per polymer / ceramics (A RMS) | 1.26 / 1.78 / 3.9 | 0.89 / **2.43** / 4.6 | 1.08 / 1.52 / 3.8 | 0.73 / 1.98 / 4.5 |
-| Boost output bank: same | 1.27 / 1.79 / 3.9 | 0.90 / **2.45** / 4.5 | 1.09 / 1.53 / 3.8 | 0.74 / 2.00 / 4.5 |
+**Lower voltage or current, no snubber:** the peak stays at 108 V everywhere, so there is no voltage limit that the model calls safe.
 
-Ratings: electrolytic 2.14 A, polymer 2.5 A. Bus ripple is about 0.4 V p-p in all cases. The polymers take more than their share because, with these ESL guesses, the electrolytics are already inductive at 125 kHz and the two groups resonate near 150 kHz; layout inductance moves this.
+| case | R_G Ω | switching FET W | diode FET W | leg W | peak A | V_DS max V | ns above 100 V | slope V/ns |
+|---|---|---|---|---|---|---|---|---|
+| input limit 70 V | 2.2 | 3.2 | 4.9 | 8.1 | 72 | 108 | 81 | 52 |
+| input limit 70 V | 10 | 5.2 | 2.1 | 7.4 | 56 | 108 | 78 | 38 |
+| input limit 60 V | 2.2 | 2.7 | 3.5 | 6.2 | 71 | 108 | 65 | 45 |
+| input limit 60 V | 10 | 4.4 | 1.8 | 6.2 | 57 | 108 | 63 | 34 |
+| boost, output limit 70 V | 10 | 3.5 | 1.8 | 5.3 | 48 | 108 | 50 | 4 |
+| boost, output limit 60 V | 10 | 2.4 | 1.4 | 3.8 | 45 | 108 | 39 | 3 |
+| 50 to 24 V, 20 A | 10 | 3.1 | 2.1 | 5.2 | 55 | 108 | 48 | 29 |
+| 40 to 24 V, 20 A | 10 | 2.6 | 1.6 | 4.2 | 53 | 108 | 35 | 24 |
+| 50 to 24 V, 10 A | 10 | 1.7 | 0.7 | 2.5 | 37 | 108 | 36 | 19 |
+| 60 to 48 V, 10 A | 10 | 2.4 | 0.7 | 3.1 | 38 | 108 | 50 | 23 |
+| 80 to 48 V, 10 A | 10 | 3.4 | 0.9 | 4.3 | 37 | 108 | 92 | 31 |
+| 80 to 48 V, 5 A | 10 | 2.1 | 0.3 | 2.4 | 24 | 108 | 76 | 23 |
+| 40 to 24 V, 20 A, 360 nC | 10 | 2.9 | 2.2 | 5.1 | 70 | 108 | 64 | 36 |
+| boost 24 to 48 V, 10 A | 10 | 2.6 | 1.8 | 4.3 | 53 | 108 | 36 | 2 |
+| 50 to 24 V, 20 A | 2.2 | 1.9 | 3.0 | 4.9 | 66 | 108 | 51 | 36 |
+| 80 to 48 V, 10 A | 2.2 | 2.1 | 3.5 | 5.6 | 51 | 108 | 96 | 45 |
 
-v1.4 uses 4 polymers per side. Port surge (80 V on the port, the panel side behind 1 kΩ so it absorbs nothing; bank with 3 polymers, so v1.4's 4th makes it slightly better):
+**Snubbers, R_G = 10 Ω.** Across the lower FET unless the row says "across Q203". The snubber path has 1 nH unless stated.
 
-| Pulse | Port peak | TVS peak current | TVS energy | Time above 100 V |
-|---|---|---|---|---|
-| IEC 61000-4-5 1 kV, 2 Ω, 18 µF coupling | 85.9 V | 0 A | 0 | 0 |
-| IEC 61000-4-5 2 kV | 91.9 V | 0.1 A | 0 | 0 |
-| 10/1000 µs at the TVS's full 41 A | 100.4 V | 11.5 A | 2.3 J | 0.8 ms |
+| snubber | switching FET W | diode FET W | snubber resistor W | leg W | peak A | V_DS max V | ns above 100 V | slope V/ns |
+|---|---|---|---|---|---|---|---|---|
+| 1 nF, 3.3 Ω | 6.2 | 1.2 | 1.2 | 8.6 | 57 | 108 | 4 | 34 |
+| 2.2 nF, 3.3 Ω | 6.3 | 1.1 | 2.5 | 10.0 | 57 | 107 | 2 | 33 |
+| 4.7 nF, 3.3 Ω | 6.5 | 1.1 | 5.5 | 13.1 | 57 | 103 | 1 | 33 |
+| 2.2 nF, 1 Ω | 6.7 | 1.1 | 1.6 | 9.5 | 57 | 99 | 0 | 23 |
+| 4.7 nF, 1 Ω | 7.2 | 1.1 | 3.6 | 11.9 | 58 | 93 | 0 | 9 |
+| 10 nF, 1 Ω | 7.7 | 1.0 | 8.3 | 17.0 | 59 | 91 | 0 | 7 |
+| 2.2 nF, 3.3 Ω, boost | 5.6 | 2.2 | 1.7 | 9.4 | 57 | 108 | 58 | 4 |
+| 4.7 nF, 3.3 Ω, boost | 5.9 | 2.1 | 4.5 | 12.5 | 60 | 108 | 59 | 4 |
+| 4.7 nF, 1 Ω, boost | 6.8 | 2.1 | 2.4 | 11.3 | 65 | 108 | 50 | 4 |
+| 2.2 nF, 1 Ω, boost | 5.9 | 2.1 | 0.8 | 8.9 | 59 | 108 | 47 | 4 |
+| 4.7 nF, 1 Ω, hot loop 9 nH | 6.0 | 1.1 | 4.5 | 11.6 | 56 | 108 | 11 | 9 |
+| 4.7 nF, 1 Ω, 360 nC | 8.3 | 1.1 | 4.5 | 14.0 | 75 | 101 | 1 | 46 |
+| 4.7 nF, 1 Ω, 3 nH in the snubber | 7.0 | 1.1 | 3.9 | 12.0 | 57 | 107 | 3 | 33 |
+| 4.7 nF, 2 Ω | 6.7 | 1.1 | 4.8 | 12.6 | 57 | 85 | 0 | 29 |
+| 4.7 nF, 1 Ω, 150 kHz | 5.6 | 1.0 | 2.7 | 9.3 | 56 | 93 | 0 | 9 |
+| 4.7 nF, 1 Ω, 60 V | 4.8 | 0.8 | 2.6 | 8.2 | 59 | 76 | 0 | 23 |
+| 4.7 nF, 1 Ω, boost, 60 V | 3.5 | 1.2 | 1.4 | 6.2 | 56 | 108 | 28 | 3 |
+| 2.2 nF, 1 Ω, 60 V | 4.6 | 0.8 | 1.4 | 6.8 | 58 | 90 | 0 | 24 |
+| 4.7 nF, 1 Ω, 60 V, all worst | 3.9 | 0.8 | 4.7 | 9.5 | 69 | 108 | 6 | 41 |
+| 4.7 nF, 1 Ω across Q203, boost | 6.1 | 1.1 | 3.6 | 10.7 | 56 | 95 | 0 | 3 |
+| 2.2 nF, 1 Ω across Q203, boost | 5.6 | 1.1 | 1.6 | 8.3 | 55 | 101 | 3 | 3 |
+| 4.7 nF, 1 Ω across Q203, boost, 60 V | 3.0 | 0.8 | 2.3 | 6.1 | 48 | 76 | 0 | 3 |
+| 4.7 nF, 1 Ω, 5 A | 3.5 | 0.1 | 2.1 | 5.7 | 30 | 91 | 0 | 6 |
+| 2.2 nF, 1 Ω, 5 A | 3.0 | 0.1 | 0.7 | 3.9 | 27 | 89 | 0 | 8 |
+| 4.7 nF, 2 Ω, 3 nH in the snubber | 6.7 | 1.1 | 5.0 | 12.7 | 57 | 102 | 1 | 34 |
+| 4.7 nF, 3.3 Ω, 3 nH in the snubber | 6.4 | 1.1 | 5.6 | 13.2 | 56 | 108 | 2 | 36 |
+| 4.7 nF, 5 Ω, 3 nH in the snubber | 6.3 | 1.1 | 5.9 | 13.3 | 56 | 108 | 3 | 37 |
+| 4.7 nF, 2 Ω across Q203, boost, 3 nH in the snubber | 5.5 | 1.1 | 4.9 | 11.5 | 54 | 102 | 1 | 4 |
+| 4.7 nF, 3.3 Ω across Q203, boost, 3 nH in the snubber | 5.3 | 1.0 | 5.6 | 11.9 | 54 | 108 | 2 | 4 |
+| 4.7 nF, 5 Ω across Q203, boost, 3 nH in the snubber | 5.2 | 1.1 | 5.9 | 12.1 | 53 | 108 | 3 | 4 |
+| 4.7 nF, 2 Ω across Q203, boost, 6 nH in the snubber | 5.4 | 1.1 | 5.2 | 11.7 | 54 | 108 | 7 | 4 |
+| 4.7 nF, 3.3 Ω across Q203, boost, 6 nH in the snubber | 5.2 | 1.1 | 5.7 | 12.1 | 53 | 108 | 4 | 4 |
+| 4.7 nF, 5 Ω across Q203, boost, 6 nH in the snubber | 5.1 | 1.1 | 6.0 | 12.2 | 53 | 108 | 4 | 4 |
+| 4.7 nF, 2 Ω, 60 V, 4 nH in the snubber | 4.5 | 0.8 | 3.5 | 8.7 | 58 | 107 | 1 | 30 |
+| 4.7 nF, 2 Ω across Q203, boost, 60 V, 6 nH in the snubber | 2.7 | 0.8 | 3.2 | 6.6 | 46 | 104 | 1 | 3 |
 
-The bank, not the TVS, absorbs IEC surges: 1.6 mF swallows the charge the 18 µF coupling capacitor can deliver. The IEC source is an ideal 1.2/50 µs double exponential, which delivers more charge than a real generator. Only a long pulse brings the TVS into play, and then the bus sits at the FETs' 100 V minimum breakdown. 
+- With 2.2 Ω the snubbers do not help: 2.2 nF and 4.7 nF with 3.3 Ω both stay at 108 V.
+- In boost mode the snubber must sit across Q203. Across Q204 it does nothing for the peak.
+- **The inductance of the snubber path decides.** The pads on the board have about 4 nH at Q202 and Q204 and 6 to 8 nH beside Q201 and Q203 (filament estimate without the copper planes, so an upper bound). With 3 nH or more the peak stays at 102 to 108 V, but the time above 100 V falls from about 100 ns to a few ns per period.
+- The snubber resistor takes 2 to 6 W with 4.7 nF, depending on voltage and current. A 1206 part does not survive that.
 
-Comparison for the change to the 5.0SMDJ78A (2026-12-22, ngspice version of circuits 4 and 5, worst-case clamp at 25 °C; with the 75A and 3 polymers it gives 91.9 V and 100.5 V, matching the table):
+The model may be pessimistic: Infineon measured 94.4 V on a 100 V buck stage at 80 V and 10 A without a snubber. Sources and comparison with other designs: [HARDWARE_v1.4.pdf](../docs/HARDWARE_v1.4.pdf), section "Snubbers".
 
-| 4 polymers per side | 5.0SMDJ75A | 5.0SMDJ78A | 5.0SMDJ85A |
+### `v14_bulk_surge.cir`: capacitor current and port surge
+
+Ideal current sources instead of FETs, 200 kHz, 4 polymers per side, TVS 5.0SMDJ78A at its worst-case clamp.
+
+| Polymer ESR, ceramics | Buck input: electrolytic / polymer / all ceramics | Boost output: same |
+|---|---|---|
+| 35 mΩ, 5.3 µF | 1.06 / 1.60 / 4.27 A | 1.07 / 1.61 / 4.21 A |
+| 35 mΩ, 12 µF | 1.05 / 1.56 / 4.53 A | 1.06 / 1.57 / 4.42 A |
+| 15 mΩ, 5.3 µF | 0.75 / 2.04 / 5.31 A | 0.75 / 2.06 / 5.25 A |
+| 15 mΩ, 12 µF | 0.72 / 2.02 / 5.45 A | 0.71 / 2.02 / 4.99 A |
+
+Ratings: electrolytic 2.14 A, polymer 2.5 A.
+
+| Surge on an 80 V port | Port peak | TVS peak current | Time above 100 V |
 |---|---|---|---|
-| IEC 61000-4-5 2 kV, port peak | 91.2 V | 91.2 V | 91.2 V |
-| 10/1000 µs, 41 A, port peak | 100.1 V | 102.8 V | 108.4 V |
-| TVS peak current in that pulse | 10.8 A | 8.6 A | 4.4 A |
+| IEC 61000-4-5 1 kV | 85.6 V | 0.1 A | 0 |
+| IEC 61000-4-5 2 kV | 91.2 V | 0.2 A | 0 |
+| 10/1000 µs, 41 A | 102.7 V | 8.8 A | 1.7 ms |
 
-Not modelled: common-mode surge to earth, cable resonances, and the FET breakdown itself.
+The bank absorbs the IEC surges, not the TVS. Not modelled: common-mode surge, cable resonance, breakdown of the FETs.

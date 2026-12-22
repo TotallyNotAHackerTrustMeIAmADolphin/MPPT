@@ -1,18 +1,18 @@
 """Results of v14_bulk_surge.cir (LTspice batch output): ripple per capacitor and port surge peaks.
-Usage: python v14_bulk_surge.py [v14_bulk_surge.raw]"""
+Usage: python v14_bulk_surge.py [build/bulk.raw]"""
 import sys, numpy as np
 from analyse_refresh import read_raw, integ
 
 sys.stdout.reconfigure(encoding="utf-8")
-STEPS = [f"{n} polymers per side, polymer ESR {r}" for r in ("35 mΩ (datasheet max)", "15 mΩ (assumed low)") for n in (3, 4)]  # step order in the log
-W = (2.8e-3, 3.0e-3)  # 25 periods after settling
+STEPS = [f"ceramics {n} µF effective, polymer ESR {r}" for r in ("35 mΩ (datasheet max)", "15 mΩ (assumed low)") for n in (5.3, 12)]  # step order in the log
+W = (2.8e-3, 3.0e-3)  # 40 periods after settling
 
 
 def rms(t, y):
     return (integ(t, y * y, *W) / (W[1] - W[0])) ** 0.5
 
 
-for name, (t, c) in zip(STEPS, read_raw(sys.argv[1] if len(sys.argv) > 1 else "v14_bulk_surge.raw")):
+for name, (t, c) in zip(STEPS, read_raw(sys.argv[1] if len(sys.argv) > 1 else "build/bulk.raw")):
     print(f"\n== {name}")
     for side, x, v in (("buck 80→48 V 20 A, input bank", "a", "V(in1)"), ("boost 24→48 V 10 A, output bank", "b", "V(out2)")):
         e, p, m = (rms(t, c[f"I(C{k}{x})"]) for k in ("e1", "p1", "m"))
