@@ -7,18 +7,17 @@
 | Path | Contents |
 |---|---|
 | [`KiCad/`](KiCad/) | KiCad 10 project `openMPPT.kicad_pro`, libraries in `KiCad/libraries/`. |
-| [`docs/`](docs/) | [v1.4 design document](docs/HARDWARE_v1.4.typ), [design rules and Hardware Universe](docs/STANDARDS.md), [audit](docs/AUDIT_v1.3.md) with details in `docs/audit/`, [v1.4 worklist](docs/V1.4_WORKLIST.md) and [parts](docs/V1.4_PARTS.md), [reference designators](docs/REFDES.md), datasheets, superseded files in `docs/archive/`. |
+| [`docs/`](docs/) | [Design document](docs/HARDWARE_v1.4.typ), [design rules and pin map](docs/STANDARDS.md), datasheets. |
 | [`fab/`](fab/) | JLCPCB order files. |
 | [`sim/`](sim/) | LTspice simulation, see its README. |
-| [`scripts/`](scripts/) | Order files, copper check, part swap, layout. |
-| [`CAD/`](CAD/) | Housing and other mechanical models. |
+| [`scripts/`](scripts/) | Order files, copper checks, stock check. |
 
 [`ORDER.md`](ORDER.md) describes how to order the board.
 
 ## Opening the project
 
 - **KiCad 10.0** (the files are `generator_version "10.0"`).
-- Install the [`JLCPCB-Kicad-Library`](https://github.com/CDFER/JLCPCB-Kicad-Library) package with KiCad's Plugin and Content Manager, then restart KiCad.
+- No extra libraries needed: everything the board uses is in `KiCad/libraries/` or ships with KiCad.
 
 ## Main parts
 
@@ -36,6 +35,6 @@
 
 The MCU pin map is in the design document.
 
-## History
+## Older versions
 
-v1.0/v1.1 used through-hole CSD19505KCS FETs, isolated B1212S high-side supplies, INA240 current amplifiers and XL7005A aux bucks. v1.1 was built and run with hand patches. v1.3 was a new SMD design that was audited and never built; v1.4 fixes its blockers.
+v1.1 (through-hole MOSFETs) was built and run with hand patches: [release `hw-v1.1-easyeda`](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/releases/tag/hw-v1.1-easyeda). v1.3 was never built; an audit found errors that v1.4 fixes. Its KiCad files and the old firmware are at tag [`v1.3-final`](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/tree/v1.3-final), the audit is at [commit 869f79f](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/blob/869f79f/hardware/docs/AUDIT_v1.3.md).

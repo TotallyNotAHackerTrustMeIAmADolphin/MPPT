@@ -4,9 +4,9 @@
 
 **An open-source solar charge controller that steps voltage up or down and lets power flow both ways.**
 
-Up to 80 V and 20 A by design · 4-switch buck-boost · KiCad board, C firmware and a browser dashboard
+Up to 80 V and 20 A by design · 4-switch buck-boost · KiCad board and a browser dashboard
 
-[Live dashboard](https://totallynotahackertrustmeiamadolphin.github.io/MPPT/) · [Design document](hardware/docs/HARDWARE_v1.4.typ) · [Order a board](hardware/ORDER.md) · [Tuning guide](docs/tuning_guide.md)
+[Live dashboard](https://totallynotahackertrustmeiamadolphin.github.io/MPPT/) · [Design document](hardware/docs/HARDWARE_v1.4.typ) · [Order a board](hardware/ORDER.md) · [USB protocol](docs/PROTOCOL.md)
 
 <img src="images/openmppt_v1.4_render.png" width="760" alt="3D render of the openMPPT v1.4 board: XT60 connector and fuse holder on each side, capacitor banks behind them, the large power inductor at the top and the microcontroller in the middle">
 
@@ -22,16 +22,15 @@ Up to 80 V and 20 A by design · 4-switch buck-boost · KiCad board, C firmware 
 | Part | Status |
 |---|---|
 | **Board v1.4** (STM32G474) | Layout finished, ready for a first prototype batch |
-| **Firmware for v1.4** | Not started. Porting to the STM32G474 is the next step |
-| **Firmware in this repo** | For the older STM32F072 boards, no longer developed. The unit tests pass, but the firmware build currently fails |
+| **Firmware for v1.4** | Not started. It is written from scratch next |
 | **Board v1.1** | The only version that was built and run ([photo](#where-it-came-from)) |
 
 ## Why openMPPT?
 
 - **Panel and battery voltage don't have to match.** A plain buck controller needs the panel above the battery. This one works with the panel above, below or right at the battery voltage.
 - **Power can flow both ways.** The same hardware can feed energy back, for example from an e-bike motor that brakes.
-- **It doubles as a bench supply.** Constant voltage and constant current are just another mode.
-- **Everything is open.** Schematic, layout, parts list, simulations, firmware and the list of what is still unproven.
+- **It can double as a bench supply.** Constant voltage and constant current use the same power path.
+- **Everything is open.** Schematic, layout, parts list, simulations and the list of what is still unproven.
 
 ## How it works
 
@@ -96,46 +95,17 @@ The board has two holders for regular-size (ATO/ATC) blade fuses: F401 at the in
 
 ## Firmware
 
-> [!NOTE]
-> This describes the existing STM32F072 firmware. It does **not** run on v1.4. The [`v1.3-final`](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/tree/v1.3-final) tag marks the last state of the old board and its firmware.
-
-- **Finds the best operating point.** Incremental conductance by default, perturb and observe as an option, plus a regular sweep of the whole range so it doesn't get stuck on a local peak.
-- **One control loop for every limit.** Voltage, current and reverse-flow limits all propose a change, and the most cautious one wins. There are no separate mode loops to switch between.
-- **Three modes.** Solar tracking, bidirectional and bench supply.
-- **Fine control on a small chip.** Dithering stretches 240 PWM steps to 3840, and all maths is done in integers because the chip has no floating-point unit.
-- **Shuts down on faults.** Over- and undervoltage, overcurrent, reverse flow and overtemperature. An LED blinks the fault code.
-- **Works alone.** No computer needed. A Nokia 5110 display shows live values.
-
-### Build and test
-
-You need [PlatformIO](https://platformio.org/).
-
-```bash
-pio test -e native        # unit tests on your computer, no board needed
-pio run                   # build the STM32F072 firmware (currently fails)
-pio run -t upload         # flash over USB (DFU)
-pio device monitor        # serial monitor, 115200 baud
-```
-
-PWM settings are read from `MPPT.ioc` during the build, so change them there and not in the code.
+There is none for v1.4 yet. It will be written from scratch for the STM32G474; the [design document](hardware/docs/HARDWARE_v1.4.typ) already lists the decisions it has to follow. The old STM32F072 firmware is kept for reference at tag [`v1.3-final`](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/tree/v1.3-final).
 
 ## Dashboard and serial protocol
 
-Open the **[live dashboard](https://totallynotahackertrustmeiamadolphin.github.io/MPPT/)** in Chrome or Edge, plug in a board with the existing firmware, and click *Connect to Device*. There is nothing to install.
+The **[dashboard](https://totallynotahackertrustmeiamadolphin.github.io/MPPT/)** runs in Chrome or Edge with nothing to install. It shows live values and changes the limits over USB. Today it works only with a board that runs the old firmware.
 
-To write your own tool, read the USB serial port. The board sends one JSON line every 100 ms (example values):
-
-```json
-{"type":"telemetry","Vin_mV":36120,"Vout_mV":25400,"Ain_mA":4210,"Aout_mA":5800,"Win_mW":152065,"Wout_mW":147320,"duty_x100":7032,"mppt_step":26,"eff":96,"temp_C":41,"state":"MPPT","fault_reason":"NONE"}
-```
-
-Commands are plain text, such as `CMD:GET_LIMITS`, `CMD:SET_V_MAX:14400` (mV) or `CMD:RESET_FAULT`. All of them are in [`comms.c`](Core/Src/comms.c).
-
-Two Python scripts help on the bench (`pip install pyserial`):
+The board talks in plain text: JSON lines out, commands such as `CMD:SET_V_MAX:14400` in. The full list is in [`docs/PROTOCOL.md`](docs/PROTOCOL.md). To log to a CSV file and send commands from a terminal:
 
 ```bash
-python scripts/mppt_tool.py --monitor              # log live values to a CSV file
-python scripts/tune_mppt.py --port /dev/ttyACM0    # search for better tracking settings
+pip install pyserial
+python scripts/mppt_tool.py --port /dev/ttyACM0 --monitor
 ```
 
 ## What's in the repo
@@ -143,16 +113,14 @@ python scripts/tune_mppt.py --port /dev/ttyACM0    # search for better tracking 
 | Path | Contents |
 |---|---|
 | [`hardware/`](hardware/README.md) | KiCad 10 project, order files, datasheets, simulations, design rules |
-| [`Core/`](Core/) | Firmware source |
-| [`test/`](test/) | Unit tests that run on your computer |
-| [`docs/`](docs/) | Web dashboard and tuning guide |
-| [`scripts/`](scripts/) | Logging, tuning and build scripts |
+| [`docs/`](docs/) | Web dashboard and USB protocol |
+| [`scripts/`](scripts/) | Serial monitor and command tool |
 
 ## Roadmap
 
 - [x] v1.4 schematic, layout and order files
 - [ ] Build the first v1.4 prototypes
-- [ ] Port the firmware to the STM32G474
+- [ ] Write the STM32G474 firmware
 - [ ] Bench tests: switching overshoot, temperatures at 20 A, efficiency
 - [ ] Publish the measured results here
 
@@ -160,15 +128,15 @@ python scripts/tune_mppt.py --port /dev/ttyACM0    # search for better tracking 
 
 <img src="images/openmppt_assembled_board.jpg" width="380" alt="Assembled openMPPT v1.1 board on a wooden table, with a hand-wound copper inductor, a heatsink, and XT60 and USB cables connected">
 
-v1.1 was built and run on the bench, hand patches included. v1.3 was a full redesign that was [audited](hardware/docs/AUDIT_v1.3.md) and never built. v1.4 fixes the blockers that audit found.
+v1.1 was built and run on the bench, hand patches included. v1.3 was a full redesign that was [audited](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/blob/869f79f/hardware/docs/AUDIT_v1.3.md) and never built. v1.4 fixes the blockers that audit found.
 
 ## Contributing
 
 Bug reports, design reviews and measurements are welcome in the [issues](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues). For changes:
 
 - Work on a `feature/`, `fix/` or `hardware/` branch and open a pull request to `main`.
-- Say what you tested: unit tests, simulation or a real board.
-- In firmware, use integers only and put the unit in the name, as in `currentIn_mA`.
+- Say what you tested: simulation or a real board.
+- In code, put the unit in the name, as in `currentIn_mA`.
 - Hardware changes need a clean KiCad ERC and DRC, and must follow the [design rules](hardware/docs/STANDARDS.md).
 
 ## License
