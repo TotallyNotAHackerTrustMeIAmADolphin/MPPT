@@ -4,8 +4,8 @@ A solar MPPT charge controller: a 4-switch synchronous buck-boost converter (up 
 
 | | Status |
 |---|---|
-| **Hardware v1.4** (STM32G474) | In layout on the `hardware/v1.4` branch. Never built, not ready to order. |
-| **Firmware** | Written for the v1.3 design (STM32F072). Not yet ported to the G474, so it does **not** run on v1.4. |
+| **Hardware v1.4** (STM32G474) | Layout finished, ready for a first prototype batch. Simulated and calculated only, never built or tested. |
+| **Firmware** | ⚠️ Does **not** run on v1.4. The code here is still for the v1.3 design (STM32F072), which is no longer developed; the port to the STM32G474 comes next. |
 | **Built board** | Only v1.1 (pictured below). |
 
 ![openMPPT v1.1 assembled board on test bench](images/openmppt_assembled_board.jpg)
