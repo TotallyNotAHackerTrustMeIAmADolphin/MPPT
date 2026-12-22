@@ -12225,7 +12225,7 @@
 				)
 			)
 		)
-		(property "Value" "LCD/CAN XH"
+		(property "Value" "LCD/CAN socket"
 			(at 255.27 73.66 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12235,7 +12235,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical"
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x08_P2.54mm_Vertical"
 			(at 255.27 57.15 0)
 			(hide yes)
 			(show_name no)
