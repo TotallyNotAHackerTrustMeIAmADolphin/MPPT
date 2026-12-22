@@ -6763,8 +6763,6 @@
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "Q"
 				(at 5.08 1.905 0)
 				(show_name no)
@@ -6787,7 +6785,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "openMPPT:PG-TDSON-8_5x6_ThermalVias"
+			(property "Footprint" "openMPPT:PG-TDSON-8_5x6_ThermalVias_0.3mm"
 				(at 5.08 -1.905 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -6845,6 +6843,9 @@
 					)
 				)
 			)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(embedded_fonts no)
 			(symbol "BSC040N10NS5_TDSON8_0_1"
 				(polyline
 					(pts
@@ -7107,8 +7108,8 @@
 				)
 				(pin passive line
 					(at 2.54 5.08 270)
-					(length 2.54)
 					(hide yes)
+					(length 2.54)
 					(name "D"
 						(effects
 							(font
@@ -7126,8 +7127,8 @@
 				)
 				(pin passive line
 					(at 2.54 5.08 270)
-					(length 2.54)
 					(hide yes)
+					(length 2.54)
 					(name "D"
 						(effects
 							(font
@@ -7145,8 +7146,8 @@
 				)
 				(pin passive line
 					(at 2.54 5.08 270)
-					(length 2.54)
 					(hide yes)
+					(length 2.54)
 					(name "D"
 						(effects
 							(font
@@ -7169,12 +7170,8 @@
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "U"
 				(at -7.62 11.43 0)
-				(show_name no)
-				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -7183,8 +7180,6 @@
 			)
 			(property "Value" "UCC27282DRC"
 				(at -7.62 -11.43 0)
-				(show_name no)
-				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -7193,8 +7188,6 @@
 			)
 			(property "Footprint" "Package_SON:VSON-10-1EP_3x3mm_P0.5mm_EP1.65x2.4mm_ThermalVias"
 				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
 				(hide yes)
 				(effects
 					(font
@@ -7202,10 +7195,8 @@
 					)
 				)
 			)
-			(property "Datasheet" "https://www.ti.com/lit/gpn/ucc27282"
+			(property "Datasheet" "https://www.ti.com/lit/gpn/ucc27282-q1"
 				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
 				(hide yes)
 				(effects
 					(font
@@ -7215,8 +7206,6 @@
 			)
 			(property "Description" "120 V half-bridge gate driver with bootstrap diode, interlock and enable"
 				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
 				(hide yes)
 				(effects
 					(font
@@ -7224,10 +7213,8 @@
 					)
 				)
 			)
-			(property "LCSC" "C2677035"
+			(property "LCSC" "C3654985"
 				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
 				(hide yes)
 				(effects
 					(font
@@ -7260,78 +7247,6 @@
 						)
 					)
 					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin no_connect line
-					(at -10.16 -7.62 0)
-					(length 2.54)
-					(name "NC"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 10.16 5.08 180)
-					(length 2.54)
-					(name "HB"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 10.16 7.62 180)
-					(length 2.54)
-					(name "HO"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 10.16 -2.54 180)
-					(length 2.54)
-					(name "HS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -7393,17 +7308,71 @@
 						)
 					)
 				)
-				(pin power_in line
-					(at 0 -12.7 90)
+				(pin no_connect line
+					(at -10.16 -7.62 0)
 					(length 2.54)
-					(name "VSS"
+					(name "NC"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "9"
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 10.16 7.62 180)
+					(length 2.54)
+					(name "HO"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 10.16 5.08 180)
+					(length 2.54)
+					(name "HB"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 10.16 -2.54 180)
+					(length 2.54)
+					(name "HS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -7422,6 +7391,24 @@
 						)
 					)
 					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -12.7 90)
+					(length 2.54)
+					(name "VSS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -7448,7 +7435,6 @@
 					)
 				)
 			)
-			(embedded_fonts no)
 		)
 		(symbol "power:+3.3VA"
 			(power global)
@@ -14690,7 +14676,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/gpn/ucc27282"
+		(property "Datasheet" "https://www.ti.com/lit/gpn/ucc27282-q1"
 			(at 69.85 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -14712,7 +14698,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2677035"
+		(property "LCSC" "C3654985"
 			(at 0 -10.16 0)
 			(hide yes)
 			(show_name no)
@@ -14744,7 +14730,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Infineon(英飞凌)"
+		(property "Manufacturer" "Texas Instruments"
 			(at 69.85 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -14764,6 +14750,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "MPN" "UCC27282QDRCRQ1"
+			(at 69.85 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -18015,7 +18010,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "openMPPT:PG-TDSON-8_5x6_ThermalVias"
+		(property "Footprint" "openMPPT:PG-TDSON-8_5x6_ThermalVias_0.3mm"
 			(at 104.14 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -22811,7 +22806,7 @@
 				)
 			)
 		)
-		(property "Footprint" "openMPPT:PG-TDSON-8_5x6_ThermalVias"
+		(property "Footprint" "openMPPT:PG-TDSON-8_5x6_ThermalVias_0.3mm"
 			(at 111.76 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -27042,7 +27037,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "openMPPT:PG-TDSON-8_5x6_ThermalVias"
+		(property "Footprint" "openMPPT:PG-TDSON-8_5x6_ThermalVias_0.3mm"
 			(at 152.4 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -29846,7 +29841,7 @@
 				)
 			)
 		)
-		(property "Footprint" "openMPPT:PG-TDSON-8_5x6_ThermalVias"
+		(property "Footprint" "openMPPT:PG-TDSON-8_5x6_ThermalVias_0.3mm"
 			(at 144.78 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -31656,7 +31651,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/gpn/ucc27282"
+		(property "Datasheet" "https://www.ti.com/lit/gpn/ucc27282-q1"
 			(at 190.5 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -31678,7 +31673,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2677035"
+		(property "LCSC" "C3654985"
 			(at 0 -10.16 0)
 			(hide yes)
 			(show_name no)
@@ -31710,7 +31705,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Infineon(英飞凌)"
+		(property "Manufacturer" "Texas Instruments"
 			(at 190.5 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -31730,6 +31725,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "MPN" "UCC27282QDRCRQ1"
+			(at 190.5 113.03 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"

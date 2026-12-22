@@ -111,7 +111,7 @@ RAW = [read_raw(f"build/main_{k}.raw")[0] for k in range(1, 5)]; Tp = refresh_ru
 low = lambda c: {k.lower(): v for k, v in c.items()}
 RAW = [(t, low(c)) for t, c in RAW]
 # copper of each path at 20 A (currentmap.py), mOhm: which current it carries depends on the mode
-RCU = dict(VIN_PORT=.27, VIN=2.16, VS_A_hi=.50, VS_A_lo=.27, VS_L=.05, VS_B_hi=.42, VS_B_lo=.24, OUT_CAP=2.41, VOUT=.52, VOUT_PORT=.31, GND_in=1.40, GND_out=1.87, GND_thru=1.94)
+RCU = dict(VIN_PORT=.27, VIN=2.16, VS_A_hi=.54, VS_A_lo=.27, VS_L=.05, VS_B_hi=.43, VS_B_lo=.25, OUT_CAP=2.41, VOUT=.52, VOUT_PORT=.31, GND_in=1.40, GND_out=1.87, GND_thru=1.94)
 RFUSE = 2e-3   # assumed, as in the simulation
 LOSS = []
 for (lab, p), m in zip(main_runs.RUNS, M):

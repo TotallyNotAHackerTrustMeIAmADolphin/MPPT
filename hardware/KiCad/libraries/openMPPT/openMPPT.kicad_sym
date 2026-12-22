@@ -6,9 +6,9 @@
 		(property "Reference" "U" (at -7.62 11.43 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "UCC27282DRC" (at -7.62 -11.43 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Package_SON:VSON-10-1EP_3x3mm_P0.5mm_EP1.65x2.4mm_ThermalVias" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "https://www.ti.com/lit/gpn/ucc27282" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://www.ti.com/lit/gpn/ucc27282-q1" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(property "Description" "120 V half-bridge gate driver with bootstrap diode, interlock and enable" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "LCSC" "C2677035" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(property "LCSC" "C3654985" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
 		(symbol "UCC27282DRC_0_1"
 			(rectangle (start -7.62 10.16) (end 7.62 -10.16) (stroke (width 0.254) (type default)) (fill (type background)))
 		)
@@ -89,7 +89,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "openMPPT:PG-TDSON-8_5x6_ThermalVias"
+			(property "Footprint" "openMPPT:PG-TDSON-8_5x6_ThermalVias_0.3mm"
 				(at 5.08 -1.905 0)
 				(show_name no)
 				(do_not_autoplace no)

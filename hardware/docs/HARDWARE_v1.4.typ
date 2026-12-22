@@ -119,7 +119,7 @@ A source on the output port alone does not power the board: the aux supply hangs
 
 == MOSFETs
 
-Q201 to Q204 are BSC040N10NS5 (LCSC C534334) [NL]: 100 V, R#sub[DS(on)] 4.0 mΩ maximum at 10 V, Q#sub[G] 58 nC typical and 72 nC maximum, Q#sub[rr] 90 nC typical and 180 nC maximum at 100 A/µs, R#sub[thJC] 0.9 K/W maximum, 100 % avalanche tested [DS BSC040N10NS5]. The drain pad is one solder area with 63 vias of 0.2 mm, open on top and covered by solder mask on the bottom, and 23 to 27 more vias of 0.3 mm beside each FET; Q201 and Q203 have a drain copper area of about 8 × 6 mm on the bottom for the heatsink [NL]. Solder will run into the vias: they could hold about 3 mm³, the paste under one FET brings about 0.8 mm³ (0.12 mm stencil, half metal) [calc], so inspect the first joints. The covered bottom keeps the solder in and the surface flat, but trapped gas can increase the voids (Infineon board assembly recommendations, discrete packages without leads, rev. 7.0). The pads of U201, U202 (3 vias) and U502 (5 vias) keep their vias in strips covered by solder mask [NL].
+Q201 to Q204 are BSC040N10NS5 (LCSC C534334) [NL]: 100 V, R#sub[DS(on)] 4.0 mΩ maximum at 10 V, Q#sub[G] 58 nC typical and 72 nC maximum, Q#sub[rr] 90 nC typical and 180 nC maximum at 100 A/µs, R#sub[thJC] 0.9 K/W maximum, 100 % avalanche tested [DS BSC040N10NS5]. The drain pad is one solder area with 28 vias of 0.3 mm, open on top and covered by solder mask on the bottom, and 23 to 27 more vias of 0.3 mm beside each FET; Q201 and Q203 have a drain copper area of about 8 × 6 mm on the bottom for the heatsink [NL]. Solder will run into the vias: they could hold about 3 mm³, the paste under one FET brings about 0.8 mm³ (0.12 mm stencil, half metal) [calc], so inspect the first joints. The covered bottom keeps the solder in and the surface flat, but trapped gas can increase the voids (Infineon board assembly recommendations, discrete packages without leads, rev. 7.0). The pads of U201, U202 (3 vias) and U502 (5 vias) keep their vias in strips covered by solder mask [NL].
 
 === Loss in the switching leg <loss>
 
@@ -143,7 +143,7 @@ The sum is *11.0 W* in leg A with typical datasheet charges, 9.8 W of it in Q201
 
 === Cooling
 
-The thermal model of the board [calc] gives the temperature of a drain pad per watt. The figures without a heatsink are from the layout before the extra vias; other heat sources are left out.
+The thermal model of the board [calc] gives the temperature of a drain pad per watt. The figures without a heatsink are from the layout before the extra vias; other heat sources are left out. The table was calculated with 63 vias of 0.2 mm in the pad. The 28 vias of 0.3 mm used since 2026-12-22 add about 0.6 K/W, so 3 K at 5.5 W (estimate from the copper and solder in the holes).
 
 #table(
   columns: (2.6fr, 1fr, 1fr, 1fr),
@@ -239,7 +239,7 @@ There is no precharge or inrush limiting. A 48 V battery connected to the empty 
 
 == Gate drive and bootstrap
 
-One UCC27282DRC (C2677035) per leg, U201 and U202 [NL]: integrated bootstrap diode, input interlock (both inputs high turns both outputs off), enable pin, 3 A peak class outputs, 16 ns typical propagation delay. VDD is 5.5 to 16 V recommended (UVLO 5.0 V rising); the high-side UVLO is 3.0 V falling. Absolute maximum: HS 100 V DC, HB 120 V [DS UCC27282].
+One UCC27282QDRCRQ1 (C3654985) per leg, U201 and U202 [NL]: integrated bootstrap diode, input interlock (both inputs high turns both outputs off), enable pin, 3 A peak class outputs, 16 ns typical propagation delay. VDD is 5.5 to 16 V recommended (UVLO 5.0 V rising); the high-side UVLO is 3.0 V falling. Absolute maximum: HS 100 V DC, HB 120 V [DS UCC27282-Q1]. It is the automotive version of the UCC27282DRCR, with the same package and pins, chosen on 2026-12-22 because it costs half as much at JLCPCB.
 
 - VDD: +12 V, 22 µF per driver (C209, C235). Bootstrap: 1 µF 50 V (C219, C237) between HB and HS [NL].
 - Gate path per FET: 10 Ω series (R207, R208, R217, R219) with an SS210 across it for turn-off (D201 to D204), and 100 kΩ gate to source (R210, R211, R218, R220) [NL].
@@ -538,7 +538,7 @@ All values match the schematic as of 2026-12-22. Two faults of the earlier model
   [Loss in Q201 / Q202], [*5.5* / 2.5 W], [1.5 / 0.0 W], [*5.1* / 3.4 W], [1.5 / 0.1 W],
   [Loss in Q203 / Q204], [1.5 / 0.1 W], [2.2 / *2.6* W], [1.5 / 0.0 W], [2.9 / *5.1* W],
   [Highest V#sub[DS]], [108 V (Q202)], [108 V (Q203)], [108 V (Q202)], [108 V (Q203)],
-  [Total loss], [15.5 W], [11.8 W], [15.2 W], [15.1 W],
+  [Total loss], [15.5 W], [11.8 W], [15.3 W], [15.1 W],
   [Efficiency], [98.4 %], [97.6 %], [94.7 %], [98.1 %],
   [Bootstrap of the standing leg, minimum], [9.7 V], [11.2 V], [9.8 V], [11.1 V],
   [Inductor current from the sense signal], [19.99 A], [20.51 A], [20.52 A], [20.33 A],
@@ -655,7 +655,7 @@ Everything below is calculated or simulated only.
 
 == Fix or decide before ordering
 
-+ TVS leakage at 80 V, 2 V above its stand-off voltage: measure it, cold and hot (@margin).
++ TVS leakage at 80 V, 2 V above its stand-off voltage: not a reason to wait. The diode reaches 1 mA only at 86.7 V or more, about 81 V at −40 °C, so it leaks less than 1 mA (80 mW) [calc]. Measure it hot and cold (@margin).
 + Voltage margin (@margin): switch-node overshoot and TVS clamp against 100 V parts; the empty snubber pads can shorten the overshoot but not remove it (@snubber). Start the first board at low voltage and current and set the limit from the double-pulse test.
 
 == Bench tests
@@ -701,7 +701,7 @@ $ I = 0.048 thin Delta T^0.44 A^0.725 quad arrow.l.r.double quad Delta T = (I / 
 
 #plot("copper_rise", [Temperature rise over current for four paths, @eq-ipc [calc].])
 
-The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K requirement by this formula; they reach it at 19.1 A and 15.1 A. C256 is turned round against its neighbours, so its plus pin feeds the shunt R216 directly: mind the polarity when soldering it. Whether both stay below 30 K has to be measured at 20 A.
+The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K requirement by this formula; they reach it at 19.1 A and 15.1 A. C256 is turned round against its neighbours, so its plus pin feeds the shunt R216 directly. Turned like its neighbours, `OUT_CAP` would have 2.54 instead of 2.41 mΩ and its narrowest cut 6.25 instead of 6.5 mm [calc]. Whether both stay below 30 K has to be measured at 20 A.
 
 `hardware/scripts/currentmap.py` solves the current flow in both layers together (vias and plated holes included) and lists the spots with the highest density. Copper resistance at 85 °C and 20 A through each path [calc]:
 
@@ -710,11 +710,11 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   table.header[Net][Path][Resistance, mΩ][Loss at 20 A, W],
   [`VIN_PORT`], [J402 to F401], [0.27], [0.11],
   [`VIN`], [F401 to Q201], [2.16], [0.87],
-  [`VS_A`], [Q201 to R209], [0.50], [0.20],
+  [`VS_A`], [Q201 to R209], [0.54], [0.22],
   [`VS_A`], [Q202 to R209], [0.27], [0.11],
   [`VS_L`], [R209 to L201], [0.05], [0.02],
-  [`VS_B`], [L201 to Q203], [0.42], [0.17],
-  [`VS_B`], [L201 to Q204], [0.24], [0.10],
+  [`VS_B`], [L201 to Q203], [0.43], [0.17],
+  [`VS_B`], [L201 to Q204], [0.25], [0.10],
   [`OUT_CAP`], [Q203 to R216], [2.41], [0.97],
   [`VOUT`], [R216 to F402], [0.52], [0.21],
   [`VOUT_PORT`], [F402 to J403], [0.31], [0.12],
@@ -730,4 +730,4 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
 
 The tightest spots left are at the shunt R216 (as dense as in a 2.9 mm wide track), below Q204 on the bottom (4.4 mm) and at the drain of Q203 (4 mm). They are only a few millimetres long.
 
-Each FET loses its heat through 63 vias of 0.2 mm in its pad and 23 to 27 vias of 0.3 mm beside it into the bottom copper. Nothing here has been measured.
+Each FET loses its heat through 28 vias of 0.3 mm in its pad and 23 to 27 vias of 0.3 mm beside it into the bottom copper. Nothing here has been measured.
