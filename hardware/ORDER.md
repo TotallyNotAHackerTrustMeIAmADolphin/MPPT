@@ -13,9 +13,9 @@ PCB settings:
 
 - 2 layers, 124 x 82 mm, 1.6 mm, 1 oz copper (chosen for JLCPCB's economic PCBA)
 - Vias 0.3 mm drill / 0.6 mm; smallest track 0.2 mm, smallest gap 0.18 mm
-- Via covering: tented. The 0.3 mm holes in the thermal pads of Q201-Q204, U201 and U202 are footprint holes.
-  **Open:** filled and capped holes keep solder from running through, but were only seen with standard PCBA;
-  with economic PCBA these holes stay open. Decide before ordering
+- Via covering: **tented** (the default, free). No filling or capping needed: the vias in the thermal pads of Q201-Q204,
+  U201, U202 and U502 sit in strips covered by solder mask, at least 0.15 mm from any solder window. In the Gerber viewer
+  check that the top mask layer covers these holes; tell JLCPCB not to open them if they ask
 
 Assembly: top side only. In the placement preview check the rotation of every IC, diode and connector.
 

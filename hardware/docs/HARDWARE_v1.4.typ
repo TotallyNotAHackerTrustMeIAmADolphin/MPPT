@@ -101,7 +101,9 @@ A source on the output port alone does not power the board: the aux supply hangs
 
 == MOSFETs
 
-Q201 to Q204 are BSC040N10NS5 (LCSC C534334) [NL]: 100 V, R#sub[DS(on)] 4.0 mΩ maximum at 10 V, Q#sub[G] 58 nC typical and 72 nC maximum, Q#sub[rr] 90 nC typical and 180 nC maximum at 100 A/µs, R#sub[thJC] 0.9 K/W maximum, 100 % avalanche tested [DS BSC040N10NS5]. Conduction loss of one FET that is on continuously at 20 A is 20² × 4 mΩ = 1.6 W at 25 °C [calc]. The footprint has a 5 × 4 via array in the drain pad [STD]; whether the vias are filled is a fabrication choice still open [WL].
+Q201 to Q204 are BSC040N10NS5 (LCSC C534334) [NL]: 100 V, R#sub[DS(on)] 4.0 mΩ maximum at 10 V, Q#sub[G] 58 nC typical and 72 nC maximum, Q#sub[rr] 90 nC typical and 180 nC maximum at 100 A/µs, R#sub[thJC] 0.9 K/W maximum, 100 % avalanche tested [DS BSC040N10NS5]. Conduction loss of one FET that is on continuously at 20 A is 20² × 4 mΩ = 1.6 W at 25 °C [calc]. The drain pad has 11 vias of 0.3 mm in strips covered by solder mask, between four solder windows, so no open hole draws solder away and the vias need no filling. The same applies to the pads of U201, U202 (3 vias) and U502 (5 vias) [NL]. Compared with 20 open vias this costs about 0.6 K at Q201 [calc].
+
+*Cooling (rough estimate):* with 2.5 W in Q201 [SIM, 27 °C losses] the bare board puts its drain pad about 125 K above ambient in still air and about 90 K with moderate airflow (10 and 30 W/m²K per side, real copper, other heat sources left out) [calc]. Continuous 20 A therefore needs a heatsink with airflow or a lower current limit.
 
 Leg A: Q201 (high, drain VIN), Q202 (low), node `VS_A`. Leg B: Q203 (high, drain `OUT_CAP`), Q204 (low), node `VS_B` [NL].
 
@@ -340,7 +342,7 @@ Everything below is calculated or simulated only.
 
 == Bench tests
 
-A G474 firmware port comes first: without it no comparator trip exists, so no powered test of the power stage is protected.
+A G474 firmware port comes first: without it no comparator trip exists, so no powered test of the power stage is protected. Raise the current in steps while watching the temperature of Q201.
 
 - Aux supply: start-up and stability from 12 to 80 V, FB ripple and jitter below 23 V, rail voltage under gate-drive and fan load.
 - Double-pulse test: V#sub[DS] and HS overshoot, body-diode recovery.
@@ -400,7 +402,7 @@ The rise is the IPC-2221 formula for outer layers, applied to the narrowest widt
   table.header[Net][Path][Resistance, mΩ][Loss at 20 A, W],
   [`VIN_PORT`], [J402 to F401], [0.27], [0.11],
   [`VIN`], [F401 to Q201], [2.23], [0.89],
-  [`VS_A`], [Q201 to R209], [0.65], [0.26],
+  [`VS_A`], [Q201 to R209], [0.72], [0.29],
   [`VS_A`], [Q202 to R209], [0.29], [0.11],
   [`VS_L`], [R209 to L201], [0.05], [0.02],
   [`VS_B`], [L201 to Q203], [0.50], [0.20],
@@ -420,4 +422,4 @@ The rise is the IPC-2221 formula for outer layers, applied to the narrowest widt
 
 The tightest spots left are at the shunt R216 (as dense as in a 2.9 mm wide track), below Q204 on the bottom (3.8 mm) and at the drain of Q203 (4 mm). They are only a few millimetres long.
 
-The FETs lose their heat through 5 × 4 vias of 0.3 mm each into the bottom copper. Nothing here has been measured.
+The FETs lose their heat through 11 vias of 0.3 mm each into the bottom copper. Nothing here has been measured.

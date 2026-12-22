@@ -13476,7 +13476,7 @@
 				(justify top)
 			)
 		)
-		(property "Footprint" "easyeda2kicad:SO-8_L4.9-W3.9-P1.27-LS6.0-BL-EP"
+		(property "Footprint" "openMPPT:SO-8-1EP_LM5164_CoveredVias"
 			(at 114.3 76.2 0)
 			(hide yes)
 			(show_name no)

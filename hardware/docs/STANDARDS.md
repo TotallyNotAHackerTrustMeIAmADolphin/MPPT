@@ -47,16 +47,16 @@ J406 (1x8 socket, Nokia 5110 module order assumed, check against a bought module
 ## 2. Components
 | Ref | Part Number | Function | LCSC # |
 | :--- | :--- | :--- | :--- |
-| Q201-Q204 | **BSC040N10NS5** (100 V; was BSC030N08NS5 C501507, audit #6), footprint openMPPT:PG-TDSON-8_5x6_ThermalVias (5x4 vias, 0.3 mm, bottom tented) | Power MOSFETs, symbol openMPPT:BSC040N10NS5_TDSON8 (1-3 S, 4 G, 5-8 D, pins 6-8 hidden on 5) | C534334 |
+| Q201-Q204 | **BSC040N10NS5** (100 V; was BSC030N08NS5 C501507, audit #6), footprint openMPPT:PG-TDSON-8_5x6_ThermalVias (11 vias 0.3 mm in mask-covered strips, 4 solder windows, see ORDER.md) | Power MOSFETs, symbol openMPPT:BSC040N10NS5_TDSON8 (1-3 S, 4 G, 5-8 D, pins 6-8 hidden on 5) | C534334 |
 | U301 | **STM32G474RBT3** (LQFP64 10x10, KiCad stock symbol and footprint) | MCU | C1235414 |
-| U201/U202 | **UCC27282DRC** | Half-Bridge Gate Driver, EN = DRV_EN | C2677035 |
+| U201/U202 | **UCC27282DRC** | Half-Bridge Gate Driver, EN = DRV_EN; footprint openMPPT:VSON-10-1EP_3x3mm_CoveredVias | C2677035 |
 | R207/R208/R217/R219 | **2.2 Ω** | Gate resistors | C22939 |
 | R210/R211/R218/R220 | **100 kΩ** | Gate-source pull-downs | C25803 |
 | U203/U204 | **INA241A4IDDFR** | Current-sense amp, gain 100, CM -5..110 V. U203 on the inductor shunt R209, U204 on the output shunt R216. REF1 to 3V3, REF2 to GND (midpoint 1.65 V); NC pin to GND per datasheet; C238/C239 100 nF on VS | C20345440 |
 | R209/R216 | **RLM25FEGMR50M** | 0.5 mΩ 2512 shunt. R209 between VS_A and L201, R216 between OUT_CAP and VOUT. Kelvin sense via net ties NT201–NT204 (nets ISNS_L_VSA/VSL, ISNS_O_P/N, P on the VS_A / OUT_CAP side; IN+/IN- may be swapped at layout if it places better, firmware just flips the sign, Sebastian 2026-12-16). R209-L201 node is the global net VS_L (Power_20A via VS_*) | C710260 |
 | NT201–NT204 | **NetTie_2** (NetTie-2_SMD_Pad0.5mm) | Kelvin taps at the R209/R216 pads, so the sense pair leaves the shunt as its own nets | — |
 | R221/R222 | **0402WGF1000TCE** | 100 Ω between INA241 OUT and the 1 nF ADC caps C244/C245 (INA241 drives at most 1 nF directly) | C25076 |
-| U502 | **LM5164DDAR** (SO-8 PowerPAD) | 12V aux buck, 100 V 1 A sync COT, EN/UVLO divider straight from VIN | C477928 |
+| U502 | **LM5164DDAR** (SO-8 PowerPAD) | 12V aux buck, 100 V 1 A sync COT, EN/UVLO divider straight from VIN; footprint openMPPT:SO-8-1EP_LM5164_CoveredVias | C477928 |
 | R505 | 100k 0603 | U502 RON, 300 kHz at 12 V | C25803 |
 | R506/C512/C513 | 470k 0805 / 3.3nF 0603 / 100pF C0G 0603 | U502 Type-3 ripple injection RA/CA/CB | C17709 / C1613 / C14858 |
 | R503/R504 | 330k / 47k 0603 | U502 EN/UVLO: on 12.0 V, off 11.2 V | C23137 / (unchanged) |

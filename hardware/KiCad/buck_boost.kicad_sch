@@ -14679,7 +14679,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SON:VSON-10-1EP_3x3mm_P0.5mm_EP1.65x2.4mm_ThermalVias"
+		(property "Footprint" "openMPPT:VSON-10-1EP_3x3mm_CoveredVias"
 			(at 69.85 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -31645,7 +31645,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SON:VSON-10-1EP_3x3mm_P0.5mm_EP1.65x2.4mm_ThermalVias"
+		(property "Footprint" "openMPPT:VSON-10-1EP_3x3mm_CoveredVias"
 			(at 190.5 113.03 0)
 			(hide yes)
 			(show_name no)
