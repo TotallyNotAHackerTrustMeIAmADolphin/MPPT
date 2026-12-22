@@ -537,6 +537,36 @@
         "diff_pair_width": 0.2,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
+        "name": "BuckBoot",
+        "pcb_color": "rgb(200, 200, 0)",
+        "priority": 4,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "clearance": 0.18,
+        "diff_pair_gap": 0.2,
+        "diff_pair_width": 0.2,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "GateDrive",
+        "pcb_color": "rgb(255, 0, 200)",
+        "priority": 2,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "clearance": 0.18,
+        "diff_pair_gap": 0.2,
+        "diff_pair_width": 0.2,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
         "name": "Power_20A",
         "pcb_color": "rgb(0, 255, 7)",
         "priority": 1,
@@ -545,6 +575,21 @@
         "tuning_profile": "",
         "via_diameter": 1.2,
         "via_drill": 0.6
+      },
+      {
+        "clearance": 0.18,
+        "diff_pair_gap": 0.2,
+        "diff_pair_width": 0.2,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "SwitchNode",
+        "pcb_color": "rgb(255, 160, 0)",
+        "priority": 3,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.8,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3
       }
     ],
     "meta": {
@@ -553,6 +598,42 @@
     "net_colors": {},
     "netclass_assignments": {},
     "netclass_patterns": [
+      {
+        "netclass": "BuckBoot",
+        "pattern": "*/AUX_BST"
+      },
+      {
+        "netclass": "BuckBoot",
+        "pattern": "*/3V3_BST"
+      },
+      {
+        "netclass": "SwitchNode",
+        "pattern": "*/AUX_SW"
+      },
+      {
+        "netclass": "SwitchNode",
+        "pattern": "*/3V3_SW"
+      },
+      {
+        "netclass": "GateDrive",
+        "pattern": "*/HO_?"
+      },
+      {
+        "netclass": "GateDrive",
+        "pattern": "*/LO_?"
+      },
+      {
+        "netclass": "GateDrive",
+        "pattern": "*/BOOT_?"
+      },
+      {
+        "netclass": "GateDrive",
+        "pattern": "*(U20?-HO)"
+      },
+      {
+        "netclass": "GateDrive",
+        "pattern": "*(U20?-LO)"
+      },
       {
         "netclass": "Power_20A",
         "pattern": "VIN"
