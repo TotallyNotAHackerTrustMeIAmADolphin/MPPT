@@ -47,9 +47,9 @@ J406 (1x8 socket, order matched against a photo of the owner's red Nokia 5110 mo
 ## 2. Components
 | Ref | Part Number | Function | LCSC # |
 | :--- | :--- | :--- | :--- |
-| Q201-Q204 | **BSC040N10NS5** (100 V), footprint openMPPT:PG-TDSON-8_5x6_ThermalVias (one solder area, 63 vias 0.2 mm, open on top, solder mask on the bottom: still insulate the heatsink; see ORDER.md) | Power MOSFETs, symbol openMPPT:BSC040N10NS5_TDSON8 (1-3 S, 4 G, 5-8 D, pins 6-8 hidden on 5) | C534334 |
+| Q201-Q204 | **BSC040N10NS5** (100 V), footprint openMPPT:PG-TDSON-8_5x6_ThermalVias_0.3mm (one solder area, 28 vias 0.3 mm, open on top, solder mask on the bottom: still insulate the heatsink; see ORDER.md) | Power MOSFETs, symbol openMPPT:BSC040N10NS5_TDSON8 (1-3 S, 4 G, 5-8 D, pins 6-8 hidden on 5) | C534334 |
 | U301 | **STM32G474RBT3** (LQFP64 10x10, KiCad stock symbol and footprint) | MCU | C1235414 |
-| U201/U202 | **UCC27282DRC** | Half-Bridge Gate Driver, EN = DRV_EN; footprint openMPPT:VSON-10-1EP_3x3mm_CoveredVias | C2677035 |
+| U201/U202 | **UCC27282QDRCRQ1** | Half-Bridge Gate Driver, EN = DRV_EN; footprint openMPPT:VSON-10-1EP_3x3mm_CoveredVias | C3654985 |
 | R207/R208/R217/R219 | **10 Ω** | Gate resistors (turn-on) | C22859 |
 | R210/R211/R218/R220 | **100 kΩ** | Gate-source pull-downs | C25803 |
 | U203/U204 | **INA241A4IDDFR** | Current-sense amp, gain 100, CM -5..110 V. U203 on the inductor shunt R209, U204 on the output shunt R216. REF1 to 3V3, REF2 to GND (midpoint 1.65 V); NC pin to GND per datasheet; C238/C239 100 nF on VS | C20345440 |

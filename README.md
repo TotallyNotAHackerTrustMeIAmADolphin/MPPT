@@ -64,7 +64,7 @@ These are design values, not measurements. The [design document](hardware/docs/H
 
 1. Read the open checks in [`hardware/ORDER.md`](hardware/ORDER.md). The order files are still marked as a draft.
 2. Upload the files from [`hardware/fab/`](hardware/fab/) to JLCPCB with the settings listed there.
-3. Solder the large parts by hand: capacitors, inductor, XT60s, fuse holders and the debug connector.
+3. JLCPCB solders all parts, the large ones too. Solder the pin headers for fan, temperature sensor, display and GPIO yourself if you need them.
 4. Buy two fuses. Read the next section first.
 
 ### Choosing the fuses (v1.4)

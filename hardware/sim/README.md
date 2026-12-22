@@ -57,7 +57,7 @@ Not in the model: copper resistance, output fuse, core loss, amplifier disturban
 | Inductor sense signal | 0.660 V = 19.99 A | 0.635 V = 20.51 A | 0.634 V = 20.52 A | 0.643 V = 20.33 A |
 | Output sense signal | 2.657 V = 19.94 A | 2.157 V = 9.94 A | 2.684 V = 20.48 A | 2.157 V = 9.94 A |
 
-The copper and fuse losses are added in `../docs/figures.py`; total 15.5 / 11.8 / 15.2 / 15.1 W.
+The copper and fuse losses are added in `../docs/figures.py`; total 15.5 / 11.8 / 15.3 / 15.1 W.
 
 ### Analysis 2: bootstrap refresh
 
