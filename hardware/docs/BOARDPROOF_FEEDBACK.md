@@ -65,3 +65,9 @@ Format: type · tool · what I did → what happened → what I expected.
 46. Repeat of 39 · finders · find_track_jogs still returns about 37 KB; I had to parse the JSON to get the counts.
 47. Gap · check_bom_against_lcsc · 14 parts carried the part name (MPN or Part field) of a different part than their LCSC number, and all passed as ok → compare the name and datasheet fields with the catalogue part (BP issue 548).
 48. Missing check · via-in-pad · holes of 20 x 0.3 mm under one MOSFET could hold about four times the printed solder, plus open vias under U502 and at the shunt R209; verify_board passed → report every hole inside a mask or paste opening, with hole volume against paste volume (added to BP issue 467).
+49. Friction · verify_board · a changed comment in the .kicad_dru (project rename) gave INCOMPLETE, although the rule diff was complete and empty → normal verdict plus a note (BP issue 556).
+50. Missing tool · project · renaming a KiCad project (files, about 300 project names in the symbol instances, references) was done by script → propose/confirm with a netlist proof (BP issue 557).
+51. Follow-up to 48 (BP issue 467) · via-in-pad · report the mask state of vias in a pad per side, and allow an accepted finding with a reason; verify_board passed every variant.
+52. Follow-up to 38 (BP issue 537) · widths · a new zone with higher priority cut VS_B from 5.75 to 4.75 mm with a clean DRC → compare the narrowest width per net with a baseline.
+53. Missing check · pre-order (BP issue 518) · no revision on the silkscreen and old version in the file names went unnoticed; compare regenerated order files with the committed ones.
+54. Field data · thermal (BP issue 136) · the via layout hardly matters without a heatsink but halves the rise with one on the bottom → ask for the cooling case.
