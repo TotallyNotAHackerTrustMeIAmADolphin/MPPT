@@ -1,10 +1,33 @@
-# MPPT Controller - STM32F072 Firmware
+# openMPPT
 
-A professional-grade firmware for a Maximum Power Point Tracking (MPPT) solar charge controller, optimized for the **ARM Cortex-M0** architecture. This project implements high-frequency power conversion with advanced sensing, robust safety, and optimized regulation logic.
+A solar MPPT charge controller: a 4-switch synchronous buck-boost converter (up to 80 V and 20 A, design target), with firmware, KiCad hardware and a browser dashboard.
+
+| | Status |
+|---|---|
+| **Hardware v1.4** (STM32G474) | In layout on the `hardware/v1.4` branch. Never built, not ready to order. |
+| **Firmware** | Written for the v1.3 design (STM32F072). Not yet ported to the G474, so it does **not** run on v1.4. |
+| **Built board** | Only v1.1 (pictured below). |
+
+![openMPPT v1.1 assembled board on test bench](images/openmppt_assembled_board.jpg)
+
+The photo shows v1.1: through-hole FETs, isolated high-side supplies, INA240 sensing.
+
+## 🔌 Hardware v1.4
+
+- **Topology:** 4-switch synchronous non-inverting buck-boost, 15 µH, 200 kHz.
+- **MCU:** STM32G474RBT3.
+- **Power stage:** four BSC040N10NS5 100 V MOSFETs, two UCC27282 half-bridge drivers.
+- **Sensing:** 0.5 mΩ shunts with INA241A4 on the inductor and the output.
+- **Supplies:** LM5164 (input to 12 V), then SY8120B (12 V to 3.3 V).
+- **Protection:** 30 A blade fuse and TVS on each port. Fast comparator trip is wired, but needs firmware.
+- **Interfaces:** USB-C (data only), SWD/UART, LCD/CAN, I²C/GPIO, fan, NTC.
+- **Board:** 2 layers, 124 × 82 mm.
+
+The design values, their sources and the open items are in [`hardware/docs/HARDWARE_v1.4.typ`](hardware/docs/HARDWARE_v1.4.typ). None of them are measured.
 
 ---
 
-## 🚀 Key Technical Features
+## 🚀 Firmware Features (v1.3, STM32F072)
 
 ### 1. High-Frequency PWM with Resolution Dithering
 - **Frequency:** 200 kHz switching frequency for high power density.
@@ -42,26 +65,12 @@ A professional-grade firmware for a Maximum Power Point Tracking (MPPT) solar ch
 
 ---
 
-## 🛠 Hardware & Platform
+## 🛠 Firmware Platform
 
-### Board
-
-![openMPPT v1.1 assembled board on test bench](images/openmppt_assembled_board.jpg)
-
-The photo shows the built v1.1 board (through-hole CSD19505KCS FETs, isolated high-side supplies, INA240 sensing). The current design is **v1.3**, designed but not built yet:
-
-- **MCU:** STM32F072RBT6 (ARM Cortex-M0 @ 48MHz).
-- **Topology:** 4-switch synchronous non-inverting buck-boost, 80 V / 20 A.
-- **Power Stage:** Four Infineon **BSC030N08NS5** 80 V SMD MOSFETs driven by two **IRS21867** half-bridge drivers with bootstrap high-side supplies.
-- **Sensing:** **CC6937** Hall current sensors on input and output (a shunt + INA241A3 is planned for v1.4).
-- **Auxiliary Power:** **SCT2A25** 10 V buck from the input bus, then **SY8120B1** 3.3 V buck.
-- **Display:** Nokia 5110 LCD (SPI1).
-
-Hardware details, the v1.3 audit and its blocker list are in [`hardware/README.md`](hardware/README.md).
-
+- **MCU:** STM32F072RBT6 (ARM Cortex-M0 @ 48 MHz).
 - **Framework:** STM32Cube HAL.
-- **Build System:** PlatformIO using a custom `openmppt` board definition.
-- **Headless Operation:** The board regulates autonomously without requiring a serial connection.
+- **Build system:** PlatformIO with a custom `openmppt` board definition.
+- **Headless operation:** the board regulates on its own, without a serial connection.
 
 ---
 
@@ -99,8 +108,8 @@ pip install pyserial
 python scripts/tune_mppt.py --port /dev/ttyACM0
 ```
 
-## 📐 Hardware Design
-The KiCad 10 project is in `hardware/KiCad/`. Datasheets, the LTspice power-stage simulation, the v1.3 audit and the design rules are under `hardware/`; see [`hardware/README.md`](hardware/README.md). No Gerbers are published: v1.3 has open blockers (`hardware/AUDIT_v1.3.md`).
+## 📐 Hardware Files
+The KiCad 10 project is in `hardware/KiCad/` (file names still say v1.3). Datasheets, the LTspice power-stage simulation, design rules and ordering notes are under `hardware/`; see [`hardware/README.md`](hardware/README.md). Do not order from the files in `hardware/fab/` until the v1.4 layout is finished and they have been regenerated.
 
 ---
 
