@@ -11,12 +11,11 @@ Files in `fab/` (regenerate with `sh hardware/scripts/fab.sh`):
 
 PCB settings:
 
-- 4 layers, 150 x 105 mm, 1.6 mm
-- Outer copper 2 oz, inner copper 1 oz (In1/In2 carry most of the ground return; do not take 0.5 oz)
-- Vias 0.3 mm drill / 0.6 mm; smallest track and gap 0.18 mm
-- Via covering: epoxy filled and capped. The 0.3 mm holes in the thermal pads of Q201-Q204, U201 and U202 are
-  footprint holes, not vias: add the order remark "fill and cap the 0.3 mm holes inside the thermal pads"
-  and expect the DFM check to flag their 0.15 mm ring
+- 2 layers, 124 x 82 mm, 1.6 mm, 1 oz copper (chosen for JLCPCB's economic PCBA)
+- Vias 0.3 mm drill / 0.6 mm; smallest track 0.2 mm, smallest gap 0.18 mm
+- Via covering: tented. The 0.3 mm holes in the thermal pads of Q201-Q204, U201 and U202 are footprint holes.
+  **Open:** filled and capped holes keep solder from running through, but were only seen with standard PCBA;
+  with economic PCBA these holes stay open. Decide before ordering
 
 Assembly: top side only. In the placement preview check the rotation of every IC, diode and connector.
 
@@ -24,13 +23,9 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; nothi
 
 ## Checked
 
-- kicad-cli DRC with schematic parity: 0 errors, 0 unconnected
-- Ground return runs on In1/In2, not on the outer layers: on the output side the OUT_CAP copper crosses
-  its path, so F/B carry none of it (commit 30bbc4f's "every power path" did not include ground).
-  Width: about 26 + 26 mm (input side) and 21 + 15 mm (output side). IPC-2221 asks about 25 mm of 1 oz
-  inner copper in total for 20 A at 30 K, so this holds with 1 oz inner and not with 0.5 oz
-- JLCPCB 4-layer 2 oz limits: all hole-to-hole gaps >= 0.55 mm. Ring below 0.254 mm only on the
-  thermal vias of Q201-Q204/U201/U202 (0.15, vias) and on J407 and the USB shell (0.25)
+- kicad-cli DRC with schematic parity (2026-12-22, routed 2-layer board): 0 errors, 0 unconnected
+- Copper widths and calculated temperature rise: `docs/HARDWARE_v1.4.typ`, last section. `VS_A`, `VOUT` and
+  `OUT_CAP` have short necks that exceed 30 K at 20 A by the IPC-2221 formula
 
 ## Before ordering
 
@@ -40,16 +35,16 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; nothi
 - [x] 330 uF, 100 uF and L502 footprints match their datasheets; "+" is on the positive net on all 16
       capacitors. C204/C205 have 0.3 mm between cans (touching if both are at maximum diameter)
 - [x] XT60PW-M: pin pitch, tabs and polarity (pin 1 = minus) match KiCad's AMASS footprint; drill 2.9 vs 2.7 mm
-- [x] Switching loops reviewed (geometry only, not measured): 4.7 uF caps 10-13 mm (path to both FETs)
+- [ ] Switching loops: reviewed on the old 4-layer placement only (geometry, not measured): 4.7 uF caps 10-13 mm (path to both FETs)
       over the ground plane, 100 nF 15-25 mm; gate tracks 20-32 mm; sense pairs 6-12 mm. Watch switch-node
       ringing at first power-up
 - [ ] Gerbers looked at in JLCPCB's viewer before paying
 - [ ] Temperature rise at 20 A not verified (copper widths: `scripts/powercheck.py`)
-- [ ] J406 module pin order is assumed
+- [x] J406 is a 2.54 mm socket; pin order matched against a photo of the owner's module
 - [ ] F401/F402: fit fuses rated for the pack voltage (80 V type above 36 V nominal)
 - Firmware in the repo still targets the STM32F072; v1.4 has an STM32G474
 
-## JLCPCB quote check (2026-12-17, this gerber zip uploaded, nothing ordered)
+## JLCPCB quote check (2026-12-17, with the old 4-layer files; get a new quote)
 
 - Detected as 4 layers, 105 x 150 mm. Bare boards, 5 pcs, 2 oz outer / 1 oz inner, epoxy filled and capped:
   USD 112.29 plus 24.82 shipping (UPS DDP).

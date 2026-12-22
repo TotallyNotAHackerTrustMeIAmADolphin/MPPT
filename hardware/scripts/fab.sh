@@ -1,12 +1,12 @@
 #!/bin/sh
-# JLCPCB order files. Usage: sh hardware/scripts/fab.sh  (from the repo root, Git Bash)
+# JLCPCB order files. Usage: sh hardware/scripts/fab.sh  (from the repo root; Linux or Git Bash)
 set -e
-K="/c/Program Files/KiCad/10.0/bin/kicad-cli.exe"
+K=$(command -v kicad-cli || echo "/c/Program Files/KiCad/10.0/bin/kicad-cli.exe")
 PCB=hardware/KiCad/openMPPT_v1.3.kicad_pcb
 SCH=hardware/KiCad/openMPPT_v1.3.kicad_sch
 OUT=hardware/fab
 rm -rf $OUT; mkdir -p $OUT/gerbers
-"$K" pcb export gerbers --layers F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts --subtract-soldermask -o $OUT/gerbers/ $PCB
+"$K" pcb export gerbers --layers F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts --subtract-soldermask -o $OUT/gerbers/ $PCB
 "$K" pcb export drill --format excellon --excellon-units mm --excellon-separate-th -o $OUT/gerbers/ $PCB
 (cd $OUT/gerbers && python -c "import zipfile,glob; z=zipfile.ZipFile('../openMPPT_v1.4_gerbers.zip','w',8); [z.write(f) for f in sorted(glob.glob('*'))]")
 "$K" sch export bom --fields 'Value,Reference,Footprint,LCSC' --labels 'Comment,Designator,Footprint,LCSC Part #' --group-by 'LCSC,Footprint' --ref-range-delimiter '' --exclude-dnp -o $OUT/openMPPT_v1.4_bom.csv $SCH
