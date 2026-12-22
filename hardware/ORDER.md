@@ -12,12 +12,15 @@ Files in `fab/` (regenerate with `sh hardware/scripts/fab.sh`):
 PCB settings:
 
 - 2 layers, 124 x 82 mm, 1.6 mm, 1 oz copper (chosen for JLCPCB's economic PCBA)
-- Vias 0.3 mm drill / 0.6 mm; smallest track 0.2 mm, smallest gap 0.18 mm
-- Via covering: **tented** (the default, free). No filling or capping needed: the vias in the thermal pads of Q201-Q204,
-  U201, U202 and U502 sit in strips covered by solder mask, at least 0.15 mm from any solder window. In the Gerber viewer
-  check that the top mask layer covers these holes; tell JLCPCB not to open them if they ask
+- Vias 0.3 mm drill / 0.6 mm, and 0.2 mm / 0.45 mm in the pads of Q201-Q204; smallest track 0.2 mm, smallest gap 0.18 mm.
+  Pick the via size option that includes 0.2 mm holes. JLCPCB's capability page lists 0.2 mm with a 0.45 mm ring without
+  extra cost (read 2026-12-22); check on the quote page that economic PCBA stays available
+- Via covering: **tented** (the default, free), no filling or capping. Exception, on purpose: the 63 vias in the pad of each
+  of Q201-Q204 are open on both sides. In the Gerber viewer check that both mask layers are open there, and put in the PCB
+  remark: "Vias in the pads of Q201-Q204 stay open as in the Gerber, do not tent or plug". The vias in the pads of U201,
+  U202 and U502 must stay covered on top
 
-Assembly: top side only. In the placement preview check the rotation of every IC, diode and connector.
+Assembly: top side only. Ask for an X-ray or check the joints of Q201-Q204 on the first boards: solder runs into the open vias. In the placement preview check the rotation of every IC, diode and connector.
 
 Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; nothing was uploaded or ordered.
 
