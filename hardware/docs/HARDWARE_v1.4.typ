@@ -156,7 +156,7 @@ The thermal model of the board [calc] gives the temperature of a drain pad per w
 
 *20 A at 80 V input is not possible without a heatsink and airflow.* Q201 is the hottest part, about 61 K above the heatsink with a 1 mm pad and 50 K with a 0.5 mm pad. Q202 has not been modelled thermally; if its path to the heatsink is as good as that of Q201, its 2.5 W put it about 28 K above. In boost mode Q204 takes the place of Q201 with 5.1 W. *Whether 20 A at 80 V can be held is still open;* expect to need a lower current limit at high input voltage until the temperatures are measured. Q203 as the standing FET sits about 17 K above the heatsink. The solder mask under the FET pads costs 1.5 K at 2.5 W.
 
-*The heatsink must be electrically insulated:* the copper under the four FETs carries `VIN`, `VS_A`, `OUT_CAP` and `VS_B`, up to 80 V. Solder mask does not count as insulation. Check the surface for solder bumps before mounting. 
+*The heatsink must be electrically insulated:* the copper under the four FETs carries `VIN`, `VS_A`, `OUT_CAP` and `VS_B`, up to 80 V. Solder mask does not count as insulation. Check the surface for solder bumps before mounting. The strip on the bottom along the board edge beside C204 to C256 carries `OUT_CAP` too: keep a metal case or rail away from it. 
 
 *Use one heatsink per leg, not one across both.* The snubber pads lie around the two FET areas on the bottom: beside Q201 and Q203 towards the inductor, and below Q202 and Q204. The leads of L201 come through between the legs. Seen from the bottom, a heatsink may cover each FET pair up to 0.5 mm before those pads.
 
@@ -538,8 +538,8 @@ All values match the schematic as of 2026-12-22. Two faults of the earlier model
   [Loss in Q201 / Q202], [*5.5* / 2.5 W], [1.5 / 0.0 W], [*5.1* / 3.4 W], [1.5 / 0.1 W],
   [Loss in Q203 / Q204], [1.5 / 0.1 W], [2.2 / *2.6* W], [1.5 / 0.0 W], [2.9 / *5.1* W],
   [Highest V#sub[DS]], [108 V (Q202)], [108 V (Q203)], [108 V (Q202)], [108 V (Q203)],
-  [Total loss], [15.5 W], [11.8 W], [15.3 W], [15.1 W],
-  [Efficiency], [98.4 %], [97.6 %], [94.7 %], [98.1 %],
+  [Total loss], [15.2 W], [11.7 W], [14.9 W], [15.0 W],
+  [Efficiency], [98.4 %], [97.6 %], [94.8 %], [98.1 %],
   [Bootstrap of the standing leg, minimum], [9.7 V], [11.2 V], [9.8 V], [11.1 V],
   [Inductor current from the sense signal], [19.99 A], [20.51 A], [20.52 A], [20.33 A],
 )
@@ -548,7 +548,7 @@ The averaged sense signal gives the true current to within 0.01 A, as expected f
 
 #plot("loss", [Loss budget [SIM; copper and fuses calc]. Core loss and the supplies of the board are not included.]) <fig-loss>
 
-Most of the loss is in one place: the leg that switches. The copper of the board and the fuses follow with about 3.5 W.
+Most of the loss is in one place: the leg that switches. The copper of the board and the fuses follow with about 3 W.
 
 #plot("wave_buck", [Buck 80 V to 48 V, 20 A: switch node, inductor current and the signal at the ADC pin, which is inverted.]) <fig-buck>
 
@@ -685,8 +685,8 @@ Two layers, 1 oz copper (35 µm), 1.6 mm. Widths are the narrowest cut through t
   [`VS_A`], [Q201 to R209], [4.5], [4.5], [33 K],
   [`VS_L`], [R209 to L201], [7.5], [7.5], [14 K],
   [`VS_B`], [L201 to Q203], [5.75], [5.75], [22 K],
-  [`OUT_CAP`], [Q203 to R216], [6.5], [0], [57 K],
-  [`VOUT`], [R216 to F402], [2.75], [9.5], [20 K],
+  [`OUT_CAP`], [Q203 to R216], [8.25], [0], [39 K],
+  [`VOUT`], [R216 to F402], [8.5], [7.0], [14 K],
   [`VOUT_PORT`], [F402 to J403], [10.25], [0], [27 K],
   [`GND`], [J402 to Q202], [0], [16.75], [12 K],
   [`GND`], [J403 to Q204], [0], [10.25], [27 K],
@@ -701,7 +701,7 @@ $ I = 0.048 thin Delta T^0.44 A^0.725 quad arrow.l.r.double quad Delta T = (I / 
 
 #plot("copper_rise", [Temperature rise over current for four paths, @eq-ipc [calc].])
 
-The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K requirement by this formula; they reach it at 19.1 A and 15.1 A. C256 is turned round against its neighbours, so its plus pin feeds the shunt R216 directly. Turned like its neighbours, `OUT_CAP` would have 2.54 instead of 2.41 mΩ and its narrowest cut 6.25 instead of 6.5 mm [calc]. Whether both stay below 30 K has to be measured at 20 A.
+The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K requirement by this formula; they reach it at 19.1 A and 17.9 A. The narrowest cut of `OUT_CAP` is the edge of the shunt pad itself; before it, a strip on the bottom along the board edge helps the top copper, joined to it by 34 vias. R216 stands upright right above F402, so `VOUT` is only a few millimetres long. C256 is turned round against its neighbours, so its plus pin feeds R216 directly. Whether both stay below 30 K has to be measured at 20 A.
 
 `hardware/scripts/currentmap.py` solves the current flow in both layers together (vias and plated holes included) and lists the spots with the highest density. Copper resistance at 85 °C and 20 A through each path [calc]:
 
@@ -709,18 +709,18 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   columns: (1fr, 1.3fr, 1fr, 1fr),
   table.header[Net][Path][Resistance, mΩ][Loss at 20 A, W],
   [`VIN_PORT`], [J402 to F401], [0.27], [0.11],
-  [`VIN`], [F401 to Q201], [2.16], [0.87],
+  [`VIN`], [F401 to Q201], [2.13], [0.85],
   [`VS_A`], [Q201 to R209], [0.54], [0.22],
   [`VS_A`], [Q202 to R209], [0.27], [0.11],
   [`VS_L`], [R209 to L201], [0.05], [0.02],
   [`VS_B`], [L201 to Q203], [0.43], [0.17],
   [`VS_B`], [L201 to Q204], [0.25], [0.10],
-  [`OUT_CAP`], [Q203 to R216], [2.41], [0.97],
-  [`VOUT`], [R216 to F402], [0.52], [0.21],
+  [`OUT_CAP`], [Q203 to R216], [1.96], [0.78],
+  [`VOUT`], [R216 to F402], [0.16], [0.06],
   [`VOUT_PORT`], [F402 to J403], [0.31], [0.12],
   [`GND`], [J402 to Q202], [1.40], [0.56],
-  [`GND`], [J403 to Q204], [1.87], [0.75],
-  [`GND`], [J403 to J402], [1.94], [0.78],
+  [`GND`], [J403 to Q204], [1.73], [0.69],
+  [`GND`], [J403 to J402], [1.96], [0.78],
 )
 
 #figure(
@@ -728,6 +728,6 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   caption: [Current density in the power copper at 20 A, both layers; each point shows the highest value of all paths. Dark spots are bottlenecks. Calculated with `currentmap.py`, not measured.],
 )
 
-The tightest spots left are at the shunt R216 (as dense as in a 2.9 mm wide track), below Q204 on the bottom (4.4 mm) and at the drain of Q203 (4 mm). They are only a few millimetres long.
+The tightest spots left are at the drain of Q203 (as dense as in a 3.7 mm wide track), beside the fuse F401 (4.4 mm) and at the drain of Q201 (4.6 mm). They are only a few millimetres long.
 
 Each FET loses its heat through 28 vias of 0.3 mm in its pad and 23 to 27 vias of 0.3 mm beside it into the bottom copper. Nothing here has been measured.
