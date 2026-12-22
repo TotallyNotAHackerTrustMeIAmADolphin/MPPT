@@ -1,16 +1,16 @@
 """Per-refresh loss from the refresh sweep (analysis 2 of power_stage.asc) (LTspice batch output).
 
-python analyse_refresh.py [build/refresh.raw]
+python run_all.py refresh; python analyse_refresh.py
 
 Stage loss per 5 us period = energy in from C_in - energy out to C_out + gate-drive energy - change of L4 energy.
 The fixed leg refreshes once every R=16 periods (period k, its dead-time tail runs into k+1). Excess loss of
 one refresh = loss(k)+loss(k+1) minus the same two periods predicted from a quadratic fit through the plain
 periods around it (removes the slow LC drift). Averaged over all refreshes after 160 us.
 """
-import sys, numpy as np
+import numpy as np
 from refresh_runs import RUNS, Tp, R
 
-L4 = 22e-6   # v1.4 MSY2617
+def e_l4(i): return 15e-6 * (50 * i * np.tanh(i / 50) - 2500 * np.log(np.cosh(i / 50)))   # energy in L = 15u*sech^2(i/50)
 T0 = 160e-6                      # settle time before analysis
 
 
@@ -26,7 +26,8 @@ def read_raw(path):
         if l.startswith("Variables:"):
             names = [lines[n + 1 + k].split("\t")[2] for k in range(nvar)]
     dt = np.dtype([("t", "<f8")] + [(f"v{k}", "<f8" if dbl else "<f4") for k in range(1, nvar)])
-    a = np.frombuffer(b[i + len("Binary:\n".encode("utf-16-le")):], dtype=dt, count=npts)
+    d = b[i + len("Binary:\n".encode("utf-16-le")):]
+    a = np.frombuffer(d, dtype=dt, count=min(npts, len(d) // dt.itemsize) or len(d) // dt.itemsize)   # a stopped run holds fewer points than its header says
     t = np.abs(a["t"])
     cols = {names[k]: a[f"v{k}"].astype(float) for k in range(1, nvar)}
     cut = np.where(np.diff(t) < 0)[0] + 1   # each .step restarts at t=0
@@ -42,11 +43,11 @@ def integ(t, y, t1, t2):
 def analyse(t, v, p):
     lo = {n.lower(): c for n, c in v.items()}
     g = lambda k: lo[k.lower()]
-    ploss = g("V(in_cap)") * g("I(Lloop_a)") - g("V(out_cap)") * g("I(Lloop_b)") - 10 * g("I(V10)")
+    ploss = g("V(in_cap)") * g("I(Lloop_a)") - g("V(out_cap)") * g("I(Lloop_b)") - 12 * g("I(V12)")
     il = g("I(L4)")
     kmax = int(t[-1] / Tp) - 1
     e = np.array([integ(t, ploss, k * Tp, (k + 1) * Tp)
-                  - 0.5 * L4 * (np.interp((k + 1) * Tp, t, il) ** 2 - np.interp(k * Tp, t, il) ** 2)
+                  - (e_l4(np.interp((k + 1) * Tp, t, il)) - e_l4(np.interp(k * Tp, t, il)))
                   for k in range(kmax)])
     exc = []
     for k in range(int(np.ceil(T0 / Tp / R)) * R, kmax - 2, R):
@@ -68,11 +69,10 @@ def analyse(t, v, p):
 
 
 if __name__ == "__main__":
-    steps = read_raw(sys.argv[1] if len(sys.argv) > 1 else "build/refresh.raw")
-    assert len(steps) == len(RUNS), (len(steps), len(RUNS))
     print("| run | case | excess per refresh (uJ) | = W at 1/16 | base loss (W) | VBS min..max (V) | Vds fixed HS max (V) | Id peak LS / HS (A) | Vout (V) | IL avg (A) |")
     print("|---|---|---|---|---|---|---|---|---|---|")
-    for n, ((t, v), (lab, p)) in enumerate(zip(steps, RUNS), 1):
+    for n, (lab, p) in enumerate(RUNS, 1):
+        t, v = read_raw(f"build/refresh_{n}.raw")[0]
         r = analyse(t, v, p)
         print(f"| {n} | {lab} | {r['exc_uJ']:.2f} ± {r['exc_sd']:.2f} (n={r['n']}) | {r['exc_uJ'] / (R * Tp) * 1e-6:.2f} "
               f"| {r['base_W']:.1f} | {r['vbs_min']:.2f}..{r['vbs_max']:.2f} | {r['vds_hi']:.0f} "

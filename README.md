@@ -89,7 +89,7 @@ The board has two holders for regular-size (ATO/ATC) blade fuses: F401 at the in
 
 - **Up to 80 V DC can injure you and start fires.** Use a current-limited supply for first tests and never leave a prototype alone.
 - **Expect a spark when you connect a battery.** The capacitors charge at once, because there is no inrush limiter.
-- **Insulate the heatsink.** The copper under the MOSFETs carries up to 80 V, and solder mask is not insulation.
+- **Insulate the heatsink, and use one per leg.** Pads for snubbers lie between the two. The copper under the MOSFETs carries up to 80 V, and solder mask is not insulation.
 - **USB does not power the board.** It needs more than 12 V on the input, even for flashing.
 - **Input, output and USB share one ground.** Keep that in mind when you plug in a computer.
 

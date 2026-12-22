@@ -50,7 +50,7 @@ J406 (1x8 socket, order matched against a photo of the owner's red Nokia 5110 mo
 | Q201-Q204 | **BSC040N10NS5** (100 V), footprint openMPPT:PG-TDSON-8_5x6_ThermalVias (one solder area, 63 vias 0.2 mm, open on top, solder mask on the bottom: still insulate the heatsink; see ORDER.md) | Power MOSFETs, symbol openMPPT:BSC040N10NS5_TDSON8 (1-3 S, 4 G, 5-8 D, pins 6-8 hidden on 5) | C534334 |
 | U301 | **STM32G474RBT3** (LQFP64 10x10, KiCad stock symbol and footprint) | MCU | C1235414 |
 | U201/U202 | **UCC27282DRC** | Half-Bridge Gate Driver, EN = DRV_EN; footprint openMPPT:VSON-10-1EP_3x3mm_CoveredVias | C2677035 |
-| R207/R208/R217/R219 | **2.2 Ω** | Gate resistors | C22939 |
+| R207/R208/R217/R219 | **10 Ω** | Gate resistors (turn-on) | C22859 |
 | R210/R211/R218/R220 | **100 kΩ** | Gate-source pull-downs | C25803 |
 | U203/U204 | **INA241A4IDDFR** | Current-sense amp, gain 100, CM -5..110 V. U203 on the inductor shunt R209, U204 on the output shunt R216. REF1 to 3V3, REF2 to GND (midpoint 1.65 V); NC pin to GND per datasheet; C238/C239 100 nF on VS | C20345440 |
 | R209/R216 | **RLM25FEGMR50M** | 0.5 mΩ 2512 shunt. R209 between VS_A and L201, R216 between OUT_CAP and VOUT. Kelvin sense via net ties NT201–NT204 (nets ISNS_L_VSA/VSL, ISNS_O_P/N, P on the VS_A / OUT_CAP side; IN+/IN- may be swapped at layout if it places better, firmware just flips the sign, Sebastian 2026-12-16). R209-L201 node is the global net VS_L (Power_20A via VS_*) | C710260 |
@@ -79,7 +79,7 @@ J406 (1x8 socket, order matched against a photo of the owner's red Nokia 5110 mo
 | C509 | 22 µF 6.3 V X5R 0603 | Second 3V3 output cap beside C507 | C59461 |
 | J407 | **2541WV-08P** | 8-pin Header (GPIO/I2C) | C5383116 |
 | J406 | 1x8 2.54 mm female header, footprint PinSocket_1x08_P2.54mm_Vertical | LCD / CAN module socket | C27438 |
-| R223 / C258, R224 / C259 | not fitted (1206 / 0805 pads, bottom side) | RC snubbers from VS_A and VS_B to GND; fit only if the bench shows ringing, values to be chosen then | — |
+| R223 / C258 (Q202), R224 / C259 (Q204), R225 / C260 (Q201), R226 / C261 (Q203) | not fitted (1206 / 0805 pads, bottom side, hand-soldered) | One RC snubber across each FET, placed around the heatsink areas (one heatsink per leg, not one across both). Buck rings at Q202, boost at Q203. Values from the bench. In the simulation 4.7 nF with 2 Ω shortens the time above 100 V but does not remove the first peak, because the pads have 4 to 8 nH; the resistor takes 5 W at 80 V, more than a 1206 can | — |
 | J404 | **B8B-XH-A** (upright) | Dev header (SWD, SWO, UART) | C157972 |
 | R409-R414, R421 | 100R 0603 | Series resistors on J404 and in the backlight line of J406 | C22775 |
 | FB301 | GZ1608D601TF, 600R@100MHz 0603 | VDDA/VREF+ filter | C1002 |

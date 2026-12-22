@@ -3935,323 +3935,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "JLCPCB-Resistors:0603,2.2Ω"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "R"
-				(at 1.778 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "2.2Ω"
-				(at 0 0 90)
-				(show_name no)
-				(do_not_autoplace yes)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-				)
-			)
-			(property "Footprint" "PCM_JLCPCB:R_0603"
-				(at -1.778 0 90)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF220KT5E_C22939.pdf"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "100mW Thick Film Resistors 75V ±1% ±400ppm/°C 2.2Ω 0603 Chip Resistor - Surface Mount ROHS"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "LCSC" "C22939"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Stock" "488876"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Price" "0.005USD"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Process" "SMT"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Minimum Qty" "20"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Attrition Qty" "10"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Class" "Basic Component"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Category" "Resistors,Chip Resistor - Surface Mount"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Manufacturer" "UNI-ROYAL(Uniroyal Elec)"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Part" "0603WAF220KT5E"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Resistance" "2.2Ω"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Power(Watts)" "100mW"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Type" "Thick Film Resistors"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Overload Voltage (Max)" "75V"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Operating Temperature Range" "-55°C~+155°C"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Tolerance" "±1%"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Temperature Coefficient" "±400ppm/°C"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "R_*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "0603,2.2Ω_0_1"
-				(rectangle
-					(start -1.016 2.54)
-					(end 1.016 -2.54)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "0603,2.2Ω_1_1"
-				(pin passive line
-					(at 0 3.81 270)
-					(length 1.27)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -3.81 90)
-					(length 1.27)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "JLCPCB-Resistors:0603,200kΩ"
 			(pin_numbers
 				(hide yes)
@@ -7767,145 +7450,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "power:+10V"
-			(power global)
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "#PWR"
-				(at 0 -3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "+10V"
-				(at 0 3.556 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Power symbol creates a global label with name \"+10V\""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "global power"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "+10V_0_1"
-				(polyline
-					(pts
-						(xy -0.762 1.27) (xy 0 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 2.54) (xy 0.762 1.27)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 0) (xy 0 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "+10V_1_1"
-				(pin power_in line
-					(at 0 0 90)
-					(length 0)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "power:+3.3VA"
 			(power global)
 			(pin_numbers
@@ -8409,6 +7953,462 @@
 					)
 					(fill
 						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "power:+12V"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "+12V"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+12V\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "+12V_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+12V_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "JLCPCB-Resistors:0603,10Ω"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 1.778 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "10Ω"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace yes)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(property "Footprint" "PCM_JLCPCB:R_0603"
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF100JT5E_C22859.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "-55°C~+155°C 100mW 10Ω 75V Thick Film Resistor ±1% ±400ppm/°C 0603 Chip Resistor - Surface Mount ROHS"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "LCSC" "C22859"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Stock" "2613887"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Price" "0.005USD"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Process" "SMT"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Minimum Qty" "20"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Attrition Qty" "10"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Class" "Basic Component"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Category" "Resistors,Chip Resistor - Surface Mount"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Manufacturer" "UNI-ROYAL(Uniroyal Elec)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Part" "0603WAF100JT5E"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Resistance" "10Ω"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Power(Watts)" "100mW"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Type" "Thick Film Resistors"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Overload Voltage (Max)" "75V"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Operating Temperature Range" "-55°C~+155°C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Tolerance" "±1%"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Temperature Coefficient" "±400ppm/°C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "0603,10Ω_0_1"
+				(rectangle
+					(start -1.016 2.54)
+					(end 1.016 -2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "0603,10Ω_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
 					)
 				)
 			)
@@ -13203,7 +13203,7 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB-Resistors:0603,2.2Ω")
+		(lib_id "JLCPCB-Resistors:0603,10Ω")
 		(at 104.14 120.65 90)
 		(unit 1)
 		(body_style 1)
@@ -13224,7 +13224,7 @@
 				(justify top)
 			)
 		)
-		(property "Value" "2.2Ω"
+		(property "Value" "10Ω"
 			(at 104.14 120.65 90)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -13245,7 +13245,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF220KT5E_C22939.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF100JT5E_C22859.pdf"
 			(at 104.14 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -13256,7 +13256,7 @@
 				)
 			)
 		)
-		(property "Description" "100mW Thick Film Resistors 75V ±1% ±400ppm/°C 2.2Ω 0603 Chip Resistor - Surface Mount ROHS"
+		(property "Description" "-55°C~+155°C 100mW 10Ω 75V Thick Film Resistor ±1% ±400ppm/°C 0603 Chip Resistor - Surface Mount ROHS"
 			(at 104.14 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -13267,7 +13267,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22939"
+		(property "LCSC" "C22859"
 			(at 104.14 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -13278,7 +13278,7 @@
 				)
 			)
 		)
-		(property "Stock" "488876"
+		(property "Stock" "2613887"
 			(at 104.14 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -13366,7 +13366,7 @@
 				)
 			)
 		)
-		(property "Part" "0603WAF220KT5E"
+		(property "Part" "0603WAF100JT5E"
 			(at 104.14 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -13377,7 +13377,7 @@
 				)
 			)
 		)
-		(property "Resistance" "2.2Ω"
+		(property "Resistance" "10Ω"
 			(at 104.14 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -13454,11 +13454,11 @@
 				)
 			)
 		)
-		(pin "2"
-			(uuid "659cbf01-a070-4801-9d49-44523f890ffe")
-		)
 		(pin "1"
 			(uuid "9d67d4e3-9ae8-4f11-b205-5d9af186e8a0")
+		)
+		(pin "2"
+			(uuid "659cbf01-a070-4801-9d49-44523f890ffe")
 		)
 		(instances
 			(project "openMPPT"
@@ -14069,7 +14069,7 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB-Resistors:0603,2.2Ω")
+		(lib_id "JLCPCB-Resistors:0603,10Ω")
 		(at 224.79 105.41 90)
 		(unit 1)
 		(body_style 1)
@@ -14090,7 +14090,7 @@
 				(justify top)
 			)
 		)
-		(property "Value" "2.2Ω"
+		(property "Value" "10Ω"
 			(at 224.79 105.41 90)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -14111,7 +14111,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF220KT5E_C22939.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF100JT5E_C22859.pdf"
 			(at 224.79 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -14122,7 +14122,7 @@
 				)
 			)
 		)
-		(property "Description" "100mW Thick Film Resistors 75V ±1% ±400ppm/°C 2.2Ω 0603 Chip Resistor - Surface Mount ROHS"
+		(property "Description" "-55°C~+155°C 100mW 10Ω 75V Thick Film Resistor ±1% ±400ppm/°C 0603 Chip Resistor - Surface Mount ROHS"
 			(at 224.79 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -14133,7 +14133,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22939"
+		(property "LCSC" "C22859"
 			(at 224.79 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -14144,7 +14144,7 @@
 				)
 			)
 		)
-		(property "Stock" "488876"
+		(property "Stock" "2613887"
 			(at 224.79 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -14232,7 +14232,7 @@
 				)
 			)
 		)
-		(property "Part" "0603WAF220KT5E"
+		(property "Part" "0603WAF100JT5E"
 			(at 224.79 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -14243,7 +14243,7 @@
 				)
 			)
 		)
-		(property "Resistance" "2.2Ω"
+		(property "Resistance" "10Ω"
 			(at 224.79 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -14320,11 +14320,11 @@
 				)
 			)
 		)
-		(pin "2"
-			(uuid "2440d1e6-5f01-4c5e-b78a-8eef9804ce63")
-		)
 		(pin "1"
 			(uuid "8048301c-a333-476f-ab46-1dd50f8f3138")
+		)
+		(pin "2"
+			(uuid "2440d1e6-5f01-4c5e-b78a-8eef9804ce63")
 		)
 		(instances
 			(project "openMPPT"
@@ -16855,7 +16855,7 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB-Resistors:0603,2.2Ω")
+		(lib_id "JLCPCB-Resistors:0603,10Ω")
 		(at 104.14 105.41 90)
 		(unit 1)
 		(body_style 1)
@@ -16876,7 +16876,7 @@
 				(justify top)
 			)
 		)
-		(property "Value" "2.2Ω"
+		(property "Value" "10Ω"
 			(at 104.14 105.41 90)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -16897,7 +16897,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF220KT5E_C22939.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF100JT5E_C22859.pdf"
 			(at 104.14 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -16908,7 +16908,7 @@
 				)
 			)
 		)
-		(property "Description" "100mW Thick Film Resistors 75V ±1% ±400ppm/°C 2.2Ω 0603 Chip Resistor - Surface Mount ROHS"
+		(property "Description" "-55°C~+155°C 100mW 10Ω 75V Thick Film Resistor ±1% ±400ppm/°C 0603 Chip Resistor - Surface Mount ROHS"
 			(at 104.14 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -16919,7 +16919,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22939"
+		(property "LCSC" "C22859"
 			(at 104.14 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -16930,7 +16930,7 @@
 				)
 			)
 		)
-		(property "Stock" "488876"
+		(property "Stock" "2613887"
 			(at 104.14 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -17018,7 +17018,7 @@
 				)
 			)
 		)
-		(property "Part" "0603WAF220KT5E"
+		(property "Part" "0603WAF100JT5E"
 			(at 104.14 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -17029,7 +17029,7 @@
 				)
 			)
 		)
-		(property "Resistance" "2.2Ω"
+		(property "Resistance" "10Ω"
 			(at 104.14 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -17106,11 +17106,11 @@
 				)
 			)
 		)
-		(pin "2"
-			(uuid "924b9d5e-cb28-4b35-9ecb-586eccd6bfac")
-		)
 		(pin "1"
 			(uuid "90a27b70-5464-4857-8e50-9d7a85ba7f73")
+		)
+		(pin "2"
+			(uuid "924b9d5e-cb28-4b35-9ecb-586eccd6bfac")
 		)
 		(instances
 			(project "openMPPT"
@@ -20261,7 +20261,7 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+10V")
+		(lib_id "power:+12V")
 		(at 180.34 93.98 0)
 		(unit 1)
 		(body_style 1)
@@ -20314,7 +20314,7 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+10V\""
+		(property "Description" "Power symbol creates a global label with name \"+12V\""
 			(at 180.34 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -21991,7 +21991,7 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+10V")
+		(lib_id "power:+12V")
 		(at 59.69 93.98 0)
 		(unit 1)
 		(body_style 1)
@@ -22044,7 +22044,7 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"+10V\""
+		(property "Description" "Power symbol creates a global label with name \"+12V\""
 			(at 59.69 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -30875,7 +30875,7 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB-Resistors:0603,2.2Ω")
+		(lib_id "JLCPCB-Resistors:0603,10Ω")
 		(at 224.79 120.65 90)
 		(unit 1)
 		(body_style 1)
@@ -30896,7 +30896,7 @@
 				(justify top)
 			)
 		)
-		(property "Value" "2.2Ω"
+		(property "Value" "10Ω"
 			(at 224.79 120.65 90)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -30917,7 +30917,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF220KT5E_C22939.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010130_UNI-ROYAL-Uniroyal-Elec-0603WAF100JT5E_C22859.pdf"
 			(at 224.79 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -30928,7 +30928,7 @@
 				)
 			)
 		)
-		(property "Description" "100mW Thick Film Resistors 75V ±1% ±400ppm/°C 2.2Ω 0603 Chip Resistor - Surface Mount ROHS"
+		(property "Description" "-55°C~+155°C 100mW 10Ω 75V Thick Film Resistor ±1% ±400ppm/°C 0603 Chip Resistor - Surface Mount ROHS"
 			(at 224.79 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -30939,7 +30939,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22939"
+		(property "LCSC" "C22859"
 			(at 224.79 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -30950,7 +30950,7 @@
 				)
 			)
 		)
-		(property "Stock" "488876"
+		(property "Stock" "2613887"
 			(at 224.79 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -31038,7 +31038,7 @@
 				)
 			)
 		)
-		(property "Part" "0603WAF220KT5E"
+		(property "Part" "0603WAF100JT5E"
 			(at 224.79 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -31049,7 +31049,7 @@
 				)
 			)
 		)
-		(property "Resistance" "2.2Ω"
+		(property "Resistance" "10Ω"
 			(at 224.79 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -31126,11 +31126,11 @@
 				)
 			)
 		)
-		(pin "2"
-			(uuid "9d9e0ecb-2107-4208-9448-13b6837cca85")
-		)
 		(pin "1"
 			(uuid "6ac9eecf-6448-4545-8abb-2c93c4b3a132")
+		)
+		(pin "2"
+			(uuid "9d9e0ecb-2107-4208-9448-13b6837cca85")
 		)
 		(instances
 			(project "openMPPT"
@@ -32445,19 +32445,21 @@
 		(dnp yes)
 		(uuid "1dab8936-3c91-5db0-a16b-a8307f4b7c1b")
 		(property "Reference" "R223"
-			(at 149.86 137.16 0)
+			(at 153.67 140.97 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "DNP"
-			(at 149.86 139.7 0)
+			(at 153.67 143.51 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
@@ -32512,19 +32514,21 @@
 		(dnp yes)
 		(uuid "0c8d6ba0-846f-543d-b7dd-5600ab621098")
 		(property "Reference" "C258"
-			(at 149.86 147.32 0)
+			(at 153.67 151.13 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "DNP"
-			(at 149.86 149.86 0)
+			(at 153.67 153.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
@@ -32579,19 +32583,21 @@
 		(dnp yes)
 		(uuid "d749217d-ad95-5ec8-bd46-c06d3a34d294")
 		(property "Reference" "R224"
-			(at 165.1 137.16 0)
+			(at 168.91 140.97 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "DNP"
-			(at 165.1 139.7 0)
+			(at 168.91 143.51 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
@@ -32646,19 +32652,21 @@
 		(dnp yes)
 		(uuid "9c8d2596-0ad6-5b2b-88a3-bb60398db2b7")
 		(property "Reference" "C259"
-			(at 165.1 147.32 0)
+			(at 168.91 151.13 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "DNP"
-			(at 165.1 149.86 0)
+			(at 168.91 153.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
@@ -32878,5 +32886,386 @@
 			(justify left bottom)
 		)
 		(uuid "7212d856-7989-555d-b85f-64a56380fbcf")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 180.34 142.24 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp yes)
+		(uuid "f7e6ba3f-09d5-5584-a6f1-8ff2f9a85cc8")
+		(property "Reference" "R225"
+			(at 184.15 140.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "DNP"
+			(at 184.15 143.51 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+			(at 180.34 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 180.34 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 180.34 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "39a220d8-72d1-5a84-8714-df52412cc9eb")
+		)
+		(pin "2"
+			(uuid "416d2b97-ec1a-518b-8197-efb09752ce8d")
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
+					(reference "R225")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 180.34 152.4 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp yes)
+		(uuid "6ac9a285-26c2-57af-bf96-78844ee03586")
+		(property "Reference" "C260"
+			(at 184.15 151.13 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "DNP"
+			(at 184.15 153.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 180.34 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 180.34 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 180.34 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "a88d4306-2515-5667-873e-fe78adad158e")
+		)
+		(pin "2"
+			(uuid "f02c673d-c103-5223-9c39-5b84409e511c")
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
+					(reference "C260")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 195.58 142.24 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp yes)
+		(uuid "d87d0638-b754-5c51-a558-dd312e70d04e")
+		(property "Reference" "R226"
+			(at 199.39 140.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "DNP"
+			(at 199.39 143.51 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+			(at 195.58 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 195.58 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 195.58 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "b58c4120-9ab0-5772-8cd9-65235545f5cd")
+		)
+		(pin "2"
+			(uuid "9cf330ea-a176-5e70-a807-3c9b17f879bc")
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
+					(reference "R226")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 195.58 152.4 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp yes)
+		(uuid "0b59385f-e90b-5f77-a956-25a85826cd46")
+		(property "Reference" "C261"
+			(at 199.39 151.13 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "DNP"
+			(at 199.39 153.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 195.58 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 195.58 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 195.58 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "10106980-c418-5c54-81c4-ce6c76f75a34")
+		)
+		(pin "2"
+			(uuid "27d6c3c9-c1fc-5206-b4c8-eeae99b131fc")
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
+					(reference "C261")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 180.34 146.05) (xy 180.34 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2c994fd6-1c3a-5335-9efe-d3c139ad865c")
+	)
+	(wire
+		(pts
+			(xy 180.34 138.43) (xy 180.34 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eeb5ee94-f880-52e6-b279-fdbc0037c9d8")
+	)
+	(wire
+		(pts
+			(xy 180.34 156.21) (xy 180.34 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "80867f28-d065-54b2-803a-df0c1b70ce7c")
+	)
+	(wire
+		(pts
+			(xy 195.58 146.05) (xy 195.58 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5dd7085e-e5b3-5dd8-a655-e8530ec38dd3")
+	)
+	(wire
+		(pts
+			(xy 195.58 138.43) (xy 195.58 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c01e569d-239b-58da-ae4f-a01077185735")
+	)
+	(wire
+		(pts
+			(xy 195.58 156.21) (xy 195.58 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "383ec446-af6d-5e2a-b3b7-4d608e27bf91")
+	)
+	(label "VS_A"
+		(at 180.34 135.89 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "87be0825-0269-5555-998c-b1d881f89750")
+	)
+	(label "VS_B"
+		(at 195.58 135.89 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2acb936a-b726-50a6-a951-027972698c34")
+	)
+	(label "OUT_CAP"
+		(at 195.58 158.75 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4822d158-17e9-5466-97b9-b3ac6fdf8169")
+	)
+	(global_label "VIN"
+		(shape input)
+		(at 180.34 158.75 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "eb24015f-b3a4-59f2-9474-2b4812161ce4")
 	)
 )

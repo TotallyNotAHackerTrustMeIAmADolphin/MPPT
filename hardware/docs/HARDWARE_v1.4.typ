@@ -9,6 +9,12 @@
 #show table: set text(size: 8.5pt)
 #show table: set par(justify: false)
 #show table.cell.where(y: 0): strong
+#set math.equation(numbering: "(1)", supplement: [Eq.])
+#show math.equation.where(block: true): set block(above: 1.1em, below: 1.1em)
+#show figure: set block(above: 1.4em, below: 1.4em)
+#show figure.caption: set text(size: 8.5pt)
+#let plot(name, caption, width: 86%, placement: auto) = figure(image("img/" + name + ".svg", width: width), caption: caption, placement: placement)
+#show table: set block(breakable: false)
 #let note(title, body) = block(width: 100%, inset: 7pt, stroke: 0.8pt + rgb("#b00020"), radius: 2pt)[*#title* #body]
 
 #align(center)[
@@ -19,7 +25,7 @@
 
 This document describes the schematic in `hardware/KiCad/openMPPT.kicad_sch`. Nothing here is measured: no v1.4 board has been built. Where documents and schematic disagree, the schematic wins.
 
-Source tags: *[NL]* netlist exported from the schematic with `kicad-cli`; *[STD]* `STANDARDS.md`; *[DEC]* design decision of December 2026, made with the owner (working notes: git history, commit 869f79f); *[SIM]* `sim/README.md`; *[FW]* limits of the old STM32F072 firmware (`Core/Inc/system_config.h` at tag `v1.3-final`); *[DS]* manufacturer datasheet; *[calc]* computed here from the values shown.
+Source tags: *[NL]* netlist exported from the schematic with `kicad-cli`; *[STD]* `STANDARDS.md`; *[DEC]* design decision of December 2026, made with the owner (working notes: git history, commit 869f79f); *[SIM]* LTspice simulation of this board, @simulation and `sim/README.md`; *[FW]* limits of the old STM32F072 firmware (`Core/Inc/system_config.h` at tag `v1.3-final`); *[DS]* manufacturer datasheet; *[calc]* computed here from the values shown; `docs/figures.py` repeats every calculation and draws the plots.
 
 
 = Overview
@@ -105,7 +111,7 @@ A source on the output port alone does not power the board: the aux supply hangs
   [MCU], [STM32G474], [HRTIM with 184 ps steps (no dithering) and separate rising and falling dead times, ADCs triggered by the PWM, comparators with DACs for a trip without the CPU, 170 MHz with FPU. The STM32F072 was out of stock at JLCPCB.],
   [Gate driver], [UCC27282], [120 V, bootstrap diode inside, input interlock (a leg cannot short even with a firmware bug) and an enable pin. The UCC27211A has neither interlock nor enable.],
   [Current sensing], [Shunts in the inductor and the output], [The inductor current allows a cycle-by-cycle trip in both directions; the output current covers the battery and backflow.],
-  [Frequency], [200 kHz, 15 µH], [About 1 W more loss per switching leg than 125 kHz with 22 µH [SIM], but a cheaper inductor with less resistance.],
+  [Frequency], [200 kHz, 15 µH], [A cheaper inductor with less resistance than 22 µH at 125 kHz. The price is about 2.5 W more loss in the switching leg at 80 V to 48 V and 20 A [SIM].],
   [Reverse polarity], [Fuse plus TVS on each port], [No loss in normal operation and power can still flow both ways. A series MOSFET costs 0.6 to 2.6 W. The bridge itself cannot protect: a reversed source conducts through its body diodes.],
 )
 
@@ -113,11 +119,46 @@ A source on the output port alone does not power the board: the aux supply hangs
 
 == MOSFETs
 
-Q201 to Q204 are BSC040N10NS5 (LCSC C534334) [NL]: 100 V, R#sub[DS(on)] 4.0 mΩ maximum at 10 V, Q#sub[G] 58 nC typical and 72 nC maximum, Q#sub[rr] 90 nC typical and 180 nC maximum at 100 A/µs, R#sub[thJC] 0.9 K/W maximum, 100 % avalanche tested [DS BSC040N10NS5]. Conduction loss of one FET that is on continuously at 20 A is 20² × 4 mΩ = 1.6 W at 25 °C [calc]. The drain pad is one solder area with 63 vias of 0.2 mm, open on top and covered by solder mask on the bottom, and 23 to 27 more vias of 0.3 mm beside each FET; Q201 and Q203 have a drain copper area of about 8 × 6 mm on the bottom for the heatsink [NL]. Solder will run into the vias: they could hold about 3 mm³, the paste under one FET brings about 0.8 mm³ (0.12 mm stencil, half metal) [calc], so inspect the first joints. The covered bottom keeps the solder in and the surface flat, but trapped gas can increase the voids (Infineon board assembly recommendations, discrete packages without leads, rev. 7.0). The pads of U201, U202 (3 vias) and U502 (5 vias) keep their vias in strips covered by solder mask [NL].
+Q201 to Q204 are BSC040N10NS5 (LCSC C534334) [NL]: 100 V, R#sub[DS(on)] 4.0 mΩ maximum at 10 V, Q#sub[G] 58 nC typical and 72 nC maximum, Q#sub[rr] 90 nC typical and 180 nC maximum at 100 A/µs, R#sub[thJC] 0.9 K/W maximum, 100 % avalanche tested [DS BSC040N10NS5]. The drain pad is one solder area with 63 vias of 0.2 mm, open on top and covered by solder mask on the bottom, and 23 to 27 more vias of 0.3 mm beside each FET; Q201 and Q203 have a drain copper area of about 8 × 6 mm on the bottom for the heatsink [NL]. Solder will run into the vias: they could hold about 3 mm³, the paste under one FET brings about 0.8 mm³ (0.12 mm stencil, half metal) [calc], so inspect the first joints. The covered bottom keeps the solder in and the surface flat, but trapped gas can increase the voids (Infineon board assembly recommendations, discrete packages without leads, rev. 7.0). The pads of U201, U202 (3 vias) and U502 (5 vias) keep their vias in strips covered by solder mask [NL].
 
-*Cooling (rough estimate):* with 2.5 W in Q201 [SIM, 27 °C losses] the bare board puts its drain pad about 125 K above ambient in still air and about 90 K with moderate airflow (10 and 30 W/m²K per side, real copper, other heat sources left out) [calc]. These two figures are from the layout before the extra vias. Continuous 20 A therefore needs a heatsink with airflow or a lower current limit. With a heatsink on the bottom behind an insulating pad (1 mm, 3 W/mK), the drain pad of Q201 sits about 28 K above the heatsink (47 K before the extra vias, solder mask not counted there), Q203 about 18 K; the solder mask under the FET pads costs 1.5 K of that. With a 0.5 mm pad of the same material Q201 comes to about 23 K [calc].
+=== Loss in the switching leg <loss>
 
-*The heatsink must be electrically insulated:* the copper under the four FETs carries `VIN`, `VS_A`, `OUT_CAP` and `VS_B`, up to 80 V. Solder mask does not count as insulation. Check the surface for solder bumps before mounting. The leads of L201 and the snubber pads R223, C258, R224 and C259 are in the same area.
+The worst case is buck operation from 80 V to 48 V at 20 A. The duty cycle is $D = V_"out" slash V_"in" = 0.6$ and the ripple $Delta I = 6.4 thin "A"$ (@eq-ripple). The inductor current heats both FETs in turn:
+
+$ P_"cond" = D I_"rms"^2 R_"DS(on)" + (1 - D) I_"rms"^2 R_"DS(on)", quad I_"rms"^2 = I_"L"^2 + (Delta I^2) / 12 = 403 thin "A"^2 $ <eq-cond>
+$ P_"cond" = underbrace(0.97 thin "W", "Q201") + underbrace(0.65 thin "W", "Q202") $
+
+The driver has to move the charge $Q_"sw" = 19 thin "nC"$ through the gate resistors while voltage and current overlap. $V_"pl" = 4.6 thin "V"$ is the gate voltage at which that happens:
+
+$ t_"on" = Q_"sw" (R_"source" + R_"g" + R_"g,int") / (V_"drv" - V_"pl") = 19 thin "nC" times ((1.3 + 10 + 1.3) thin Omega) / ((12 - 4.6) thin "V") = 32.4 thin "ns" $ <eq-ton>
+$ t_"off" = Q_"sw" (R_"sink" + R_"g,int") / (V_"pl" - V_"F") = 19 thin "nC" times ((0.85 + 1.3) thin Omega) / ((4.6 - 0.4) thin "V") = 9.7 thin "ns" $ <eq-toff>
+$ P_"sw" = 1/2 V_"in" f_"sw" [ (I_"L" - (Delta I)/2) t_"on" + (I_"L" + (Delta I)/2) t_"off" ] = 4.35 thin "W" + 1.81 thin "W" $ <eq-sw>
+
+Turning Q201 on also charges the output capacitance and clears the charge stored in the body diode of Q202. During the dead time that diode carries the current:
+
+$ P_"oss" + P_"rr" = V_"in" f_"sw" (Q_"oss" + Q_"rr") = 80 thin "V" times 200 thin "kHz" times (75 + 90) thin "nC" = 1.20 thin "W" + 1.44 thin "W" $ <eq-charge>
+$ P_"dt" = 2 V_"SD" I_"L" t_"dt" f_"sw" = 2 times 0.86 thin "V" times 20 thin "A" times 80 thin "ns" times 200 thin "kHz" = 0.55 thin "W" $ <eq-dt>
+
+The sum is *11.0 W* in leg A with typical datasheet charges, 9.8 W of it in Q201 [calc]. The simulation gives *8.0 W*: 5.5 W in Q201 and 2.5 W in Q202. The formulas count the full voltage and the full current for the whole edge, which is too much for Q201. They also put all recovery loss into Q201, while the simulation shows part of it, and the ringing, in Q202 (@switching). The older value of 3.97 W was wrong, see @simulation. The gate drive adds $2 Q_"G" V_"drv" f_"sw" = 0.28 thin "W"$ per leg, mostly in the driver and the gate resistors.
+
+=== Cooling
+
+The thermal model of the board [calc] gives the temperature of a drain pad per watt. The figures without a heatsink are from the layout before the extra vias; other heat sources are left out.
+
+#table(
+  columns: (2.6fr, 1fr, 1fr, 1fr),
+  table.header[Drain pad of Q201][per watt][at 5.5 W (simulated)][at 9.8 W (@loss)],
+  [Bare board, still air (10 W/m²K per side), above ambient], [50 K/W], [275 K], [490 K],
+  [Bare board, moderate airflow (30 W/m²K), above ambient], [36 K/W], [200 K], [350 K],
+  [Heatsink on the bottom, 1 mm pad of 3 W/mK, above the heatsink], [11 K/W], [61 K], [108 K],
+  [The same with a 0.5 mm pad], [9 K/W], [50 K], [88 K],
+)
+
+*20 A at 80 V input is not possible without a heatsink and airflow.* Q201 is the hottest part, about 61 K above the heatsink with a 1 mm pad and 50 K with a 0.5 mm pad. Q202 has not been modelled thermally; if its path to the heatsink is as good as that of Q201, its 2.5 W put it about 28 K above. In boost mode Q204 takes the place of Q201 with 5.1 W. *Whether 20 A at 80 V can be held is still open;* expect to need a lower current limit at high input voltage until the temperatures are measured. Q203 as the standing FET sits about 17 K above the heatsink. The solder mask under the FET pads costs 1.5 K at 2.5 W.
+
+*The heatsink must be electrically insulated:* the copper under the four FETs carries `VIN`, `VS_A`, `OUT_CAP` and `VS_B`, up to 80 V. Solder mask does not count as insulation. Check the surface for solder bumps before mounting. 
+
+*Use one heatsink per leg, not one across both.* The snubber pads lie around the two FET areas on the bottom: beside Q201 and Q203 towards the inductor, and below Q202 and Q204. The leads of L201 come through between the legs. Seen from the bottom, a heatsink may cover each FET pair up to 0.5 mm before those pads.
 
 Leg A: Q201 (high, drain VIN), Q202 (low), node `VS_A`. Leg B: Q203 (high, drain `OUT_CAP`), Q204 (low), node `VS_B` [NL].
 
@@ -125,17 +166,27 @@ Leg A: Q201 (high, drain VIN), Q202 (low), node `VS_A`. Leg B: Q203 (high, drain
 
 L201 is an HCZH-3218-150-M (C53699952): 15 µH ±20 %, DCR 2.2 mΩ typical and 2.55 mΩ maximum, I#sub[sat] 30 A typical (inductance down 30 %), 40 A typical for a 40 K rise, THT, about 33.5 × 23 mm [DS HCZH]. It has exposed flat-wire windings; keep its stray field away from the sense pairs [DEC].
 
-The switching frequency is 200 kHz [DEC]. It is set by firmware, not by hardware. Peak-to-peak ripple [calc]:
+The switching frequency is 200 kHz [DEC]. It is set by firmware, not by hardware. The peak-to-peak ripple follows from the voltage across the inductor and the time it is applied:
 
-#table(
-  columns: (1.6fr, 1.6fr, 0.8fr),
-  table.header[Operating point][ΔI = V × t#sub[on] / L][ΔI],
-  [Buck 80 V to 48 V], [48 × (1 − 48/80) / (15 µH × 200 kHz)], [6.4 A],
-  [Buck 80 V to 40 V (worst buck)], [40 × (1 − 40/80) / 3 Ω], [6.7 A],
-  [Boost 24 V to 48 V], [24 × (1 − 24/48) / 3 Ω], [4.0 A],
-)
+$ Delta I_"buck" = (V_"out" (1 - V_"out" / V_"in")) / (L f_"sw"), quad quad Delta I_"boost" = (V_"in" (1 - V_"in" / V_"out")) / (L f_"sw") $ <eq-ripple>
 
-At 20 A average inductor current the 80 V to 48 V peak is 23.2 A, leaving 6.8 A to the typical saturation current. Copper loss at 20 A is at most 1.0 W [calc]. Core loss at 200 kHz and I#sub[sat] when hot are not specified in the datasheet. In boost mode the inductor carries the input current, so a 20 A input limit applies to it directly.
+For 80 V to 48 V this is
+
+$ Delta I = (48 thin "V" times (1 - 48 slash 80)) / (15 thin µ"H" times 200 thin "kHz") = 6.4 thin "A", quad hat(I) = I_"L" + (Delta I) / 2 = 20 + 3.2 = 23.2 thin "A". $
+
+The ripple is largest when the lower voltage is half of the higher one, $V_"max" slash (4 L f_"sw") = 6.7 thin "A"$ at 80 V.
+
+#plot("ripple", [Inductor ripple over the input voltage for four output voltages, @eq-ripple with constant 15 µH [calc].])
+
+The inductance falls with current. The datasheet gives one point, −30 % at 30 A. The simulation uses a smooth curve through it:
+
+$ L(I) = L_0 / (cosh^2 (I slash I_0)), quad L_0 = 15 thin µ"H", quad I_0 = 50 thin "A" $ <eq-sat>
+
+This leaves 12.8 µH at 20 A and 11.4 µH at the 27 A trip level, so the real ripple is larger than @eq-ripple says: 7.8 A instead of 6.4 A in the simulation at 80 V to 48 V. The shape between the two datasheet points is an assumption.
+
+#plot("saturation", [Assumed inductance over current, @eq-sat, with the two datasheet points.])
+
+Copper loss at 20 A is at most $I_"rms"^2 R_"DC" = 403 thin "A"^2 times 2.55 thin "mΩ" = 1.0 thin "W"$ [calc]. Core loss at 200 kHz and I#sub[sat] when hot are not specified in the datasheet, and no calculation here contains them. In boost mode the inductor carries the input current, so a 20 A input limit applies to it directly.
 
 == Capacitors
 
@@ -148,20 +199,64 @@ At 20 A average inductor current the 80 V to 48 V peak is 23.2 A, leaving 6.8 A 
   [10 × 100 nF 100 V 0805 (C28233)], [C212, 215, 216, 220, 221, 224, 226, 227, 230, 231], [C213, 217, 218, 222, 223, 225, 228, 229, 232, 233], [part number CL21B104KCF [DS]],
 )
 
-Electrolytic plus polymer capacitance is nominally 1.72 mF per side [calc]. There is no precharge or inrush limiting: connecting a battery charges this bank through the fuse and XT60 contacts, so expect a spark [NL].
+=== Ripple current
 
-The only ripple-current simulation [SIM, `v14_bulk_surge.cir`] gives 0.7 to 1.1 A RMS per electrolytic and 1.5 to 2.0 A per polymer with 4 polymers per side. *It is stale:* it uses 125 kHz and 22 µH and ideal current sources, and ESL values are guesses. It needs a rerun at 200 kHz and 15 µH. The 12 µF effective ceramic capacitance used there is also an assumption.
+The side of the converter that is switched sees a pulsed current. Its RMS value lands in the capacitors (buck: input, boost: output):
+
+$ I_"C,rms" = sqrt(D [(1 - D) I_"L"^2 + (Delta I^2) / 12]) $ <eq-caprms>
+
+Buck 80 V to 48 V at 20 A ($D = 0.6$): $sqrt(0.6 times [0.4 times 400 + 3.4]) = 9.9 thin "A"$. Boost to twice the input voltage with 20 A in the inductor ($D = 0.5$): 10.0 A from 24 V, 10.1 A from 40 V [calc].
+
+The three groups share this current by their impedance. For $n$ equal parts in parallel
+
+$ Z(f) = 1/n (R_"ESR" + "j" 2 pi f L_"ESL" + 1 / ("j" 2 pi f C)) $ <eq-z>
+
+At 200 kHz this is 12.4 mΩ for the electrolytics, 8.8 mΩ for the polymers, 150 mΩ for the ceramics and 5.2 mΩ for the whole bank. The ceramics hardly help at 200 kHz; they carry the fast edges.
+
+#plot("bank_impedance", [Impedance of one capacitor bank, @eq-z. ESL (15 nH, 8 nH) and the ceramic capacitance under bias (5.3 µF) are assumed.])
+
+Simulated RMS current per part [SIM, `v14_bulk_surge.cir`: ideal current sources, 200 kHz, 15 µH]:
+
+#table(
+  columns: (2fr, 1.2fr, 1.2fr, 1.2fr),
+  table.header[Bank][per electrolytic][per polymer][ceramics together],
+  [Buck 80 → 48 V, 20 A, input; ESR 35 mΩ / 15 mΩ], [1.06 / 0.75 A], [1.60 / 2.04 A], [4.3 / 5.3 A],
+  [Boost 24 → 48 V, 10 A, output; ESR 35 mΩ / 15 mΩ], [1.07 / 0.75 A], [1.61 / 2.06 A], [4.2 / 5.3 A],
+  [Rating at 100 kHz], [2.14 A], [2.5 A], [not specified],
+)
+
+35 mΩ is the datasheet maximum of the polymer, 15 mΩ an assumed low value. All parts stay inside their rating. The switched model of @simulation agrees within 0.25 A for the electrolytics and the polymers.
+
+The *ceramics* are weaker than their label. 4 × 4.7 µF are assumed to keep about 1.2 µF each at 48 to 80 V and 10 × 100 nF about 50 nF each, together 5.3 µF. The datasheets have no curve for this voltage. With 12 µF the results change by less than 0.3 A.
+
+=== Stored energy and connection spark
+
+Electrolytic plus polymer capacitance is nominally 1.72 mF per side. At 80 V one bank holds
+
+$ E = 1/2 C V^2 = 1/2 times 1.72 thin "mF" times (80 thin "V")^2 = 5.5 thin "J". $
+
+There is no precharge or inrush limiting. A 48 V battery connected to the empty bank through 1 µH of cable and 15 mΩ (10 mΩ of cable and contacts, 5 mΩ ESR, both assumed) forms a damped resonant circuit with $sqrt(L slash C) = 24 thin "mΩ"$. The peak is about *1300 A* for a fraction of a millisecond [calc], through the fuse and the XT60 contacts. Expect a spark; use a precharge resistor or an anti-spark plug.
 
 == Gate drive and bootstrap
 
 One UCC27282DRC (C2677035) per leg, U201 and U202 [NL]: integrated bootstrap diode, input interlock (both inputs high turns both outputs off), enable pin, 3 A peak class outputs, 16 ns typical propagation delay. VDD is 5.5 to 16 V recommended (UVLO 5.0 V rising); the high-side UVLO is 3.0 V falling. Absolute maximum: HS 100 V DC, HB 120 V [DS UCC27282].
 
 - VDD: +12 V, 22 µF per driver (C209, C235). Bootstrap: 1 µF 50 V (C219, C237) between HB and HS [NL].
-- Gate path per FET: 2.2 Ω series (R207, R208, R217, R219) with an SS210 across it for turn-off (D201 to D204), and 100 kΩ gate to source (R210, R211, R218, R220) [NL].
+- Gate path per FET: 10 Ω series (R207, R208, R217, R219) with an SS210 across it for turn-off (D201 to D204), and 100 kΩ gate to source (R210, R211, R218, R220) [NL].
 - `DRV_EN` (PB12) drives both EN pins, with 10 kΩ pull-down R201 and 1 nF at each pin. 10 kΩ pull-downs on all four PWM lines (R204, R205, R214, R215) keep the FETs off while the MCU is in reset [NL].
-- Gate charge power is at least 58 nC × 12 V × 200 kHz = 0.14 W per switching FET [calc].
+- Gate charge power is $Q_"G" V_"drv" f_"sw" = 58 thin "nC" times 12 thin "V" times 200 thin "kHz" = 0.14 thin "W"$ per switching FET [calc].
 
-A leg whose high side stays on cannot recharge its bootstrap capacitor, so firmware must pulse the low side periodically. *[SIM]* recommends refreshing once per 16 periods instead of every period, and a dead time of 80 to 150 ns. 80 ns is planned [DEC]. The simulation also found 1 Ω turn-on resistors 0.4 to 0.6 W better than the fitted 2.2 Ω (leg A, buck 80 V to 48 V, 20 A, 200 kHz: 3.97 W at 2.2 Ω, 3.37 W at 1 Ω) [SIM analysis 3].
+A leg whose high side stays on cannot recharge its bootstrap capacitor, so firmware must pulse the low side periodically. Between two refreshes the capacitor supplies the driver (0.4 mA maximum) and the 100 kΩ gate resistor. With one refresh every 16 periods the voltage falls by
+
+$ Delta V_"BS" = ((I_"HB" + V_"drv" slash R_"GS") times 16 slash f_"sw") / C_"BS" = ((0.4 + 0.12) thin "mA" times 80 thin µ"s") / (1 thin µ"F") = 42 thin "mV" $ <eq-boot>
+
+and by $Q_"G" slash C_"BS" = 58 thin "mV"$ at each turn-on. Both are negligible against the 3.0 V undervoltage threshold: the driver simply does not need a refresh in every period.
+
+#plot("bootstrap", [Simulated bootstrap voltage of the leg that stands still, two refresh cycles. In buck mode it settles lower because the 200 ns pulse is short [SIM].])
+
+One refresh costs about 16 µJ in buck mode and 7 to 9 µJ in boost mode [SIM]. Once in 16 periods that is 0.21 W and 0.10 W; in every period it would be 3.3 W and 1.6 W. A refresh pulse at the end of the period, where the inductor current is lowest, costs a quarter less than one in the middle of the on-time. Its width hardly matters (600 ns or 180 ns). The planned dead time is 80 ns [DEC]; 333 ns costs a third more per refresh.
+
+*Gate resistor:* 10 Ω for turn-on since 2026-12-22 (C22859, JLCPCB Basic), 2.2 Ω before. The reason is in @switching.
 
 == Port protection: fuses and TVS
 
@@ -171,7 +266,9 @@ Each port has an ATO blade fuse in an XF-509P holder (F401, F402; C41371872) in 
 - *Fuse voltage:* a standard 32 V DC ATO fuse serves systems up to 24 V only. For 36 V, 48 V and up to 80 V an 80 V DC fuse is needed (OptiFuse ANR80) [DEC]. Only a battery or supply can blow these fuses, so its voltage is what counts. The user instructions are in the main README. The ANR80 interrupts 1000 A at 80 V DC (OptiFuse datasheet); a large battery can exceed that and needs its own fuse.
 - *Reversed battery:* the TVS conducts forward and the fuse blows. Whether the diode survives the fuse's clearing energy is not verified; it may fail short [DEC].
 - *Reversed panel:* the fuse does not blow. The diode is far over its power rating (estimated 10 to 15 W) and is expected to fail, usually short; this is not guaranteed [DEC].
-- *Surge:* simulation with the worst-case clamp gives 86 V (3 polymers per side) and 91 V (4 polymers, as built) port peak for 1 and 2 kV IEC 61000-4-5 pulses; the TVS hardly conducts there. A 41 A 10/1000 µs pulse peaks at 102.8 V, above the 100 V parts [SIM].
+- *Surge:* a surge of 1 kV and 2 kV after IEC 61000-4-5 lifts an 80 V port to 85.6 V and 91.2 V. The capacitor bank absorbs it, the TVS hardly conducts. A 41 A pulse of 10/1000 µs is different: the TVS takes 8.8 A and the port peaks at *102.7 V*, above the 100 V parts, for 1.7 ms [SIM, worst-case clamp at 25 °C].
+
+#plot("surge", [Simulated port voltage during a surge, starting from 80 V, 4 polymers per side [SIM].])
 
 == Voltage margin <margin>
 
@@ -188,9 +285,11 @@ The 80 V operating limit leaves little room below the 100 V parts:
   [R503 (0603)], [75 V element rating [DEC]], [70 V at 80 V in; about 88 V at a 100 V bus [calc]],
 )
 
-The TVS working voltage is 2 V below the 80 V limit, so leakage at 80 V is not specified. Breakdown falls with temperature (typically 0.1 %/K [DS]): the 86.7 V minimum reaches 80 V only near −52 °C [calc]. The 5.0SMDJ75A chosen first would have reached it near −15 °C, when panel voltage is high. In exchange, the bus rises about 3 V higher under a full 10/1000 µs pulse [SIM]. The TVS is for surges only; keeping 80 V was decided on that basis [DEC].
+The TVS working voltage is 2 V below the 80 V limit, so leakage at 80 V is not specified. Breakdown falls with temperature (typically 0.1 %/K [DS]): the 86.7 V minimum reaches 80 V only near −52 °C [calc]. The 5.0SMDJ75A chosen first would have reached it near −15 °C, when panel voltage is high. In exchange, the bus rises about 3 V higher under a full 10/1000 µs pulse [SIM, 2026-12-22]. The TVS is for surges only; keeping 80 V was decided on that basis [DEC].
 
-The simulation shows the leg A low-side FET (Q202) avalanching at about 105 to 107 V on every turn-on of Q201, from body-diode reverse recovery, largely independent of loop inductance [SIM analysis 3]. The FET model may be pessimistic about stored charge. If the effect is real, the HS pins exceed 100 V every cycle. This needs a double-pulse test and probably RC snubbers or a slower turn-on; the schematic has no snubbers [NL].
+*Overshoot:* in all four simulated operating points one FET reaches its breakdown voltage, about 108 V in the model, at every turn-on of the control FET (@switching). In buck mode it is Q202, so the switch node itself goes to 108 V while the HS pin of the driver is rated 100 V. In boost mode it is Q203. The driver also limits the slope of HS to 50 V/ns [DS UCC27282]; the simulation gives 41 V/ns with 10 Ω and 62 V/ns with the worst diode. The size of the overshoot depends on the body diode and the stray inductance, which only a double-pulse test can show.
+
+*No voltage limit is proven safe.* Without a snubber the model reaches 108 V even at 40 V in, 24 V out and 20 A. Limiting the first board to 60 V lowers the loss and the energy in the ringing, not the peak. The pads for four RC snubbers, one across each FET, are on the board but not fitted [NL]; what they can do is in @snubber.
 
 = Sensing
 
@@ -198,23 +297,27 @@ The simulation shows the leg A low-side FET (Q202) avalanching at about 105 to 1
 
 R209 (between `VS_A` and L201) and R216 (between `OUT_CAP` and `VOUT`) are 0.5 mΩ RLM25FEGMR50M shunts (C710260), Kelvin-tapped through net ties NT201 to NT204. U203 and U204 are INA241A4IDDFR: gain 100 V/V, common mode −5 to 110 V, 1.1 MHz bandwidth, input offset ±10 µV maximum, supplied from 3V3 with REF1 = 3V3 and REF2 = GND, so zero current reads mid-supply [NL, DS INA241A]. Each output drives its ADC pin through 100 Ω and 1 nF (R221/C244, R222/C245), a 1.6 MHz pole [calc].
 
+The pin voltages are
+
+$ V_"IL" = V_"ref" / 2 - G R_"sh" I_"L", quad V_"IOUT" = V_"ref" / 2 + G R_"sh" I_"out", quad G R_"sh" = 100 times 0.5 thin "mΩ" = 50 thin "mV/A" $ <eq-sense>
+
 VREF+ is the filtered 3.32 V rail (@aux), 12-bit ADC [NL, calc]:
 
 #table(
   columns: (2fr, 3fr),
   table.header[Quantity][Value [calc]],
-  [Sensitivity], [0.5 mΩ × 100 = 50 mV/A],
   [Zero current], [3.32 V / 2 = 1.66 V (code 2048)],
   [Resolution], [3.32 V / 4096 / 50 mV/A = 16.2 mA per LSB],
   [Guaranteed output swing], [20 mV to V#sub[S] − 0.2 V = 3.12 V [DS]],
   [`I_L_SENSE` range (inverted)], [+32.8 A forward, −29.2 A reverse],
   [`I_OUT_SENSE` range], [+29.2 A forward, −32.8 A reverse],
   [Shunt loss at 20 A], [0.2 W each],
+  [Offset error], [10 µV / 0.5 mΩ = 20 mA maximum at 25 °C],
 )
 
-#note[The inductor current reading is inverted.][U203 IN+ is on the inductor side of R209 and IN− on `VS_A` [NL]: forward current gives a voltage *below* 1.66 V. This was done for the layout [STD]. Firmware must negate it, and the comparator polarities are therefore reversed: forward overcurrent is now the low threshold (COMP1, about 0.31 V at +27 A), reverse overcurrent the high one (COMP6, about 3.01 V at −27 A, only 0.11 V below the guaranteed swing). `I_OUT_SENSE` is not inverted.]
+#note[The inductor current reading is inverted.][U203 IN+ is on the inductor side of R209 and IN− on `VS_A` [NL]: forward current gives a voltage *below* 1.66 V (@eq-sense). This was done for the layout [STD]. Firmware must negate it, and the comparator polarities are therefore reversed: forward overcurrent is now the low threshold (COMP1, about 0.31 V at +27 A), reverse overcurrent the high one (COMP6, about 3.01 V at −27 A, only 0.11 V below the guaranteed swing). `I_OUT_SENSE` is not inverted.]
 
-There is no input current sensor. Input current must be derived from I_L and duty; MPPT uses V_OUT × I_OUT [DEC]. The inductor shunt sits on the switching node, so its amplifier sees 0 to 80 V edges; the simulation used an ideal amplifier and cannot predict the resulting disturbance [SIM].
+There is no input current sensor. Input current must be derived from I_L and duty; MPPT uses V_OUT × I_OUT [DEC]. The inductor shunt sits on the switching node, so its amplifier sees 0 to 80 V edges; the simulation uses an ideal amplifier and cannot predict the resulting disturbance [SIM]. Amplifier and filter together delay the signal by about 0.25 µs, which rounds its corners (@fig-buck).
 
 == Voltage
 
@@ -232,13 +335,21 @@ Both dividers are 200 kΩ (0805) over 4.7 kΩ (0603) with 10 nF at the ADC pin: 
   [Divider loss at 80 V], [31 mW],
 )
 
-The 46 µs filter also delays the overvoltage comparators, so the voltage trip is far slower than the current trip. Fast edges and short surges will not be caught by it.
+The pin voltage is $V_"pin" = V dot 4.7 slash 204.7$. The 46 µs filter also delays the overvoltage comparators, so the voltage trip is far slower than the current trip. If the load disappears at 20 A, the bank charges at
+
+$ (dif V) / (dif t) = I / C = (20 thin "A") / (1.72 thin "mF") = 11.6 thin "V/ms" arrow.r.double Delta V = 11.6 thin "V/ms" times 46 thin µ"s" = 0.5 thin "V" $ <eq-dump>
+
+during the delay, which is acceptable. Fast edges and short surges will not be caught by it.
 
 ADC and DAC accuracy follow VREF+, which is the buck rail (±2 % reference plus divider tolerance) behind ferrite FB301. Calibrate, or correct against VREFINT.
 
 == Temperature
 
-- *FET NTC:* TH201 (NCP18XH103F03RB, 10 kΩ) to GND with R206 10 kΩ to +3V3A and 100 nF, on PB1. Mid-scale at 25 °C. It must sit beside Q201 to Q204 [NL, STD].
+- *FET NTC:* TH201 (NCP18XH103F03RB, 10 kΩ) to GND with R206 10 kΩ to +3V3A and 100 nF, on PB1. It must sit beside Q201 to Q204 [NL, STD]. With $B = 3380 thin "K"$ (25/50 °C, distributor data for this part) the voltage at PB1 is
+
+$ R(T) = 10 thin "kΩ" times e^(B (1/T - 1/(298 thin "K"))), quad V_"PB1" = V_"ref" R(T) / (R(T) + 10 thin "kΩ") $ <eq-ntc>
+
+  #plot("ntc", [Voltage of the FET temperature sensor, @eq-ntc [calc]. Hot means low; an open sensor reads cold.], width: 80%, placement: none)
 - *External NTC:* TH401 header between +3V3 and PC0, with R415 100 kΩ to GND and 100 nF [NL]. The sensor value is not specified; with a 10 kΩ NTC the reading at 25 °C is 3.02 V [calc], poorly centred. A 100 kΩ NTC would match R415.
 
 = Supplies <aux>
@@ -260,8 +371,12 @@ Synchronous constant-on-time buck, 100 V input, 1 A, fed directly from `VIN`; in
 *Type-3 ripple network.* The ceramic output has too little ESR ripple for the on-time comparator, so a ramp is synthesised from the switch node: R506 (R#sub[A] = 470 kΩ) from `AUX_SW` to a node tied to +12 V by C512 (C#sub[A] = 3.3 nF), coupled into FB by C513 (C#sub[B] = 100 pF) [NL].
 
 - C#sub[A] ≥ 10 / (f#sub[SW] × (R507 ∥ R508)) = 10 / (303 kHz × 29.7 kΩ) = 1.11 nF: met [calc].
-- FB ripple ΔV = (V#sub[IN] − V#sub[OUT]) × t#sub[on] / (R#sub[A] × C#sub[A]): *5.0 mV at 15 V*, 18 mV at 40 V, 22 mV at 80 V [calc]. TI recommends 20 mV typical and at least 12 mV at minimum input [DS], so check for jitter near low input. The formula gives 12 mV at about 23 V input [calc].
+- FB ripple, @eq-fb: *5.0 mV at 15 V*, 18 mV at 40 V, 22 mV at 80 V [calc]. TI recommends 20 mV typical and at least 12 mV at minimum input [DS], which is reached only from about 23 V input. Check for jitter near low input.
 - C#sub[B] settling time 3 × R507 × C513 = 90 µs [calc].
+
+$ Delta V_"FB" = ((V_"in" - V_"out") t_"on") / (R_"A" C_"A"), quad t_"on" = (40 thin µ"s" dot "V") / V_"in" $ <eq-fb>
+
+#plot("fb_ripple", [Ripple at the feedback pin of the 12 V supply over the input voltage, @eq-fb [calc].], width: 80%)
 
 C508, between BST and SW (U502 pins 7 and 8) [NL], is 2.2 nF 50 V X7R (C1604). The datasheet gives 1.5 to 2.5 nF as absolute maximum [DS LM5164].
 
@@ -343,6 +458,14 @@ The connector is a 2.54 mm female socket (`PinSocket_1x08_P2.54mm`, C27438), so 
   [Port surge, reversal], [TVS 78 V stand-off], [See @margin],
 )
 
+The current trip must act before the inductor saturates or the FETs fail. At a short circuit with 80 V across the inductor the current rises at
+
+$ (dif I) / (dif t) = V / L = (80 thin "V") / (15 thin µ"H") = 5.3 thin "A/µs" $ <eq-short>
+
+so the 0.25 µs of the sense path let it overshoot the 27 A threshold by about 1.3 A. Comparator, HRTIM and driver delays come on top. The thresholds for the DACs are
+
+$ V_"trip" = V_"ref"/2 minus.plus 50 thin "mV/A" times 27 thin "A" = 0.31 thin "V" "and" 3.01 thin "V" quad ("12-bit codes" 382 "and" 3713). $ <eq-trip>
+
 The hardware pins for the comparator trips are wired, but nothing trips until firmware configures the comparators, DACs and HRTIM faults.
 
 = Notes for the new firmware <firmware>
@@ -361,14 +484,170 @@ The firmware will be written from scratch. The old STM32F072 code is only a refe
 - *Current polarity:* the inductor signal is inverted, so set the comparator output polarities for the table above, not for the usual direction.
 - *Other faults into HRTIM:* watchdog (a hung loop), supply dip (PVD/BOR), flash ECC error and clock failure should stop the PWM without the CPU.
 - *Dead time:* about 80 ns, set separately for rising and falling edges. Check it with the double-pulse test.
-- *Bootstrap refresh:* in buck and boost mode one leg stands still with its high side on. Refresh it about once in 16 periods, not in every one (about 3 W less loss). Buck: low-side pulse at the end of the period, at least dead time + 100 ns wide. Boost: switching the high side off briefly is enough [SIM].
+- *Bootstrap refresh:* in buck and boost mode one leg stands still with its high side on. Refresh it about once in 16 periods, not in every one (about 3 W less loss in buck mode). Buck: low-side pulse at the end of the period, at least dead time + 100 ns wide. Boost: switching the high side off briefly is enough [SIM].
 - *Sampling:* trigger the ADC from HRTIM in the middle of the on-time, so that one sample is the average inductor current.
 - *Input current* is not measured; derive it from inductor current and duty.
 - *Start-up:* set the duty to match the two port voltages before closing the loop, or current flows backwards at once.
 - *Settings in flash:* the G474 writes 64 bits at a time. Switch the PWM off before a write.
 - *USB* runs from HSI48 with clock recovery and does not need the crystal. The crystal is for CAN; measure its frequency on the first board, because the 12 pF load capacitors are calculated.
-- *Controller tuning:* take the start values from the simulation (`hardware/sim`), then confirm them on the bench. The simulation is open loop today and needs a closed-loop model first.
+- *Controller tuning:* the simulation is open loop and needs a closed-loop model first. The corner points of the power stage are calculated below; confirm them on the bench.
 - *Floating point* is fine on this MCU; the integer-only rule belonged to the STM32F072.
+
+*Corner points for the control loop* with $C = 1.72 thin "mF"$ and $R_"ESR" = 5.0 thin "mΩ"$ on the output [calc]. $D'$ is the share of time the boost high side is on, $D' = V_"in" slash V_"out"$; for buck mode it is 1:
+
+$ f_0 = D' / (2 pi sqrt(L C)) = 991 thin "Hz" #h(0.3em) "(buck)", quad 495 thin "Hz" #h(0.3em) "(boost," D' = 0.5")" $ <eq-f0>
+$ f_"ESR" = 1 / (2 pi R_"ESR" C) = 18.5 thin "kHz", quad quad f_"RHPZ" = (R_"load" D'^2) / (2 pi L) $ <eq-rhpz>
+
+In boost mode the right half-plane zero $f_"RHPZ"$ limits the loop: more duty cycle first lowers the output current. It lies at 12.7 kHz for 24 V to 48 V at 10 A and at 21.2 kHz for 40 V to 80 V at 10 A. A voltage loop should cross over well below a third of it, that is, at 4 kHz at most.
+
+= Simulation <simulation>
+
+The power stage is simulated in LTspice, from plug to plug. Files, run instructions and full tables are in `hardware/sim/`. *It is a model, not a measurement*, and it runs open loop with fixed duty cycles.
+
+#page(flipped: true, margin: 14mm)[
+  #figure(
+    image("img/power_stage_schematic.png", width: 100%),
+    caption: [The simulated circuit, `sim/power_stage.asc`. Q1, Q2, Q4, Q3 are Q201, Q202, Q203, Q204; L4 is L201.],
+  ) <fig-asc>
+]
+
+== The model against the board
+
+#table(
+  columns: (1.2fr, 2.6fr, 2fr),
+  table.header[Part][Model][Remark],
+  [Q201 to Q204], [VDMOS fitted to Infineon's model of the BSC040N10NS5], [R#sub[DS(on)], gate charge and transfer curve within about 10 %; 27 °C],
+  [Drivers], [Source 1.3 Ω, sink 0.85 Ω, 12 V, internal bootstrap diode, 80 ns dead time], [propagation delay left out],
+  [L201], [@eq-sat, 2.2 mΩ], [no core loss],
+  [Capacitors], [4 electrolytics, 4 polymers, 5.3 µF ceramics per side], [ESL and ceramic value assumed],
+  [Shunts, amplifiers], [0.5 mΩ, 100 V/V, 1.1 MHz, 100 Ω and 1 nF], [ideal: no disturbance from the switching edges],
+  [Hot loop], [5 nH per leg, nearly no resistance], [*estimated* from the pad positions (`loop_inductance.py`), strong influence],
+  [Body diode], [stores $8.5 thin "ns" times I$, 170 nC at 20 A], [*assumed*: between the 90 nC typical and 180 nC maximum of the datasheet],
+  [Copper, output fuse], [not in the circuit], [loss added afterwards from the resistances in @copper],
+)
+
+All values match the schematic as of 2026-12-22. Two faults of the earlier model are corrected. It still had the 1 mΩ shunts, 12 µF of ceramics and an external Schottky diode for the bootstrap. That diode had a breakdown voltage of 100 V and sat across the switch node: it secretly clamped the ringing and burnt 13 W that appeared nowhere in the results. This is why the older switching loss of 3.97 W was far too low.
+
+== Operating points
+
+#table(
+  columns: (1.9fr, 1fr, 1fr, 1fr, 1fr),
+  table.header[Result [SIM]][Buck 80 → 48 V][Boost 24 → 48 V][Buck 80 → 13 V][Boost 40 → 80 V],
+  [Output], [957 W, 19.9 A], [475 W, 9.9 A], [274 W, 20.5 A], [791 W, 9.9 A],
+  [Inductor current, average and ripple], [20.0 A, 7.8 A], [20.5 A, 5.1 A], [20.5 A, 4.5 A], [20.3 A, 8.4 A],
+  [Loss in Q201 / Q202], [*5.5* / 2.5 W], [1.5 / 0.0 W], [*5.1* / 3.4 W], [1.5 / 0.1 W],
+  [Loss in Q203 / Q204], [1.5 / 0.1 W], [2.2 / *2.6* W], [1.5 / 0.0 W], [2.9 / *5.1* W],
+  [Highest V#sub[DS]], [108 V (Q202)], [108 V (Q203)], [108 V (Q202)], [108 V (Q203)],
+  [Total loss], [15.5 W], [11.8 W], [15.2 W], [15.1 W],
+  [Efficiency], [98.4 %], [97.6 %], [94.7 %], [98.1 %],
+  [Bootstrap of the standing leg, minimum], [9.7 V], [11.2 V], [9.8 V], [11.1 V],
+  [Inductor current from the sense signal], [19.99 A], [20.51 A], [20.52 A], [20.33 A],
+)
+
+The averaged sense signal gives the true current to within 0.01 A, as expected from an ideal amplifier.
+
+#plot("loss", [Loss budget [SIM; copper and fuses calc]. Core loss and the supplies of the board are not included.]) <fig-loss>
+
+Most of the loss is in one place: the leg that switches. The copper of the board and the fuses follow with about 3.5 W.
+
+#plot("wave_buck", [Buck 80 V to 48 V, 20 A: switch node, inductor current and the signal at the ADC pin, which is inverted.]) <fig-buck>
+
+#plot("wave_boost", [Boost 24 V to 48 V, 10 A.])
+
+== Turn-on, ringing and gate resistor <switching>
+
+When Q201 turns on, it must first clear the charge in the body diode of Q202. The current in Q201 climbs to about 58 A. When the diode finally blocks, the energy in the stray inductance drives the switch node into the breakdown of Q202, and the hot loop rings (@fig-turnon).
+
+#plot("turn_on", [One turn-on of Q201 at 80 V and 20 A. The flat tops at 108 V are Q202 in avalanche.]) <fig-turnon>
+
+The loop inductance and the FET capacitance set the frequency,
+
+$ f_"ring" = 1 / (2 pi sqrt(L_"loop" C_"oss")) = 1 / (2 pi sqrt(5.1 thin "nH" times 0.5 thin "nF")) approx 100 thin "MHz", $ <eq-ring>
+
+with 0.5 nF at 80 V; the simulated waveform rings at 95 MHz. Almost nothing damps it. In boost mode Q204 turns on and Q203 rings in the same way.
+
+*The gate resistor.* A slower edge costs more in Q201 but clears the diode more gently, so Q202 gains more than Q201 loses. At the best estimate for this board the minimum is near 10 Ω:
+
+#table(
+  columns: (2.4fr, 1fr, 1fr, 1fr, 1fr),
+  table.header[Turn-on resistor [SIM], buck 80 → 48 V, 20 A][2.2 Ω][4.7 Ω][*10 Ω*][22 Ω],
+  [Loss of leg A], [10.5 W], [9.3 W], [*8.6 W*], [9.8 W],
+  [Q201 / Q202], [3.9 / 6.7 W], [4.9 / 4.5 W], [6.2 / 2.4 W], [8.3 / 1.5 W],
+  [Peak current in Q201], [73 A], [66 A], [56 A], [45 A],
+  [Slope of the switch node], [58 V/ns], [52 V/ns], [41 V/ns], [29 V/ns],
+)
+
+These runs are 1 ms long and include 0.3 nH of source inductance in the gate loop, so they differ slightly from the operating points above.
+
+#plot("loss_rg", [Loss of leg A over the turn-on resistor, 200 kHz, 80 ns dead time [SIM].])
+
+The parts and the layout are not measured, so each assumption was varied (@fig-gate). 10 Ω has the lowest loss of the three in every case, though the lead over 4.7 Ω is sometimes within the accuracy. It is also the only one of the three values that keeps the slope below the 50 V/ns limit of the driver in all cases but the worst diode. Turn-off keeps its speed because of the Schottky diode across the resistor.
+
+#plot("gate_study", [Three gate resistors against different assumptions about the board and the diode [SIM]. Boost shows small slopes because the stray inductance of the model lies on the side of the output capacitors.]) <fig-gate>
+
+*A lower frequency helps the loss, not the spike:* leg A loses 6.9 W at 150 kHz and 6.1 W at 125 kHz instead of 8.6 W, and boost 40 V to 80 V 5.5 W and 4.6 W instead of 7.2 W. The ripple grows by 33 % and 60 %. The frequency is set by firmware and can be chosen on the bench.
+
+*Avalanche in every cycle is not covered by the datasheet.* It rates the energy of a single pulse only [DS BSC040N10NS5]. No gate resistor avoids it in the model.
+
+== Snubbers <snubber>
+
+A series RC across the ringing FET gives the energy of the loop a resistor to go to. It has to sit across that FET: Q202 in buck mode, Q203 in boost mode, Q201 and Q204 when power flows backwards. A snubber across Q204 does nothing in boost mode, because Q204 itself shorts it at that moment. The board therefore has four empty positions:
+
+#table(
+  columns: (1fr, 1.2fr, 1.6fr, 1.6fr),
+  table.header[Pads][Across][Rings in][Path inductance [calc]],
+  [R223, C258], [Q202 (`VS_A` to GND)], [buck], [about 4 nH],
+  [R226, C261], [Q203 (`OUT_CAP` to `VS_B`)], [boost], [6 to 8 nH],
+  [R225, C260], [Q201 (`VIN` to `VS_A`)], [reverse flow, boost], [6 to 8 nH],
+  [R224, C259], [Q204 (`VS_B` to GND)], [reverse flow, buck], [about 4 nH],
+)
+
+All are on the bottom, 1206 for the resistor and 0805 for the capacitor, easy to solder by hand. The path inductance is a filament estimate without the copper planes, so the real value is lower. It decides what the snubber can do (@fig-cases):
+
+#table(
+  columns: (2.6fr, 1fr, 1fr, 1fr, 1.2fr),
+  table.header[4.7 nF, 10 Ω gate resistor, 20 A in the inductor [SIM]][Highest V#sub[DS]][Above 100 V, per period][Snubber resistor][Switching leg],
+  [Buck 80 → 48 V, no snubber], [108 V], [107 ns], [none], [8.6 W],
+  [1 Ω, path 1 nH], [93 V], [0], [3.6 W], [11.9 W],
+  [2 Ω, path 1 nH], [85 V], [0], [4.8 W], [12.6 W],
+  [2 Ω, path 3 nH], [*102 V*], [1 ns], [5.0 W], [12.7 W],
+  [2 Ω, path 4 nH, input 60 V], [*107 V*], [1 ns], [3.5 W], [8.7 W],
+  [Boost 40 → 80 V, no snubber], [108 V], [64 ns], [none], [7.2 W],
+  [2 Ω across Q203, path 3 nH], [*102 V*], [1 ns], [4.9 W], [11.5 W],
+  [2 Ω across Q203, path 6 nH], [*108 V*], [7 ns], [5.2 W], [11.7 W],
+  [2 Ω across Q203, path 6 nH, output 60 V], [*104 V*], [1 ns], [3.2 W], [6.6 W],
+)
+
+#plot("loss_cases", [The board with 10 Ω: loss of leg A and highest voltage at Q202, buck mode. Upper group: operating point and frequency. Lower group: snubbers, with the inductance of their path [SIM].]) <fig-cases>
+
+- *With 1 nH the snubber would solve the problem. With the pads of this board it shortens the time in breakdown from about 100 ns to a few ns per period, but the first peak still touches the limit.* Larger resistors (3.3 and 5 Ω) do not help at 3 nH.
+- *It costs heat.* The capacitor is charged and discharged in every period, whatever the load:
+
+$ P_"snub" = C_"s" V^2 f_"sw" = 4.7 thin "nF" times (80 thin "V")^2 times 200 thin "kHz" = 6.0 thin "W" $ <eq-snub>
+
+The simulation puts 5 W of it into the resistor. A normal 1206 part takes about 0.25 W, so a real snubber at 80 V needs a power resistor on wires or a much smaller capacitor. At 5 A the leg loses 5.7 W instead of 2.4 W.
+
+- *With 2.2 Ω at the gate the two simulated snubbers did not help at all* (2.2 and 4.7 nF with 3.3 Ω: 108 V); 10 Ω come first.
+
+=== What other designs do
+
+Other published converters of this kind use the same means:
+
+#table(
+  columns: (1.6fr, 1.5fr, 2.6fr),
+  table.header[Design][Voltage, FETs][Turn-on, snubber, result],
+  [#link("https://www.infineon.com/assets/row/public/documents/24/44/infineon-ref-4sbb-optimizer-user-guide-usermanual-en.pdf")[Infineon REF_4SBB_OPTIMIZER], 400 W], [60 V maximum, 80 V FETs, 15 µH, 200 kHz], [4 to 33 Ω with a diode for turn-off; empty snubber pads at all four FETs; 67.2 V measured, 11.9 V/ns],
+  [#link("https://www.infineon.com/assets/row/public/documents/24/44/infineon-infineon-evaluation-board-usermanual-ref-optimizer-600w-usermanual-en.pdf")[Infineon REF_OPTIMIZER_600W], buck], [80 V in, 100 V FETs], [4.7 Ω and 1 nF at the gate; snubber not fitted; *94.4 V measured* at 80 V and 10 A, 13 V/ns],
+  [#link("https://github.com/LibreSolar/mppt-2420-hc")[Libre Solar MPPT 2420 HC]], [100 V FETs], [3.3 Ω; fitted snubber of 2.2 nF and two 4.7 Ω in parallel],
+)
+
+The second one is the closest to this board and stays below 100 V without a snubber. Its slopes are three times lower than ours in the simulation. *The model may therefore be too pessimistic,* and TI recommends the same order of steps: layout, gate and boot resistor, then a snubber (#link("https://www.ti.com/lit/pdf/slpa010")[SLPA010]). If the bench shows the same spikes as the model, a capacitor of 1 nF from gate to source and a larger gate resistor can be tried before any snubber.
+
+== The body diode
+
+#plot("diode_recovery", [The diode of the model in the datasheet test: 50 A, 50 V, 100 A/µs [SIM].], width: 80%)
+
+In the datasheet test the model stores 86 nC (90 nC typical, 180 nC maximum) [DS]. On the board the current changes about a hundred times faster than in that test, where no datasheet value exists. This is the largest unknown, and a double-pulse test has to settle it.
 
 = Open items
 
@@ -377,7 +656,7 @@ Everything below is calculated or simulated only.
 == Fix or decide before ordering
 
 + TVS leakage at 80 V, 2 V above its stand-off voltage: measure it, cold and hot (@margin).
-+ Voltage margin (@margin): switch-node overshoot and TVS clamp against 100 V parts; unfitted RC snubber pads are on the board (R223/C258, R224/C259).
++ Voltage margin (@margin): switch-node overshoot and TVS clamp against 100 V parts; the empty snubber pads can shorten the overshoot but not remove it (@snubber). Start the first board at low voltage and current and set the limit from the double-pulse test.
 
 == Bench tests
 
@@ -391,21 +670,10 @@ The new firmware comes first: without it no comparator trip exists, so no powere
 - Current sense: offset, gain, sign, edge disturbance on U203, ADC sampling point.
 - Trip thresholds and response time; calibration of VREF+.
 - Surge and reverse polarity behaviour; fuse clearing against the TVS.
-- Efficiency. The simulated losses are open loop and leave out driver, aux and copper losses.
+- Efficiency, against the loss budget in @simulation. It leaves out core loss, the aux supply and the temperature rise of the FETs.
 - USB DFU: the ROM bootloader runs USB from HSI48 with clock recovery, so no crystal is needed (AN2606 Rev 71, table 118); try it on the first board.
 
-== State of the simulation
-
-#table(
-  columns: (1.4fr, 3.4fr),
-  table.header[Result][Why it does not match this schematic [SIM]],
-  [Analyses 1, 2], [125 kHz, IRS21867-like driver, old FET stand-in model; due for a rerun],
-  [Analysis 3], [200 kHz, 15 µH, UCC27282-like driver; open loop, leg B held on],
-  [Bulk capacitors], [125 kHz, 22 µH, ideal current sources: stale],
-  [Current sense], [1 mΩ with INA241A3; the board has 0.5 mΩ with A4 (same 50 mV/A)],
-)
-
-= Copper widths and temperature rise
+= Copper widths and temperature rise <copper>
 
 Two layers, 1 oz copper (35 µm), 1.6 mm. Widths are the narrowest cut through the filled copper of the routed board, both layers, measured with `hardware/scripts/powercheck.py`.
 
@@ -420,12 +688,20 @@ Two layers, 1 oz copper (35 µm), 1.6 mm. Widths are the narrowest cut through t
   [`OUT_CAP`], [Q203 to R216], [6.5], [0], [57 K],
   [`VOUT`], [R216 to F402], [2.75], [9.5], [20 K],
   [`VOUT_PORT`], [F402 to J403], [10.25], [0], [27 K],
-  [`GND`], [J402 to Q202], [0], [16.75], [11 K],
+  [`GND`], [J402 to Q202], [0], [16.75], [12 K],
   [`GND`], [J403 to Q204], [0], [10.25], [27 K],
-  [`GND`], [J403 to J402], [0.25], [10.25], [24 K],
+  [`GND`], [J403 to J402], [0.25], [10.25], [26 K],
 )
 
-The rise is the IPC-2221 formula for outer layers, applied to the narrowest width as if the whole path were that narrow. It reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K requirement by this formula. C256 is turned round against its neighbours, so its plus pin feeds the shunt R216 directly: mind the polarity when soldering it. Whether both stay below 30 K has to be measured at 20 A.
+The rise is the IPC-2221 formula for outer layers with the cross-section $A$ in square mils, applied to the narrowest width as if the whole path were that narrow:
+
+$ I = 0.048 thin Delta T^0.44 A^0.725 quad arrow.l.r.double quad Delta T = (I / (0.048 thin A^0.725))^(1 slash 0.44) $ <eq-ipc>
+
+20 A at 30 K need 9.6 mm of 1 oz copper.
+
+#plot("copper_rise", [Temperature rise over current for four paths, @eq-ipc [calc].])
+
+The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K requirement by this formula; they reach it at 19.1 A and 15.1 A. C256 is turned round against its neighbours, so its plus pin feeds the shunt R216 directly: mind the polarity when soldering it. Whether both stay below 30 K has to be measured at 20 A.
 
 `hardware/scripts/currentmap.py` solves the current flow in both layers together (vias and plated holes included) and lists the spots with the highest density. Copper resistance at 85 °C and 20 A through each path [calc]:
 
@@ -437,21 +713,21 @@ The rise is the IPC-2221 formula for outer layers, applied to the narrowest widt
   [`VS_A`], [Q201 to R209], [0.50], [0.20],
   [`VS_A`], [Q202 to R209], [0.27], [0.11],
   [`VS_L`], [R209 to L201], [0.05], [0.02],
-  [`VS_B`], [L201 to Q203], [0.41], [0.17],
-  [`VS_B`], [L201 to Q204], [0.24], [0.09],
+  [`VS_B`], [L201 to Q203], [0.42], [0.17],
+  [`VS_B`], [L201 to Q204], [0.24], [0.10],
   [`OUT_CAP`], [Q203 to R216], [2.41], [0.97],
   [`VOUT`], [R216 to F402], [0.52], [0.21],
   [`VOUT_PORT`], [F402 to J403], [0.31], [0.12],
   [`GND`], [J402 to Q202], [1.40], [0.56],
-  [`GND`], [J403 to Q204], [1.89], [0.76],
+  [`GND`], [J403 to Q204], [1.87], [0.75],
   [`GND`], [J403 to J402], [1.94], [0.78],
 )
 
 #figure(
-  image("currentmap_v1.4.png", width: 88%),
+  image("currentmap_v1.4.png", width: 66%),
   caption: [Current density in the power copper at 20 A, both layers; each point shows the highest value of all paths. Dark spots are bottlenecks. Calculated with `currentmap.py`, not measured.],
 )
 
-The tightest spots left are at the shunt R216 (as dense as in a 2.9 mm wide track), below Q204 on the bottom (3.8 mm) and at the drain of Q203 (4 mm). They are only a few millimetres long.
+The tightest spots left are at the shunt R216 (as dense as in a 2.9 mm wide track), below Q204 on the bottom (4.4 mm) and at the drain of Q203 (4 mm). They are only a few millimetres long.
 
 Each FET loses its heat through 63 vias of 0.2 mm in its pad and 23 to 27 vias of 0.3 mm beside it into the bottom copper. Nothing here has been measured.
