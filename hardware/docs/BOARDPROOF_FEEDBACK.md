@@ -56,3 +56,10 @@ Format: type · tool · what I did → what happened → what I expected.
 40. Missing check · widths · gate-drive and regulator switch nets had no net class and were routed at 0.2 mm with a clean DRC → report power-like nets (driver outputs, SW, BOOT) that fall in the Default class.
 41. Missing check · mechanics · the owner noticed by eye that the input and output connectors and fuses were not mirrored (16 mm vs 21 mm from the edge) → report near-symmetric connector and fuse pairs.
 42. Inventory sent · the routing scripts of this repo (route2.py, powercheck.py, freeroute.py, finish.py, throwaway placement and render scripts) and of the cell emulator (`scripts/routing/`, `docs/routing-skill/`), as candidates for BP tools. Source offered on request.
+
+## 2026-12-22: second routing pass
+
+43. Missing tool · power · follow-up to 38 (BP issue 537): the narrowest cut alone missed a real bottleneck. It reported 6.25 mm for OUT_CAP, while the solved current crowds to an equivalent 2.7 mm at the shunt. At Q204 a thin gate-source resistor track ran right below the source pads and blocked their copper (0.9 mm equivalent). `hardware/scripts/currentmap.py` solves both layers together with vias (8 s for 13 paths) and lists the worst spots, resistance and loss → offer the same in BP, next to the cut width.
+44. Missing tool · placement · score the rotation of a many-pin part (and connector swaps) by crossings and length of straight connections. For the MCU it gave 303 / 229 / 174 / 202 crossings at 0 / 90 / 180 / 270 degrees; the board had been routed at the worst one.
+45. Missing tool · schematic · reassign nets to other pins of an MCU in one call (labels, wire stubs and no-connects move together, alternate functions listed). It took delete_no_connects, move_labels, add_wires, delete_wires and add_no_connects by hand for nine nets.
+46. Repeat of 39 · finders · find_track_jogs still returns about 37 KB; I had to parse the JSON to get the counts.

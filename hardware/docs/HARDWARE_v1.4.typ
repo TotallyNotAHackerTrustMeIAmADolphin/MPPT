@@ -222,7 +222,7 @@ ADC and DAC accuracy follow VREF+, which is the buck rail (±2 % reference plus 
 
 == Temperature
 
-- *FET NTC:* TH201 (NCP18XH103F03RB, 10 kΩ) to GND with R206 10 kΩ to +3V3A and 100 nF, on PC1. Mid-scale at 25 °C. It must sit beside Q201 to Q204 [NL, STD].
+- *FET NTC:* TH201 (NCP18XH103F03RB, 10 kΩ) to GND with R206 10 kΩ to +3V3A and 100 nF, on PB1. Mid-scale at 25 °C. It must sit beside Q201 to Q204 [NL, STD].
 - *External NTC:* TH401 header between +3V3 and PC0, with R415 100 kΩ to GND and 100 nF [NL]. The sensor value is not specified; with a 10 kΩ NTC the reading at 25 °C is 3.02 V [calc], poorly centred. A 100 kΩ NTC would match R415.
 
 = Supplies <aux>
@@ -271,18 +271,18 @@ SY8120B1ABC (C88474), 2 A, 500 kHz, input 4.5 to 18 V, fed from +12 V with EN ti
   [PA0 (12)], [I_OUT_SENSE], [ADC12_IN1],
   [PA7 (21)], [V_OUT_SENSE], [ADC2_IN4, COMP2],
   [PB13 (35)], [V_IN_SENSE], [ADC3_IN5, COMP5],
-  [PC1 (9), PC0 (8)], [NTC_FET, NTC_TEMP], [ADC12_IN7, ADC12_IN6],
+  [PB1 (25), PC0 (8)], [NTC_FET, NTC_TEMP], [ADC1_IN12 or ADC3_IN1, ADC12_IN6],
   [PA11 (45), PA12 (46)], [USB_DM, USB_DP], [USB CDC and DFU; HSI48 with CRS, independent of the crystal],
   [PC13 (2)], [VBUS_SENSE], [10k/10k from VBUS],
   [PA13 (49), PA14 (50), PB3 (56)], [SWDIO, SWCLK, SWO], [J404 through 100 Ω],
   [PG10 (7)], [NRST], [J404, SW401, 10k up, 1 µF],
   [PB8 (61)], [BOOT0], [SW402 to 3V3, R403 10k down],
-  [PC10 (52), PC11 (53)], [UART_TX, UART_RX], [USART3, J404],
-  [PA5 (19), PB5 (58)], [LCD_CLK, LCD_DIN_CAN_RX], [SPI1 SCK/MOSI; PB5 = FDCAN2 RX],
+  [PA2 (14), PA3 (17)], [UART_TX, UART_RX], [USART2, J404],
+  [PC10 (52), PB5 (58)], [LCD_CLK, LCD_DIN_CAN_RX], [SPI3 SCK/MOSI; PB5 = FDCAN2 RX],
   [PB6 (59)], [LCD_CE_CAN_TX], [GPIO or FDCAN2 TX],
-  [PA2 (14), PA3 (17), PA6 (20)], [LCD_RST, LCD_DC, LCD_BL], [GPIO, GPIO, TIM16_CH1 (TIM3_CH1 is the fan)],
+  [PC11 (53), PD2 (55), PB7 (60)], [LCD_RST, LCD_DC, LCD_BL], [GPIO, GPIO, TIM4_CH2],
   [PA15 (51), PB9 (62)], [I2C_SCL, I2C_SDA], [I2C1],
-  [PB14 (36), PB15 (37), PC7 (39), PC2 (10)], [GPIO1 to GPIO4_AIN], [J407; PC2 is ADC capable],
+  [PB4 (57), PC3 (11), PC7 (39), PC2 (10)], [GPIO1 to GPIO4_AIN], [J407; PC3 and PC2 are ADC capable, PB4 has a pull-up at reset (NJTRST)],
   [PC6 (38)], [FAN_PWM], [TIM3_CH1],
   [PC12 (54)], [LED_STATUS], [D302 through 510 Ω; D301 is a 3V3 power LED],
 )
@@ -305,7 +305,7 @@ Input, output and USB share one ground. Mind ground offsets when connecting a PC
 
 === LCD / CAN header J406
 
-The signals run directly to the MCU; only the backlight has 100 Ω in series (R421), because some modules have no LED resistor of their own. R416 to R420 were removed on 2026-12-22, so do not plug or unplug the module while powered. The pin order was matched against the owner's photo of a red Nokia 5110 (PCD8544) module: 1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 VCC 3V3, 7 BL, 8 GND (owner's information, matches [NL]). Backlight polarity differs between modules, so PA6 polarity is a firmware setting. For CAN, an external transceiver module uses pins 2 (TX), 4 (RX), 6 and 8 [WL]; the board has no transceiver.
+The signals run directly to the MCU; only the backlight has 100 Ω in series (R421), because some modules have no LED resistor of their own. R416 to R420 were removed on 2026-12-22, so do not plug or unplug the module while powered. The pin order was matched against the owner's photo of a red Nokia 5110 (PCD8544) module: 1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 VCC 3V3, 7 BL, 8 GND (owner's information, matches [NL]). Backlight polarity differs between modules, so PB7 polarity is a firmware setting. For CAN, an external transceiver module uses pins 2 (TX), 4 (RX), 6 and 8 [WL]; the board has no transceiver.
 
 The connector is a 2.54 mm female socket (`PinSocket_1x08_P2.54mm`, C27438), so a module with male pins plugs in directly (decided 2026-12-22).
 
@@ -368,7 +368,7 @@ A G474 firmware port comes first: without it no comparator trip exists, so no po
 
 == Documents that lag the schematic
 
-- [PARTS]: INA241A3 with 1 mΩ WSLP shunts, 2.2 µF bootstrap capacitors, NTC on PC2, an aux diode-OR and an EN zener. The board has A4 with 0.5 mΩ, 1 µF, PC1, and neither of the last two.
+- [PARTS]: INA241A3 with 1 mΩ WSLP shunts, 2.2 µF bootstrap capacitors, NTC on PC2, an aux diode-OR and an EN zener. The board has A4 with 0.5 mΩ, 1 µF, PB1, and neither of the last two.
 - The datasheet folder holds 5.0SMDJ85CA; the schematic orders C2990379, the 5.0SMDJ75A.
 - [STD] still calls L502 a "10V" inductor.
 - `CALCULATIONS.typ`, `hardware/README.md` and the root `CLAUDE.md` describe older hardware (STM32F072) and were not used.
@@ -382,17 +382,37 @@ Two layers, 1 oz copper (35 µm), 1.6 mm. Widths are the narrowest cut through t
   table.header[Net][Path][Top, mm][Bottom, mm][Rise at 20 A [calc]],
   [`VIN_PORT`], [J402 to F401], [5.75], [5.75], [22 K],
   [`VIN`], [F401 to Q201], [11.25], [0], [23 K],
-  [`VS_A`], [Q201 to R209], [3], [4.5], [45 K],
-  [`VS_L`], [R209 to L201], [7.75], [7.75], [14 K],
+  [`VS_A`], [Q201 to R209], [4.5], [4.5], [33 K],
+  [`VS_L`], [R209 to L201], [7.5], [7.5], [14 K],
   [`VS_B`], [L201 to Q203], [5.75], [5.75], [22 K],
-  [`OUT_CAP`], [Q203 to R216], [6.25], [0], [61 K],
+  [`OUT_CAP`], [Q203 to R216], [6.5], [see below], [57 K],
   [`VOUT`], [R216 to F402], [2.75], [9.5], [20 K],
   [`VOUT_PORT`], [F402 to J403], [10.25], [0], [27 K],
-  [`GND`], [J402 to Q202], [0], [17.25], [11 K],
+  [`GND`], [J402 to Q202], [0], [16.75], [11 K],
   [`GND`], [J403 to Q204], [0], [10.25], [27 K],
-  [`GND`], [J403 to J402], [0.75], [10.25], [24 K],
+  [`GND`], [J403 to J402], [0.25], [10.25], [24 K],
 )
 
-The rise is the IPC-2221 formula for outer layers, applied to the narrowest width as if the whole path were that narrow. It reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K requirement by this formula: `VS_A` is narrow only beside the shunt R209, `OUT_CAP` only beside the ground pin of C256. The surrounding copper is much wider. Whether they stay below 30 K has to be measured at 20 A.
+The rise is the IPC-2221 formula for outer layers, applied to the narrowest width as if the whole path were that narrow. It reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K requirement by this formula. At the `OUT_CAP` neck, in front of the shunt R216, a 5 mm wide bottom patch joined by eight vias and the pin of C256 carries part of the current; the table does not count it. Whether both stay below 30 K has to be measured at 20 A.
+
+`hardware/scripts/currentmap.py` solves the current flow in both layers together (vias and plated holes included) and lists the spots with the highest density. Copper resistance at 85 °C and 20 A through each path [calc]:
+
+#table(
+  columns: (1fr, 1.3fr, 1fr, 1fr),
+  table.header[Net][Path][Resistance, mΩ][Loss at 20 A, W],
+  [`VIN_PORT`], [J402 to F401], [0.27], [0.11],
+  [`VIN`], [F401 to Q201], [2.23], [0.89],
+  [`VS_A`], [Q201 to R209], [0.65], [0.26],
+  [`VS_A`], [Q202 to R209], [0.29], [0.11],
+  [`VS_L`], [R209 to L201], [0.05], [0.02],
+  [`VS_B`], [L201 to Q203], [0.50], [0.20],
+  [`VS_B`], [L201 to Q204], [0.27], [0.11],
+  [`OUT_CAP`], [Q203 to R216], [2.41], [0.97],
+  [`VOUT`], [R216 to F402], [0.56], [0.22],
+  [`VOUT_PORT`], [F402 to J403], [0.31], [0.12],
+  [`GND`], [J402 to Q202], [1.39], [0.55],
+  [`GND`], [J403 to Q204], [1.89], [0.76],
+  [`GND`], [J403 to J402], [1.91], [0.76],
+)
 
 The FETs lose their heat through 5 × 4 vias of 0.3 mm each into the bottom copper. Nothing here has been measured.

@@ -25,18 +25,18 @@ Checked against the v1.3 netlist and `MPPT.ioc` (audit, 2026-12). The KiCad file
 | PA7 | ADC2_IN4, COMP2 | Vout sense, OV trip | 200k/4.7k (R212/R213) |
 | PB13 | ADC3_IN5, COMP5 | Vin sense, OV trip | 200k/4.7k (R202/R203) |
 | PC0 | ADC12_IN6 | NTC connector (NTC_TEMP) | |
-| PC1 | ADC12_IN7 | On-board FET NTC (NTC_FET) | 10k NTC to GND, 10k to +3V3A |
+| PB1 (25) | ADC1_IN12 / ADC3_IN1 | On-board FET NTC (NTC_FET) | 10k NTC to GND, 10k to +3V3A |
 | PA11 / PA12 | USB DM / DP | USB CDC, DFU | |
 | PC13 | GPIO | VBUS detect | R401/R402 10k/10k |
 | PA13 / PA14 / PB3 | SWDIO / SWCLK / SWO | Dev header pins 2, 3, 5 (100R) | R407 pull-up, R408 pull-down |
 | PG10 | NRST | Reset, dev header pin 4 (100R) | R405, C402, SW401 |
-| PC10 / PC11 | USART3 TX / RX | Dev header pins 6, 7 (100R) | also a ROM bootloader port (AN2606) |
+| PA2 / PA3 | USART2 TX / RX | Dev header pins 6, 7 (100R) | also a ROM bootloader port (AN2606) |
 | PB8 | BOOT0 | SW402 button to 3V3, R403 10k pull-down | |
-| PA5 / PB5 | SPI1 SCK / MOSI | J406 pins 5, 4 (CAN mode: PB5 = FDCAN2 RX) | direct, no series resistor (R419/R420 removed 2026-12-22) |
+| PC10 / PB5 | SPI3 SCK / MOSI | J406 pins 5, 4 (CAN mode: PB5 = FDCAN2 RX) | direct, no series resistor (R419/R420 removed 2026-12-22) |
 | PB6 | GPIO / FDCAN2 TX | J406 pin 2 (LCD CE) | direct |
-| PA2 / PA3 / PA6 | GPIO / GPIO / TIM3_CH1 or TIM16_CH1 | J406 pins 1, 3, 7 (LCD RST, DC, backlight) | RST and DC direct, backlight through R421 100R because some modules have no LED resistor; PC6 (fan) also uses TIM3_CH1, so use TIM16 for the backlight. PB7 is free. Swapped with the UART on 2026-12-22 for shorter tracks |
+| PC11 / PD2 / PB7 | GPIO / GPIO / TIM4_CH2 | J406 pins 1, 3, 7 (LCD RST, DC, backlight) | RST and DC direct, backlight through R421 100R because some modules have no LED resistor. LCD, UART, NTC_FET, GPIO1 and GPIO2 moved to other pins on 2026-12-22, when the MCU was turned by 180 degrees for shorter tracks |
 | PA15 / PB9 | I2C1 SCL / SDA | J407 pins 3, 4 (nets I2C_SCL, I2C_SDA) | |
-| PB14, PB15, PC7, PC2 | GPIO | J407 pins 5-8: nets GPIO1, GPIO2, GPIO3, GPIO4_AIN | PC2 is ADC-capable |
+| PB4, PC3, PC7, PC2 | GPIO | J407 pins 5-8: nets GPIO1, GPIO2, GPIO3, GPIO4_AIN | PC3 and PC2 are ADC-capable; PB4 is NJTRST at reset (pull-up). Free pins: PA4, PA5, PA6, PB14, PB15, PC1 and others |
 | PC6 | TIM3_CH1 | Fan PWM | |
 | PC12 | GPIO | LED, active-high | R302 510R, D302 |
 | VDDA 29 / VREF+ 28 | +3V3A | From 3V3 through FB301; C307/C308, C309/C310 | |
@@ -70,7 +70,7 @@ J406 (1x8 socket, Nokia 5110 module order assumed, check against a bought module
 | F401/F402 | **XF-509P** ATO blade-fuse holder, footprint openMPPT:XF-509P, symbol openMPPT:Fuse_XF-509P (pads 1+2 = one blade clip, 3+4 = the other, confirmed against the XFCN drawing rev A1; holder 50 A) | In series with J402+ / J403+; 30 A fuse bought separately | C41371872 |
 | C240/C246/C247/C254, C242/C250/C251/C256 | 217EC0028, 100 uF 100 V polymer, D401 P5 | 4 per side beside the electrolytics | C42371899 |
 | C241/C248/C249/C255, C243/C252/C253/C257 | GCJ32DC72A475KE01L, 4.7 uF 100 V 1210 | 4 per side, place at the hot loops | C437430 |
-| TH201 / R206 / C214 | NCP18XH103F03RB 10k NTC, 10k 0603 to +3V3A, 100 nF | FET temperature, net NTC_FET on PC1 (ADC12_IN7); place beside Q201-Q204 | C13564 / C25804 / C1525 |
+| TH201 / R206 / C214 | NCP18XH103F03RB 10k NTC, 10k 0603 to +3V3A, 100 nF | FET temperature, net NTC_FET on PB1 (ADC1_IN12); place beside Q201-Q204 | C13564 / C25804 / C1525 |
 | D501 | **H12VH22U** | +12V aux rail TVS | C20615799 |
 | C219/C237 | 1 uF 50 V 0603 | Bootstrap caps (diode inside UCC27282) | C15849 |
 | C209/C235 | 22 uF 25 V 0805 | Gate-driver VDD caps | C45783 |
@@ -112,6 +112,8 @@ INA241 analog *outputs*; `ISNS_*` are the Kelvin sense pairs (route them as tigh
 - `Power_20A`'s 3.5mm track width is only a floor for stub tracks. The current runs in zones, whose narrowest
   widths and calculated temperature rise in 1oz are listed in `HARDWARE_v1.4.typ` (last section). `VS_A` and
   `OUT_CAP` have short necks above 30 K by the IPC-2221 formula: measure them at 20 A.
+  `hardware/scripts/currentmap.py` shows where the current crowds (both layers together); run it after every
+  change to the power copper, next to `powercheck.py` (narrowest width).
 - The 0.5mm clearance of the power zones is a rough IPC-2221-style external/uncoated margin for 80V, not
   derived from a documented calculation — sanity-check it before relying on it, ideally with the
   actual creepage table (altitude/coating/pollution-degree assumptions all matter and aren't
