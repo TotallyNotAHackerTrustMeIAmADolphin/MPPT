@@ -1,5 +1,9 @@
 # Handoff: v1.4 board routing (2026-12-17)
 
+> **Done on 2026-12-22.** The board is routed (0 DRC errors, 0 open connections), testpoints and silkscreen are
+> placed, LCD and UART pins are swapped and J406 is a 2.54 mm socket. What is still open before ordering is in
+> `HARDWARE_v1.4.typ` and `../ORDER.md`. The rest of this file is kept as history.
+
 **Goal:** a board that can be ordered at JLCPCB. **Next step:** hand route, after the usage limit resets on
 2026-12-22 06:00. Start a session with "hand route the board".
 

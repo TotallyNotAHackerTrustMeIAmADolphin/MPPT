@@ -30,11 +30,11 @@ Checked against the v1.3 netlist and `MPPT.ioc` (audit, 2026-12). The KiCad file
 | PC13 | GPIO | VBUS detect | R401/R402 10k/10k |
 | PA13 / PA14 / PB3 | SWDIO / SWCLK / SWO | Dev header pins 2, 3, 5 (100R) | R407 pull-up, R408 pull-down |
 | PG10 | NRST | Reset, dev header pin 4 (100R) | R405, C402, SW401 |
-| PA2 / PA3 | USART2 TX / RX | Dev header pins 6, 7 (100R) | |
+| PC10 / PC11 | USART3 TX / RX | Dev header pins 6, 7 (100R) | also a ROM bootloader port (AN2606) |
 | PB8 | BOOT0 | SW402 button to 3V3, R403 10k pull-down | |
 | PA5 / PB5 | SPI1 SCK / MOSI | J406 pins 5, 4 (CAN mode: PB5 = FDCAN2 RX) | 100R |
 | PB6 | GPIO / FDCAN2 TX | J406 pin 2 (LCD CE) | 100R |
-| PC10 / PC11 / PB7 | GPIO / GPIO / TIM4_CH2 | J406 pins 1, 3, 7 (LCD RST, DC, backlight) | 100R |
+| PA2 / PA3 / PA6 | GPIO / GPIO / TIM3_CH1 or TIM16_CH1 | J406 pins 1, 3, 7 (LCD RST, DC, backlight) | 100R; PC6 (fan) also uses TIM3_CH1, so use TIM16 for the backlight. PB7 is free. Swapped with the UART on 2026-12-22 for shorter tracks |
 | PA15 / PB9 | I2C1 SCL / SDA | J407 pins 3, 4 (nets I2C_SCL, I2C_SDA) | |
 | PB14, PB15, PC7, PC2 | GPIO | J407 pins 5-8: nets GPIO1, GPIO2, GPIO3, GPIO4_AIN | PC2 is ADC-capable |
 | PC6 | TIM3_CH1 | Fan PWM | |
@@ -78,8 +78,9 @@ J406 (1x8 socket, Nokia 5110 module order assumed, check against a bought module
 | D201/D202/D203/D204 | **SS210** | Gate Discharge Diode | C14996 |
 | C509 | 22 µF 6.3 V X5R 0603 | Second 3V3 output cap beside C507 | C59461 |
 | J407 | **2541WV-08P** | 8-pin Header (GPIO/I2C) | C5383116 |
-| J406 | 1x8 2.54 mm female header | LCD / CAN module socket | C27438 |
-| J404 | **S8B-XH-A** | Dev header (SWD, SWO, UART) | C157914 |
+| J406 | 1x8 2.54 mm female header, footprint PinSocket_1x08_P2.54mm_Vertical | LCD / CAN module socket | C27438 |
+| R223 / C258, R224 / C259 | not fitted (1206 / 0805 pads, bottom side) | RC snubbers from VS_A and VS_B to GND; fit only if the bench shows ringing, values to be chosen then | — |
+| J404 | **B8B-XH-A** (upright) | Dev header (SWD, SWO, UART) | C157972 |
 | R409-R414, R416-R421 | 100R 0603 | Series resistors on J404 and J406 | C22775 |
 | FB301 | GZ1608D601TF, 600R@100MHz 0603 | VDDA/VREF+ filter | C1002 |
 | TH401 | **PZ254V-11-02P** | 2-pin Header (NTC) | C492401 |
@@ -97,9 +98,12 @@ a pattern pick up the right width automatically.
 
 | Class | Track Width | Clearance | Pattern(s) | Nets covered |
 | :--- | :--- | :--- | :--- | :--- |
-| `Power_20A` | 3.5mm | 0.5mm | `VIN`, `VOUT`, `OUT_CAP`, `VS_*` (incl. `VS_L`) | Input/output current path traces — the actual 20A-carrying nets, plus the shunts R209/R216 in series with L201 and the output (since v1.4 the former VIN and IN_CAP are one net, named VIN) |
-| `AuxSupply` | 0.6mm | 0.2mm (default) | `+3V3`, `+12V` | Logic and gate-driver supply rails — meaningful current but nowhere near 20A |
-| `Default` | 0.2mm | 0.2mm | everything else, **including `GND`** | Signal/control, plus GND — a poured zone doesn't care about netclass `track_width` (that only governs hand-drawn trace segments; zone fill width is set by the zone's own "minimum thickness"), so forcing GND to 3.5mm would only have added friction on incidental GND stub traces. Isolation is unaffected: DRC clearance between two nets uses the larger of the two netclasses' clearance, so the GND pour still gets pushed 0.5mm off `VIN`/`VOUT`/etc. via *their* clearance regardless of what class GND itself is in. |
+| `Power_20A` | 3.5mm | 0.18mm (zones set their own, wider gap) | `VIN`, `VOUT`, `OUT_CAP`, `VS_*` (incl. `VS_L`) | Input/output current path traces — the actual 20A-carrying nets, plus the shunts R209/R216 in series with L201 and the output (since v1.4 the former VIN and IN_CAP are one net, named VIN) |
+| `AuxSupply` | 0.6mm | 0.18mm | `+3V3`, `+12V` | Logic and gate-driver supply rails — meaningful current but nowhere near 20A |
+| `GateDrive` | 0.5mm | 0.18mm | `*/HO_?`, `*/LO_?`, `*/BOOT_?`, `*(U20?-HO)`, `*(U20?-LO)` | Gate and bootstrap tracks |
+| `SwitchNode` | 0.8mm | 0.18mm | `*/AUX_SW`, `*/3V3_SW` | Switch nodes of the two auxiliary regulators |
+| `BuckBoot` | 0.3mm | 0.18mm | `*/AUX_BST`, `*/3V3_BST` | Their bootstrap nodes |
+| `Default` | 0.2mm | 0.18mm | everything else, **including `GND`** | Signal/control, plus GND — a poured zone doesn't care about netclass `track_width` (that only governs hand-drawn trace segments; zone fill width is set by the zone's own "minimum thickness"), so forcing GND to 3.5mm would only have added friction on incidental GND stub traces. Isolation is unaffected: DRC clearance between two nets uses the larger of the two netclasses' clearance, so the GND pour still gets pushed 0.5mm off `VIN`/`VOUT`/etc. via *their* clearance regardless of what class GND itself is in. |
 
 **Deliberately excluded from `Power_20A` despite the naming**: `ISENSEIN`/`ISENSEOUT` are the
 INA241 analog *outputs*; `ISNS_*` are the Kelvin sense pairs (route them as tight pairs, not as power) (mA-level signal to the MCU ADC). (v1.3 also excluded `SHUNT_IN+`, U502's input tap; since v1.4 U502 sits directly on VIN.)

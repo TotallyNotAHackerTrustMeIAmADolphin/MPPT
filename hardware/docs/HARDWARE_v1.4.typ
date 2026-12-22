@@ -277,10 +277,10 @@ SY8120B1ABC (C88474), 2 A, 500 kHz, input 4.5 to 18 V, fed from +12 V with EN ti
   [PA13 (49), PA14 (50), PB3 (56)], [SWDIO, SWCLK, SWO], [J404 through 100 Ω],
   [PG10 (7)], [NRST], [J404, SW401, 10k up, 1 µF],
   [PB8 (61)], [BOOT0], [SW402 to 3V3, R403 10k down],
-  [PA2 (14), PA3 (17)], [UART_TX, UART_RX], [USART2, J404],
+  [PC10 (52), PC11 (53)], [UART_TX, UART_RX], [USART3, J404],
   [PA5 (19), PB5 (58)], [LCD_CLK, LCD_DIN_CAN_RX], [SPI1 SCK/MOSI; PB5 = FDCAN2 RX],
   [PB6 (59)], [LCD_CE_CAN_TX], [GPIO or FDCAN2 TX],
-  [PC10 (52), PC11 (53), PB7 (60)], [LCD_RST, LCD_DC, LCD_BL], [GPIO, GPIO, TIM4_CH2],
+  [PA2 (14), PA3 (17), PA6 (20)], [LCD_RST, LCD_DC, LCD_BL], [GPIO, GPIO, TIM16_CH1 (TIM3_CH1 is the fan)],
   [PA15 (51), PB9 (62)], [I2C_SCL, I2C_SDA], [I2C1],
   [PB14 (36), PB15 (37), PC7 (39), PC2 (10)], [GPIO1 to GPIO4_AIN], [J407; PC2 is ADC capable],
   [PC6 (38)], [FAN_PWM], [TIM3_CH1],
@@ -296,7 +296,7 @@ SY8120B1ABC (C88474), 2 A, 500 kHz, input 4.5 to 18 V, fed from +12 V with EN ti
   [J401], [USB-C], [data and CC (5.1 kΩ); no ESD array on D+/D−],
   [J404], [JST B8B-XH-A, upright], [1 3V3, 2 SWDIO, 3 SWCLK, 4 NRST, 5 SWO, 6 TX, 7 RX, 8 GND],
   [J405], [1×4 header], [1 GND, 2 +12 V, 3 not connected, 4 fan PWM (3.3 V, no series resistor)],
-  [J406 (not fitted)], [see below], [1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 3V3, 7 BL, 8 GND],
+  [J406 (not fitted)], [1×8 socket, 2.54 mm], [1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 3V3, 7 BL, 8 GND],
   [J407 (not fitted)], [1×8 header], [1 GND, 2 3V3, 3 SCL, 4 SDA, 5 to 7 GPIO1 to 3, 8 GPIO4/AIN. No I²C pull-ups on the board.],
   [TH401], [1×2 header], [1 3V3, 2 NTC],
 )
@@ -305,9 +305,9 @@ Input, output and USB share one ground. Mind ground offsets when connecting a PC
 
 === LCD / CAN header J406
 
-Every signal has 100 Ω in series (R416 to R421). The pin order was matched against the owner's photo of a red Nokia 5110 (PCD8544) module: 1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 VCC 3V3, 7 BL, 8 GND (owner's information, matches [NL]). Backlight polarity differs between modules, so PB7 polarity is a firmware setting. For CAN, an external transceiver module uses pins 2 (TX), 4 (RX), 6 and 8 [WL]; the board has no transceiver.
+Every signal has 100 Ω in series (R416 to R421). The pin order was matched against the owner's photo of a red Nokia 5110 (PCD8544) module: 1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 VCC 3V3, 7 BL, 8 GND (owner's information, matches [NL]). Backlight polarity differs between modules, so PA6 polarity is a firmware setting. For CAN, an external transceiver module uses pins 2 (TX), 4 (RX), 6 and 8 [WL]; the board has no transceiver.
 
-#note[Connector type to be decided.][The schematic has footprint `JST_XH_B8B-XH-A` (2.50 mm shrouded male) and value "LCD/CAN XH", but its LCSC field C27438 and `STANDARDS.md` describe a 2.54 mm female socket [NL, STD]. A module with male pins cannot plug into the XH header directly; it would need a cable.]
+The connector is a 2.54 mm female socket (`PinSocket_1x08_P2.54mm`, C27438), so a module with male pins plugs in directly (decided 2026-12-22).
 
 = Protection limits
 
@@ -335,10 +335,9 @@ Everything below is calculated or simulated only.
 
 == Fix or decide before ordering
 
-+ J406: footprint, value and LCSC part must describe the same connector.
 + Fuse voltage: the user documentation must require an 80 V DC fuse (ANR80) for 36 V and higher systems.
 + TVS stand-off (75 V) against the 80 V limit, including at low temperature (@margin).
-+ Voltage margin (@margin): switch-node overshoot and TVS clamp against 100 V parts; consider snubber footprints.
++ Voltage margin (@margin): switch-node overshoot and TVS clamp against 100 V parts; unfitted RC snubber pads are on the board (R223/C258, R224/C259).
 + Stale part fields: C501/C502 MPN says TCC1210X7R225K101MT (2.2 µF) while value and LCSC are the 4.7 µF GCJ32; L501 MPN says FTC201610S4R7MBCA while LCSC C177246 is the FXL0530 [NL, STD].
 
 == Bench tests
@@ -354,7 +353,7 @@ A G474 firmware port comes first: without it no comparator trip exists, so no po
 - Trip thresholds and response time; calibration of VREF+.
 - Surge and reverse polarity behaviour; fuse clearing against the TVS.
 - Efficiency. The simulated losses are open loop and leave out driver, aux and copper losses.
-- USB DFU without a crystal (confirm in AN2606) [WL].
+- USB DFU: the ROM bootloader runs USB from HSI48 with clock recovery, so no crystal is needed (AN2606 Rev 71, table 118); try it on the first board.
 
 == State of the simulation
 
@@ -371,9 +370,28 @@ A G474 firmware port comes first: without it no comparator trip exists, so no po
 
 - [PARTS]: INA241A3 with 1 mΩ WSLP shunts, 2.2 µF bootstrap capacitors, NTC on PC2, an aux diode-OR and an EN zener. The board has A4 with 0.5 mΩ, 1 µF, PC1, and neither of the last two.
 - The datasheet folder holds 5.0SMDJ85CA; the schematic orders C2990379, the 5.0SMDJ75A.
-- [STD] lists J404 as S8B-XH-A (C157914) in its parts table; the schematic has the upright B8B-XH-A (C157972). It also still calls L502 a "10V" inductor.
+- [STD] still calls L502 a "10V" inductor.
 - `CALCULATIONS.typ`, `hardware/README.md` and the root `CLAUDE.md` describe older hardware (STM32F072) and were not used.
 
 = Copper widths and temperature rise
 
-#note[TODO, to be filled after routing.][Stackup and copper weight, high-current paths (`VIN`, `VOUT`, `OUT_CAP`, `VS_A`, `VS_L`, `VS_B`, GND return), widths and via counts, calculated temperature rise at 20 A, and FET thermal path. Requirement: 20 A continuous at no more than 30 K rise (IPC-2152) [STD]. Settle the stackup first: the worklist mentions both 4 and 2 layers [WL], and `STANDARDS.md` assumes 2 oz while noting that no stackup was set in the v1.3 board file [STD].]
+Two layers, 1 oz copper (35 µm), 1.6 mm. Widths are the narrowest cut through the filled copper of the routed board, both layers, measured with `hardware/scripts/powercheck.py`.
+
+#table(
+  columns: (1fr, 1.3fr, 0.8fr, 0.8fr, 1.1fr),
+  table.header[Net][Path][Top, mm][Bottom, mm][Rise at 20 A [calc]],
+  [`VIN_PORT`], [J402 to F401], [5.75], [5.75], [22 K],
+  [`VIN`], [F401 to Q201], [11.25], [0], [23 K],
+  [`VS_A`], [FETs to R209], [3], [4.5], [45 K],
+  [`VS_L`], [R209 to L201], [7.75], [7.75], [14 K],
+  [`VS_B`], [L201 to FETs], [5.75], [5.75], [22 K],
+  [`OUT_CAP`], [Q203 to R216], [6.25], [0], [61 K],
+  [`VOUT`], [R216 to F402], [2.75], [5.5], [39 K],
+  [`VOUT_PORT`], [F402 to J403], [10.25], [0], [27 K],
+  [`GND`], [J402 to Q202], [0], [17.25], [11 K],
+  [`GND`], [J403 to Q204], [0], [10.25], [27 K],
+)
+
+The rise is the IPC-2221 formula for outer layers, applied to the narrowest width as if the whole path were that narrow. It reads high for short necks. `VS_A`, `OUT_CAP` and `VOUT` are above the 30 K requirement by this formula: `VS_A` is narrow only beside the shunt R209, `VOUT` only beside U204, `OUT_CAP` only beside the ground pin of C256. The surrounding copper is much wider. Whether they stay below 30 K has to be measured at 20 A.
+
+The FETs lose their heat through 5 × 4 vias of 0.3 mm each into the bottom copper. Nothing here has been measured.
