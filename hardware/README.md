@@ -1,6 +1,6 @@
 # openMPPT hardware (v1.4)
 
-80 V / 20 A four-switch non-inverting buck-boost with an STM32G474RBT3, on 2 layers. The v1.4 board is **in layout, not built and not ready to order**. The design is described in [`HARDWARE_v1.4.typ`](docs/HARDWARE_v1.4.typ), including the open items. The KiCad and order file names still say v1.3 in places.
+80 V / 20 A four-switch non-inverting buck-boost with an STM32G474RBT3, on 2 layers. The v1.4 layout is **finished, but no board has been built**; see the open checks in [`ORDER.md`](ORDER.md) before ordering. The design is described in [`HARDWARE_v1.4.typ`](docs/HARDWARE_v1.4.typ), including the open items.
 
 ## Folders
 

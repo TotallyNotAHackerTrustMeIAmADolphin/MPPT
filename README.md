@@ -1,29 +1,72 @@
-# openMPPT
+<div align="center">
 
-A solar MPPT charge controller: a 4-switch synchronous buck-boost converter (up to 80 V and 20 A, design target), with firmware, KiCad hardware and a browser dashboard.
+# ☀️ openMPPT
 
-| | Status |
+**An open-source solar charge controller that steps voltage up or down and lets power flow both ways.**
+
+Up to 80 V and 20 A by design · 4-switch buck-boost · KiCad board, C firmware and a browser dashboard
+
+[Live dashboard](https://totallynotahackertrustmeiamadolphin.github.io/MPPT/) · [Design document](hardware/docs/HARDWARE_v1.4.typ) · [Order a board](hardware/ORDER.md) · [Tuning guide](docs/tuning_guide.md)
+
+<img src="images/openmppt_v1.4_render.png" width="760" alt="3D render of the openMPPT v1.4 board: XT60 connector and fuse holder on each side, capacitor banks behind them, the large power inductor at the top and the microcontroller in the middle">
+
+<sub>openMPPT v1.4, rendered from the KiCad files. This version has not been built yet.</sub>
+
+</div>
+
+## Project status
+
+> [!WARNING]
+> **v1.4 is a prototype design, not a finished product.** It is calculated and simulated, but nobody has built or measured one. There is also no firmware for it yet, so a v1.4 board you order today cannot convert power.
+
+| Part | Status |
 |---|---|
-| **Hardware v1.4** (STM32G474) | Layout finished, ready for a first prototype batch. Simulated and calculated only, never built or tested. |
-| **Firmware** | ⚠️ Does **not** run on v1.4. The code here is still for the v1.3 design (STM32F072), which is no longer developed; the port to the STM32G474 comes next. |
-| **Built board** | Only v1.1 (pictured below). |
+| **Board v1.4** (STM32G474) | Layout finished, ready for a first prototype batch |
+| **Firmware for v1.4** | Not started. Porting to the STM32G474 is the next step |
+| **Firmware in this repo** | For the older STM32F072 boards, no longer developed. The unit tests pass, but the firmware build currently fails |
+| **Board v1.1** | The only version that was built and run ([photo](#where-it-came-from)) |
 
-![openMPPT v1.1 assembled board on test bench](images/openmppt_assembled_board.jpg)
+## Why openMPPT?
 
-The photo shows v1.1: through-hole FETs, isolated high-side supplies, INA240 sensing.
+- **Panel and battery voltage don't have to match.** A plain buck controller needs the panel above the battery. This one works with the panel above, below or right at the battery voltage.
+- **Power can flow both ways.** The same hardware can feed energy back, for example from an e-bike motor that brakes.
+- **It doubles as a bench supply.** Constant voltage and constant current are just another mode.
+- **Everything is open.** Schematic, layout, parts list, simulations, firmware and the list of what is still unproven.
 
-## 🔌 Hardware v1.4
+## How it works
 
-- **Topology:** 4-switch synchronous non-inverting buck-boost, 15 µH, 200 kHz.
-- **MCU:** STM32G474RBT3.
-- **Power stage:** four BSC040N10NS5 100 V MOSFETs, two UCC27282 half-bridge drivers.
-- **Sensing:** 0.5 mΩ shunts with INA241A4 on the inductor and the output.
-- **Supplies:** LM5164 (input to 12 V), then SY8120B (12 V to 3.3 V).
-- **Protection:** 30 A blade fuse ([not included, choose the right voltage](#choosing-the-fuses-v14)) and TVS on each port. Fast comparator trip is wired, but needs firmware.
-- **Interfaces:** USB-C (data only), SWD/UART, LCD/CAN, I²C/GPIO, fan, NTC.
-- **Board:** 2 layers, 124 × 82 mm.
+```mermaid
+flowchart LR
+    PV["☀️ Panel<br/>XT60"] --> F1["30 A fuse<br/>+ surge clamp"] --> A["Leg A<br/>2 MOSFETs"] --> L["Current sensor<br/>+ 15 µH inductor"] --> B["Leg B<br/>2 MOSFETs"] --> S["Current<br/>sensor"] --> F2["30 A fuse<br/>+ surge clamp"] --> BAT["🔋 Battery<br/>XT60"]
+    MCU["STM32G474"] -- "200 kHz PWM" --> A & B
+    L & S -. "current" .-> MCU
+    MCU <--> USB["USB-C, display/CAN,<br/>I²C, UART"]
+```
 
-The design values, their sources and the open items are in [`hardware/docs/HARDWARE_v1.4.typ`](hardware/docs/HARDWARE_v1.4.typ). None of them are measured.
+Four switches surround one inductor. Leg A switches to step the voltage down, leg B to step it up, and both switch when the two sides are nearly equal. The controller keeps adjusting the duty cycle to find the voltage and current at which the panel gives the most power.
+
+## Hardware v1.4
+
+| | |
+|---|---|
+| **Voltage** | Input 12.5 to 80 V, output up to 80 V |
+| **Current** | 20 A design target. Continuous 20 A needs an insulated heatsink with airflow, or a lower limit |
+| **Microcontroller** | STM32G474RBT3 |
+| **Power stage** | 4 × BSC040N10NS5 (100 V), 2 × UCC27282 drivers, 200 kHz |
+| **Current sensing** | 0.5 mΩ shunts with INA241A4, on the inductor and the output |
+| **Own supply** | LM5164 (input to 12 V), then SY8120B (12 V to 3.3 V) |
+| **Protection** | Fuse holder and surge clamp on each port, drivers that block both switches of a leg turning on together. Fast overcurrent trip is wired but needs firmware |
+| **Connections** | XT60 in and out, USB-C (data only), debug/UART, display or CAN, I²C/GPIO, fan, temperature sensor |
+| **Board** | 124 × 82 mm, 2 layers, 1 oz copper, chosen for JLCPCB's economic assembly |
+
+These are design values, not measurements. The [design document](hardware/docs/HARDWARE_v1.4.typ) shows where each one comes from and lists every open question.
+
+### Build one
+
+1. Read the open checks in [`hardware/ORDER.md`](hardware/ORDER.md). The order files are still marked as a draft.
+2. Upload the files from [`hardware/fab/`](hardware/fab/) to JLCPCB with the settings listed there.
+3. Solder the large parts by hand: capacitors, inductor, XT60s, fuse holders and the debug connector.
+4. Buy two fuses. Read the next section first.
 
 ### Choosing the fuses (v1.4)
 
@@ -43,128 +86,91 @@ The board has two holders for regular-size (ATO/ATC) blade fuses: F401 at the in
 - **Large batteries need their own fuse.** The ANR80 can interrupt up to 1000 A, and a big lithium pack can deliver more in a short circuit. Fit a DC fuse with a higher breaking capacity close to the battery. It also protects the cable, which the fuse on the board does not.
 - **Disconnect the battery and the panel** before changing a fuse. The capacitors stay charged for a while, so measure first.
 
----
+### Before you connect anything
 
-## 🚀 Firmware Features (v1.3, STM32F072)
+- **Up to 80 V DC can injure you and start fires.** Use a current-limited supply for first tests and never leave a prototype alone.
+- **Expect a spark when you connect a battery.** The capacitors charge at once, because there is no inrush limiter.
+- **Insulate the heatsink.** The copper under the MOSFETs carries up to 80 V, and solder mask is not insulation.
+- **USB does not power the board.** It needs more than 12 V on the input, even for flashing.
+- **Input, output and USB share one ground.** Keep that in mind when you plug in a computer.
 
-### 1. High-Frequency PWM with Resolution Dithering
-- **Frequency:** 200 kHz switching frequency for high power density.
-- **Dithering:** Implements a **4-bit dithering table** (16 cycles). This effectively increases the PWM resolution from 240 steps to **3840 steps**, allowing for ultra-fine-grained voltage and current control.
-- **Hardware Integration:** Managed via TIM1 with DMA-based automated duty cycle updates.
+## Firmware
 
-### 2. High-Performance Sensing (Ping-Pong ADC)
-- **Zero-Latency DMA:** Uses circular DMA to sample 6 analog channels continuously.
-- **Double Buffering:** Implements industry-standard **Ping-Pong buffering**. The CPU processes one half of the sample buffer while the DMA fills the other half, eliminating data tearing and race conditions.
-- **Channels:** Input Voltage, Output Voltage, Input Current, Output Current, MOSFET Temperature, and MCU Internal Temperature.
+> [!NOTE]
+> This describes the existing STM32F072 firmware. It does **not** run on v1.4. The [`v1.3-final`](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/tree/v1.3-final) tag marks the last state of the old board and its firmware.
 
-### 3. Optimized Math Engine (Semantic Fixed-Point)
-- **No FPU overhead:** Designed specifically for the STM32F0 (which lacks a hardware Floating Point Unit). All calculations use high-speed 32-bit and 64-bit integer arithmetic.
-- **Unit Precision:** 
-  - **Voltages:** Millivolts (`_mV`)
-  - **Currents:** Milliamps (`_mA`)
-  - **Power:** Microwatts (`_uW`)
-  - **PWM:** Raw Dithered Ticks (`_ticks`)
+- **Finds the best operating point.** Incremental conductance by default, perturb and observe as an option, plus a regular sweep of the whole range so it doesn't get stuck on a local peak.
+- **One control loop for every limit.** Voltage, current and reverse-flow limits all propose a change, and the most cautious one wins. There are no separate mode loops to switch between.
+- **Three modes.** Solar tracking, bidirectional and bench supply.
+- **Fine control on a small chip.** Dithering stretches 240 PWM steps to 3840, and all maths is done in integers because the chip has no floating-point unit.
+- **Shuts down on faults.** Over- and undervoltage, overcurrent, reverse flow and overtemperature. An LED blinks the fault code.
+- **Works alone.** No computer needed. A Nokia 5110 display shows live values.
 
-### 4. Sunlight-Readable Telemetry Display
-- **Hardware:** Integrated **Nokia 5110 (PCD8544)** LCD via SPI1.
-- **Performance:** Non-blocking 10Hz UI refresh task decoupled from high-rate power control.
-- **UI Design:** Real-time monitoring of Vin, Vout, Pout, and Operation Mode with vertical decimal alignment for high readability.
+### Build and test
 
-### 5. Advanced Control & Safety Logic
-- **Velocity PI Regulation:** Implements a mathematically stable **Velocity PI algorithm** for Constant Voltage (CV) and Constant Current (CC) modes. This eliminates double-integration instability and provides rock-solid, ripple-free regulation.
-- **Limit-Aware MPPT (Incremental Conductance by default, P&O selectable in `mppt.h`):** A tracking algorithm with **power accumulation logic**. It accurately tracks the maximum power point on gentle slopes and intelligently "parks" the duty cycle near user limits to prevent state flapping.
-- **Stabilized Global Sweep:** Slowed-down global sweep (15s duration) ensures hardware capacitors settle, providing a near-perfect MPP baseline without voltage offsets.
-- **Hardware Safety Architecture:** Dedicated protection layer for the board:
-  - **Over-Voltage:** 80V (Vin), 80V (Vout) hard limits; the default user Vout limit is 24V.
-  - **Over-Current:** 20A (Input/Output).
-  - **Under-Voltage:** 12.5V (Vin) floor to protect auxiliary power.
-  - **Thermal:** 85°C internal limit.
-  - **Reverse Flow:** Active backflow detection from battery to panel.
-
----
-
-## 🛠 Firmware Platform
-
-- **MCU:** STM32F072RBT6 (ARM Cortex-M0 @ 48 MHz).
-- **Framework:** STM32Cube HAL.
-- **Build system:** PlatformIO with a custom `openmppt` board definition.
-- **Headless operation:** the board regulates on its own, without a serial connection.
-
----
-
-## 🏗 Build & Development Workflow
-
-### Requirements
-- [PlatformIO Core](https://platformio.org/)
-- STM32CubeMX (optional, for peripheral reconfiguration)
-
-### Custom Build Automation
-This project uses a custom script, `setup_cubemx_env_auto.py`, which bridges the gap between STM32CubeMX and PlatformIO.
-- **Automatic Constant Extraction:** The script automatically reads your PWM frequency and timer settings directly from the `MPPT.ioc` file at compile-time.
-- **Link Management:** Automatically handles library linking for USB and HAL drivers.
-
-### Commands
-```bash
-# Build the firmware
-pio run
-
-# Upload via USB DFU (default in platformio.ini; Black Magic Probe is available there, commented out)
-pio run -t upload
-
-# Open the serial monitor (115200 baud)
-pio device monitor
-```
-
-## 📈 Auto-Tuning
-The firmware supports dynamic parameter tuning over serial. A Python script is provided to automate the finding of optimal MPPT parameters (aggressiveness, step sizes, and filtering) using a hybrid machine-learning approach.
+You need [PlatformIO](https://platformio.org/).
 
 ```bash
-# Install dependencies
-pip install pyserial
-
-# Run the tuner (Phase 1: Random Search, Phase 2: Local Fine-Tuning)
-python scripts/tune_mppt.py --port /dev/ttyACM0
+pio test -e native        # unit tests on your computer, no board needed
+pio run                   # build the STM32F072 firmware (currently fails)
+pio run -t upload         # flash over USB (DFU)
+pio device monitor        # serial monitor, 115200 baud
 ```
 
-## 📐 Hardware Files
-The KiCad 10 project is in `hardware/KiCad/` (file names still say v1.3). Datasheets, the LTspice power-stage simulation, design rules and ordering notes are under `hardware/`; see [`hardware/README.md`](hardware/README.md). Do not order from the files in `hardware/fab/` until the v1.4 layout is finished and they have been regenerated.
+PWM settings are read from `MPPT.ioc` during the build, so change them there and not in the code.
 
----
+## Dashboard and serial protocol
 
-## 🔗 Useful Links & Resources
-- **Redirect printf to USB-VCP:** [Alexey Kosinov GitHub](https://github.com/alexeykosinov/Redirect-printf-to-USB-VCP-on-STM32H7-MCU)
-- **How to use C++ with STM32 HAL:** [Bare Naked Embedded](https://barenakedembedded.com/how-to-use-cpp-with-stm32-hal/)
-- **STM32 ADC Multiple Channels:** [Controllerstech](https://controllerstech.com/stm32-adc-multiple-channels/)
-- **Send UART over USB:** [Controllerstech](https://controllerstech.com/send-and-receive-data-to-pc-without-uart-stm32-usb-com/)
+Open the **[live dashboard](https://totallynotahackertrustmeiamadolphin.github.io/MPPT/)** in Chrome or Edge, plug in a board with the existing firmware, and click *Connect to Device*. There is nothing to install.
 
----
+To write your own tool, read the USB serial port. The board sends one JSON line every 100 ms (example values):
 
-## 📊 Telemetry & Debugging
-Real-time telemetry and configuration are provided via **USB CDC (Virtual COM Port)**.
+```json
+{"type":"telemetry","Vin_mV":36120,"Vout_mV":25400,"Ain_mA":4210,"Aout_mA":5800,"Win_mW":152065,"Wout_mW":147320,"duty_x100":7032,"mppt_step":26,"eff":96,"temp_C":41,"state":"MPPT","fault_reason":"NONE"}
+```
 
-### 🌐 Web Dashboard
-The easiest way to monitor and configure the controller is via the **Web Serial Dashboard**:
-👉 **[Live Dashboard](https://totallynotahackertrustmeiamadolphin.github.io/MPPT/)**
+Commands are plain text, such as `CMD:GET_LIMITS`, `CMD:SET_V_MAX:14400` (mV) or `CMD:RESET_FAULT`. All of them are in [`comms.c`](Core/Src/comms.c).
 
-*Requires a Chrome or Edge browser. Displays data in standard units (**V**, **A**, **W**) and features a robust settings synchronization mechanism.*
+Two Python scripts help on the bench (`pip install pyserial`):
 
-### Serial Protocol
-The firmware emits machine-readable **JSON packets** with descriptive fault reporting:
-- `Vin_mV / Vout_mV`: Input and Output Voltages.
-- `Ain_mA / Aout_mA`: Input and Output Currents.
-- `state`: IDLE, SWEEPING, MPPT, CV, CC, FAULT.
-- `fault_reason`: Descriptive hardware error (e.g., `INPUT_UNDERVOLTAGE`).
-- `duty_x100`: PWM duty cycle as a percentage with 0.01% precision.
+```bash
+python scripts/mppt_tool.py --monitor              # log live values to a CSV file
+python scripts/tune_mppt.py --port /dev/ttyACM0    # search for better tracking settings
+```
 
----
+## What's in the repo
 
-## 📏 Development Conventions
+| Path | Contents |
+|---|---|
+| [`hardware/`](hardware/README.md) | KiCad 10 project, order files, datasheets, simulations, design rules |
+| [`Core/`](Core/) | Firmware source |
+| [`test/`](test/) | Unit tests that run on your computer |
+| [`docs/`](docs/) | Web dashboard and tuning guide |
+| [`scripts/`](scripts/) | Logging, tuning and build scripts |
 
-- **Variable Naming:** Always include the unit suffix in variable names (e.g., `currentIn_mA`).
-- **EEPROM Safety:** The board uses a **Signature Check** (`0xABCD`) to ensure safe defaults on first flash. PWM is automatically disabled during Flash writes to prevent controller crashes.
-- **Integer Math:** Perform **multiplication before division** in all scaling logic to maintain precision. Avoid `float` and `double` at all costs.
+## Roadmap
 
----
+- [x] v1.4 schematic, layout and order files
+- [ ] Build the first v1.4 prototypes
+- [ ] Port the firmware to the STM32G474
+- [ ] Bench tests: switching overshoot, temperatures at 20 A, efficiency
+- [ ] Publish the measured results here
 
-## 📝 License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Where it came from
+
+<img src="images/openmppt_assembled_board.jpg" width="380" alt="Assembled openMPPT v1.1 board on a wooden table, with a hand-wound copper inductor, a heatsink, and XT60 and USB cables connected">
+
+v1.1 was built and run on the bench, hand patches included. v1.3 was a full redesign that was [audited](hardware/docs/AUDIT_v1.3.md) and never built. v1.4 fixes the blockers that audit found.
+
+## Contributing
+
+Bug reports, design reviews and measurements are welcome in the [issues](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues). For changes:
+
+- Work on a `feature/`, `fix/` or `hardware/` branch and open a pull request to `main`.
+- Say what you tested: unit tests, simulation or a real board.
+- In firmware, use integers only and put the unit in the name, as in `currentIn_mA`.
+- Hardware changes need a clean KiCad ERC and DRC, and must follow the [design rules](hardware/docs/STANDARDS.md).
+
+## License
+
+[GNU General Public License v3.0](LICENSE)
