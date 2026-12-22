@@ -19,7 +19,7 @@
 
 This document describes the schematic in `hardware/KiCad/openMPPT.kicad_sch`. Nothing here is measured: no v1.4 board has been built. Where documents and schematic disagree, the schematic wins.
 
-Source tags: *[NL]* netlist exported from the schematic with `kicad-cli`; *[STD]* `STANDARDS.md`; *[PARTS]* `V1.4_PARTS.md`; *[WL]* `V1.4_WORKLIST.md`; *[SIM]* `sim/README.md`; *[FW]* `Core/Inc/system_config.h`; *[DS]* manufacturer datasheet; *[calc]* computed here from the values shown.
+Source tags: *[NL]* netlist exported from the schematic with `kicad-cli`; *[STD]* `STANDARDS.md`; *[DEC]* design decision of December 2026, made with the owner (working notes: git history, commit 869f79f); *[SIM]* `sim/README.md`; *[FW]* limits of the old STM32F072 firmware (`Core/Inc/system_config.h` at tag `v1.3-final`); *[DS]* manufacturer datasheet; *[calc]* computed here from the values shown.
 
 
 = Overview
@@ -31,14 +31,14 @@ Source tags: *[NL]* netlist exported from the schematic with `kicad-cli`; *[STD]
   table.header[Item][Value][Source],
   [Input and output voltage], [80 V maximum; board starts above 12.0 V on the input port], [FW, calc],
   [Input and output current], [20 A maximum (design target, not yet shown thermally)], [FW, STD],
-  [Topology], [4-switch synchronous buck-boost, 15 µH, 200 kHz], [NL, PARTS],
+  [Topology], [4-switch synchronous buck-boost, 15 µH, 200 kHz], [NL, DEC],
   [MCU], [STM32G474RBT3, LQFP64, 16 MHz crystal Y301 (for CAN bit timing)], [NL],
   [Current sensing], [2 × 0.5 mΩ with INA241A4: inductor and output], [NL],
-  [Protection], [30 A blade fuse and 78 V TVS per port; comparator trip planned in firmware], [NL, WL],
+  [Protection], [30 A blade fuse and 78 V TVS per port; comparator trip planned in firmware], [NL, DEC],
   [Interfaces], [USB-C (data only), SWD/UART, LCD/CAN socket, I²C/GPIO, fan, NTC], [NL],
 )
 
-The 80 V and 20 A limits are those of the existing STM32F072 firmware [FW]. No G474 firmware exists yet; the firmware in the repository still targets the v1.3 F072 [STD].
+The 80 V and 20 A limits were taken over from the old STM32F072 firmware [FW]. No firmware exists for this board yet; see @firmware.
 
 == Block diagram
 
@@ -91,11 +91,23 @@ Gate supply (12 V) and logic supply (3.32 V) both come from the input port. V_IN
   [Buck (V_IN > V_OUT)], [Leg A switches; leg B high side (Q203) on, with periodic bootstrap refresh.],
   [Boost (V_IN < V_OUT)], [Leg B switches; leg A high side (Q201) on, with periodic bootstrap refresh.],
   [Buck-boost (near equal)], [Both legs switch.],
-  [Bidirectional (e-bike motor)], [Power from output to input. The fuse and reverse diodes do not block it [PARTS]. The input port must already be above about 12 V, because the aux supply is fed only from VIN [NL].],
+  [Bidirectional (e-bike motor)], [Power from output to input. The fuse and reverse diodes do not block it [DEC]. The input port must already be above about 12 V, because the aux supply is fed only from VIN [NL].],
   [Bench supply (CV/CC)], [Same power path; a firmware control mode.],
 )
 
-A source on the output port alone does not power the board: the aux supply hangs on VIN, and the body diode of Q203 blocks the path from `OUT_CAP` to the switch node [NL]. This is intended, so a battery cannot drain through the converter supplies at night [WL]. The V_OUT divider and the U204 inputs stay connected to the battery (divider current 0.23 mA at 48 V [calc]).
+A source on the output port alone does not power the board: the aux supply hangs on VIN, and the body diode of Q203 blocks the path from `OUT_CAP` to the switch node [NL]. This is intended, so a battery cannot drain through the converter supplies at night [DEC]. The V_OUT divider and the U204 inputs stay connected to the battery (divider current 0.23 mA at 48 V [calc]).
+
+== Why these parts
+
+#table(
+  columns: (0.9fr, 1.2fr, 3.2fr),
+  table.header[Topic][Choice][Reason [DEC]],
+  [MCU], [STM32G474], [HRTIM with 184 ps steps (no dithering) and separate rising and falling dead times, ADCs triggered by the PWM, comparators with DACs for a trip without the CPU, 170 MHz with FPU. The STM32F072 was out of stock at JLCPCB.],
+  [Gate driver], [UCC27282], [120 V, bootstrap diode inside, input interlock (a leg cannot short even with a firmware bug) and an enable pin. The UCC27211A has neither interlock nor enable.],
+  [Current sensing], [Shunts in the inductor and the output], [The inductor current allows a cycle-by-cycle trip in both directions; the output current covers the battery and backflow.],
+  [Frequency], [200 kHz, 15 µH], [About 1 W more loss per switching leg than 125 kHz with 22 µH [SIM], but a cheaper inductor with less resistance.],
+  [Reverse polarity], [Fuse plus TVS on each port], [No loss in normal operation and power can still flow both ways. A series MOSFET costs 0.6 to 2.6 W. The bridge itself cannot protect: a reversed source conducts through its body diodes.],
+)
 
 = Power stage
 
@@ -111,9 +123,9 @@ Leg A: Q201 (high, drain VIN), Q202 (low), node `VS_A`. Leg B: Q203 (high, drain
 
 == Inductor and switching frequency
 
-L201 is an HCZH-3218-150-M (C53699952): 15 µH ±20 %, DCR 2.2 mΩ typical and 2.55 mΩ maximum, I#sub[sat] 30 A typical (inductance down 30 %), 40 A typical for a 40 K rise, THT, about 33.5 × 23 mm [DS HCZH]. It has exposed flat-wire windings; keep its stray field away from the sense pairs [WL].
+L201 is an HCZH-3218-150-M (C53699952): 15 µH ±20 %, DCR 2.2 mΩ typical and 2.55 mΩ maximum, I#sub[sat] 30 A typical (inductance down 30 %), 40 A typical for a 40 K rise, THT, about 33.5 × 23 mm [DS HCZH]. It has exposed flat-wire windings; keep its stray field away from the sense pairs [DEC].
 
-The switching frequency is 200 kHz [PARTS]. It is set by firmware, not by hardware. Peak-to-peak ripple [calc]:
+The switching frequency is 200 kHz [DEC]. It is set by firmware, not by hardware. Peak-to-peak ripple [calc]:
 
 #table(
   columns: (1.6fr, 1.6fr, 0.8fr),
@@ -130,8 +142,8 @@ At 20 A average inductor current the 80 V to 48 V peak is 23.2 A, leaving 6.8 A 
 #table(
   columns: (1.9fr, 1.1fr, 1.1fr, 2fr),
   table.header[Type (per side)][Input (`VIN`)][Output (`OUT_CAP`)][Rating],
-  [4 × 330 µF 100 V electrolytic, Ymin LKML2502A331MF (C443153)], [C202, 203, 207, 210], [C204, 205, 208, 211], [47 mΩ, 2.14 A at 100 kHz [PARTS]],
-  [4 × 100 µF 100 V polymer, 217EC0028 (C42371899)], [C240, 246, 247, 254], [C242, 250, 251, 256], [≤ 35 mΩ, 2.5 A at 100 kHz [PARTS]],
+  [4 × 330 µF 100 V electrolytic, Ymin LKML2502A331MF (C443153)], [C202, 203, 207, 210], [C204, 205, 208, 211], [47 mΩ, 2.14 A at 100 kHz [DEC]],
+  [4 × 100 µF 100 V polymer, 217EC0028 (C42371899)], [C240, 246, 247, 254], [C242, 250, 251, 256], [≤ 35 mΩ, 2.5 A at 100 kHz [DEC]],
   [4 × 4.7 µF 100 V X7S 1210, GCJ32DC72A475KE01L (C437430)], [C241, 248, 249, 255], [C243, 252, 253, 257], [place at the hot loops [STD]],
   [10 × 100 nF 100 V 0805 (C28233)], [C212, 215, 216, 220, 221, 224, 226, 227, 230, 231], [C213, 217, 218, 222, 223, 225, 228, 229, 232, 233], [part number CL21B104KCF [DS]],
 )
@@ -149,16 +161,16 @@ One UCC27282DRC (C2677035) per leg, U201 and U202 [NL]: integrated bootstrap dio
 - `DRV_EN` (PB12) drives both EN pins, with 10 kΩ pull-down R201 and 1 nF at each pin. 10 kΩ pull-downs on all four PWM lines (R204, R205, R214, R215) keep the FETs off while the MCU is in reset [NL].
 - Gate charge power is at least 58 nC × 12 V × 200 kHz = 0.14 W per switching FET [calc].
 
-A leg whose high side stays on cannot recharge its bootstrap capacitor, so firmware must pulse the low side periodically. *[SIM]* recommends refreshing once per 16 periods instead of every period, and a dead time of 80 to 150 ns. The worklist plans 80 ns [WL]. The simulation also found 1 Ω turn-on resistors 0.4 to 0.6 W better than the fitted 2.2 Ω (leg A, buck 80 V to 48 V, 20 A, 200 kHz: 3.97 W at 2.2 Ω, 3.37 W at 1 Ω) [SIM analysis 3].
+A leg whose high side stays on cannot recharge its bootstrap capacitor, so firmware must pulse the low side periodically. *[SIM]* recommends refreshing once per 16 periods instead of every period, and a dead time of 80 to 150 ns. 80 ns is planned [DEC]. The simulation also found 1 Ω turn-on resistors 0.4 to 0.6 W better than the fitted 2.2 Ω (leg A, buck 80 V to 48 V, 20 A, 200 kHz: 3.97 W at 2.2 Ω, 3.37 W at 1 Ω) [SIM analysis 3].
 
 == Port protection: fuses and TVS
 
-Each port has an ATO blade fuse in an XF-509P holder (F401, F402; C41371872) in the positive lead, followed by a 5.0SMDJ78A unidirectional TVS (D401, D402; C55967758), cathode to positive [NL, PARTS]. TVS: working voltage 78 V, breakdown 86.7 to 95.8 V, clamp 126 V at the rated 39.7 A pulse, forward surge 300 A, 6.5 W steady state [DS 5.0SMDJ85CA, which covers the whole series].
+Each port has an ATO blade fuse in an XF-509P holder (F401, F402; C41371872) in the positive lead, followed by a 5.0SMDJ78A unidirectional TVS (D401, D402; C55967758), cathode to positive [NL, DEC]. TVS: working voltage 78 V, breakdown 86.7 to 95.8 V, clamp 126 V at the rated 39.7 A pulse, forward surge 300 A, 6.5 W steady state [DS 5.0SMDJ85CA, which covers the whole series and the ordered part].
 
-- *Fuse rating:* 30 A recommended for 20 A operation. The user buys the fuse [PARTS].
-- *Fuse voltage:* a standard 32 V DC ATO fuse serves systems up to 24 V only. For 36 V, 48 V and up to 80 V an 80 V DC fuse is needed (OptiFuse ANR80) [PARTS]. Only a battery or supply can blow these fuses, so its voltage is what counts. The user instructions are in the main README. The ANR80 interrupts 1000 A at 80 V DC (OptiFuse datasheet); a large battery can exceed that and needs its own fuse.
-- *Reversed battery:* the TVS conducts forward and the fuse blows. Whether the diode survives the fuse's clearing energy is not verified; it may fail short [PARTS].
-- *Reversed panel:* the fuse does not blow. The diode is far over its power rating (estimated 10 to 15 W) and is expected to fail, usually short; this is not guaranteed [PARTS].
+- *Fuse rating:* 30 A recommended for 20 A operation. The user buys the fuse [DEC].
+- *Fuse voltage:* a standard 32 V DC ATO fuse serves systems up to 24 V only. For 36 V, 48 V and up to 80 V an 80 V DC fuse is needed (OptiFuse ANR80) [DEC]. Only a battery or supply can blow these fuses, so its voltage is what counts. The user instructions are in the main README. The ANR80 interrupts 1000 A at 80 V DC (OptiFuse datasheet); a large battery can exceed that and needs its own fuse.
+- *Reversed battery:* the TVS conducts forward and the fuse blows. Whether the diode survives the fuse's clearing energy is not verified; it may fail short [DEC].
+- *Reversed panel:* the fuse does not blow. The diode is far over its power rating (estimated 10 to 15 W) and is expected to fail, usually short; this is not guaranteed [DEC].
 - *Surge:* simulation with the worst-case clamp gives 86 V (3 polymers per side) and 91 V (4 polymers, as built) port peak for 1 and 2 kV IEC 61000-4-5 pulses; the TVS hardly conducts there. A 41 A 10/1000 µs pulse peaks at 102.8 V, above the 100 V parts [SIM].
 
 == Voltage margin <margin>
@@ -173,10 +185,10 @@ The 80 V operating limit leaves little room below the 100 V parts:
   [LM5164 VIN, EN, SW], [100 V], [VIN is directly on the bus [DS, NL]],
   [INA241A4 inputs], [120 V (110 V operating)], [[DS]; the TVS clamp figure is 126 V],
   [TVS D401/D402 working voltage], [78 V stand-off, 86.7 V min. breakdown [DS]], [Below the 80 V operating limit; see below],
-  [R503 (0603)], [75 V element rating [WL]], [70 V at 80 V in; about 88 V at a 100 V bus [calc]],
+  [R503 (0603)], [75 V element rating [DEC]], [70 V at 80 V in; about 88 V at a 100 V bus [calc]],
 )
 
-The TVS working voltage is 2 V below the 80 V limit, so leakage at 80 V is not specified. Breakdown falls with temperature (typically 0.1 %/K [DS]): the 86.7 V minimum reaches 80 V only near −52 °C [calc]. The 5.0SMDJ75A chosen first would have reached it near −15 °C, when panel voltage is high. In exchange, the bus rises about 3 V higher under a full 10/1000 µs pulse [SIM]. The TVS is for surges only; keeping 80 V was decided on that basis [PARTS].
+The TVS working voltage is 2 V below the 80 V limit, so leakage at 80 V is not specified. Breakdown falls with temperature (typically 0.1 %/K [DS]): the 86.7 V minimum reaches 80 V only near −52 °C [calc]. The 5.0SMDJ75A chosen first would have reached it near −15 °C, when panel voltage is high. In exchange, the bus rises about 3 V higher under a full 10/1000 µs pulse [SIM]. The TVS is for surges only; keeping 80 V was decided on that basis [DEC].
 
 The simulation shows the leg A low-side FET (Q202) avalanching at about 105 to 107 V on every turn-on of Q201, from body-diode reverse recovery, largely independent of loop inductance [SIM analysis 3]. The FET model may be pessimistic about stored charge. If the effect is real, the HS pins exceed 100 V every cycle. This needs a double-pulse test and probably RC snubbers or a slower turn-on; the schematic has no snubbers [NL].
 
@@ -200,9 +212,9 @@ VREF+ is the filtered 3.32 V rail (@aux), 12-bit ADC [NL, calc]:
   [Shunt loss at 20 A], [0.2 W each],
 )
 
-#note[The inductor current reading is inverted.][U203 IN+ is on the inductor side of R209 and IN− on `VS_A` [NL]: forward current gives a voltage *below* 1.66 V. This was done for the layout [STD]. Firmware must negate it, and the comparator polarities in the worklist, written before the swap, are reversed: forward overcurrent is now the low threshold (COMP1, about 0.31 V at +27 A), reverse overcurrent the high one (COMP6, about 3.01 V at −27 A, only 0.11 V below the guaranteed swing). `I_OUT_SENSE` is not inverted.]
+#note[The inductor current reading is inverted.][U203 IN+ is on the inductor side of R209 and IN− on `VS_A` [NL]: forward current gives a voltage *below* 1.66 V. This was done for the layout [STD]. Firmware must negate it, and the comparator polarities are therefore reversed: forward overcurrent is now the low threshold (COMP1, about 0.31 V at +27 A), reverse overcurrent the high one (COMP6, about 3.01 V at −27 A, only 0.11 V below the guaranteed swing). `I_OUT_SENSE` is not inverted.]
 
-There is no input current sensor. Input current must be derived from I_L and duty; MPPT uses V_OUT × I_OUT [PARTS, WL]. The inductor shunt sits on the switching node, so its amplifier sees 0 to 80 V edges; the simulation used an ideal amplifier and cannot predict the resulting disturbance [SIM].
+There is no input current sensor. Input current must be derived from I_L and duty; MPPT uses V_OUT × I_OUT [DEC]. The inductor shunt sits on the switching node, so its amplifier sees 0 to 80 V edges; the simulation used an ideal amplifier and cannot predict the resulting disturbance [SIM].
 
 == Voltage
 
@@ -215,7 +227,7 @@ Both dividers are 200 kΩ (0805) over 4.7 kΩ (0603) with 10 nF at the ADC pin: 
   [ADC full scale], [3.32 V / 0.02296 = 144.6 V],
   [Resolution], [144.6 V / 4096 = 35.3 mV per LSB],
   [Pin voltage at 80 V], [1.84 V],
-  [Planned overvoltage trip, 85 to 88 V [WL]], [1.95 to 2.02 V at the pin],
+  [Planned overvoltage trip, 85 to 88 V [DEC]], [1.95 to 2.02 V at the pin],
   [Filter], [R = 200k ∥ 4.7k = 4.59 kΩ, τ = 46 µs, corner 3.5 kHz],
   [Divider loss at 80 V], [31 mW],
 )
@@ -309,7 +321,7 @@ Input, output and USB share one ground. Mind ground offsets when connecting a PC
 
 === LCD / CAN header J406
 
-The signals run directly to the MCU; only the backlight has 100 Ω in series (R421), because some modules have no LED resistor of their own. R416 to R420 were removed on 2026-12-22, so do not plug or unplug the module while powered. The pin order was matched against the owner's photo of a red Nokia 5110 (PCD8544) module: 1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 VCC 3V3, 7 BL, 8 GND (owner's information, matches [NL]). Backlight polarity differs between modules, so PB7 polarity is a firmware setting. For CAN, an external transceiver module uses pins 2 (TX), 4 (RX), 6 and 8 [WL]; the board has no transceiver.
+The signals run directly to the MCU; only the backlight has 100 Ω in series (R421), because some modules have no LED resistor of their own. R416 to R420 were removed on 2026-12-22, so do not plug or unplug the module while powered. The pin order was matched against the owner's photo of a red Nokia 5110 (PCD8544) module: 1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 VCC 3V3, 7 BL, 8 GND (owner's information, matches [NL]). Backlight polarity differs between modules, so PB7 polarity is a firmware setting. For CAN, an external transceiver module uses pins 2 (TX), 4 (RX), 6 and 8 [DEC]; the board has no transceiver.
 
 The connector is a 2.54 mm female socket (`PinSocket_1x08_P2.54mm`, C27438), so a module with male pins plugs in directly (decided 2026-12-22).
 
@@ -318,13 +330,13 @@ The connector is a 2.54 mm female socket (`PinSocket_1x08_P2.54mm`, C27438), so 
 #table(
   columns: (1.5fr, 1.6fr, 2.3fr),
   table.header[Quantity][Limit][Mechanism and status],
-  [V_IN, V_OUT], [80 V], [Firmware [FW]; G474 port open],
+  [V_IN, V_OUT], [80 V], [Firmware [FW]],
   [V_IN minimum], [12.5 V], [Firmware [FW]; aux supply off below 11.2 V [calc]],
   [I_IN, I_OUT], [20 A], [Firmware [FW]; I_IN must now be derived],
   [Backflow margin], [500 mA], [Firmware [FW]],
   [Temperature], [85 °C (MCU sensor in [FW])], [Firmware; FET NTC threshold not yet defined],
-  [Overcurrent trip], [about ±27 A inductor current], [COMP + DAC into HRTIM fault, planned [WL]],
-  [Overvoltage trip], [85 to 88 V], [Same, planned [WL]; 46 µs input filter],
+  [Overcurrent trip], [about ±27 A inductor current], [COMP + DAC into HRTIM fault, planned [DEC]],
+  [Overvoltage trip], [85 to 88 V], [Same, planned [DEC]; 46 µs input filter],
   [Shoot-through], [both inputs high: both FETs off], [Driver interlock (hardware)],
   [MCU in reset], [all FETs off], [Pull-downs on PWM and DRV_EN (hardware)],
   [Port overcurrent], [30 A fuse], [Blade fuse],
@@ -332,6 +344,30 @@ The connector is a 2.54 mm female socket (`PinSocket_1x08_P2.54mm`, C27438), so 
 )
 
 The hardware pins for the comparator trips are wired, but nothing trips until firmware configures the comparators, DACs and HRTIM faults.
+
+= Notes for the new firmware <firmware>
+
+The firmware will be written from scratch. The old STM32F072 code is only a reference (tag `v1.3-final`). Decided so far [DEC], none of it tested:
+
+#table(
+  columns: (1.5fr, 1.5fr, 1.2fr, 1fr),
+  table.header[Trip (stops all four FETs in hardware)][Pin, comparator][Threshold from][HRTIM fault],
+  [Inductor current forward, about +27 A (signal *low*)], [PA1, COMP1], [DAC3_CH1], [FLT4],
+  [Inductor current reverse, about −27 A (signal *high*)], [PB11, COMP6], [DAC4_CH2], [FLT3],
+  [V_OUT, 85 to 88 V], [PA7, COMP2], [DAC3_CH2], [FLT1],
+  [V_IN, 85 to 88 V], [PB13, COMP5], [DAC4_CH1], [FLT6],
+)
+
+- *Current polarity:* the inductor signal is inverted, so set the comparator output polarities for the table above, not for the usual direction.
+- *Other faults into HRTIM:* watchdog (a hung loop), supply dip (PVD/BOR), flash ECC error and clock failure should stop the PWM without the CPU.
+- *Dead time:* about 80 ns, set separately for rising and falling edges. Check it with the double-pulse test.
+- *Bootstrap refresh:* in buck and boost mode one leg stands still with its high side on. Refresh it about once in 16 periods, not in every one (about 3 W less loss). Buck: low-side pulse at the end of the period, at least dead time + 100 ns wide. Boost: switching the high side off briefly is enough [SIM].
+- *Sampling:* trigger the ADC from HRTIM in the middle of the on-time, so that one sample is the average inductor current.
+- *Input current* is not measured; derive it from inductor current and duty.
+- *Start-up:* set the duty to match the two port voltages before closing the loop, or current flows backwards at once.
+- *Settings in flash:* the G474 writes 64 bits at a time. Switch the PWM off before a write.
+- *USB* runs from HSI48 with clock recovery and does not need the crystal. The crystal is for CAN; measure its frequency on the first board, because the 12 pF load capacitors are calculated.
+- *Floating point* is fine on this MCU; the integer-only rule belonged to the STM32F072.
 
 = Open items
 
@@ -344,7 +380,7 @@ Everything below is calculated or simulated only.
 
 == Bench tests
 
-A G474 firmware port comes first: without it no comparator trip exists, so no powered test of the power stage is protected. Raise the current in steps while watching the temperature of Q201.
+The new firmware comes first: without it no comparator trip exists, so no powered test of the power stage is protected. Raise the current in steps while watching the temperature of Q201.
 
 - Aux supply: start-up and stability from 12 to 80 V, FB ripple and jitter below 23 V, rail voltage under gate-drive and fan load.
 - Double-pulse test: V#sub[DS] and HS overshoot, body-diode recovery.
@@ -367,13 +403,6 @@ A G474 firmware port comes first: without it no comparator trip exists, so no po
   [Bulk capacitors], [125 kHz, 22 µH, ideal current sources: stale],
   [Current sense], [1 mΩ with INA241A3; the board has 0.5 mΩ with A4 (same 50 mV/A)],
 )
-
-== Documents that lag the schematic
-
-- [PARTS]: INA241A3 with 1 mΩ WSLP shunts, 2.2 µF bootstrap capacitors, NTC on PC2, an aux diode-OR and an EN zener. The board has A4 with 0.5 mΩ, 1 µF, PB1, and neither of the last two.
-- The TVS datasheet is filed as 5.0SMDJ85CA; it covers the series, including the ordered 5.0SMDJ78A (C55967758, same maker).
-- [STD] still calls L502 a "10V" inductor.
-- `CALCULATIONS.typ`, `hardware/README.md` and the root `CLAUDE.md` describe older hardware (STM32F072) and were not used.
 
 = Copper widths and temperature rise
 
