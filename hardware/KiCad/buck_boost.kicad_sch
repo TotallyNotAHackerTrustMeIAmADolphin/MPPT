@@ -16507,7 +16507,7 @@
 				)
 			)
 		)
-		(property "Part" "0402WGF5100TCE"
+		(property "Part" "0402WGF1000TCE"
 			(at 255.27 36.83 0)
 			(hide yes)
 			(show_name no)
@@ -23788,7 +23788,7 @@
 				)
 			)
 		)
-		(property "Part" "0402WGF5100TCE"
+		(property "Part" "0402WGF1000TCE"
 			(at 255.27 72.39 0)
 			(hide yes)
 			(show_name no)
@@ -25208,7 +25208,7 @@
 				)
 			)
 		)
-		(property "Part" "CL10A106MA8NRNC"
+		(property "Part" "CL21A226MAQNNNE"
 			(at 52.07 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -30803,7 +30803,7 @@
 				)
 			)
 		)
-		(property "Part" "CL10A106MA8NRNC"
+		(property "Part" "CL21A226MAQNNNE"
 			(at 172.72 101.6 0)
 			(hide yes)
 			(show_name no)

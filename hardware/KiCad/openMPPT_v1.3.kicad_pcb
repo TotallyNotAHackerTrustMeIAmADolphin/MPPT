@@ -3394,7 +3394,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL05B103KB5NNNC_C15195.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C1547.pdf"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -8758,7 +8758,7 @@
 				)
 			)
 		)
-		(property "Part" "0805W8F2003T5E"
+		(property "Part" "0805W8F4703T5E"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -9992,7 +9992,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C501507"
+		(property "LCSC Part" "C534334"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -13728,7 +13728,7 @@
 				)
 			)
 		)
-		(property "Part" "CL10A475KO8NNNC"
+		(property "Part" "CL10A106MA8NRNC"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -16630,7 +16630,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/C5449052.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C437430.pdf"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -16641,7 +16641,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "100V 4.7uF X7S ±10% 1210 MLCC"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -16652,7 +16652,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C5449052"
+		(property "LCSC Part" "C437430"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -16664,7 +16664,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "CCTC(三环)"
+		(property "Manufacturer" "Murata Electronics"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -16677,7 +16677,7 @@
 				)
 			)
 		)
-		(property "MPN" "TCC1210X7R225K101MT"
+		(property "MPN" "GCJ32DC72A475KE01L"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -23017,7 +23017,7 @@
 				)
 			)
 		)
-		(property "Part" "0402WGF5100TCE"
+		(property "Part" "0402WGF1000TCE"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -25191,7 +25191,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL05B103KB5NNNC_C15195.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C1547.pdf"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -29813,7 +29813,7 @@
 				)
 			)
 		)
-		(property "Description" "100mW Thick Film Resistors 75V ±100ppm/°C ±1% 430kΩ 0603 Chip Resistor - Surface Mount ROHS"
+		(property "Description" "100mW Thick Film Resistors 75V ±100ppm/°C ±1% 330kΩ 0603 Chip Resistor - Surface Mount ROHS"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -29943,7 +29943,7 @@
 				)
 			)
 		)
-		(property "Part" "0603WAF4303T5E"
+		(property "Part" "0603WAF3303T5E"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -35212,7 +35212,7 @@
 				)
 			)
 		)
-		(property "Part" "0603WAF3002T5E"
+		(property "Part" "0603WAF3302T5E"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -36663,7 +36663,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/C5449052.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C437430.pdf"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -36674,7 +36674,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "100V 4.7uF X7S ±10% 1210 MLCC"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -36685,7 +36685,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C5449052"
+		(property "LCSC Part" "C437430"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -36697,7 +36697,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "CCTC(三环)"
+		(property "Manufacturer" "Murata Electronics"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -36710,7 +36710,7 @@
 				)
 			)
 		)
-		(property "MPN" "TCC1210X7R225K101MT"
+		(property "MPN" "GCJ32DC72A475KE01L"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -41026,7 +41026,7 @@
 				)
 			)
 		)
-		(property "Part" "CL10A106MA8NRNC"
+		(property "Part" "CL21A226MAQNNNE"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -42863,7 +42863,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "YAGEO"
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -42875,7 +42875,7 @@
 				)
 			)
 		)
-		(property "Part" "CC0603KRX7R9BB104"
+		(property "Part" "CL10B332KB8NNNC"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -45751,7 +45751,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C501507"
+		(property "LCSC Part" "C534334"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -46865,7 +46865,7 @@
 				)
 			)
 		)
-		(property "Part" "0402WGF5100TCE"
+		(property "Part" "0402WGF1000TCE"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -49960,7 +49960,7 @@
 				)
 			)
 		)
-		(property "Part" "CL10A106MA8NRNC"
+		(property "Part" "CL21A226MAQNNNE"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -53175,7 +53175,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL05A475MP5NRNC_C23733.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C52923.pdf"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -53188,7 +53188,7 @@
 				)
 			)
 		)
-		(property "Description" "10V 4.7uF X5R ±20% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+		(property "Description" "25V 1uF X5R ±10% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -53309,7 +53309,7 @@
 				)
 			)
 		)
-		(property "Part" "CL05A475MP5NRNC"
+		(property "Part" "CL05A105KA5NQNC"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -53868,7 +53868,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C501507"
+		(property "LCSC Part" "C534334"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -55963,7 +55963,7 @@
 				)
 			)
 		)
-		(property "MPN" "FTC201610S4R7MBCA"
+		(property "MPN" "FXL0530-4R7-M"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -60194,7 +60194,7 @@
 				)
 			)
 		)
-		(property "Part" "0603WAF2203T5E"
+		(property "Part" "0603WAF3003T5E"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -68742,7 +68742,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C501507"
+		(property "LCSC Part" "C534334"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

@@ -338,7 +338,6 @@ Everything below is calculated or simulated only.
 + Fuse voltage: the user documentation must require an 80 V DC fuse (ANR80) for 36 V and higher systems.
 + TVS leakage at 80 V, 2 V above its stand-off voltage: measure it, cold and hot (@margin).
 + Voltage margin (@margin): switch-node overshoot and TVS clamp against 100 V parts; unfitted RC snubber pads are on the board (R223/C258, R224/C259).
-+ Stale part fields: C501/C502 MPN says TCC1210X7R225K101MT (2.2 µF) while value and LCSC are the 4.7 µF GCJ32; L501 MPN says FTC201610S4R7MBCA while LCSC C177246 is the FXL0530 [NL, STD].
 
 == Bench tests
 
