@@ -36,7 +36,7 @@ Web Serial page, served by GitHub Pages. **Always bump the version number in the
 
 ## Hardware (`hardware/`)
 
-- `docs/HARDWARE_v1.4.typ`: design document with sources and open items (`typst compile hardware/docs/HARDWARE_v1.4.typ`).
+- `docs/HARDWARE_v1.4.typ`: design document with sources and open items. After every change run `typst compile hardware/docs/HARDWARE_v1.4.typ` and commit the PDF with it.
 - `docs/STANDARDS.md`: pin map, components, net classes, manufacturing rules. Add any new part or pin there immediately.
 - `ORDER.md`: how to order, and the open checks. `scripts/fab.sh` regenerates `fab/`; do that after every board change.
 - Power copper (VIN, VOUT, GND, VS_A, VS_B) must carry 20 A continuous at ≤ 30 K rise; 3.5 mm in 1 oz is not enough.

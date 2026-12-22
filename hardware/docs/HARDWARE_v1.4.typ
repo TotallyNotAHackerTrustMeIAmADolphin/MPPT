@@ -14,7 +14,7 @@
 #align(center)[
   #text(16pt, weight: "bold")[openMPPT v1.4: hardware design]
 
-  4-switch non-inverting buck-boost solar charge controller. State of 2026-12-17.
+  4-switch non-inverting buck-boost solar charge controller. State of 2026-12-22.
 ]
 
 This document describes the schematic in `hardware/KiCad/openMPPT.kicad_sch`. Nothing here is measured: no v1.4 board has been built. Where documents and schematic disagree, the schematic wins.
@@ -317,7 +317,7 @@ SY8120B1ABC (C88474), 2 A, 500 kHz, input 4.5 to 18 V, fed from +12 V with EN ti
   [TH401], [1×2 header], [1 3V3, 2 NTC],
 )
 
-Input, output and USB share one ground. Mind ground offsets when connecting a PC to a powered system. Test points TP301 to TP317 cover the supplies, ground, PWM, DRV_EN and the four sense signals [NL].
+Input, output and USB share one ground. Mind ground offsets when connecting a PC to a powered system. Test points TP301 to TP317 cover the supplies, ground, PWM, DRV_EN and the four sense signals [NL]. They have a 0.7 mm plated hole so that a probe tip centres itself or a wire can be soldered in. TP306, TP314 and TP315 are flat pads, because tracks run on the other side of the board; TP314 is on the bottom.
 
 === LCD / CAN header J406
 
@@ -433,18 +433,18 @@ The rise is the IPC-2221 formula for outer layers, applied to the narrowest widt
   columns: (1fr, 1.3fr, 1fr, 1fr),
   table.header[Net][Path][Resistance, mΩ][Loss at 20 A, W],
   [`VIN_PORT`], [J402 to F401], [0.27], [0.11],
-  [`VIN`], [F401 to Q201], [2.17], [0.87],
+  [`VIN`], [F401 to Q201], [2.16], [0.87],
   [`VS_A`], [Q201 to R209], [0.50], [0.20],
   [`VS_A`], [Q202 to R209], [0.27], [0.11],
   [`VS_L`], [R209 to L201], [0.05], [0.02],
   [`VS_B`], [L201 to Q203], [0.41], [0.17],
   [`VS_B`], [L201 to Q204], [0.24], [0.09],
   [`OUT_CAP`], [Q203 to R216], [2.41], [0.97],
-  [`VOUT`], [R216 to F402], [0.56], [0.22],
+  [`VOUT`], [R216 to F402], [0.52], [0.21],
   [`VOUT_PORT`], [F402 to J403], [0.31], [0.12],
-  [`GND`], [J402 to Q202], [1.39], [0.56],
-  [`GND`], [J403 to Q204], [1.88], [0.75],
-  [`GND`], [J403 to J402], [1.92], [0.77],
+  [`GND`], [J402 to Q202], [1.40], [0.56],
+  [`GND`], [J403 to Q204], [1.89], [0.76],
+  [`GND`], [J403 to J402], [1.94], [0.78],
 )
 
 #figure(
