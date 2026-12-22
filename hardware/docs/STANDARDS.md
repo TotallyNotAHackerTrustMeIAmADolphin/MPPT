@@ -47,7 +47,7 @@ J406 (1x8 socket, Nokia 5110 module order assumed, check against a bought module
 ## 2. Components
 | Ref | Part Number | Function | LCSC # |
 | :--- | :--- | :--- | :--- |
-| Q201-Q204 | **BSC040N10NS5** (100 V; was BSC030N08NS5 C501507, audit #6), footprint openMPPT:PG-TDSON-8_5x6_ThermalVias (one solder area, 63 open vias 0.2 mm, bare drain copper on the bottom: insulate the heatsink; see ORDER.md) | Power MOSFETs, symbol openMPPT:BSC040N10NS5_TDSON8 (1-3 S, 4 G, 5-8 D, pins 6-8 hidden on 5) | C534334 |
+| Q201-Q204 | **BSC040N10NS5** (100 V; was BSC030N08NS5 C501507, audit #6), footprint openMPPT:PG-TDSON-8_5x6_ThermalVias (one solder area, 63 vias 0.2 mm, open on top, solder mask on the bottom: still insulate the heatsink; see ORDER.md) | Power MOSFETs, symbol openMPPT:BSC040N10NS5_TDSON8 (1-3 S, 4 G, 5-8 D, pins 6-8 hidden on 5) | C534334 |
 | U301 | **STM32G474RBT3** (LQFP64 10x10, KiCad stock symbol and footprint) | MCU | C1235414 |
 | U201/U202 | **UCC27282DRC** | Half-Bridge Gate Driver, EN = DRV_EN; footprint openMPPT:VSON-10-1EP_3x3mm_CoveredVias | C2677035 |
 | R207/R208/R217/R219 | **2.2 Ω** | Gate resistors | C22939 |

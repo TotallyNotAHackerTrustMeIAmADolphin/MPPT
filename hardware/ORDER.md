@@ -16,11 +16,12 @@ PCB settings:
   Pick the via size option that includes 0.2 mm holes. JLCPCB's capability page lists 0.2 mm with a 0.45 mm ring without
   extra cost (read 2026-12-22); check on the quote page that economic PCBA stays available
 - Via covering: **tented** (the default, free), no filling or capping. Exception, on purpose: the 63 vias in the pad of each
-  of Q201-Q204 are open on both sides. In the Gerber viewer check that both mask layers are open there, and put in the PCB
-  remark: "Vias in the pads of Q201-Q204 stay open as in the Gerber, do not tent or plug". The vias in the pads of U201,
+  of Q201-Q204 are open on top and covered on the bottom. In the Gerber viewer check that the top mask is open and the
+  bottom mask closed there, and put in the PCB remark: "Vias in the pads of Q201-Q204: open on top, tented on the bottom,
+  as in the Gerber". The vias in the pads of U201,
   U202 and U502 must stay covered on top
 
-Assembly: top side only. Ask for an X-ray or check the joints of Q201-Q204 on the first boards: solder runs into the open vias. In the placement preview check the rotation of every IC, diode and connector.
+Assembly: top side only. Ask for an X-ray or check the joints of Q201-Q204 on the first boards: solder runs into the vias, and trapped gas can leave voids. In the placement preview check the rotation of every IC, diode and connector.
 
 Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; nothing was uploaded or ordered.
 
