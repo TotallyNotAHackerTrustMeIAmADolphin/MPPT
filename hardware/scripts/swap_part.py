@@ -26,7 +26,7 @@ Usage:
         --old-lib-id easyeda2kicad:APS0650M470A \\
         --new-lcsc C52196367 \\
         --sch hardware/KiCad/power.kicad_sch \\
-        --pcb hardware/KiCad/openMPPT_v1.3.kicad_pcb
+        --pcb hardware/KiCad/openMPPT.kicad_pcb
 
 Only handles simple passives/2-terminal parts placed with
 `(lib_id "easyeda2kicad:<name>")` in the project-relative `easyeda2kicad`
@@ -35,9 +35,9 @@ easyeda2kicad has produced for every part vendored so far - if a future
 part comes out in the modern `(footprint ...)` format instead, the script
 says so and you insert that one by hand).
 
-Does NOT touch STANDARDS.md/CALCULATIONS.typ - update those by hand
+Does NOT touch STANDARDS.md/HARDWARE_v1.4.typ - update those by hand
 afterward, same as always. Does NOT run kicad-cli ERC/DRC - that stays a
-people job, per hardware/STANDARDS.md.
+people job, per hardware/docs/STANDARDS.md.
 """
 
 import argparse
@@ -633,7 +633,7 @@ def main():
         swap_pcb(args.pcb, args.ref, info["footprint"], info)
 
     print("\nDone. This does NOT run ERC/DRC (people job, per STANDARDS.md) and does")
-    print("NOT update STANDARDS.md/CALCULATIONS.typ - do that by hand, same as always.")
+    print("NOT update STANDARDS.md/HARDWARE_v1.4.typ - do that by hand, same as always.")
     print(f"New lib_id: {new_lib_id}")
 
 

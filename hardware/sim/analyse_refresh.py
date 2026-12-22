@@ -10,7 +10,7 @@ periods around it (removes the slow LC drift). Averaged over all refreshes after
 import sys, numpy as np
 from refresh_runs import RUNS, Tp, R
 
-L4 = 15e-6
+L4 = 22e-6   # v1.4 MSY2617
 T0 = 160e-6                      # settle time before analysis
 
 

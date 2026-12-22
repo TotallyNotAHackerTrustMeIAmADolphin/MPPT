@@ -1,10 +1,51 @@
-# MPPT Controller - STM32F072 Firmware
+# openMPPT
 
-A professional-grade firmware for a Maximum Power Point Tracking (MPPT) solar charge controller, optimized for the **ARM Cortex-M0** architecture. This project implements high-frequency power conversion with advanced sensing, robust safety, and optimized regulation logic.
+A solar MPPT charge controller: a 4-switch synchronous buck-boost converter (up to 80 V and 20 A, design target), with firmware, KiCad hardware and a browser dashboard.
+
+| | Status |
+|---|---|
+| **Hardware v1.4** (STM32G474) | Layout finished, ready for a first prototype batch. Simulated and calculated only, never built or tested. |
+| **Firmware** | ⚠️ Does **not** run on v1.4. The code here is still for the v1.3 design (STM32F072), which is no longer developed; the port to the STM32G474 comes next. |
+| **Built board** | Only v1.1 (pictured below). |
+
+![openMPPT v1.1 assembled board on test bench](images/openmppt_assembled_board.jpg)
+
+The photo shows v1.1: through-hole FETs, isolated high-side supplies, INA240 sensing.
+
+## 🔌 Hardware v1.4
+
+- **Topology:** 4-switch synchronous non-inverting buck-boost, 15 µH, 200 kHz.
+- **MCU:** STM32G474RBT3.
+- **Power stage:** four BSC040N10NS5 100 V MOSFETs, two UCC27282 half-bridge drivers.
+- **Sensing:** 0.5 mΩ shunts with INA241A4 on the inductor and the output.
+- **Supplies:** LM5164 (input to 12 V), then SY8120B (12 V to 3.3 V).
+- **Protection:** 30 A blade fuse ([not included, choose the right voltage](#choosing-the-fuses-v14)) and TVS on each port. Fast comparator trip is wired, but needs firmware.
+- **Interfaces:** USB-C (data only), SWD/UART, LCD/CAN, I²C/GPIO, fan, NTC.
+- **Board:** 2 layers, 124 × 82 mm.
+
+The design values, their sources and the open items are in [`hardware/docs/HARDWARE_v1.4.typ`](hardware/docs/HARDWARE_v1.4.typ). None of them are measured.
+
+### Choosing the fuses (v1.4)
+
+> ⚠️ **An ordinary car fuse is not safe above 32 V.** When it blows at a higher voltage, the arc inside may not stop: the current keeps flowing and the fuse can catch fire. It works normally until then, so you will not notice the wrong fuse beforehand.
+
+The board has two holders for regular-size (ATO/ATC) blade fuses: F401 at the input and F402 at the output. The fuses are not included. Go by the highest voltage your battery or power supply can reach, **including while charging**:
+
+| Battery or supply | Fuse for **both** holders |
+|---|---|
+| Never above 32 V (12 V and 24 V batteries) | 30 A ATO, 32 V DC |
+| Above 32 V (36 V and 48 V batteries), up to the board's 80 V | 30 A ATO, **80 V DC**, for example OptiFuse ANR80-30A or ANR80-UL-30A |
+
+- **If in doubt, use the 80 V fuse.** It is also fine at low voltage.
+- **Read the DC voltage** on the fuse or in its datasheet. The colour only shows the current, so a green 30 A fuse can be either type.
+- **Use 30 A for 20 A operation.** 25 A is the minimum, because blade fuses should not carry more than about 80 % of their rating all the time. Never fit more than 30 A.
+- **Solar panels:** a panel whose short-circuit current is well below 30 A cannot blow the fuse, so its voltage does not matter here. If your array can deliver more than that, its open-circuit voltage counts too.
+- **Large batteries need their own fuse.** The ANR80 can interrupt up to 1000 A, and a big lithium pack can deliver more in a short circuit. Fit a DC fuse with a higher breaking capacity close to the battery. It also protects the cable, which the fuse on the board does not.
+- **Disconnect the battery and the panel** before changing a fuse. The capacitors stay charged for a while, so measure first.
 
 ---
 
-## 🚀 Key Technical Features
+## 🚀 Firmware Features (v1.3, STM32F072)
 
 ### 1. High-Frequency PWM with Resolution Dithering
 - **Frequency:** 200 kHz switching frequency for high power density.
@@ -42,26 +83,12 @@ A professional-grade firmware for a Maximum Power Point Tracking (MPPT) solar ch
 
 ---
 
-## 🛠 Hardware & Platform
+## 🛠 Firmware Platform
 
-### Board
-
-![openMPPT v1.1 assembled board on test bench](images/openmppt_assembled_board.jpg)
-
-The photo shows the built v1.1 board (through-hole CSD19505KCS FETs, isolated high-side supplies, INA240 sensing). The current design is **v1.3**, designed but not built yet:
-
-- **MCU:** STM32F072RBT6 (ARM Cortex-M0 @ 48MHz).
-- **Topology:** 4-switch synchronous non-inverting buck-boost, 80 V / 20 A.
-- **Power Stage:** Four Infineon **BSC030N08NS5** 80 V SMD MOSFETs driven by two **IRS21867** half-bridge drivers with bootstrap high-side supplies.
-- **Sensing:** **CC6937** Hall current sensors on input and output (a shunt + INA241A3 is planned for v1.4).
-- **Auxiliary Power:** **SCT2A25** 10 V buck from the input bus, then **SY8120B1** 3.3 V buck.
-- **Display:** Nokia 5110 LCD (SPI1).
-
-Hardware details, the v1.3 audit and its blocker list are in [`hardware/README.md`](hardware/README.md).
-
+- **MCU:** STM32F072RBT6 (ARM Cortex-M0 @ 48 MHz).
 - **Framework:** STM32Cube HAL.
-- **Build System:** PlatformIO using a custom `openmppt` board definition.
-- **Headless Operation:** The board regulates autonomously without requiring a serial connection.
+- **Build system:** PlatformIO with a custom `openmppt` board definition.
+- **Headless operation:** the board regulates on its own, without a serial connection.
 
 ---
 
@@ -99,8 +126,8 @@ pip install pyserial
 python scripts/tune_mppt.py --port /dev/ttyACM0
 ```
 
-## 📐 Hardware Design
-The KiCad 10 project is in `hardware/KiCad/`. Datasheets, the LTspice power-stage simulation, the v1.3 audit and the design rules are under `hardware/`; see [`hardware/README.md`](hardware/README.md). No Gerbers are published: v1.3 has open blockers (`hardware/AUDIT_v1.3.md`).
+## 📐 Hardware Files
+The KiCad 10 project is in `hardware/KiCad/` (file names still say v1.3). Datasheets, the LTspice power-stage simulation, design rules and ordering notes are under `hardware/`; see [`hardware/README.md`](hardware/README.md). Do not order from the files in `hardware/fab/` until the v1.4 layout is finished and they have been regenerated.
 
 ---
 
