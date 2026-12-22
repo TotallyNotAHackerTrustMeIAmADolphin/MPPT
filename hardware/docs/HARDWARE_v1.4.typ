@@ -367,6 +367,7 @@ The firmware will be written from scratch. The old STM32F072 code is only a refe
 - *Start-up:* set the duty to match the two port voltages before closing the loop, or current flows backwards at once.
 - *Settings in flash:* the G474 writes 64 bits at a time. Switch the PWM off before a write.
 - *USB* runs from HSI48 with clock recovery and does not need the crystal. The crystal is for CAN; measure its frequency on the first board, because the 12 pF load capacitors are calculated.
+- *Controller tuning:* take the start values from the simulation (`hardware/sim`), then confirm them on the bench. The simulation is open loop today and needs a closed-loop model first.
 - *Floating point* is fine on this MCU; the integer-only rule belonged to the STM32F072.
 
 = Open items
