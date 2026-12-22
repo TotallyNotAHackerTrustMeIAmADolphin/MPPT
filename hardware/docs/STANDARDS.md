@@ -36,7 +36,7 @@ Checked against the v1.3 netlist and `MPPT.ioc` (audit, 2026-12). The KiCad file
 | PB6 | GPIO / FDCAN2 TX | J406 pin 2 (LCD CE) | direct |
 | PC11 / PD2 / PB7 | GPIO / GPIO / TIM4_CH2 | J406 pins 1, 3, 7 (LCD RST, DC, backlight) | RST and DC direct, backlight through R421 100R because some modules have no LED resistor. LCD, UART, NTC_FET, GPIO1 and GPIO2 moved to other pins on 2026-12-22, when the MCU was turned by 180 degrees for shorter tracks |
 | PA15 / PB9 | I2C1 SCL / SDA | J407 pins 3, 4 (nets I2C_SCL, I2C_SDA) | |
-| PB4, PC3, PC7, PC2 | GPIO | J407 pins 5-8: nets GPIO1, GPIO2, GPIO3, GPIO4_AIN | PC3 and PC2 are ADC-capable; PB4 is NJTRST at reset (pull-up). Free pins: PA4, PA5, PA6, PB14, PB15, PC1 and others |
+| PB4, PC3, PC7, PC2 | GPIO | J407 pins 5-8: nets GPIO1, GPIO2, GPIO3, GPIO4_AIN | PC3 and PC2 are ADC-capable; PB4 is NJTRST at reset (pull-up), and a high level on PA10 (UCPD1_DBCC2) would switch a 5.1k pull-down onto it: keep PA10 low or set UCPD1_DBDIS (datasheet notes 5 and 6). Free pins: PA4, PA5, PA6, PB14, PB15, PC1 and others |
 | PC6 | TIM3_CH1 | Fan PWM | |
 | PC12 | GPIO | LED, active-high | R302 510R, D302 |
 | VDDA 29 / VREF+ 28 | +3V3A | From 3V3 through FB301; C307/C308, C309/C310 | |
