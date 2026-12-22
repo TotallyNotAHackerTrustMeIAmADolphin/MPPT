@@ -1,11 +1,12 @@
 * v1.4 bulk caps and port surge (openMPPT). Run: LTspice.exe -b v14_bulk_surge.cir, then python v14_bulk_surge.py
-* Four independent circuits in one run. Converter legs are ideal current sources (125 kHz, 22 uH), not switched FETs.
-* Bank per side: 4x Ymin LKML 330u (ESR 47m, ESL 15n assumed), 3x KNSCHA 100u polymer (ESR Rp, ESL 8n assumed),
-* 10x GCJ32 4.7u 100V at about 1.2u effective under 80 V bias (ESR 3m, ESL 0.5n assumed).
-.param Rp=35m N=3
-.param T=8u
+* Four independent circuits in one run. Converter legs are ideal current sources (200 kHz, 15 uH), not switched FETs.
+* Bank per side: 4x Ymin LKML 330u (ESR 47m, ESL 15n assumed), 4x 100u polymer 217EC0028 (ESR Rp, ESL 8n assumed),
+* ceramics Cc: 4x GCJ32 4.7u 100V at about 1.2u effective each under 80 V bias + 10x 100n at about 50n = 5.3u (assumed);
+* 12u as the high case (ESR 3m, ESL 0.5n per 1210 part assumed).
+.param Rp=35m Cc=5.3u
+.param T=5u
 
-* ---- 1: buck 80 -> 48 V, 20 A out: input bank. IL 16.5..23.5 A (7 A p-p) drawn while Q1 is on (D = 0.6)
+* ---- 1: buck 80 -> 48 V, 20 A out: input bank. IL 16.8..23.2 A (6.4 A p-p) drawn while Q1 is on (D = 0.6)
 Vs1 s1 0 80
 Lc1 s1 in1 1u Rser=20m
 .ic V(in1)=80
@@ -16,11 +17,11 @@ Ce4a in1 0 330u Rser=47m Lser=15n
 Cp1a in1 0 100u Rser={Rp} Lser=8n
 Cp2a in1 0 100u Rser={Rp} Lser=8n
 Cp3a in1 0 100u Rser={Rp} Lser=8n
-Cp4a in1 0 100u Rser={if(N>3,Rp,1e6)} Lser=8n
-Cma in1 0 12u Rser=0.3m Lser=0.05n
-I1 in1 0 PWL REPEAT FOREVER (0 0 20n 16.5 4.8u 23.5 4.82u 0 {T} 0) ENDREPEAT
+Cp4a in1 0 100u Rser={Rp} Lser=8n
+Cma in1 0 {Cc} Rser=0.75m Lser=0.125n
+I1 in1 0 PWL REPEAT FOREVER (0 0 20n 16.8 3u 23.2 3.02u 0 {T} 0) ENDREPEAT
 
-* ---- 2: boost 24 -> 48 V, 10 A out: output bank. IL 17.8..22.2 A delivered while Q3 is off (D = 0.5)
+* ---- 2: boost 24 -> 48 V, 10 A out: output bank. IL 18..22 A delivered while Q3 is off (D = 0.5)
 Ce1b out2 0 330u Rser=47m Lser=15n
 Ce2b out2 0 330u Rser=47m Lser=15n
 Ce3b out2 0 330u Rser=47m Lser=15n
@@ -28,9 +29,9 @@ Ce4b out2 0 330u Rser=47m Lser=15n
 Cp1b out2 0 100u Rser={Rp} Lser=8n
 Cp2b out2 0 100u Rser={Rp} Lser=8n
 Cp3b out2 0 100u Rser={Rp} Lser=8n
-Cp4b out2 0 100u Rser={if(N>3,Rp,1e6)} Lser=8n
-Cmb out2 0 12u Rser=0.3m Lser=0.05n
-I2 0 out2 PWL REPEAT FOREVER (0 0 20n 22.2 4u 17.8 4.02u 0 {T} 0) ENDREPEAT
+Cp4b out2 0 100u Rser={Rp} Lser=8n
+Cmb out2 0 {Cc} Rser=0.75m Lser=0.125n
+I2 0 out2 PWL REPEAT FOREVER (0 0 20n 22 2.5u 18 2.52u 0 {T} 0) ENDREPEAT
 Rl2 out2 0 4.8
 .ic V(out2)=48
 
@@ -73,7 +74,8 @@ Ce4 n 0 330u Rser=47m Lser=15n
 Cp1 n 0 100u Rser={Rp} Lser=8n
 Cp2 n 0 100u Rser={Rp} Lser=8n
 Cp3 n 0 100u Rser={Rp} Lser=8n
-Cm n 0 12u Rser=0.3m Lser=0.05n
+Cp4 n 0 100u Rser={Rp} Lser=8n
+Cm n 0 {Cc} Rser=0.75m Lser=0.125n
 .ends
 
 * 5.0SMDJ78A worst case for clamping: V_BR at its maximum (95.8 V), slope so V_C = 126 V at 39.7 A
@@ -81,7 +83,7 @@ Cm n 0 12u Rser=0.3m Lser=0.05n
 .model TVS D(BV=95.8 IBV=1m RS=0.76 IS=1e-12 N=1.8 CJO=3n)
 
 .save V(in1) V(out2) V(port3) V(port4) V(port5) I(D3) I(D4) I(D5) I(Ce1a) I(Cp1a) I(Cma) I(Ce1b) I(Cp1b) I(Cmb)
-.step param N list 3 4
+.step param Cc list 5.3u 12u
 .step param Rp list 35m 15m
 .tran 0 3m 0 20n
 .options plotwinsize=0 numdgt=7
