@@ -1,8 +1,8 @@
 # place5.py A|B out_dir : turn the MCU by 180 degrees with its small parts; B also swaps LCD and debug connector
 import pcbnew,sys,shutil,os
 v,out=sys.argv[1:3]; shutil.rmtree(out,ignore_errors=True); shutil.copytree("q" if v=="B" else "q2",out)
-P=out+"/openMPPT_v1.3.kicad_pcb"; shutil.copy("w7/openMPPT_v1.3.kicad_pcb",P)
-b=pcbnew.LoadBoard(P); q=pcbnew.LoadBoard("q/openMPPT_v1.3.kicad_pcb"); mm=1e6; V=lambda x,y:pcbnew.VECTOR2I(round(x*mm),round(y*mm)); N=b.GetNetsByName()
+P=out+"/openMPPT.kicad_pcb"; shutil.copy("w7/openMPPT.kicad_pcb",P)
+b=pcbnew.LoadBoard(P); q=pcbnew.LoadBoard("q/openMPPT.kicad_pcb"); mm=1e6; V=lambda x,y:pcbnew.VECTOR2I(round(x*mm),round(y*mm)); N=b.GetNetsByName()
 F=lambda r:b.FindFootprintByReference(r)
 LCD={1:"/LCD_RST",2:"/LCD_CE_CAN_TX",3:"/LCD_DC",4:"/LCD_DIN_CAN_RX",5:"/LCD_CLK"}
 for i in LCD: b.Delete(F("R%d"%(415+i)))

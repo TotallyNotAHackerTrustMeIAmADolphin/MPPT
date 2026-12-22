@@ -17,7 +17,7 @@
   4-switch non-inverting buck-boost solar charge controller. State of 2026-12-17.
 ]
 
-This document describes the schematic in `hardware/KiCad/openMPPT_v1.3.kicad_sch` (the file name still says v1.3). Nothing here is measured: no v1.4 board has been built. Where documents and schematic disagree, the schematic wins.
+This document describes the schematic in `hardware/KiCad/openMPPT.kicad_sch`. Nothing here is measured: no v1.4 board has been built. Where documents and schematic disagree, the schematic wins.
 
 Source tags: *[NL]* netlist exported from the schematic with `kicad-cli`; *[STD]* `STANDARDS.md`; *[PARTS]* `V1.4_PARTS.md`; *[WL]* `V1.4_WORKLIST.md`; *[SIM]* `sim/README.md`; *[FW]* `Core/Inc/system_config.h`; *[DS]* manufacturer datasheet; *[calc]* computed here from the values shown.
 

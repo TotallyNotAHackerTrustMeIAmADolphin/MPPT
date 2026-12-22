@@ -2,7 +2,7 @@
 Usage (from hardware/KiCad): python3 ../scripts/v2layer/syncnet.py net.xml
 New parts are parked above the outline; a changed footprint keeps its place. Saves in place."""
 import pcbnew, sys, os, xml.etree.ElementTree as ET
-P = 'openMPPT_v1.3.kicad_pcb'
+P = 'openMPPT.kicad_pcb'
 STD = next(p for p in (os.environ.get('KICAD10_FOOTPRINT_DIR', ''), '/usr/share/kicad/footprints',
                        'C:/Program Files/KiCad/10.0/share/kicad/footprints') if p and os.path.isdir(p))
 b = pcbnew.LoadBoard(P)

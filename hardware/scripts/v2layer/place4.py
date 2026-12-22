@@ -1,6 +1,6 @@
 """Placement changes before hand routing (2026-12-22). Run once from hardware/KiCad."""
 import pcbnew
-P = 'openMPPT_v1.3.kicad_pcb'
+P = 'openMPPT.kicad_pcb'
 b = pcbnew.LoadBoard(P)
 MOVES = {            # ref: x, y, angle, bottom
     'C506': (139.6, 98.5, 0, False),    # SY8120 input cap: was 36 mm from its pin

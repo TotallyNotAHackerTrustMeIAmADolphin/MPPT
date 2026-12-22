@@ -2,7 +2,7 @@
 with the board position (mm from the outline corner) of the narrowest point on F.
 Run from hardware/KiCad with KiCad's python: python ../scripts/powercheck.py"""
 import pcbnew, collections
-b = pcbnew.LoadBoard('openMPPT_v1.3.kicad_pcb')
+b = pcbnew.LoadBoard('openMPPT.kicad_pcb')
 M, G = pcbnew.ToMM, 0.25
 fps = {f.GetReference(): f for f in b.GetFootprints()}
 PATHS = [('J402', '2', 'F401', '3+4'), ('F401', '1+2', 'Q201', '5+6+7+8'), ('F401', '1+2', 'C202', '1'), ('Q201', '1+2+3', 'R209', '1'),

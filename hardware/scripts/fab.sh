@@ -2,8 +2,8 @@
 # JLCPCB order files. Usage: sh hardware/scripts/fab.sh  (from the repo root; Linux or Git Bash)
 set -e
 K=$(command -v kicad-cli || echo "/c/Program Files/KiCad/10.0/bin/kicad-cli.exe")
-PCB=hardware/KiCad/openMPPT_v1.3.kicad_pcb
-SCH=hardware/KiCad/openMPPT_v1.3.kicad_sch
+PCB=hardware/KiCad/openMPPT.kicad_pcb
+SCH=hardware/KiCad/openMPPT.kicad_sch
 OUT=hardware/fab
 rm -rf $OUT; mkdir -p $OUT/gerbers
 "$K" pcb export gerbers --layers F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts --subtract-soldermask -o $OUT/gerbers/ $PCB

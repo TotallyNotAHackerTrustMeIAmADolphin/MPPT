@@ -92,7 +92,7 @@ Part choices and their known problems (bootstrap diode reverse voltage, bulk-cap
 
 ## 3. PCB Net Classes (Design Rules)
 
-Defined in `openMPPT_v1.3.kicad_pro` → `net_settings` (Board Setup → Net Classes in KiCad).
+Defined in `openMPPT.kicad_pro` → `net_settings` (Board Setup → Net Classes in KiCad).
 Assignment is by netclass pattern, not manual per-net tagging, so newly added nets that match
 a pattern pick up the right width automatically.
 
@@ -126,9 +126,9 @@ above. Targets JLCPCB's **standard 2-layer FR4 service** (no HDI/special-process
 at **1oz copper, 1.6mm thickness** (v1.4, chosen for economic PCBA; the values below were set for
 v1.3's 2oz and are stricter than 1oz needs). Split across two places, both must agree:
 
-- `openMPPT_v1.3.kicad_dru` (Board Setup → Custom Rules): track/spacing, hole/via/annular-ring,
+- `openMPPT.kicad_dru` (Board Setup → Custom Rules): track/spacing, hole/via/annular-ring,
   silkscreen, edge clearance.
-- `openMPPT_v1.3.kicad_pro` → `board.design_settings.rules` (Board Setup → Design Rules →
+- `openMPPT.kicad_pro` → `board.design_settings.rules` (Board Setup → Design Rules →
   Constraints): the same floors, as the simple global minimums KiCad checks first.
 
 | Parameter | Value | Note |

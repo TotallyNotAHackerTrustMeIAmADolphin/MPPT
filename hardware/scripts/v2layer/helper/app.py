@@ -3,7 +3,7 @@ import sys,shutil,os,pcbnew
 src,dst,r=sys.argv[1:4]
 if os.path.abspath(src)!=os.path.abspath(dst):
     shutil.rmtree(dst,ignore_errors=True); shutil.copytree(src,dst)
-P=dst+"/openMPPT_v1.3.kicad_pcb"; b=pcbnew.LoadBoard(P)
+P=dst+"/openMPPT.kicad_pcb"; b=pcbnew.LoadBoard(P)
 nets={n.replace(" ","_"):i for n,i in ((str(k),v) for k,v in b.GetNetsByName().items())}
 V=lambda x,y:pcbnew.VECTOR2I(round(float(x)*1e6),round(float(y)*1e6))
 have={(t.GetPosition().x,t.GetPosition().y) for t in b.GetTracks() if t.Type()==pcbnew.PCB_VIA_T}

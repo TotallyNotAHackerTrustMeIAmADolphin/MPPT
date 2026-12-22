@@ -1,6 +1,6 @@
 # sense tracks near switching tracks or switching pours (same layer), length with a gap under 0.5 mm
 import pcbnew,sys,collections
-b=pcbnew.LoadBoard(sys.argv[1]+"/openMPPT_v1.3.kicad_pcb"); s=lambda n:n.split("/")[-1]
+b=pcbnew.LoadBoard(sys.argv[1]+"/openMPPT.kicad_pcb"); s=lambda n:n.split("/")[-1]
 SE={"I_L_SENSE","I_OUT_SENSE","V_IN_SENSE","V_OUT_SENSE","NTC_FET","NTC_TEMP","ISNS_L_VSA","ISNS_L_VSL","ISNS_O_P","ISNS_O_N","Net-(U203-OUT)","Net-(U204-OUT)","OSC_IN","OSC_OUT"}
 SW=("HO_","LO_","-HO","-LO","BOOT_","VS_A","VS_B","AUX_SW","3V3_SW","PWM_","FAN_PWM")
 R=collections.Counter()

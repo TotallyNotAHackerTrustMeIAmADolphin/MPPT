@@ -3,8 +3,8 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from sexp import netlist
 proj,net=sys.argv[1],sys.argv[2]
 os.chdir(proj)
-p='openMPPT_v1.3.kicad_pcb'
-shutil.copy('openMPPT_v1.3.kicad_pro','pro.bak')
+p='openMPPT.kicad_pcb'
+shutil.copy('openMPPT.kicad_pro','pro.bak')
 comps,nets=netlist(net)
 libs={n:u.replace('${KIPRJMOD}',os.getcwd()) for n,u in re.findall(r'\(name "([^"]+)"\)\s*\(type "[^"]+"\)\s*\(uri "([^"]+)"\)',open('fp-lib-table',encoding='utf8').read())}
 sysd='C:/Program Files/KiCad/10.0/share/kicad/footprints'
@@ -51,5 +51,5 @@ for name,nodes in nets.items():
         for pd in pads: pd.SetNet(n); pd.SetPinFunction(fn); pd.SetPinType(pt)
 b.BuildListOfNets() if hasattr(b,'BuildListOfNets') else None
 pcbnew.SaveBoard(p,b)
-shutil.copy('pro.bak','openMPPT_v1.3.kicad_pro')
+shutil.copy('pro.bak','openMPPT.kicad_pro')
 print('added',added,'swapped',swapped,'extra',extra,'footprints',len(list(b.GetFootprints())))

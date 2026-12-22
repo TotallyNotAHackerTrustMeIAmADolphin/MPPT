@@ -1,5 +1,5 @@
 import pcbnew
-P="h3/openMPPT_v1.3.kicad_pcb"; b=pcbnew.LoadBoard(P); V=lambda x,y:pcbnew.VECTOR2I(round(x*1e6),round(y*1e6))
+P="h3/openMPPT.kicad_pcb"; b=pcbnew.LoadBoard(P); V=lambda x,y:pcbnew.VECTOR2I(round(x*1e6),round(y*1e6))
 for z in b.Zones():
     if z.GetNetname().endswith("OUT_CAP") and z.IsOnLayer(pcbnew.B_Cu):
         o=pcbnew.SHAPE_POLY_SET(); o.NewOutline(); [o.Append(V(*p)) for p in[(160.5,90.2),(171.8,90.2),(171.8,95.1),(160.5,95.1)]]; z.SetOutline(o)

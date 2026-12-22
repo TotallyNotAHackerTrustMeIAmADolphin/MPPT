@@ -1,6 +1,6 @@
 # power.py dir : open the bottlenecks found by currentmap.py
 import pcbnew,sys,math
-P=sys.argv[1]+"/openMPPT_v1.3.kicad_pcb"; b=pcbnew.LoadBoard(P); mm=1e6; V=lambda x,y:pcbnew.VECTOR2I(round(x*mm),round(y*mm)); N=b.GetNetsByName(); F,B=pcbnew.F_Cu,pcbnew.B_Cu
+P=sys.argv[1]+"/openMPPT.kicad_pcb"; b=pcbnew.LoadBoard(P); mm=1e6; V=lambda x,y:pcbnew.VECTOR2I(round(x*mm),round(y*mm)); N=b.GetNetsByName(); F,B=pcbnew.F_Cu,pcbnew.B_Cu
 S="/Buck-Boost Stuff/"; pt=lambda p:(p.x/mm,p.y/mm)
 def tr(net,l,w,pts):
     for a,c in zip(pts,pts[1:]):

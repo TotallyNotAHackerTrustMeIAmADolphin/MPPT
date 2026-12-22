@@ -205,7 +205,7 @@
 			)
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
 					(page "2")
 				)
@@ -591,7 +591,7 @@
 			)
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
 					(page "1")
 				)
@@ -877,7 +877,7 @@
 			)
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
 					(page "3")
 				)
@@ -923,7 +923,7 @@
 			)
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
 					(page "4")
 				)

@@ -1,5 +1,5 @@
 import pcbnew,math,itertools
-b=pcbnew.LoadBoard("q/openMPPT_v1.3.kicad_pcb")
+b=pcbnew.LoadBoard("q/openMPPT.kicad_pcb")
 C=set("U301 C201 C206 C234 C236 C244 C245 C301 C302 C303 C304 C305 C306 C307 C308 C309 C310 C311 C312 Y301 R401 R402 R403 R201 R221 R222 C214 C402 C403 R203 R206 R213 R415 R405 R407 R408".split())
 cx,cy=112,90
 mcu={}; ext={}

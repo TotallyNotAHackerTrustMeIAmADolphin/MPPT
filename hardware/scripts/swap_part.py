@@ -26,7 +26,7 @@ Usage:
         --old-lib-id easyeda2kicad:APS0650M470A \\
         --new-lcsc C52196367 \\
         --sch hardware/KiCad/power.kicad_sch \\
-        --pcb hardware/KiCad/openMPPT_v1.3.kicad_pcb
+        --pcb hardware/KiCad/openMPPT.kicad_pcb
 
 Only handles simple passives/2-terminal parts placed with
 `(lib_id "easyeda2kicad:<name>")` in the project-relative `easyeda2kicad`

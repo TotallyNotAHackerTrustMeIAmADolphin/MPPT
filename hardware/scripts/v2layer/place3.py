@@ -1,6 +1,6 @@
 import pcbnew,sys,os,shutil
 proj=sys.argv[1]; os.chdir(proj)
-p='openMPPT_v1.3.kicad_pcb'; shutil.copy('openMPPT_v1.3.kicad_pro','pro.bak')
+p='openMPPT.kicad_pcb'; shutil.copy('openMPPT.kicad_pro','pro.bak')
 b=pcbnew.LoadBoard(p)
 OX,OY,W,H=50,40,124,82
 MM,V=pcbnew.ToMM,pcbnew.VECTOR2I_MM
@@ -116,5 +116,5 @@ for d in list(b.GetDrawings()):
 r=pcbnew.PCB_SHAPE(b); r.SetShape(pcbnew.SHAPE_T_RECT); r.SetStart(V(OX,OY)); r.SetEnd(V(OX+W,OY+H)); r.SetLayer(pcbnew.Edge_Cuts); r.SetWidth(pcbnew.FromMM(0.05)); b.Add(r)
 import importlib.util
 _s=importlib.util.spec_from_file_location('fix3d',os.path.join(os.path.dirname(os.path.abspath(__file__)),'fix3d.py')); _m=importlib.util.module_from_spec(_s); _s.loader.exec_module(_m); print('no model:',_m.fix(b))
-pcbnew.SaveBoard(p,b); shutil.copy('pro.bak','openMPPT_v1.3.kicad_pro')
+pcbnew.SaveBoard(p,b); shutil.copy('pro.bak','openMPPT.kicad_pro')
 print('auto-placed',len(free),'far:',sorted([x for x in free if x[3]>8],key=lambda x:-x[3])[:25])

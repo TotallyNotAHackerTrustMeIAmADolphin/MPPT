@@ -78943,6 +78943,17 @@
 			)
 		)
 	)
+	(gr_text "openMPPT v1.4"
+		(at 68 42.8 0)
+		(layer "F.SilkS")
+		(uuid "17b5b1ae-d21d-457a-a8bb-3b35dafdbff3")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.25)
+			)
+		)
+	)
 	(gr_rect
 		(start 50 40)
 		(end 174 122)

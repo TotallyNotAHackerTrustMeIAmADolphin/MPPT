@@ -1,5 +1,5 @@
 import pcbnew,sys
-P=sys.argv[1]+"/openMPPT_v1.3.kicad_pcb"; b=pcbnew.LoadBoard(P); V=lambda x,y:pcbnew.VECTOR2I(round(x*1e6),round(y*1e6)); N=b.GetNetsByName(); fp=b.FindFootprintByReference
+P=sys.argv[1]+"/openMPPT.kicad_pcb"; b=pcbnew.LoadBoard(P); V=lambda x,y:pcbnew.VECTOR2I(round(x*1e6),round(y*1e6)); N=b.GetNetsByName(); fp=b.FindFootprintByReference
 S="/Buck-Boost Stuff/"; r=lambda p:(round(p.x/1e6,1),round(p.y/1e6,1))
 def tr(net,w,pts,l=pcbnew.F_Cu):
     for a,c in zip(pts,pts[1:]):

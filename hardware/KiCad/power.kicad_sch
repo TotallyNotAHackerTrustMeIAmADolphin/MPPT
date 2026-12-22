@@ -8038,7 +8038,7 @@
 			(uuid "b3e6e8f6-ff7d-5643-a9d1-15b4bc22c351")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "#PWR210")
 					(unit 1)
@@ -8153,7 +8153,7 @@
 			(uuid "d73405c0-ef68-438f-be15-3d10f31ba1bf")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "L501")
 					(unit 1)
@@ -8231,7 +8231,7 @@
 			(uuid "8656c85c-95fd-5862-bd24-6843b2f584d3")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "#PWR202")
 					(unit 1)
@@ -8345,7 +8345,7 @@
 			(uuid "69ef28c2-4867-4163-8666-a2d5a1305b45")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "C501")
 					(unit 1)
@@ -8613,7 +8613,7 @@
 			(uuid "2ebd54f8-1d44-4c40-85f7-596f84024c9e")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "R502")
 					(unit 1)
@@ -8739,7 +8739,7 @@
 			(uuid "91e63a8b-1d0d-4668-8eba-37c35a78c0dc")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "U501")
 					(unit 1)
@@ -8975,7 +8975,7 @@
 			(uuid "116044c1-c63b-4075-9d76-832c61adeb4b")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "C506")
 					(unit 1)
@@ -9052,7 +9052,7 @@
 			(uuid "66b7d463-f45a-5ac4-b7e8-9538ccb05234")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "#PWR214")
 					(unit 1)
@@ -9129,7 +9129,7 @@
 			(uuid "d68c4c69-a13c-579b-9eb2-d27cc2873ff2")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "#PWR208")
 					(unit 1)
@@ -9325,7 +9325,7 @@
 			(uuid "760965aa-757a-4c48-aff1-6466cf078a83")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "D501")
 					(unit 1)
@@ -9561,7 +9561,7 @@
 			(uuid "f6246563-2d8f-448a-b35e-c153896ac1ae")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "C504")
 					(unit 1)
@@ -9797,7 +9797,7 @@
 			(uuid "07123982-d52c-4642-aee7-0406f1e2890a")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "C511")
 					(unit 1)
@@ -10033,7 +10033,7 @@
 			(uuid "1e131d03-ea67-4383-bd60-1078e192009d")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "C507")
 					(unit 1)
@@ -10145,7 +10145,7 @@
 			(uuid "c4b0cbbc-f4ca-47c4-a5af-d51ffc0497df")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "L502")
 					(unit 1)
@@ -10413,7 +10413,7 @@
 			(uuid "d1fae7fb-53b7-5b79-904d-04dbf8009f5d")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "R506")
 					(unit 1)
@@ -10681,7 +10681,7 @@
 			(uuid "eedfb3ca-bf1d-54ef-9a62-2875da470d4a")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "R505")
 					(unit 1)
@@ -10759,7 +10759,7 @@
 			(uuid "c909c59c-7467-5c65-8d0b-0244b5e2cdbf")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "#PWR204")
 					(unit 1)
@@ -10837,7 +10837,7 @@
 			(uuid "4c7d791c-8a31-588a-8619-8a0aa2ff7fb2")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "#PWR201")
 					(unit 1)
@@ -11073,7 +11073,7 @@
 			(uuid "91224dd7-2deb-4bb5-94c8-4863765739a3")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "C503")
 					(unit 1)
@@ -11341,7 +11341,7 @@
 			(uuid "0f02450e-28d3-4422-8dba-60f8d31bffe5")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "R508")
 					(unit 1)
@@ -11577,7 +11577,7 @@
 			(uuid "04f7f6a9-7bb4-45f7-b244-ac32147c7bea")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "C508")
 					(unit 1)
@@ -11655,7 +11655,7 @@
 			(uuid "ce4766e4-0546-5cc7-ac67-32eb2e75a057")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "#PWR213")
 					(unit 1)
@@ -11890,7 +11890,7 @@
 			(uuid "a5592443-e7c3-4483-be44-b3fb817efb82")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "C505")
 					(unit 1)
@@ -11968,7 +11968,7 @@
 			(uuid "19303bdf-1762-50ab-b054-9cf12ff856fb")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "#PWR211")
 					(unit 1)
@@ -12204,7 +12204,7 @@
 			(uuid "690f3189-f05d-4c11-a2fb-51c5e465b12e")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "C513")
 					(unit 1)
@@ -12318,7 +12318,7 @@
 			(uuid "f4067a04-6603-48c6-8a6f-d8379eec412d")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "C502")
 					(unit 1)
@@ -12396,7 +12396,7 @@
 			(uuid "b3143a10-a672-5b91-8efa-b440c8879cef")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "#PWR203")
 					(unit 1)
@@ -12664,7 +12664,7 @@
 			(uuid "0f12880c-fe55-40d4-b85b-8aecbcd60ebc")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "R501")
 					(unit 1)
@@ -12899,7 +12899,7 @@
 			(uuid "2054a7de-8a7f-539e-8e24-c994eccfbcad")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "C512")
 					(unit 1)
@@ -13167,7 +13167,7 @@
 			(uuid "d60e06f0-a539-405e-9311-c64bb2b4dede")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "R507")
 					(unit 1)
@@ -13435,7 +13435,7 @@
 			(uuid "9808793e-d744-440a-95bd-b1a5bcd3c209")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "R504")
 					(unit 1)
@@ -13570,7 +13570,7 @@
 			(uuid "f0b6aa29-24e9-4d4d-8f9a-ddb71c9924b5")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "U502")
 					(unit 1)
@@ -13648,7 +13648,7 @@
 			(uuid "55c6feae-dbae-5f87-a5e6-1c4b633261e2")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "#PWR207")
 					(unit 1)
@@ -13725,7 +13725,7 @@
 			(uuid "8e283563-7060-5173-828f-e0ec4c9bc18b")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "#PWR212")
 					(unit 1)
@@ -13993,7 +13993,7 @@
 			(uuid "4668b969-76f0-4793-b6e6-fcdbdc94b0ce")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "R503")
 					(unit 1)
@@ -14070,7 +14070,7 @@
 			(uuid "49f46361-0a82-562f-99c8-37d32570ee78")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "#PWR209")
 					(unit 1)
@@ -14162,7 +14162,7 @@
 			(uuid "fc5f05ca-2365-5094-b593-983bcec1aece")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "C509")
 					(unit 1)
@@ -14240,7 +14240,7 @@
 			(uuid "4e16eca7-f764-55e5-8819-a7d62f9f025b")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "#PWR215")
 					(unit 1)
@@ -14317,7 +14317,7 @@
 			(uuid "a016b060-fb7d-5e7c-92fb-3b5ea106d52b")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "#PWR206")
 					(unit 1)
@@ -14553,7 +14553,7 @@
 			(uuid "4789622e-5437-438b-a276-ee5990eca0b3")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "C510")
 					(unit 1)
@@ -14630,7 +14630,7 @@
 			(uuid "7a4dd029-f88a-5fd1-ac5d-42675b21e956")
 		)
 		(instances
-			(project "openMPPT_v1.3"
+			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
 					(reference "#PWR205")
 					(unit 1)

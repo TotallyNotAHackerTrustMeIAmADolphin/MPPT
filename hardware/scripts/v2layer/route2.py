@@ -3,8 +3,8 @@ Board coordinates below are mm from the outline's top-left corner."""
 import pcbnew, sys, os, shutil, heapq, math, time
 
 os.chdir(sys.argv[1])
-P = 'openMPPT_v1.3.kicad_pcb'
-shutil.copy('openMPPT_v1.3.kicad_pro', 'pro.bak')
+P = 'openMPPT.kicad_pcb'
+shutil.copy('openMPPT.kicad_pro', 'pro.bak')
 b = pcbnew.LoadBoard(P)
 OX, OY, W, H = 50, 40, 124, 82
 POURS_ONLY = len(sys.argv) > 2
@@ -618,5 +618,5 @@ print('testpoints without room', lost)
 
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 pcbnew.SaveBoard(P, b)
-shutil.copy('pro.bak', 'openMPPT_v1.3.kicad_pro')
+shutil.copy('pro.bak', 'openMPPT.kicad_pro')
 print('FAILED', len(failed), failed[:60])

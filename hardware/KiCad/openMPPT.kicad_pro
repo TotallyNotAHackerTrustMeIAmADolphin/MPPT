@@ -492,7 +492,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "openMPPT_v1.3.kicad_pro",
+    "filename": "openMPPT.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -677,7 +677,7 @@
       "idf": "",
       "netlist": "",
       "plot": "",
-      "specctra_dsn": "openMPPT_v1.3.dsn",
+      "specctra_dsn": "openMPPT.dsn",
       "step": "",
       "vrml": ""
     },
@@ -804,7 +804,7 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "openMPPT_v1.3.kicad_sch",
+        "filename": "openMPPT.kicad_sch",
         "name": "STM32 MPPT",
         "uuid": "b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
       }

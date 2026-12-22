@@ -6,7 +6,7 @@
 
 | Path | Contents |
 |---|---|
-| [`KiCad/`](KiCad/) | KiCad 10 project `openMPPT_v1.3.kicad_pro`, libraries in `KiCad/libraries/`. |
+| [`KiCad/`](KiCad/) | KiCad 10 project `openMPPT.kicad_pro`, libraries in `KiCad/libraries/`. |
 | [`docs/`](docs/) | [v1.4 design document](docs/HARDWARE_v1.4.typ), [design rules and Hardware Universe](docs/STANDARDS.md), [audit](docs/AUDIT_v1.3.md) with details in `docs/audit/`, [v1.4 worklist](docs/V1.4_WORKLIST.md) and [parts](docs/V1.4_PARTS.md), [reference designators](docs/REFDES.md), datasheets, superseded files in `docs/archive/`. |
 | [`fab/`](fab/) | JLCPCB order files. |
 | [`sim/`](sim/) | LTspice simulation, see its README. |

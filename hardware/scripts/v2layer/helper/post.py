@@ -1,5 +1,5 @@
 import pcbnew,sys
-P=sys.argv[1]+"/openMPPT_v1.3.kicad_pcb"; b=pcbnew.LoadBoard(P); n=0
+P=sys.argv[1]+"/openMPPT.kicad_pcb"; b=pcbnew.LoadBoard(P); n=0
 pt=lambda p:(round(p.x/1e6,1),round(p.y/1e6,1))
 kill=[{(172.1,101.4),(172.1,111.4)},{(172.1,111.4),(171.4,112.1)},{(171.4,112.1),(167.3,112.1)},{(167.3,112.1),(167.2,112.0)}]
 for t in list(b.GetTracks()):

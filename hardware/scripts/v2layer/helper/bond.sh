@@ -1,6 +1,6 @@
 #!/bin/bash
 # bond.sh dir : join leftover pour islands to the main pour, everything else fixed
-cd /tmp/claude-0/s/502923046273/scratchpad; B=$1/openMPPT_v1.3.kicad_pcb
+cd /tmp/claude-0/s/502923046273/scratchpad; B=$1/openMPPT.kicad_pcb
 python3 isl.py $B GND VIN | cut -c1-150; mkdir -p $1; python3 exp.py $B $1/g.txt $1.json
 python3 - <<P > $1/j.txt
 import json
