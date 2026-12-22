@@ -63,3 +63,4 @@ Format: type · tool · what I did → what happened → what I expected.
 44. Missing tool · placement · score the rotation of a many-pin part (and connector swaps) by crossings and length of straight connections. For the MCU it gave 303 / 229 / 174 / 202 crossings at 0 / 90 / 180 / 270 degrees; the board had been routed at the worst one.
 45. Missing tool · schematic · reassign nets to other pins of an MCU in one call (labels, wire stubs and no-connects move together, alternate functions listed). It took delete_no_connects, move_labels, add_wires, delete_wires and add_no_connects by hand for nine nets.
 46. Repeat of 39 · finders · find_track_jogs still returns about 37 KB; I had to parse the JSON to get the counts.
+47. Gap · check_bom_against_lcsc · 14 parts carried the part name (MPN or Part field) of a different part than their LCSC number, and all passed as ok → compare the name and datasheet fields with the catalogue part (BP issue 548).
