@@ -6,7 +6,7 @@
 
 Up to 80 V and 20 A by design · 4-switch buck-boost · KiCad board and a browser dashboard
 
-[Live dashboard](https://totallynotahackertrustmeiamadolphin.github.io/MPPT/) · [Design document](hardware/docs/HARDWARE_v1.4.typ) · [Order a board](hardware/ORDER.md) · [USB protocol](docs/PROTOCOL.md)
+[Live dashboard](https://totallynotahackertrustmeiamadolphin.github.io/MPPT/) · [Design document](hardware/docs/HARDWARE_v1.4.pdf) · [Order a board](hardware/ORDER.md) · [USB protocol](docs/PROTOCOL.md)
 
 <img src="images/openmppt_v1.4_render.png" width="760" alt="3D render of the openMPPT v1.4 board: XT60 connector and fuse holder on each side, capacitor banks behind them, the large power inductor at the top and the microcontroller in the middle">
 
@@ -58,7 +58,7 @@ Four switches surround one inductor. Leg A switches to step the voltage down, le
 | **Connections** | XT60 in and out, USB-C (data only), debug/UART, display or CAN, I²C/GPIO, fan, temperature sensor |
 | **Board** | 124 × 82 mm, 2 layers, 1 oz copper, chosen for JLCPCB's economic assembly |
 
-These are design values, not measurements. The [design document](hardware/docs/HARDWARE_v1.4.typ) shows where each one comes from and lists every open question.
+These are design values, not measurements. The [design document](hardware/docs/HARDWARE_v1.4.pdf) shows where each one comes from and lists every open question.
 
 ### Build one
 
@@ -95,7 +95,7 @@ The board has two holders for regular-size (ATO/ATC) blade fuses: F401 at the in
 
 ## Firmware
 
-There is none for v1.4 yet. It will be written from scratch for the STM32G474; the [design document](hardware/docs/HARDWARE_v1.4.typ) already lists the decisions it has to follow. The old STM32F072 firmware is kept for reference at tag [`v1.3-final`](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/tree/v1.3-final).
+There is none for v1.4 yet. It will be written from scratch for the STM32G474; the [design document](hardware/docs/HARDWARE_v1.4.pdf) already lists the decisions it has to follow. The old STM32F072 firmware is kept for reference at tag [`v1.3-final`](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/tree/v1.3-final).
 
 ## Dashboard and serial protocol
 
