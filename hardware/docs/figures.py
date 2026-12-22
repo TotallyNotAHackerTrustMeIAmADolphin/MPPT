@@ -65,7 +65,7 @@ say("offset error 10 uV", f"{10e-6/RSH*1e3:.0f} mA")
 
 print("== temperature rise, IPC-2221 outer, I = 0.048 dT^0.44 A^0.725")
 def rise(w_mm, i): return (i / (.048 * (w_mm * .035 * 1550.0031) ** .725)) ** (1 / .44)
-PATHS = dict(VIN_PORT=11.5, VIN=11.25, VS_A=9, VS_L=15, VS_B=11.5, OUT_CAP=6.5, VOUT=12.25, VOUT_PORT=10.25, GND_in=16.75, GND_out=10.25, GND_thru=10.5)
+PATHS = dict(VIN_PORT=11.5, VIN=11.25, VS_A=9, VS_L=15, VS_B=11.5, OUT_CAP=8.25, VOUT=15.5, VOUT_PORT=10.25, GND_in=16.75, GND_out=10.25, GND_thru=10.5)
 say("rise at 20 A", {k: round(rise(w_, 20)) for k, w_ in PATHS.items()})
 say("20 A at 30 K needs", f"{(20/(.048*30**.44))**(1/.725)/1550.0031/.035:.1f} mm"); say("OUT_CAP, VS_A current for 30 K", [round(.048 * 30**.44 * (PATHS[k] * .035 * 1550.0031) ** .725, 1) for k in ("OUT_CAP", "VS_A")])
 
@@ -99,7 +99,7 @@ v = np.linspace(12.5, 80, 300); fig, ax = plt.subplots(figsize=(6.6, 2.4)); ax.p
 ax.set(xlabel="input voltage (V)", ylabel="ripple at FB (mV)", ylim=(0, 25), xlim=(12, 80)); save(fig, "fb_ripple")
 
 ii = np.linspace(0, 25, 200); fig, ax = plt.subplots(figsize=(6.6, 2.7)); ax.set(ylim=(0, 70), xlim=(0, 25))
-for (k, n), c in zip((("OUT_CAP", "OUT_CAP, 6.5 mm"), ("VS_A", "VS_A, 9 mm"), ("GND_out", "GND, 10.25 mm"), ("VS_L", "VS_L, 15 mm")), C): ax.plot(ii, rise(PATHS[k], ii), color=c, label=n)
+for (k, n), c in zip((("OUT_CAP", "OUT_CAP, 8.25 mm"), ("VS_A", "VS_A, 9 mm"), ("GND_out", "GND, 10.25 mm"), ("VS_L", "VS_L, 15 mm")), C): ax.plot(ii, rise(PATHS[k], ii), color=c, label=n)
 ax.axhline(30, color=GREY, lw=.8, ls=(0, (4, 3))); ax.text(.3, 31.5, "limit, 30 K", color=GREY, fontsize=9); ax.axvline(20, color=GREY, lw=.8, ls=(0, (4, 3)))
 ax.set(xlabel="current (A)", ylabel="temperature rise (K)"); ax.legend(loc="upper left", bbox_to_anchor=(0, 1.04)); save(fig, "copper_rise")
 
@@ -111,7 +111,7 @@ RAW = [read_raw(f"build/main_{k}.raw")[0] for k in range(1, 5)]; Tp = refresh_ru
 low = lambda c: {k.lower(): v for k, v in c.items()}
 RAW = [(t, low(c)) for t, c in RAW]
 # copper of each path at 20 A (currentmap.py), mOhm: which current it carries depends on the mode
-RCU = dict(VIN_PORT=.27, VIN=2.16, VS_A_hi=.54, VS_A_lo=.27, VS_L=.05, VS_B_hi=.43, VS_B_lo=.25, OUT_CAP=2.41, VOUT=.52, VOUT_PORT=.31, GND_in=1.40, GND_out=1.87, GND_thru=1.94)
+RCU = dict(VIN_PORT=.27, VIN=2.13, VS_A_hi=.54, VS_A_lo=.27, VS_L=.05, VS_B_hi=.43, VS_B_lo=.25, OUT_CAP=1.96, VOUT=.16, VOUT_PORT=.31, GND_in=1.40, GND_out=1.73, GND_thru=1.96)
 RFUSE = 2e-3   # assumed, as in the simulation
 LOSS = []
 for (lab, p), m in zip(main_runs.RUNS, M):
