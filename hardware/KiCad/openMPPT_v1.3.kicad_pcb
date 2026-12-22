@@ -37576,7 +37576,7 @@
 				)
 			)
 		)
-		(property "Value" "75V"
+		(property "Value" "78V"
 			(at 0 4.2 0)
 			(layer "F.Fab")
 			(uuid "7a0fcd89-175b-47b3-a904-6a7f09918904")
@@ -37587,7 +37587,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/product-detail/C2990379.html"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C55967758.html"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -37600,7 +37600,7 @@
 				)
 			)
 		)
-		(property "Description" "Unidirectional TVS 75 V, 5 kW 10/1000us, SMC; pin 1 = cathode"
+		(property "Description" "Unidirectional TVS 78 V, 5 kW 10/1000us, SMC; pin 1 = cathode"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -37613,7 +37613,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2990379"
+		(property "LCSC" "C55967758"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -37626,7 +37626,7 @@
 				)
 			)
 		)
-		(property "Stock" "1070"
+		(property "Stock" "2839"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -37639,7 +37639,7 @@
 				)
 			)
 		)
-		(property "Price" "0.373USD"
+		(property "Price" "0.448USD"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -37717,7 +37717,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Liown"
+		(property "Manufacturer" "hongjiacheng"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -37730,7 +37730,7 @@
 				)
 			)
 		)
-		(property "Part" "5.0SMDJ75A"
+		(property "Part" "5.0SMDJ78A"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -37769,7 +37769,7 @@
 				)
 			)
 		)
-		(property "Clamping Voltage" "121V"
+		(property "Clamping Voltage" "126V"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -37782,7 +37782,7 @@
 				)
 			)
 		)
-		(property "Peak Pulse Current (Ipp)" "41A"
+		(property "Peak Pulse Current (Ipp)" "39.7A"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -37795,7 +37795,7 @@
 				)
 			)
 		)
-		(property "Voltage - Breakdown" "83.3V"
+		(property "Voltage - Breakdown" "86.7V"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -37808,7 +37808,7 @@
 				)
 			)
 		)
-		(property "Reverse Stand-Off Voltage (Vrwm)" "75V"
+		(property "Reverse Stand-Off Voltage (Vrwm)" "78V"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -61644,7 +61644,7 @@
 				)
 			)
 		)
-		(property "Value" "75V"
+		(property "Value" "78V"
 			(at 0 4.2 0)
 			(layer "F.Fab")
 			(uuid "d5b1fb00-1fc9-4268-b9b2-d58391a82cca")
@@ -61655,7 +61655,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/product-detail/C2990379.html"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C55967758.html"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -61668,7 +61668,7 @@
 				)
 			)
 		)
-		(property "Description" "Unidirectional TVS 75 V, 5 kW 10/1000us, SMC; pin 1 = cathode"
+		(property "Description" "Unidirectional TVS 78 V, 5 kW 10/1000us, SMC; pin 1 = cathode"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -61681,7 +61681,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2990379"
+		(property "LCSC" "C55967758"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -61694,7 +61694,7 @@
 				)
 			)
 		)
-		(property "Stock" "1070"
+		(property "Stock" "2839"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -61707,7 +61707,7 @@
 				)
 			)
 		)
-		(property "Price" "0.373USD"
+		(property "Price" "0.448USD"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -61785,7 +61785,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Liown"
+		(property "Manufacturer" "hongjiacheng"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -61798,7 +61798,7 @@
 				)
 			)
 		)
-		(property "Part" "5.0SMDJ75A"
+		(property "Part" "5.0SMDJ78A"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -61837,7 +61837,7 @@
 				)
 			)
 		)
-		(property "Clamping Voltage" "121V"
+		(property "Clamping Voltage" "126V"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -61850,7 +61850,7 @@
 				)
 			)
 		)
-		(property "Peak Pulse Current (Ipp)" "41A"
+		(property "Peak Pulse Current (Ipp)" "39.7A"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -61863,7 +61863,7 @@
 				)
 			)
 		)
-		(property "Voltage - Breakdown" "83.3V"
+		(property "Voltage - Breakdown" "86.7V"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -61876,7 +61876,7 @@
 				)
 			)
 		)
-		(property "Reverse Stand-Off Voltage (Vrwm)" "75V"
+		(property "Reverse Stand-Off Voltage (Vrwm)" "78V"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")

@@ -6970,7 +6970,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "75V"
+		(property "Value" "78V"
 			(at 119.38 160.02 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6992,7 +6992,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/product-detail/C2990379.html"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C55967758.html"
 			(at 121.92 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -7003,7 +7003,7 @@
 				)
 			)
 		)
-		(property "Description" "Unidirectional TVS 75 V, 5 kW 10/1000us, SMC; pin 1 = cathode"
+		(property "Description" "Unidirectional TVS 78 V, 5 kW 10/1000us, SMC; pin 1 = cathode"
 			(at 121.92 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -7014,7 +7014,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2990379"
+		(property "LCSC" "C55967758"
 			(at 121.92 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -7080,7 +7080,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Liown"
+		(property "Manufacturer" "hongjiacheng"
 			(at 121.92 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -7091,7 +7091,7 @@
 				)
 			)
 		)
-		(property "Part" "5.0SMDJ75A"
+		(property "Part" "5.0SMDJ78A"
 			(at 121.92 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -7113,7 +7113,7 @@
 				)
 			)
 		)
-		(property "Clamping Voltage" "121V"
+		(property "Clamping Voltage" "126V"
 			(at 121.92 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -7124,7 +7124,7 @@
 				)
 			)
 		)
-		(property "Peak Pulse Current (Ipp)" "41A"
+		(property "Peak Pulse Current (Ipp)" "39.7A"
 			(at 121.92 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -7135,7 +7135,7 @@
 				)
 			)
 		)
-		(property "Voltage - Breakdown" "83.3V"
+		(property "Voltage - Breakdown" "86.7V"
 			(at 121.92 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -7146,7 +7146,7 @@
 				)
 			)
 		)
-		(property "Reverse Stand-Off Voltage (Vrwm)" "75V"
+		(property "Reverse Stand-Off Voltage (Vrwm)" "78V"
 			(at 121.92 158.75 0)
 			(hide yes)
 			(show_name no)
@@ -7462,7 +7462,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "75V"
+		(property "Value" "78V"
 			(at 119.38 129.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7484,7 +7484,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/product-detail/C2990379.html"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C55967758.html"
 			(at 121.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -7495,7 +7495,7 @@
 				)
 			)
 		)
-		(property "Description" "Unidirectional TVS 75 V, 5 kW 10/1000us, SMC; pin 1 = cathode"
+		(property "Description" "Unidirectional TVS 78 V, 5 kW 10/1000us, SMC; pin 1 = cathode"
 			(at 121.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -7506,7 +7506,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2990379"
+		(property "LCSC" "C55967758"
 			(at 121.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -7572,7 +7572,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Liown"
+		(property "Manufacturer" "hongjiacheng"
 			(at 121.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -7583,7 +7583,7 @@
 				)
 			)
 		)
-		(property "Part" "5.0SMDJ75A"
+		(property "Part" "5.0SMDJ78A"
 			(at 121.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -7605,7 +7605,7 @@
 				)
 			)
 		)
-		(property "Clamping Voltage" "121V"
+		(property "Clamping Voltage" "126V"
 			(at 121.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -7616,7 +7616,7 @@
 				)
 			)
 		)
-		(property "Peak Pulse Current (Ipp)" "41A"
+		(property "Peak Pulse Current (Ipp)" "39.7A"
 			(at 121.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -7627,7 +7627,7 @@
 				)
 			)
 		)
-		(property "Voltage - Breakdown" "83.3V"
+		(property "Voltage - Breakdown" "86.7V"
 			(at 121.92 128.27 0)
 			(hide yes)
 			(show_name no)
@@ -7638,7 +7638,7 @@
 				)
 			)
 		)
-		(property "Reverse Stand-Off Voltage (Vrwm)" "75V"
+		(property "Reverse Stand-Off Voltage (Vrwm)" "78V"
 			(at 121.92 128.27 0)
 			(hide yes)
 			(show_name no)

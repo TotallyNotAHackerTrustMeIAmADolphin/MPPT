@@ -66,7 +66,7 @@ J406 (1x8 socket, Nokia 5110 module order assumed, check against a bought module
 | L501 | **FXL0530-4R7-M** | 3.3V Buck Inductor, 4.7 µH, molded (shielded), 5.4x5.2 mm | C177246 |
 | C202/C203/C207/C210,C204/C205/C208/C211 | **LKML2502A331MF** | 330uF 100 V Bulk Electrolytic Cap | C443153 |
 | C501/C502 | **GCJ32DC72A475KE01L**, 4.7 uF 100 V 1210 | U502 (LM5164) input caps | C437430 |
-| D401/D402 | **5.0SMDJ75A** (unidirectional, cathode to +, SMC) | Port TVS and reverse-polarity diode behind the fuse (V1.4_PARTS.md) | C2990379 |
+| D401/D402 | **5.0SMDJ78A** (hongjiacheng; was 5.0SMDJ75A C2990379) (unidirectional, cathode to +, SMC) | Port TVS and reverse-polarity diode behind the fuse (V1.4_PARTS.md) | C55967758 |
 | F401/F402 | **XF-509P** ATO blade-fuse holder, footprint openMPPT:XF-509P, symbol openMPPT:Fuse_XF-509P (pads 1+2 = one blade clip, 3+4 = the other, confirmed against the XFCN drawing rev A1; holder 50 A) | In series with J402+ / J403+; 30 A fuse bought separately | C41371872 |
 | C240/C246/C247/C254, C242/C250/C251/C256 | 217EC0028, 100 uF 100 V polymer, D401 P5 | 4 per side beside the electrolytics | C42371899 |
 | C241/C248/C249/C255, C243/C252/C253/C257 | GCJ32DC72A475KE01L, 4.7 uF 100 V 1210 | 4 per side, place at the hot loops | C437430 |

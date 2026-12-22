@@ -89,7 +89,7 @@ Turn-on resistor at BSC040, 200 kHz, 12 V, 80 ns: 0 Ω 2.96 W, 2.2 Ω 3.97 W, 4.
 
 ## v1.4 bulk caps and port surge (`v14_bulk_surge.cir`)
 
-A plain netlist with four independent circuits, for the v1.4 part list (`../docs/V1.4_PARTS.md`). The converter legs are ideal current sources at 125 kHz with 22 µH ripple, not switched FETs. Bank per side: 4 × 330 µF electrolytic (47 mΩ, 15 nH assumed), 3 or 4 × 100 µF polymer (35 mΩ datasheet max, or 15 mΩ as a low case; 8 nH assumed), and ceramics as 12 µF effective. The TVS (5.0SMDJ75A) is modelled at its worst-case clamp: V_BR 92.1 V, 121 V at 41.3 A. Run `LTspice.exe -b v14_bulk_surge.cir`, then `python v14_bulk_surge.py`. About 40 s; the .raw is about 0.4 GB.
+A plain netlist with four independent circuits, for the v1.4 part list (`../docs/V1.4_PARTS.md`). The converter legs are ideal current sources at 125 kHz with 22 µH ripple, not switched FETs. Bank per side: 4 × 330 µF electrolytic (47 mΩ, 15 nH assumed), 3 or 4 × 100 µF polymer (35 mΩ datasheet max, or 15 mΩ as a low case; 8 nH assumed), and ceramics as 12 µF effective. The TVS in the netlist is the 5.0SMDJ78A at its worst-case clamp: V_BR 95.8 V, 126 V at 39.7 A. The surge table below was made with the earlier 5.0SMDJ75A (V_BR 92.1 V, 121 V at 41.3 A). Run `LTspice.exe -b v14_bulk_surge.cir`, then `python v14_bulk_surge.py`. About 40 s; the .raw is about 0.4 GB.
 
 | | 3 polymers, ESR 35 mΩ | 3 polymers, ESR 15 mΩ | 4 polymers, ESR 35 mΩ | 4 polymers, ESR 15 mΩ |
 |---|---|---|---|---|
@@ -106,4 +106,14 @@ v1.4 uses 4 polymers per side (part list). Port surge (80 V on the port, the pan
 | IEC 61000-4-5 2 kV | 91.9 V | 0.1 A | 0 | 0 |
 | 10/1000 µs at the TVS's full 41 A | 100.4 V | 11.5 A | 2.3 J | 0.8 ms |
 
-The bank, not the TVS, absorbs IEC surges: 1.6 mF swallows the charge the 18 µF coupling capacitor can deliver. The IEC source is an ideal 1.2/50 µs double exponential, which delivers more charge than a real generator. Only a long pulse brings the TVS into play, and then the bus sits at the FETs' 100 V minimum breakdown. Not modelled: common-mode surge to earth, cable resonances, and the FET breakdown itself.
+The bank, not the TVS, absorbs IEC surges: 1.6 mF swallows the charge the 18 µF coupling capacitor can deliver. The IEC source is an ideal 1.2/50 µs double exponential, which delivers more charge than a real generator. Only a long pulse brings the TVS into play, and then the bus sits at the FETs' 100 V minimum breakdown. 
+
+Comparison for the change to the 5.0SMDJ78A (2026-12-22, ngspice version of circuits 4 and 5, worst-case clamp at 25 °C; with the 75A and 3 polymers it gives 91.9 V and 100.5 V, matching the table):
+
+| 4 polymers per side | 5.0SMDJ75A | 5.0SMDJ78A | 5.0SMDJ85A |
+|---|---|---|---|
+| IEC 61000-4-5 2 kV, port peak | 91.2 V | 91.2 V | 91.2 V |
+| 10/1000 µs, 41 A, port peak | 100.1 V | 102.8 V | 108.4 V |
+| TVS peak current in that pulse | 10.8 A | 8.6 A | 4.4 A |
+
+Not modelled: common-mode surge to earth, cable resonances, and the FET breakdown itself.

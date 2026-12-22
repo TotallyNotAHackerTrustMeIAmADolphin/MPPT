@@ -34,7 +34,7 @@ Source tags: *[NL]* netlist exported from the schematic with `kicad-cli`; *[STD]
   [Topology], [4-switch synchronous buck-boost, 15 µH, 200 kHz], [NL, PARTS],
   [MCU], [STM32G474RBT3, LQFP64, 16 MHz crystal Y301 (for CAN bit timing)], [NL],
   [Current sensing], [2 × 0.5 mΩ with INA241A4: inductor and output], [NL],
-  [Protection], [30 A blade fuse and 75 V TVS per port; comparator trip planned in firmware], [NL, WL],
+  [Protection], [30 A blade fuse and 78 V TVS per port; comparator trip planned in firmware], [NL, WL],
   [Interfaces], [USB-C (data only), SWD/UART, LCD/CAN socket, I²C/GPIO, fan, NTC], [NL],
 )
 
@@ -149,13 +149,13 @@ A leg whose high side stays on cannot recharge its bootstrap capacitor, so firmw
 
 == Port protection: fuses and TVS
 
-Each port has an ATO blade fuse in an XF-509P holder (F401, F402; C41371872) in the positive lead, followed by a 5.0SMDJ75A unidirectional TVS (D401, D402; C2990379), cathode to positive [NL, PARTS]. TVS: working voltage 75 V, breakdown at least 83.3 V, clamp 121 V at the rated pulse current, forward surge 300 A, 6.5 W steady state [PARTS; the 75A datasheet is not in the repository].
+Each port has an ATO blade fuse in an XF-509P holder (F401, F402; C41371872) in the positive lead, followed by a 5.0SMDJ78A unidirectional TVS (D401, D402; C55967758), cathode to positive [NL, PARTS]. TVS: working voltage 78 V, breakdown 86.7 to 95.8 V, clamp 126 V at the rated 39.7 A pulse, forward surge 300 A, 6.5 W steady state [DS 5.0SMDJ85CA, which covers the whole series].
 
 - *Fuse rating:* 30 A recommended for 20 A operation. The user buys the fuse [PARTS].
 - *Fuse voltage (open):* a standard 32 V DC ATO fuse serves systems up to 24 V only. For 36 V, 48 V and up to 80 V an 80 V DC fuse is needed (OptiFuse ANR80) [PARTS]. Only a battery or supply can blow these fuses, so its voltage is what counts. This must appear in the user documentation.
 - *Reversed battery:* the TVS conducts forward and the fuse blows. Whether the diode survives the fuse's clearing energy is not verified; it may fail short [PARTS].
 - *Reversed panel:* the fuse does not blow. The diode is far over its power rating (estimated 10 to 15 W) and is expected to fail, usually short; this is not guaranteed [PARTS].
-- *Surge:* simulation with the worst-case clamp gives 86 and 92 V port peak for 1 and 2 kV IEC 61000-4-5 pulses, and 100.4 V for about 0.8 ms under the TVS's full 10/1000 µs pulse [SIM; modelled with 3 polymers per side, the board has 4].
+- *Surge:* simulation with the worst-case clamp gives 86 V (3 polymers per side) and 91 V (4 polymers, as built) port peak for 1 and 2 kV IEC 61000-4-5 pulses; the TVS hardly conducts there. A 41 A 10/1000 µs pulse peaks at 102.8 V, above the 100 V parts [SIM].
 
 == Voltage margin <margin>
 
@@ -167,12 +167,12 @@ The 80 V operating limit leaves little room below the 100 V parts:
   [BSC040N10NS5 V#sub[DS]], [100 V breakdown], [Avalanche rated [DS]],
   [UCC27282 HS], [100 V], [HS follows the switch node [DS]],
   [LM5164 VIN, EN, SW], [100 V], [VIN is directly on the bus [DS, NL]],
-  [INA241A4 inputs], [120 V (110 V operating)], [[DS]; the TVS clamp figure is 121 V],
-  [TVS D401/D402 working voltage], [75 V stand-off, 83.3 V min. breakdown [PARTS]], [Below the 80 V operating limit; see below],
+  [INA241A4 inputs], [120 V (110 V operating)], [[DS]; the TVS clamp figure is 126 V],
+  [TVS D401/D402 working voltage], [78 V stand-off, 86.7 V min. breakdown [DS]], [Below the 80 V operating limit; see below],
   [R503 (0603)], [75 V element rating [WL]], [70 V at 80 V in; about 88 V at a 100 V bus [calc]],
 )
 
-The TVS working voltage is below the 80 V limit: between 75 V and breakdown its leakage is not specified, and only 3.3 V separate 80 V from the minimum breakdown (at 25 °C). Keeping 80 V was decided with the TVS for surges only [PARTS]. To check against the 75A datasheet: breakdown of TVS diodes falls with temperature (commonly about 0.1 %/K, assumed here), which would put the minimum at 80 V near −15 °C, when panel open-circuit voltage is high.
+The TVS working voltage is 2 V below the 80 V limit, so leakage at 80 V is not specified. Breakdown falls with temperature (typically 0.1 %/K [DS]): the 86.7 V minimum reaches 80 V only near −52 °C [calc]. The 5.0SMDJ75A chosen first would have reached it near −15 °C, when panel voltage is high. In exchange, the bus rises about 3 V higher under a full 10/1000 µs pulse [SIM]. The TVS is for surges only; keeping 80 V was decided on that basis [PARTS].
 
 The simulation shows the leg A low-side FET (Q202) avalanching at about 105 to 107 V on every turn-on of Q201, from body-diode reverse recovery, largely independent of loop inductance [SIM analysis 3]. The FET model may be pessimistic about stored charge. If the effect is real, the HS pins exceed 100 V every cycle. This needs a double-pulse test and probably RC snubbers or a slower turn-on; the schematic has no snubbers [NL].
 
@@ -324,7 +324,7 @@ The connector is a 2.54 mm female socket (`PinSocket_1x08_P2.54mm`, C27438), so 
   [Shoot-through], [both inputs high: both FETs off], [Driver interlock (hardware)],
   [MCU in reset], [all FETs off], [Pull-downs on PWM and DRV_EN (hardware)],
   [Port overcurrent], [30 A fuse], [Blade fuse],
-  [Port surge, reversal], [TVS 75 V stand-off], [See @margin],
+  [Port surge, reversal], [TVS 78 V stand-off], [See @margin],
 )
 
 The hardware pins for the comparator trips are wired, but nothing trips until firmware configures the comparators, DACs and HRTIM faults.
@@ -336,7 +336,7 @@ Everything below is calculated or simulated only.
 == Fix or decide before ordering
 
 + Fuse voltage: the user documentation must require an 80 V DC fuse (ANR80) for 36 V and higher systems.
-+ TVS stand-off (75 V) against the 80 V limit, including at low temperature (@margin).
++ TVS leakage at 80 V, 2 V above its stand-off voltage: measure it, cold and hot (@margin).
 + Voltage margin (@margin): switch-node overshoot and TVS clamp against 100 V parts; unfitted RC snubber pads are on the board (R223/C258, R224/C259).
 + Stale part fields: C501/C502 MPN says TCC1210X7R225K101MT (2.2 µF) while value and LCSC are the 4.7 µF GCJ32; L501 MPN says FTC201610S4R7MBCA while LCSC C177246 is the FXL0530 [NL, STD].
 
@@ -369,7 +369,7 @@ A G474 firmware port comes first: without it no comparator trip exists, so no po
 == Documents that lag the schematic
 
 - [PARTS]: INA241A3 with 1 mΩ WSLP shunts, 2.2 µF bootstrap capacitors, NTC on PC2, an aux diode-OR and an EN zener. The board has A4 with 0.5 mΩ, 1 µF, PB1, and neither of the last two.
-- The datasheet folder holds 5.0SMDJ85CA; the schematic orders C2990379, the 5.0SMDJ75A.
+- The TVS datasheet is filed as 5.0SMDJ85CA; it covers the series, including the ordered 5.0SMDJ78A (C55967758, same maker).
 - [STD] still calls L502 a "10V" inductor.
 - `CALCULATIONS.typ`, `hardware/README.md` and the root `CLAUDE.md` describe older hardware (STM32F072) and were not used.
 
