@@ -305,7 +305,7 @@ Input, output and USB share one ground. Mind ground offsets when connecting a PC
 
 === LCD / CAN header J406
 
-Every signal has 100 Ω in series (R416 to R421). The pin order was matched against the owner's photo of a red Nokia 5110 (PCD8544) module: 1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 VCC 3V3, 7 BL, 8 GND (owner's information, matches [NL]). Backlight polarity differs between modules, so PA6 polarity is a firmware setting. For CAN, an external transceiver module uses pins 2 (TX), 4 (RX), 6 and 8 [WL]; the board has no transceiver.
+The signals run directly to the MCU; only the backlight has 100 Ω in series (R421), because some modules have no LED resistor of their own. R416 to R420 were removed on 2026-12-22, so do not plug or unplug the module while powered. The pin order was matched against the owner's photo of a red Nokia 5110 (PCD8544) module: 1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 VCC 3V3, 7 BL, 8 GND (owner's information, matches [NL]). Backlight polarity differs between modules, so PA6 polarity is a firmware setting. For CAN, an external transceiver module uses pins 2 (TX), 4 (RX), 6 and 8 [WL]; the board has no transceiver.
 
 The connector is a 2.54 mm female socket (`PinSocket_1x08_P2.54mm`, C27438), so a module with male pins plugs in directly (decided 2026-12-22).
 
@@ -382,16 +382,17 @@ Two layers, 1 oz copper (35 µm), 1.6 mm. Widths are the narrowest cut through t
   table.header[Net][Path][Top, mm][Bottom, mm][Rise at 20 A [calc]],
   [`VIN_PORT`], [J402 to F401], [5.75], [5.75], [22 K],
   [`VIN`], [F401 to Q201], [11.25], [0], [23 K],
-  [`VS_A`], [FETs to R209], [3], [4.5], [45 K],
+  [`VS_A`], [Q201 to R209], [3], [4.5], [45 K],
   [`VS_L`], [R209 to L201], [7.75], [7.75], [14 K],
-  [`VS_B`], [L201 to FETs], [5.75], [5.75], [22 K],
+  [`VS_B`], [L201 to Q203], [5.75], [5.75], [22 K],
   [`OUT_CAP`], [Q203 to R216], [6.25], [0], [61 K],
-  [`VOUT`], [R216 to F402], [2.75], [5.5], [39 K],
+  [`VOUT`], [R216 to F402], [2.75], [9.5], [20 K],
   [`VOUT_PORT`], [F402 to J403], [10.25], [0], [27 K],
   [`GND`], [J402 to Q202], [0], [17.25], [11 K],
   [`GND`], [J403 to Q204], [0], [10.25], [27 K],
+  [`GND`], [J403 to J402], [0.75], [10.25], [24 K],
 )
 
-The rise is the IPC-2221 formula for outer layers, applied to the narrowest width as if the whole path were that narrow. It reads high for short necks. `VS_A`, `OUT_CAP` and `VOUT` are above the 30 K requirement by this formula: `VS_A` is narrow only beside the shunt R209, `VOUT` only beside U204, `OUT_CAP` only beside the ground pin of C256. The surrounding copper is much wider. Whether they stay below 30 K has to be measured at 20 A.
+The rise is the IPC-2221 formula for outer layers, applied to the narrowest width as if the whole path were that narrow. It reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K requirement by this formula: `VS_A` is narrow only beside the shunt R209, `OUT_CAP` only beside the ground pin of C256. The surrounding copper is much wider. Whether they stay below 30 K has to be measured at 20 A.
 
 The FETs lose their heat through 5 × 4 vias of 0.3 mm each into the bottom copper. Nothing here has been measured.

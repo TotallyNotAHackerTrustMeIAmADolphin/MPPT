@@ -23,8 +23,8 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; nothi
 
 ## Checked
 
-- kicad-cli DRC with schematic parity (2026-12-22, routed 2-layer board): 0 errors, 0 unconnected
-- Copper widths and calculated temperature rise: `docs/HARDWARE_v1.4.typ`, last section. `VS_A`, `VOUT` and
+- kicad-cli DRC with schematic parity (2026-12-22, routed 2-layer board): 0 errors, 0 unconnected; Boardproof `verify_board`: PASS
+- Copper widths and calculated temperature rise: `docs/HARDWARE_v1.4.typ`, last section. `VS_A` and
   `OUT_CAP` have short necks that exceed 30 K at 20 A by the IPC-2221 formula
 
 ## Before ordering

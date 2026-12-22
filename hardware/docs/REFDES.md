@@ -147,11 +147,11 @@ Older documents (audits, worklist, review findings) use the old names.
 | R54 | R413 | 100R |
 | R55 | R414 | 100R |
 | R29 | R415 | 100kΩ |
-| R56 | R416 | 100R |
-| R57 | R417 | 100R |
-| R58 | R418 | 100R |
-| R59 | R419 | 100R |
-| R60 | R420 | 100R |
+| R56 | R416 | removed 2026-12-22 |
+| R57 | R417 | removed 2026-12-22 |
+| R58 | R418 | removed 2026-12-22 |
+| R59 | R419 | removed 2026-12-22 |
+| R60 | R420 | removed 2026-12-22 |
 | R61 | R421 | 100R |
 | RESET1 | SW401 | Tactile Button, 160gf, 12V, 50mA, 4.0mm |
 | BOOT1 | SW402 | Tactile Button, 160gf, 12V, 50mA, 4.0mm |

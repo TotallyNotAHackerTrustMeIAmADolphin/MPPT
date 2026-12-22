@@ -32,9 +32,9 @@ Checked against the v1.3 netlist and `MPPT.ioc` (audit, 2026-12). The KiCad file
 | PG10 | NRST | Reset, dev header pin 4 (100R) | R405, C402, SW401 |
 | PC10 / PC11 | USART3 TX / RX | Dev header pins 6, 7 (100R) | also a ROM bootloader port (AN2606) |
 | PB8 | BOOT0 | SW402 button to 3V3, R403 10k pull-down | |
-| PA5 / PB5 | SPI1 SCK / MOSI | J406 pins 5, 4 (CAN mode: PB5 = FDCAN2 RX) | 100R |
-| PB6 | GPIO / FDCAN2 TX | J406 pin 2 (LCD CE) | 100R |
-| PA2 / PA3 / PA6 | GPIO / GPIO / TIM3_CH1 or TIM16_CH1 | J406 pins 1, 3, 7 (LCD RST, DC, backlight) | 100R; PC6 (fan) also uses TIM3_CH1, so use TIM16 for the backlight. PB7 is free. Swapped with the UART on 2026-12-22 for shorter tracks |
+| PA5 / PB5 | SPI1 SCK / MOSI | J406 pins 5, 4 (CAN mode: PB5 = FDCAN2 RX) | direct, no series resistor (R419/R420 removed 2026-12-22) |
+| PB6 | GPIO / FDCAN2 TX | J406 pin 2 (LCD CE) | direct |
+| PA2 / PA3 / PA6 | GPIO / GPIO / TIM3_CH1 or TIM16_CH1 | J406 pins 1, 3, 7 (LCD RST, DC, backlight) | RST and DC direct, backlight through R421 100R because some modules have no LED resistor; PC6 (fan) also uses TIM3_CH1, so use TIM16 for the backlight. PB7 is free. Swapped with the UART on 2026-12-22 for shorter tracks |
 | PA15 / PB9 | I2C1 SCL / SDA | J407 pins 3, 4 (nets I2C_SCL, I2C_SDA) | |
 | PB14, PB15, PC7, PC2 | GPIO | J407 pins 5-8: nets GPIO1, GPIO2, GPIO3, GPIO4_AIN | PC2 is ADC-capable |
 | PC6 | TIM3_CH1 | Fan PWM | |
@@ -81,7 +81,7 @@ J406 (1x8 socket, Nokia 5110 module order assumed, check against a bought module
 | J406 | 1x8 2.54 mm female header, footprint PinSocket_1x08_P2.54mm_Vertical | LCD / CAN module socket | C27438 |
 | R223 / C258, R224 / C259 | not fitted (1206 / 0805 pads, bottom side) | RC snubbers from VS_A and VS_B to GND; fit only if the bench shows ringing, values to be chosen then | — |
 | J404 | **B8B-XH-A** (upright) | Dev header (SWD, SWO, UART) | C157972 |
-| R409-R414, R416-R421 | 100R 0603 | Series resistors on J404 and J406 | C22775 |
+| R409-R414, R421 | 100R 0603 | Series resistors on J404 and in the backlight line of J406 | C22775 |
 | FB301 | GZ1608D601TF, 600R@100MHz 0603 | VDDA/VREF+ filter | C1002 |
 | TH401 | **PZ254V-11-02P** | 2-pin Header (NTC) | C492401 |
 | J405 | **PZ254V-11-04P** | 4-pin Header | C2691448 |
@@ -109,13 +109,10 @@ a pattern pick up the right width automatically.
 INA241 analog *outputs*; `ISNS_*` are the Kelvin sense pairs (route them as tight pairs, not as power) (mA-level signal to the MCU ADC). (v1.3 also excluded `SHUNT_IN+`, U502's input tap; since v1.4 U502 sits directly on VIN.)
 
 **Open items, not yet resolved**:
-- `Power_20A`'s 3.5mm width assumes **2oz copper** per the Core Mandate above, but the board has
-  no explicit stackup block (`.kicad_pcb` has no `(stackup ...)` section) — it's silently on
-  KiCad's default, likely 1oz. **Set this explicitly**: Board Setup → Physical Stackup → Copper
-  Layers → 70µm (2oz) for both F.Cu/B.Cu, or the 3.5mm figure understates what's needed. Not
-  done here — no `kicad-cli` available on this machine to validate a hand-edited stackup block,
-  and a malformed one would be a bad way to find out.
-- `Power_20A` clearance (0.5mm) is a rough IPC-2221-style external/uncoated margin for 80V, not
+- `Power_20A`'s 3.5mm track width is only a floor for stub tracks. The current runs in zones, whose narrowest
+  widths and calculated temperature rise in 1oz are listed in `HARDWARE_v1.4.typ` (last section). `VS_A` and
+  `OUT_CAP` have short necks above 30 K by the IPC-2221 formula: measure them at 20 A.
+- The 0.5mm clearance of the power zones is a rough IPC-2221-style external/uncoated margin for 80V, not
   derived from a documented calculation — sanity-check it before relying on it, ideally with the
   actual creepage table (altitude/coating/pollution-degree assumptions all matter and aren't
   pinned down anywhere yet).
@@ -124,8 +121,8 @@ INA241 analog *outputs*; `ISNS_*` are the Kelvin sense pairs (route them as tigh
 
 Board-wide DRC floor — applies regardless of net, on top of (not instead of) the net classes
 above. Targets JLCPCB's **standard 2-layer FR4 service** (no HDI/special-process surcharge),
-at this board's chosen **2oz copper, 1.6mm thickness** (both already JLCPCB's own defaults for
-"2oz" and "standard thickness" respectively). Split across two places, both must agree:
+at **1oz copper, 1.6mm thickness** (v1.4, chosen for economic PCBA; the values below were set for
+v1.3's 2oz and are stricter than 1oz needs). Split across two places, both must agree:
 
 - `openMPPT_v1.3.kicad_dru` (Board Setup → Custom Rules): track/spacing, hole/via/annular-ring,
   silkscreen, edge clearance.
