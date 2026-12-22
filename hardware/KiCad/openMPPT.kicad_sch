@@ -1,0 +1,1653 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "b4d74b55-d9ad-45d1-9f37-bb84a2194cf7")
+	(paper "A4")
+	(title_block
+		(title "openMPPT - overview")
+		(date "2026-12-17")
+		(rev "1.4")
+		(comment 1 "4-switch buck-boost solar charge controller, 80 V / 20 A, STM32G474")
+	)
+	(lib_symbols)
+	(text "4-switch buck-boost, 80 V / 20 A\nUCC27282 drivers, 15 uH inductor\nCurrent and voltage sensing, FET NTC"
+		(exclude_from_sim no)
+		(at 218.44 86.36 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "418f66f2-3894-4c13-96b1-b82820755c4c")
+	)
+	(text "STM32G474: PWM and measurement\nStatus LEDs and testpoints"
+		(exclude_from_sim no)
+		(at 119.38 124.46 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "817f04f6-315a-4335-b513-855c819409f9")
+	)
+	(text "openMPPT v1.4: solar MPPT charge controller. Signals run between the sheet ports; supply nets are global."
+		(exclude_from_sim no)
+		(at 20.32 30.48 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left top)
+		)
+		(uuid "866f45ac-ae98-45da-9a6a-7aa12d2c0b46")
+	)
+	(text "VIN to +12 V (LM5164): drivers, fan\n+12 V to +3V3 (SY8120B): logic"
+		(exclude_from_sim no)
+		(at 218.44 139.7 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "c79e59c5-763d-48a4-a26a-48ad822109fd")
+	)
+	(text "XT60 input and output with fuses and TVS\nUSB-C, programming header, buttons\nLCD / CAN and GPIO headers"
+		(exclude_from_sim no)
+		(at 20.32 124.46 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "e8554814-994e-46f9-a4ce-550d76ad3d2d")
+	)
+	(sheet
+		(at 218.44 50.8)
+		(size 63.5 30.48)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "00737124-27db-4b6e-998e-5bf0fe27f985")
+		(property "Sheetname" "Buck-Boost Stuff"
+			(at 218.44 50.0884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "buck_boost.kicad_sch"
+			(at 218.44 81.8646 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "PWM_AH" bidirectional
+			(at 218.44 55.88 180)
+			(uuid "0b24096c-ab93-4508-88a9-8d6c1916f900")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "PWM_AL" bidirectional
+			(at 218.44 58.42 180)
+			(uuid "c24d5679-ef56-46b9-a653-0bfd6faf00d2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "PWM_BH" bidirectional
+			(at 218.44 60.96 180)
+			(uuid "b6b2f124-8ab9-4794-a387-aa2d1fa64b20")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "PWM_BL" bidirectional
+			(at 218.44 63.5 180)
+			(uuid "32b00356-c8ad-4fd2-9aa1-2fe6da9ac0c7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "DRV_EN" bidirectional
+			(at 218.44 66.04 180)
+			(uuid "974355c3-68e7-4828-bae7-80d08e0690aa")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I_L_SENSE" bidirectional
+			(at 218.44 68.58 180)
+			(uuid "92a89e68-5644-403b-8c0b-2a886b025c50")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I_OUT_SENSE" bidirectional
+			(at 218.44 71.12 180)
+			(uuid "9c1d639a-f5d3-4106-8b19-3f75bbee36fa")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "V_IN_SENSE" bidirectional
+			(at 218.44 73.66 180)
+			(uuid "a295ba97-5f27-4004-ae9f-93cc1215be74")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "V_OUT_SENSE" bidirectional
+			(at 218.44 76.2 180)
+			(uuid "b8eb85cb-b678-43bf-9fc2-141bb23d7047")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "NTC_FET" bidirectional
+			(at 218.44 78.74 180)
+			(uuid "1ebe391e-af3f-41d2-a0ad-9063388aa08a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 119.38 50.8)
+		(size 63.5 68.58)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "c1155cc8-1b64-4d3f-ad18-5ff50ee2add8")
+		(property "Sheetname" "MCU Stuff"
+			(at 119.38 50.0884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu.kicad_sch"
+			(at 119.38 119.9646 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "SWDIO" bidirectional
+			(at 119.38 55.88 180)
+			(uuid "3a9f9cb3-b459-4813-ada5-080ddc57cf21")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SWCLK" bidirectional
+			(at 119.38 58.42 180)
+			(uuid "90118b73-09d6-4433-81a9-60911fd8c140")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "NRST" bidirectional
+			(at 119.38 60.96 180)
+			(uuid "a27d739e-0cb5-479c-abe6-387e4ef30bb0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SWO" bidirectional
+			(at 119.38 63.5 180)
+			(uuid "096f1428-3cf0-4a82-9b2d-927459e60ff5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "UART_TX" bidirectional
+			(at 119.38 66.04 180)
+			(uuid "3d659f8e-a476-40f7-9832-db60dec03383")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "UART_RX" bidirectional
+			(at 119.38 68.58 180)
+			(uuid "c211aedd-5ad1-4795-b26d-1b64de5f2fa7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "BOOT0" bidirectional
+			(at 119.38 71.12 180)
+			(uuid "6dcf75ca-cff5-43c5-9867-6b6a46ca2d5a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "USB_DP" bidirectional
+			(at 119.38 73.66 180)
+			(uuid "a1a06f4f-4786-4258-9074-adee9f938865")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "USB_DM" bidirectional
+			(at 119.38 76.2 180)
+			(uuid "81f689e5-1e73-4b28-88ff-ddb2cf5c1d0b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "VBUS_SENSE" bidirectional
+			(at 119.38 78.74 180)
+			(uuid "4499cf9f-5425-464d-ab1f-2a6d4317928c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LCD_RST" bidirectional
+			(at 119.38 81.28 180)
+			(uuid "26a9d2af-a739-4527-b765-98069ece5ca0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LCD_CE_CAN_TX" bidirectional
+			(at 119.38 83.82 180)
+			(uuid "52e9aaad-65af-435e-824c-707ef27590bf")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LCD_DC" bidirectional
+			(at 119.38 86.36 180)
+			(uuid "eeb20e07-034c-406c-8e7f-880dcaa7bd22")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LCD_DIN_CAN_RX" bidirectional
+			(at 119.38 88.9 180)
+			(uuid "ce224fac-3bc5-4d11-b73b-1a657afa45f8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LCD_CLK" bidirectional
+			(at 119.38 91.44 180)
+			(uuid "f4c3be12-c0eb-48fe-a22b-d27a11727a6c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "LCD_BL" bidirectional
+			(at 119.38 93.98 180)
+			(uuid "538d3db2-e5f4-4d79-bdb2-5fbb3e251da2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "GPIO1" bidirectional
+			(at 119.38 96.52 180)
+			(uuid "7faed141-9ef0-4563-8d97-181289e1bef2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "GPIO2" bidirectional
+			(at 119.38 99.06 180)
+			(uuid "9d2e13ab-3d0b-4a7d-980b-70a7220d6efa")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "GPIO3" bidirectional
+			(at 119.38 101.6 180)
+			(uuid "54484a73-b22d-45bf-a92c-be67f44ffb4c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "GPIO4_AIN" bidirectional
+			(at 119.38 104.14 180)
+			(uuid "6c741e38-ce33-46dc-96c6-35d45426304b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C_SCL" bidirectional
+			(at 119.38 106.68 180)
+			(uuid "c8bced62-a483-4a51-a5c0-1d899ed7c3a3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C_SDA" bidirectional
+			(at 119.38 109.22 180)
+			(uuid "abadd84c-c0fd-48b5-80dd-34ee7968e711")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "FAN_PWM" bidirectional
+			(at 119.38 111.76 180)
+			(uuid "2adba33d-6efa-4973-88c6-a5a3b7ff79c5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "NTC_TEMP" bidirectional
+			(at 119.38 114.3 180)
+			(uuid "77f86bf6-6796-46ea-a152-a17d527d6f2c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "PWM_AH" bidirectional
+			(at 182.88 55.88 0)
+			(uuid "3490d653-eb6b-412b-a342-080aeca1e094")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "PWM_AL" bidirectional
+			(at 182.88 58.42 0)
+			(uuid "62dd8a84-55c9-4a1e-b12d-b7496ee640cd")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "PWM_BH" bidirectional
+			(at 182.88 60.96 0)
+			(uuid "970dfc30-2f55-4a2f-ba6b-316098ca09d8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "PWM_BL" bidirectional
+			(at 182.88 63.5 0)
+			(uuid "bca8b281-15f6-4623-afdb-aeae761f3562")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "DRV_EN" bidirectional
+			(at 182.88 66.04 0)
+			(uuid "6e08f655-b40d-44e5-9cdb-728021f2ba4e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I_L_SENSE" bidirectional
+			(at 182.88 68.58 0)
+			(uuid "99161c80-ca9d-446a-8fa3-0a2b8bb9d45a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I_OUT_SENSE" bidirectional
+			(at 182.88 71.12 0)
+			(uuid "de5df7f3-3ea0-4fbb-9f8b-6e8b5411e5e4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "V_IN_SENSE" bidirectional
+			(at 182.88 73.66 0)
+			(uuid "26b3cde8-3801-4796-b510-045e15280e77")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "V_OUT_SENSE" bidirectional
+			(at 182.88 76.2 0)
+			(uuid "40e07a94-dbaf-4fa8-bbfe-92f123bea7cb")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "NTC_FET" bidirectional
+			(at 182.88 78.74 0)
+			(uuid "ae158918-5cab-41fd-b0f4-fc5f46db9203")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
+					(page "1")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 20.32 50.8)
+		(size 63.5 68.58)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "c80fb01e-2760-4d9b-a0d8-6c17bba01cdd")
+		(property "Sheetname" "Connectors"
+			(at 20.32 50.0884 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "connectors.kicad_sch"
+			(at 20.32 119.9646 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "SWDIO" bidirectional
+			(at 83.82 55.88 0)
+			(uuid "0cdd8d48-e37b-4caf-947c-a00bb717c11f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SWCLK" bidirectional
+			(at 83.82 58.42 0)
+			(uuid "470d4a02-1f10-42d4-9d79-c7cc709e271f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "NRST" bidirectional
+			(at 83.82 60.96 0)
+			(uuid "c2438d5e-a6e2-46a9-a057-eb4820d2beb1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SWO" bidirectional
+			(at 83.82 63.5 0)
+			(uuid "8896b9fb-eace-4b78-93cb-e7e5f3e59ce3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "UART_TX" bidirectional
+			(at 83.82 66.04 0)
+			(uuid "52b92d34-309e-4d53-ae7c-c18650266f99")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "UART_RX" bidirectional
+			(at 83.82 68.58 0)
+			(uuid "833416b1-3260-4a9a-8ff8-1491ace3f0c5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "BOOT0" bidirectional
+			(at 83.82 71.12 0)
+			(uuid "b8c81369-b069-4862-a706-6d5acedb59e8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "USB_DP" bidirectional
+			(at 83.82 73.66 0)
+			(uuid "c2eac951-f5f4-4794-8d4a-9259ee8ba9ca")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "USB_DM" bidirectional
+			(at 83.82 76.2 0)
+			(uuid "7b862986-9094-4757-b827-0268f74835d1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "VBUS_SENSE" bidirectional
+			(at 83.82 78.74 0)
+			(uuid "ff72eb71-1485-4aae-8890-90ee5bea31f7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LCD_RST" bidirectional
+			(at 83.82 81.28 0)
+			(uuid "5afbe9ba-bff6-4255-a0c5-11b847992137")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LCD_CE_CAN_TX" bidirectional
+			(at 83.82 83.82 0)
+			(uuid "446d2fdc-a0cc-47d9-a704-8cbc5c9fc897")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LCD_DC" bidirectional
+			(at 83.82 86.36 0)
+			(uuid "b7863948-fa2d-44fd-a9f1-3579b822c65e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LCD_DIN_CAN_RX" bidirectional
+			(at 83.82 88.9 0)
+			(uuid "487578f8-56cd-4d72-9f9e-040a6a4089ac")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LCD_CLK" bidirectional
+			(at 83.82 91.44 0)
+			(uuid "dd8f8fff-ffe8-43a1-8204-8ada6e231612")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "LCD_BL" bidirectional
+			(at 83.82 93.98 0)
+			(uuid "20ccaf9b-d276-42e0-bd8b-5f8fab9342cc")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "GPIO1" bidirectional
+			(at 83.82 96.52 0)
+			(uuid "ca616655-1299-43bc-a54e-9601d56f7fa6")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "GPIO2" bidirectional
+			(at 83.82 99.06 0)
+			(uuid "cdfc683b-fa5d-4387-a22d-c4957e346226")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "GPIO3" bidirectional
+			(at 83.82 101.6 0)
+			(uuid "90132c3a-982c-4a61-9e8a-e3e4814bcc71")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "GPIO4_AIN" bidirectional
+			(at 83.82 104.14 0)
+			(uuid "77e20ded-5041-40a9-b9b3-d0dd6ef9ef5e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_SCL" bidirectional
+			(at 83.82 106.68 0)
+			(uuid "fc515b4f-374c-4274-9b43-3b0b7a5c03cf")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_SDA" bidirectional
+			(at 83.82 109.22 0)
+			(uuid "9aab8016-111a-4a1a-b275-c9612b2324f1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "FAN_PWM" bidirectional
+			(at 83.82 111.76 0)
+			(uuid "537fcc48-e88d-45cf-9d6c-6df5d3a28ec3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "NTC_TEMP" bidirectional
+			(at 83.82 114.3 0)
+			(uuid "9b22fab8-6420-4a78-90ab-df9b5528c35b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 218.44 109.22)
+		(size 63.5 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d")
+		(property "Sheetname" "auxilary power"
+			(at 218.44 108.5084 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 218.44 135.2046 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
+					(page "4")
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 83.82 55.88) (xy 119.38 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eea38501-9fff-58d7-9fb0-bb8fc1c96467")
+	)
+	(wire
+		(pts
+			(xy 83.82 58.42) (xy 119.38 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d799f16d-7d96-521f-98e9-4f9eb5083513")
+	)
+	(wire
+		(pts
+			(xy 83.82 60.96) (xy 119.38 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "47b487bf-ba3f-594e-8136-82487b41a616")
+	)
+	(wire
+		(pts
+			(xy 83.82 63.5) (xy 119.38 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f1152911-581e-5cff-bccd-1d85e54883ee")
+	)
+	(wire
+		(pts
+			(xy 83.82 66.04) (xy 119.38 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "efc216f8-85a4-5a6c-87ec-7eb97660d66c")
+	)
+	(wire
+		(pts
+			(xy 83.82 68.58) (xy 119.38 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2b5cb662-f9fc-5108-bf39-77fb6cfad8c8")
+	)
+	(wire
+		(pts
+			(xy 83.82 71.12) (xy 119.38 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8e5025d0-8268-545d-8efa-1256dcf9aa19")
+	)
+	(wire
+		(pts
+			(xy 83.82 73.66) (xy 119.38 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a8d1b077-463a-5a34-8cd3-4c0dd94ed35a")
+	)
+	(wire
+		(pts
+			(xy 83.82 76.2) (xy 119.38 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "93cc51cc-ec87-5e6d-8862-59e2479282db")
+	)
+	(wire
+		(pts
+			(xy 83.82 78.74) (xy 119.38 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6d1d0898-7ac6-5c01-b41e-50f2ca7dbac5")
+	)
+	(wire
+		(pts
+			(xy 83.82 81.28) (xy 119.38 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2601666c-1aa4-5c37-b41f-475b8a3fe08d")
+	)
+	(wire
+		(pts
+			(xy 83.82 83.82) (xy 119.38 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5d919611-bad7-5654-a695-f0edcea9bc67")
+	)
+	(wire
+		(pts
+			(xy 83.82 86.36) (xy 119.38 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "517f9f46-9814-5329-8422-1b48a5c2f801")
+	)
+	(wire
+		(pts
+			(xy 83.82 88.9) (xy 119.38 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "44f704ce-252d-5482-bd5c-68a692caecad")
+	)
+	(wire
+		(pts
+			(xy 83.82 91.44) (xy 119.38 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1e49d09d-bd08-5394-b0ed-e257d8bbe385")
+	)
+	(wire
+		(pts
+			(xy 83.82 93.98) (xy 119.38 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bcdb3398-00bc-59a8-b3c7-7a47422e5d68")
+	)
+	(wire
+		(pts
+			(xy 83.82 96.52) (xy 119.38 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "675371a0-3bd8-5a91-9039-ac7147ea4b48")
+	)
+	(wire
+		(pts
+			(xy 83.82 99.06) (xy 119.38 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "610e874b-398b-5f36-815c-ea7b578f3e7a")
+	)
+	(wire
+		(pts
+			(xy 83.82 101.6) (xy 119.38 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5b9d6d5c-9cc5-5bff-95b7-66d502976cad")
+	)
+	(wire
+		(pts
+			(xy 83.82 104.14) (xy 119.38 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c3c971e0-311b-5e08-a4b5-830e7292789c")
+	)
+	(wire
+		(pts
+			(xy 83.82 106.68) (xy 119.38 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eab44e8c-dfa8-57af-9046-f6d9bc499033")
+	)
+	(wire
+		(pts
+			(xy 83.82 109.22) (xy 119.38 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bfcd8439-a493-527a-9fab-96f9f4ee7dbd")
+	)
+	(wire
+		(pts
+			(xy 83.82 111.76) (xy 119.38 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b86c732b-7418-5ab7-92c1-2c116c24288a")
+	)
+	(wire
+		(pts
+			(xy 83.82 114.3) (xy 119.38 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5bda5779-da6b-54aa-b546-1c2feda76adf")
+	)
+	(wire
+		(pts
+			(xy 182.88 55.88) (xy 218.44 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "55be2d77-e7c2-55d5-9b38-cfc1a52fda4b")
+	)
+	(wire
+		(pts
+			(xy 182.88 58.42) (xy 218.44 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fc86c24e-2170-504e-af94-4c8b2ea19a3f")
+	)
+	(wire
+		(pts
+			(xy 182.88 60.96) (xy 218.44 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e75ca02e-65b1-5793-85db-55d1ac1e33a8")
+	)
+	(wire
+		(pts
+			(xy 182.88 63.5) (xy 218.44 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7d9d5c92-282c-5741-b1de-bc0bec5cee86")
+	)
+	(wire
+		(pts
+			(xy 182.88 66.04) (xy 218.44 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "94145796-6723-5178-81e4-209388e246e1")
+	)
+	(wire
+		(pts
+			(xy 182.88 68.58) (xy 218.44 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e140ef86-b34a-575f-a14b-d057c7b03f6a")
+	)
+	(wire
+		(pts
+			(xy 182.88 71.12) (xy 218.44 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5fc20428-430e-571a-950b-709d3f50a22a")
+	)
+	(wire
+		(pts
+			(xy 182.88 73.66) (xy 218.44 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2c65ed65-3b71-5bb6-ba2e-b071c92c58d0")
+	)
+	(wire
+		(pts
+			(xy 182.88 76.2) (xy 218.44 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e442c375-7f3b-5d86-b352-cae3e3e09cc4")
+	)
+	(wire
+		(pts
+			(xy 182.88 78.74) (xy 218.44 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "de97f34b-ae54-521a-993f-3a062ca72b56")
+	)
+	(label "SWDIO"
+		(at 91.44 55.88 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "21f4f406-af5b-53bf-ab97-f12937bf226a")
+	)
+	(label "SWCLK"
+		(at 91.44 58.42 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "65f07b4c-b4a5-53c0-91ac-17f7af051807")
+	)
+	(label "NRST"
+		(at 91.44 60.96 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9f5a3852-d9b2-5140-9a03-47ed5d4b8c46")
+	)
+	(label "SWO"
+		(at 91.44 63.5 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ca4161d1-b572-5e1d-9a8c-f2ab6f14b02b")
+	)
+	(label "UART_TX"
+		(at 91.44 66.04 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a3d906ae-bea4-5d2d-a79e-ac1bfafa8077")
+	)
+	(label "UART_RX"
+		(at 91.44 68.58 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f8c5ba70-3cd9-571e-97ae-398bbba5be07")
+	)
+	(label "BOOT0"
+		(at 91.44 71.12 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7e166e23-77d4-5548-886c-77187535f9a5")
+	)
+	(label "USB_DP"
+		(at 91.44 73.66 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a5735d5c-4754-5d17-88f0-b65cc1405bc7")
+	)
+	(label "USB_DM"
+		(at 91.44 76.2 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ee55a23b-ff8c-58d5-8727-1de056416cf1")
+	)
+	(label "VBUS_SENSE"
+		(at 91.44 78.74 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a1fab355-be4b-5bbc-938f-92ed1eaf09af")
+	)
+	(label "LCD_RST"
+		(at 91.44 81.28 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7ff9ab06-ad33-5f3b-92e6-a7db9317de2d")
+	)
+	(label "LCD_CE_CAN_TX"
+		(at 91.44 83.82 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "75072a77-da88-54cb-9b72-5f843df71049")
+	)
+	(label "LCD_DC"
+		(at 91.44 86.36 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f1167163-8b1d-5a99-a8e8-2df8242416a7")
+	)
+	(label "LCD_DIN_CAN_RX"
+		(at 91.44 88.9 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c8d96fcf-f5ab-5a87-be88-7614a20e8893")
+	)
+	(label "LCD_CLK"
+		(at 91.44 91.44 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "bb958dcc-25f4-5ef6-a676-5aad7fb2608a")
+	)
+	(label "LCD_BL"
+		(at 91.44 93.98 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c1d94820-4b9e-544a-a879-aeb94ce59347")
+	)
+	(label "GPIO1"
+		(at 91.44 96.52 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0aca93e7-c7d0-5508-b32e-d8fb22994b59")
+	)
+	(label "GPIO2"
+		(at 91.44 99.06 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b5f7b650-a2bc-5b17-86a1-fe09264c86e4")
+	)
+	(label "GPIO3"
+		(at 91.44 101.6 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "dc6dc4f2-976d-526a-8485-09a7967e3050")
+	)
+	(label "GPIO4_AIN"
+		(at 91.44 104.14 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5f6fbf61-f83f-55d3-a584-49923dbf0db3")
+	)
+	(label "I2C_SCL"
+		(at 91.44 106.68 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f487ba05-9c81-5bce-86d5-dac437f87cf6")
+	)
+	(label "I2C_SDA"
+		(at 91.44 109.22 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "529cbbdb-000d-57e7-8b18-04e891ae1e49")
+	)
+	(label "FAN_PWM"
+		(at 91.44 111.76 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "82d971e2-3629-55cf-9280-97c914d85ba2")
+	)
+	(label "NTC_TEMP"
+		(at 91.44 114.3 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3fccaa18-bf1a-5897-a13c-b990de4bed0a")
+	)
+	(label "PWM_AH"
+		(at 190.5 55.88 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3f9fdeef-74dc-5f72-b022-ad7729e1c6ca")
+	)
+	(label "PWM_AL"
+		(at 190.5 58.42 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6ab95c85-1fb3-5d7b-a880-1cdff3e04d10")
+	)
+	(label "PWM_BH"
+		(at 190.5 60.96 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c48e1eca-7555-5098-b409-6b15a6ed213f")
+	)
+	(label "PWM_BL"
+		(at 190.5 63.5 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "eb4d2266-b387-5dcd-8617-ff2e386ff9c9")
+	)
+	(label "DRV_EN"
+		(at 190.5 66.04 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3bfbbc0c-9c41-50a1-a34a-8cc88e9384c3")
+	)
+	(label "I_L_SENSE"
+		(at 190.5 68.58 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3561bdd8-38ae-5e28-9fa9-254a3debb214")
+	)
+	(label "I_OUT_SENSE"
+		(at 190.5 71.12 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "34323bea-6dc0-5811-b10a-4e49b8258697")
+	)
+	(label "V_IN_SENSE"
+		(at 190.5 73.66 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "24220435-8ea9-5ca9-97da-a01cc6542c8d")
+	)
+	(label "V_OUT_SENSE"
+		(at 190.5 76.2 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7a545762-05a2-528f-87eb-fef731cfa402")
+	)
+	(label "NTC_FET"
+		(at 190.5 78.74 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b46e399d-8c65-51fb-9ac2-cdece0d1b11a")
+	)
+	(sheet_instances
+		(path "/"
+			(page "5")
+		)
+	)
+	(embedded_fonts no)
+)

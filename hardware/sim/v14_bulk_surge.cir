@@ -57,7 +57,7 @@ Vg4 g4 0 EXP(0 2074 0 0.4074u 0 68.22u)
 Rg4 g4 g4c 2
 Cc4 g4c port4 18u
 
-* ---- 5: the TVS's own rating pulse, 10/1000 us at its full I_PP (41.3 A), injected at the port on top of 80 V
+* ---- 5: 10/1000 us pulse of 41.3 A (I_PP of the 5.0SMDJ75A; the 78A is rated 39.7 A), injected at the port on top of 80 V
 Vp5 p5s 0 80
 Rp5 p5s port5 1k
 .ic V(port5)=80
@@ -76,8 +76,9 @@ Cp3 n 0 100u Rser={Rp} Lser=8n
 Cm n 0 12u Rser=0.3m Lser=0.05n
 .ends
 
-* 5.0SMDJ75A worst case for clamping: V_BR at its maximum (92.1 V), slope so V_C = 121 V at 41.3 A
-.model TVS D(BV=92.1 IBV=1m RS=0.7 IS=1e-12 N=1.8 CJO=3n)
+* 5.0SMDJ78A worst case for clamping: V_BR at its maximum (95.8 V), slope so V_C = 126 V at 39.7 A
+* (the LTspice table in README.md was made with the 5.0SMDJ75A: BV=92.1 RS=0.7)
+.model TVS D(BV=95.8 IBV=1m RS=0.76 IS=1e-12 N=1.8 CJO=3n)
 
 .save V(in1) V(out2) V(port3) V(port4) V(port5) I(D3) I(D4) I(D5) I(Ce1a) I(Cp1a) I(Cma) I(Ce1b) I(Cp1b) I(Cmb)
 .step param N list 3 4
