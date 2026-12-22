@@ -152,7 +152,7 @@ A leg whose high side stays on cannot recharge its bootstrap capacitor, so firmw
 Each port has an ATO blade fuse in an XF-509P holder (F401, F402; C41371872) in the positive lead, followed by a 5.0SMDJ78A unidirectional TVS (D401, D402; C55967758), cathode to positive [NL, PARTS]. TVS: working voltage 78 V, breakdown 86.7 to 95.8 V, clamp 126 V at the rated 39.7 A pulse, forward surge 300 A, 6.5 W steady state [DS 5.0SMDJ85CA, which covers the whole series].
 
 - *Fuse rating:* 30 A recommended for 20 A operation. The user buys the fuse [PARTS].
-- *Fuse voltage (open):* a standard 32 V DC ATO fuse serves systems up to 24 V only. For 36 V, 48 V and up to 80 V an 80 V DC fuse is needed (OptiFuse ANR80) [PARTS]. Only a battery or supply can blow these fuses, so its voltage is what counts. This must appear in the user documentation.
+- *Fuse voltage:* a standard 32 V DC ATO fuse serves systems up to 24 V only. For 36 V, 48 V and up to 80 V an 80 V DC fuse is needed (OptiFuse ANR80) [PARTS]. Only a battery or supply can blow these fuses, so its voltage is what counts. The user instructions are in the main README. The ANR80 interrupts 1000 A at 80 V DC (OptiFuse datasheet); a large battery can exceed that and needs its own fuse.
 - *Reversed battery:* the TVS conducts forward and the fuse blows. Whether the diode survives the fuse's clearing energy is not verified; it may fail short [PARTS].
 - *Reversed panel:* the fuse does not blow. The diode is far over its power rating (estimated 10 to 15 W) and is expected to fail, usually short; this is not guaranteed [PARTS].
 - *Surge:* simulation with the worst-case clamp gives 86 V (3 polymers per side) and 91 V (4 polymers, as built) port peak for 1 and 2 kV IEC 61000-4-5 pulses; the TVS hardly conducts there. A 41 A 10/1000 µs pulse peaks at 102.8 V, above the 100 V parts [SIM].
@@ -335,7 +335,6 @@ Everything below is calculated or simulated only.
 
 == Fix or decide before ordering
 
-+ Fuse voltage: the user documentation must require an 80 V DC fuse (ANR80) for 36 V and higher systems.
 + TVS leakage at 80 V, 2 V above its stand-off voltage: measure it, cold and hot (@margin).
 + Voltage margin (@margin): switch-node overshoot and TVS clamp against 100 V parts; unfitted RC snubber pads are on the board (R223/C258, R224/C259).
 

@@ -19,11 +19,29 @@ The photo shows v1.1: through-hole FETs, isolated high-side supplies, INA240 sen
 - **Power stage:** four BSC040N10NS5 100 V MOSFETs, two UCC27282 half-bridge drivers.
 - **Sensing:** 0.5 mΩ shunts with INA241A4 on the inductor and the output.
 - **Supplies:** LM5164 (input to 12 V), then SY8120B (12 V to 3.3 V).
-- **Protection:** 30 A blade fuse and TVS on each port. Fast comparator trip is wired, but needs firmware.
+- **Protection:** 30 A blade fuse ([not included, choose the right voltage](#choosing-the-fuses-v14)) and TVS on each port. Fast comparator trip is wired, but needs firmware.
 - **Interfaces:** USB-C (data only), SWD/UART, LCD/CAN, I²C/GPIO, fan, NTC.
 - **Board:** 2 layers, 124 × 82 mm.
 
 The design values, their sources and the open items are in [`hardware/docs/HARDWARE_v1.4.typ`](hardware/docs/HARDWARE_v1.4.typ). None of them are measured.
+
+### Choosing the fuses (v1.4)
+
+> ⚠️ **An ordinary car fuse is not safe above 32 V.** When it blows at a higher voltage, the arc inside may not stop: the current keeps flowing and the fuse can catch fire. It works normally until then, so you will not notice the wrong fuse beforehand.
+
+The board has two holders for regular-size (ATO/ATC) blade fuses: F401 at the input and F402 at the output. The fuses are not included. Go by the highest voltage your battery or power supply can reach, **including while charging**:
+
+| Battery or supply | Fuse for **both** holders |
+|---|---|
+| Never above 32 V (12 V and 24 V batteries) | 30 A ATO, 32 V DC |
+| Above 32 V (36 V and 48 V batteries), up to the board's 80 V | 30 A ATO, **80 V DC**, for example OptiFuse ANR80-30A or ANR80-UL-30A |
+
+- **If in doubt, use the 80 V fuse.** It is also fine at low voltage.
+- **Read the DC voltage** on the fuse or in its datasheet. The colour only shows the current, so a green 30 A fuse can be either type.
+- **Use 30 A for 20 A operation.** 25 A is the minimum, because blade fuses should not carry more than about 80 % of their rating all the time. Never fit more than 30 A.
+- **Solar panels:** a panel whose short-circuit current is well below 30 A cannot blow the fuse, so its voltage does not matter here. If your array can deliver more than that, its open-circuit voltage counts too.
+- **Large batteries need their own fuse.** The ANR80 can interrupt up to 1000 A, and a big lithium pack can deliver more in a short circuit. Fit a DC fuse with a higher breaking capacity close to the battery. It also protects the cable, which the fuse on the board does not.
+- **Disconnect the battery and the panel** before changing a fuse. The capacitors stay charged for a while, so measure first.
 
 ---
 

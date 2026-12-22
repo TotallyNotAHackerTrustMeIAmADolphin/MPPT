@@ -41,7 +41,8 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; nothi
 - [ ] Gerbers looked at in JLCPCB's viewer before paying
 - [ ] Temperature rise at 20 A not verified (copper widths: `scripts/powercheck.py`)
 - [x] J406 is a 2.54 mm socket; pin order matched against a photo of the owner's module
-- [ ] F401/F402: fit fuses rated for the pack voltage (80 V type above 36 V nominal)
+- [ ] F401/F402: buy two 30 A ATO fuses separately, they are in no order file. 32 V DC type only if the battery
+      never exceeds 32 V, otherwise 80 V DC (36 V packs included); see "Choosing the fuses" in the main README
 - Firmware in the repo still targets the STM32F072; v1.4 has an STM32G474
 
 ## JLCPCB quote check (2026-12-17, with the old 4-layer files; get a new quote)
