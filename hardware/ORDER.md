@@ -70,13 +70,12 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
       Red, and accepted: silkscreen over pads and vias (they normally cut it away at pads); 0.60 mm slots of J401, J402 and J403
       (alert below 0.61 mm, their minimum for plated slots is 0.5 mm); through-hole pads close to SMD pads
       (checked when the through-hole parts were still to be soldered by hand; JLCPCB solders them now and may ask about it). "PTH without pad" are the 4 mounting holes and 2 USB pegs, not plated
-- [ ] The JLCPCB checks above (viewer, preview, DFM) used the files before the hand-optimised layout of 2026-12-22. That layout moved
-      34 parts, and the second pass on the same day moved 31 around U301 and rerouted the signals. Neither added a part number,
-      a smaller track, gap or hole. On 2026-12-23 the USB supply diodes D502 and D503 (C8598) came in, R401 and R402 changed
-      to 510 ohm (C25123) and the +12 V track on the bottom moved. Look through viewer, placement preview and DFM once more with the current files. Moved or
-      turned: R216, U204, D203 and R409-R414 in the first pass; in the second U301 (moved, not turned), Y301 (turned by
-      90 degrees), FB301 and the small capacitors and resistors around them. D502 and D503 are new: their cathodes
-      (the side with the bar on the silkscreen) must both point to U501's input net 3V3_IN; check rotation and stock
+- [x] JLCPCB checks repeated on 2026-12-23 with the current files (hand-optimised layout, USB supply diodes D502 and D503):
+      - Parts: all 60 BOM lines matched, none reported short
+      - Placement preview: pin 1, cathode or "+" matches the board for U201-U204, U301, U501, U502, Q201-Q204, D201-D204, D301,
+        D302, D501-D503, Y301, J401-J404 and all 16 capacitors. The cathodes of D502 and D503 both point to 3V3_IN
+      - DFM of the bare board: red only for the points accepted above, plus "solder mask opening exposing trace" (2 red, 0.03 and
+        0.05 mm). Harmless: no track of another net is closer than 0.148 mm to a mask opening
 - [x] J406 is a 2.54 mm socket; pin order matched against a photo of the owner's module
 - [ ] F401/F402: buy two 30 A ATO fuses separately, they are in no order file. 32 V DC type only if the battery
       never exceeds 32 V, otherwise 80 V DC (36 V packs included); see "Choosing the fuses" in the main README
@@ -106,6 +105,10 @@ After the boards arrive, not before ordering: temperature rise at 20 A and switc
 | Total | USD 258.41 | USD 325.54 |
 
 - The files in `fab/` are for "all parts, through-hole included".
+- Repeated on 2026-12-23 with the current files, all parts: USD 325.82 without shipping (boards 10.20, parts 252.46, extended
+  part fees 40.17, setup, stencil, SMT and nitrogen 14.59, hand soldering and manual assembly 8.40). JLCPCB prices the assembly
+  remark only after its review, so that comes on top. Saved to the JLCPCB cart with the customs description "Charger - HS Code
+  850490"; not ordered.
 
 ## JLCPCB quote check (2026-12-17, with the old 4-layer files; get a new quote)
 
