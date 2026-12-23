@@ -7146,276 +7146,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "openMPPT:UCC27282DRC"
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "U"
-				(at -7.62 11.43 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "UCC27282DRC"
-				(at -7.62 -11.43 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Package_SON:VSON-10-1EP_3x3mm_P0.5mm_EP1.65x2.4mm_ThermalVias"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://www.ti.com/lit/gpn/ucc27282-q1"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "120 V half-bridge gate driver with bootstrap diode, interlock and enable"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "LCSC" "C3654985"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "UCC27282DRC_0_1"
-				(rectangle
-					(start -7.62 10.16)
-					(end 7.62 -10.16)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "UCC27282DRC_1_1"
-				(pin power_in line
-					(at -10.16 7.62 0)
-					(length 2.54)
-					(name "VDD"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -10.16 2.54 0)
-					(length 2.54)
-					(name "EN"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -10.16 -2.54 0)
-					(length 2.54)
-					(name "HI"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -10.16 -5.08 0)
-					(length 2.54)
-					(name "LI"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin no_connect line
-					(at -10.16 -7.62 0)
-					(length 2.54)
-					(name "NC"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 10.16 7.62 180)
-					(length 2.54)
-					(name "HO"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 10.16 5.08 180)
-					(length 2.54)
-					(name "HB"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 10.16 -2.54 180)
-					(length 2.54)
-					(name "HS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 10.16 -7.62 180)
-					(length 2.54)
-					(name "LO"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "10"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 -12.7 90)
-					(length 2.54)
-					(name "VSS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "9"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 2.54 -12.7 90)
-					(length 2.54)
-					(name "EP"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "11"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-		)
 		(symbol "power:+3.3VA"
 			(power global)
 			(pin_numbers
@@ -8380,6 +8110,240 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "openMPPT:UCC27282DRM"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "U"
+				(at -7.62 11.43 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "UCC27282DRM"
+				(at -7.62 -11.43 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "openMPPT:VSON-8-1EP_4x4mm_DRM_CoveredVias"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.ti.com/lit/gpn/ucc27282"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "120 V half-bridge gate driver with bootstrap diode, input interlock, no enable pin"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "LCSC" "C6902719"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "UCC27282DRM_0_1"
+				(rectangle
+					(start -7.62 10.16)
+					(end 7.62 -10.16)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "UCC27282DRM_1_1"
+				(pin power_in line
+					(at -10.16 7.62 0)
+					(length 2.54)
+					(name "VDD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -10.16 -2.54 0)
+					(length 2.54)
+					(name "HI"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -10.16 -5.08 0)
+					(length 2.54)
+					(name "LI"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 10.16 7.62 180)
+					(length 2.54)
+					(name "HO"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 10.16 5.08 180)
+					(length 2.54)
+					(name "HB"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 10.16 -2.54 180)
+					(length 2.54)
+					(name "HS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 10.16 -7.62 180)
+					(length 2.54)
+					(name "LO"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -12.7 90)
+					(length 2.54)
+					(name "VSS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -12.7 90)
+					(length 2.54)
+					(name "EP"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
 	)
 	(junction
 		(at 262.89 72.39)
@@ -8652,12 +8616,6 @@
 		(uuid "7a7b6678-b640-5155-a1e1-98df334f479f")
 	)
 	(junction
-		(at 30.48 99.06)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "7bc2ab58-ba02-5c84-8f0c-ab024394dc89")
-	)
-	(junction
 		(at 30.48 177.8)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -8674,12 +8632,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "84948e24-1c4e-5cf2-aa8b-26958a9a3bb4")
-	)
-	(junction
-		(at 30.48 106.68)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "8ac3e14f-c034-5e10-a675-89fd4a9b9223")
 	)
 	(junction
 		(at 116.84 177.8)
@@ -9691,16 +9643,6 @@
 	)
 	(wire
 		(pts
-			(xy 30.48 106.68) (xy 39.37 106.68)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "53499654-ee79-578a-846a-c337a7aa18cc")
-	)
-	(wire
-		(pts
 			(xy 50.8 118.11) (xy 59.69 118.11)
 		)
 		(stroke
@@ -10401,16 +10343,6 @@
 	)
 	(wire
 		(pts
-			(xy 170.18 110.49) (xy 180.34 110.49)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b0f97962-61d2-5ad0-8049-6eca4a53eac4")
-	)
-	(wire
-		(pts
 			(xy 99.06 60.96) (xy 93.98 60.96)
 		)
 		(stroke
@@ -10541,16 +10473,6 @@
 	)
 	(wire
 		(pts
-			(xy 30.48 99.06) (xy 39.37 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bd41c7fc-2480-5cdc-95bb-6ba3ee0eb0bd")
-	)
-	(wire
-		(pts
 			(xy 205.74 40.64) (xy 209.55 40.64)
 		)
 		(stroke
@@ -10561,16 +10483,6 @@
 	)
 	(wire
 		(pts
-			(xy 49.53 110.49) (xy 59.69 110.49)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bf6f9e0e-8457-5a7c-bfb7-2884cda39930")
-	)
-	(wire
-		(pts
 			(xy 226.06 69.85) (xy 223.52 69.85)
 		)
 		(stroke
@@ -10578,16 +10490,6 @@
 			(type default)
 		)
 		(uuid "c11a4492-0d22-5cbd-8b2c-1cce591b6690")
-	)
-	(wire
-		(pts
-			(xy 27.94 99.06) (xy 30.48 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c29094eb-45b4-55cb-861f-ed94bce35c32")
 	)
 	(wire
 		(pts
@@ -10918,16 +10820,6 @@
 			(type default)
 		)
 		(uuid "db8f2b51-4364-53c3-9eb3-cf59d084dc6b")
-	)
-	(wire
-		(pts
-			(xy 156.21 99.06) (xy 158.75 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "dba3e522-48bc-5fa2-b31a-ff4dd5b8ec68")
 	)
 	(wire
 		(pts
@@ -12017,7 +11909,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C697607.pdf"
 			(at 271.78 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -12028,7 +11920,7 @@
 				)
 			)
 		)
-		(property "Description" "Unpolarized capacitor"
+		(property "Description" "100V 4.7uF X7S ±10% 1210 MLCC"
 			(at 271.78 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -12039,7 +11931,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C437430"
+		(property "LCSC" "C697607"
 			(at 271.78 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -12048,6 +11940,24 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "MPN" "HMK325C7475KN-TE"
+			(at 271.78 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Taiyo Yuden"
+			(at 271.78 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -12060,83 +11970,6 @@
 			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
 					(reference "C253")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 30.48 106.68 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "0392b995-464a-5173-a478-01d2d17f8aca")
-		(property "Reference" "#PWR0921"
-			(at 30.48 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 30.48 111.76 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 30.48 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 30.48 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 30.48 106.68 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "3252e58a-daf0-5374-9457-0e7638ef790d")
-		)
-		(instances
-			(project "openMPPT"
-				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
-					(reference "#PWR0921")
 					(unit 1)
 				)
 			)
@@ -12451,7 +12284,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C697607.pdf"
 			(at 264.16 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -12462,7 +12295,7 @@
 				)
 			)
 		)
-		(property "Description" "Unpolarized capacitor"
+		(property "Description" "100V 4.7uF X7S ±10% 1210 MLCC"
 			(at 264.16 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -12473,7 +12306,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C437430"
+		(property "LCSC" "C697607"
 			(at 264.16 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -12482,6 +12315,24 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "MPN" "HMK325C7475KN-TE"
+			(at 264.16 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Taiyo Yuden"
+			(at 264.16 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -13120,7 +12971,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C697607.pdf"
 			(at 271.78 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -13131,7 +12982,7 @@
 				)
 			)
 		)
-		(property "Description" "Unpolarized capacitor"
+		(property "Description" "100V 4.7uF X7S ±10% 1210 MLCC"
 			(at 271.78 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -13142,7 +12993,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C437430"
+		(property "LCSC" "C697607"
 			(at 271.78 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -13151,6 +13002,24 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "MPN" "HMK325C7475KN-TE"
+			(at 271.78 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Taiyo Yuden"
+			(at 271.78 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -14613,7 +14482,7 @@
 		)
 	)
 	(symbol
-		(lib_id "openMPPT:UCC27282DRC")
+		(lib_id "openMPPT:UCC27282DRM")
 		(at 69.85 113.03 0)
 		(unit 1)
 		(body_style 0)
@@ -14645,7 +14514,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "openMPPT:VSON-10-1EP_3x3mm_CoveredVias"
+		(property "Footprint" "openMPPT:VSON-8-1EP_4x4mm_DRM_CoveredVias"
 			(at 69.85 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -14656,7 +14525,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/gpn/ucc27282-q1"
+		(property "Datasheet" "https://www.ti.com/lit/gpn/ucc27282"
 			(at 69.85 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -14667,7 +14536,7 @@
 				)
 			)
 		)
-		(property "Description" "120 V half-bridge gate driver with bootstrap diode, interlock and enable"
+		(property "Description" "120 V half-bridge gate driver with bootstrap diode, input interlock, no enable pin"
 			(at 69.85 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -14678,7 +14547,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3654985"
+		(property "LCSC" "C6902719"
 			(at 0 -10.16 0)
 			(hide yes)
 			(show_name no)
@@ -14691,17 +14560,6 @@
 		)
 		(property "Field42" ""
 			(at 13.97 173.99 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer Part" "IRS21867STRPBF"
-			(at 69.85 113.03 0)
-			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14732,7 +14590,7 @@
 				)
 			)
 		)
-		(property "MPN" "UCC27282QDRCRQ1"
+		(property "MPN" "UCC27282DRMR"
 			(at 69.85 113.03 0)
 			(effects
 				(font
@@ -14744,34 +14602,28 @@
 		(pin "1"
 			(uuid "ca96013c-8de2-4bda-86e9-0915301b8572")
 		)
-		(pin "6"
-			(uuid "d6d50a02-3b83-4335-ad5d-bc8740fda254")
-		)
-		(pin "7"
+		(pin "5"
 			(uuid "ab678003-d8ce-4c8d-9e9b-21a49b510fca")
 		)
-		(pin "8"
+		(pin "6"
 			(uuid "f638b5fc-c22c-4dc0-8dbe-cba6667d6c30")
 		)
-		(pin "2"
-			(uuid "88c7f8ce-0517-44b3-85ed-800459ea5354")
-		)
-		(pin "4"
+		(pin "3"
 			(uuid "53f1f6a5-2127-49af-a19e-deb79c24ea2d")
 		)
-		(pin "3"
+		(pin "2"
 			(uuid "b9212ccc-bcb9-449d-8291-29d9c918df2e")
 		)
-		(pin "5"
+		(pin "4"
 			(uuid "0187443f-01e7-443a-a967-d96dc81b2368")
 		)
-		(pin "10"
+		(pin "8"
 			(uuid "e6adf090-2ab5-44a6-9c8c-2409aa0c097a")
 		)
-		(pin "9"
+		(pin "7"
 			(uuid "2f77ef95-a13e-40fa-9e05-9b3a66a5d8e2")
 		)
-		(pin "11"
+		(pin "9"
 			(uuid "adf77e98-5af1-49e5-b94b-a9e31c06f5f8")
 		)
 		(instances
@@ -15159,7 +15011,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C697607.pdf"
 			(at 256.54 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -15170,7 +15022,7 @@
 				)
 			)
 		)
-		(property "Description" "Unpolarized capacitor"
+		(property "Description" "100V 4.7uF X7S ±10% 1210 MLCC"
 			(at 256.54 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -15181,7 +15033,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C437430"
+		(property "LCSC" "C697607"
 			(at 256.54 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -15190,6 +15042,24 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "MPN" "HMK325C7475KN-TE"
+			(at 256.54 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Taiyo Yuden"
+			(at 256.54 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -15988,98 +15858,6 @@
 			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
 					(reference "C203")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 158.75 102.87 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "34812321-c131-514d-ab92-5584ddf3cc5e")
-		(property "Reference" "C234"
-			(at 161.29 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1nF"
-			(at 161.29 104.14 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "PCM_JLCPCB:C_0402"
-			(at 158.75 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 158.75 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 158.75 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C1523"
-			(at 158.75 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f5bd6213-c49a-532c-a8ba-1d13f9c5b2ea")
-		)
-		(pin "2"
-			(uuid "92ae5e07-b012-54c2-8084-c30ba50ed257")
-		)
-		(instances
-			(project "openMPPT"
-				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
-					(reference "C234")
 					(unit 1)
 				)
 			)
@@ -18212,7 +17990,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C697607.pdf"
 			(at 279.4 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -18223,7 +18001,7 @@
 				)
 			)
 		)
-		(property "Description" "Unpolarized capacitor"
+		(property "Description" "100V 4.7uF X7S ±10% 1210 MLCC"
 			(at 279.4 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -18234,7 +18012,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C437430"
+		(property "LCSC" "C697607"
 			(at 279.4 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -18243,6 +18021,24 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "MPN" "HMK325C7475KN-TE"
+			(at 279.4 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Taiyo Yuden"
+			(at 279.4 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -21390,98 +21186,6 @@
 			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
 					(reference "C214")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 39.37 102.87 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "8c1f3e24-9874-5230-855b-eec53767d733")
-		(property "Reference" "C206"
-			(at 41.91 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1nF"
-			(at 41.91 104.14 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "PCM_JLCPCB:C_0402"
-			(at 39.37 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 39.37 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 39.37 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C1523"
-			(at 39.37 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ce8bf11b-0ed7-5ebf-9434-bfd45f6954ad")
-		)
-		(pin "2"
-			(uuid "613ef4b2-ee69-5406-a42c-93f515ccf9a7")
-		)
-		(instances
-			(project "openMPPT"
-				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
-					(reference "C206")
 					(unit 1)
 				)
 			)
@@ -25725,98 +25429,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:R")
-		(at 30.48 102.87 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "bc843717-6354-535a-9255-1fa8364ab065")
-		(property "Reference" "R201"
-			(at 28.702 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "10kΩ"
-			(at 28.702 104.14 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "PCM_JLCPCB:R_0402"
-			(at 30.48 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 30.48 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 30.48 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C25744"
-			(at 30.48 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "62e32ee0-d42f-55fe-a6c2-865bfddcbc27")
-		)
-		(pin "2"
-			(uuid "49131735-c280-5413-b539-1145520af490")
-		)
-		(instances
-			(project "openMPPT"
-				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
-					(reference "R201")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C")
 		(at 279.4 121.92 0)
 		(unit 1)
@@ -25858,7 +25470,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C697607.pdf"
 			(at 279.4 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -25869,7 +25481,7 @@
 				)
 			)
 		)
-		(property "Description" "Unpolarized capacitor"
+		(property "Description" "100V 4.7uF X7S ±10% 1210 MLCC"
 			(at 279.4 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -25880,7 +25492,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C437430"
+		(property "LCSC" "C697607"
 			(at 279.4 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -25889,6 +25501,24 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "MPN" "HMK325C7475KN-TE"
+			(at 279.4 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Taiyo Yuden"
+			(at 279.4 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -25948,7 +25578,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C697607.pdf"
 			(at 256.54 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -25959,7 +25589,7 @@
 				)
 			)
 		)
-		(property "Description" "Unpolarized capacitor"
+		(property "Description" "100V 4.7uF X7S ±10% 1210 MLCC"
 			(at 256.54 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -25970,7 +25600,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C437430"
+		(property "LCSC" "C697607"
 			(at 256.54 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -25979,6 +25609,24 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "MPN" "HMK325C7475KN-TE"
+			(at 256.54 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Taiyo Yuden"
+			(at 256.54 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -26591,7 +26239,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C697607.pdf"
 			(at 264.16 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -26602,7 +26250,7 @@
 				)
 			)
 		)
-		(property "Description" "Unpolarized capacitor"
+		(property "Description" "100V 4.7uF X7S ±10% 1210 MLCC"
 			(at 264.16 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -26613,7 +26261,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C437430"
+		(property "LCSC" "C697607"
 			(at 264.16 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -26622,6 +26270,24 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "MPN" "HMK325C7475KN-TE"
+			(at 264.16 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Taiyo Yuden"
+			(at 264.16 121.92 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -30535,83 +30201,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 158.75 106.68 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "ea5faadf-41b1-5d80-9597-b64f19749ce8")
-		(property "Reference" "#PWR0922"
-			(at 158.75 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 158.75 111.76 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 158.75 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 158.75 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 158.75 106.68 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "10d95ea1-c78e-5d77-ac00-7865524ab542")
-		)
-		(instances
-			(project "openMPPT"
-				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
-					(reference "#PWR0922")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "JLCPCB-Capacitors:0603,10uF,(2)")
 		(at 172.72 101.6 0)
 		(unit 1)
@@ -31584,7 +31173,7 @@
 		)
 	)
 	(symbol
-		(lib_id "openMPPT:UCC27282DRC")
+		(lib_id "openMPPT:UCC27282DRM")
 		(at 190.5 113.03 0)
 		(unit 1)
 		(body_style 0)
@@ -31616,7 +31205,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "openMPPT:VSON-10-1EP_3x3mm_CoveredVias"
+		(property "Footprint" "openMPPT:VSON-8-1EP_4x4mm_DRM_CoveredVias"
 			(at 190.5 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -31627,7 +31216,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/gpn/ucc27282-q1"
+		(property "Datasheet" "https://www.ti.com/lit/gpn/ucc27282"
 			(at 190.5 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -31638,7 +31227,7 @@
 				)
 			)
 		)
-		(property "Description" "120 V half-bridge gate driver with bootstrap diode, interlock and enable"
+		(property "Description" "120 V half-bridge gate driver with bootstrap diode, input interlock, no enable pin"
 			(at 190.5 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -31649,7 +31238,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C3654985"
+		(property "LCSC" "C6902719"
 			(at 0 -10.16 0)
 			(hide yes)
 			(show_name no)
@@ -31662,17 +31251,6 @@
 		)
 		(property "Field42" ""
 			(at -3.81 189.23 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer Part" "IRS21867STRPBF"
-			(at 190.5 113.03 0)
-			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31703,7 +31281,7 @@
 				)
 			)
 		)
-		(property "MPN" "UCC27282QDRCRQ1"
+		(property "MPN" "UCC27282DRMR"
 			(at 190.5 113.03 0)
 			(effects
 				(font
@@ -31715,34 +31293,28 @@
 		(pin "1"
 			(uuid "66668e68-65ed-44ed-b52c-c3057990b089")
 		)
-		(pin "6"
-			(uuid "af700fa8-0597-45b7-8d2a-c3c2f3219add")
-		)
-		(pin "7"
+		(pin "5"
 			(uuid "8011495b-3a9d-46a1-a0e4-9ba7661fbf9e")
 		)
-		(pin "8"
+		(pin "6"
 			(uuid "343e530f-496b-4e27-bdd8-ce2c410e8036")
 		)
-		(pin "2"
-			(uuid "f6e7fde8-515e-483a-82e1-b32e073ea371")
-		)
-		(pin "4"
+		(pin "3"
 			(uuid "468ce93d-21cb-4eab-a0ba-a092f664b04c")
 		)
-		(pin "3"
+		(pin "2"
 			(uuid "bd8907d0-c4cd-43e1-a1f0-e1d6939ea048")
 		)
-		(pin "5"
+		(pin "4"
 			(uuid "4709b56b-ae21-46f5-b9c3-e777e28729ce")
 		)
-		(pin "10"
+		(pin "8"
 			(uuid "d0de67ff-882c-4990-818c-767799846e5d")
 		)
-		(pin "9"
+		(pin "7"
 			(uuid "671d6b5f-7b39-470d-8cae-0ec78016b1c2")
 		)
-		(pin "11"
+		(pin "9"
 			(uuid "a0f143bd-d562-44f8-b955-8f678875b40b")
 		)
 		(instances
@@ -32259,18 +31831,6 @@
 			)
 		)
 	)
-	(hierarchical_label "DRV_EN"
-		(shape bidirectional)
-		(at 49.53 110.49 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "75da6d64-c70e-5251-86cc-b3e9e9f79f38")
-	)
 	(hierarchical_label "PWM_BH"
 		(shape bidirectional)
 		(at 166.37 115.57 180)
@@ -32294,18 +31854,6 @@
 			(justify left)
 		)
 		(uuid "60c8781e-3e82-54a1-8461-e669ca31a0f8")
-	)
-	(hierarchical_label "DRV_EN"
-		(shape bidirectional)
-		(at 156.21 99.06 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "1ff0fcc8-4672-550f-8106-307074f7d073")
 	)
 	(hierarchical_label "NTC_FET"
 		(shape bidirectional)
@@ -32378,30 +31926,6 @@
 			(justify right)
 		)
 		(uuid "4c6238cd-3dff-5034-b5cb-6156f6d7e5e6")
-	)
-	(hierarchical_label "DRV_EN"
-		(shape bidirectional)
-		(at 27.94 99.06 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "9b3895e8-e172-540a-bc7f-29f296876c1c")
-	)
-	(hierarchical_label "DRV_EN"
-		(shape bidirectional)
-		(at 170.18 110.49 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "faa69335-c65f-5c28-be0e-f1932e8a191e")
 	)
 	(hierarchical_label "V_IN_SENSE"
 		(shape bidirectional)
