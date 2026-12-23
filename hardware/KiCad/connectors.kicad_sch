@@ -4083,15 +4083,11 @@
 			(embedded_fonts no)
 		)
 		(symbol "easyeda2kicad:TYPE-C16PIN2MD"
-			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "USB"
+				(id 0)
 				(at 0 19.05 0)
-				(show_name no)
-				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -4099,9 +4095,8 @@
 				)
 			)
 			(property "Value" "TYPE-C 16PIN 2MD"
+				(id 1)
 				(at 0 -19.05 0)
-				(show_name no)
-				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -4109,85 +4104,68 @@
 				)
 			)
 			(property "Footprint" "easyeda2kicad:USB-C-SMD_TYPE-C-16PIN-2MD-073"
+				(id 2)
 				(at 0 -21.59 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					hide
 				)
 			)
 			(property "Datasheet" "https://www.lcsc.com/datasheet/C2765186.pdf"
+				(id 3)
 				(at 0 -24.13 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-				)
-			)
-			(property "Description" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
+					hide
 				)
 			)
 			(property "Manufacturer" "SHOU HAN(首韩)"
+				(id 4)
 				(at 0 -26.67 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					hide
 				)
 			)
 			(property "MPN" "TYPE-C 16PIN 2MD(073)"
+				(id 5)
 				(at 0 -29.21 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					hide
 				)
 			)
 			(property "LCSC Part" "C2765186"
+				(id 6)
 				(at 0 -31.75 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					hide
 				)
 			)
 			(property "ki_keywords" "USB Connectors"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
+				(id 8)
+				(at 0 -34.29 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					hide
 				)
 			)
 			(symbol "TYPE-C16PIN2MD_0_1"
 				(rectangle
-					(start -3.81 16.51)
+					(start 0 16.51)
 					(end 8.89 -16.51)
 					(stroke
 						(width 0)
@@ -4198,16 +4176,214 @@
 					)
 				)
 				(pin unspecified line
-					(at 11.43 13.97 180)
-					(length 2.54)
-					(name "EH"
+					(at -6.35 13.97 0)
+					(length 6.35)
+					(name "GND"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "13"
+					(number "A1B12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -6.35 11.43 0)
+					(length 6.35)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A4B9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -6.35 8.89 0)
+					(length 6.35)
+					(name "SBU2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -6.35 6.35 0)
+					(length 6.35)
+					(name "CC1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -6.35 3.81 0)
+					(length 6.35)
+					(name "Dn2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -6.35 1.27 0)
+					(length 6.35)
+					(name "Dp1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -6.35 -1.27 0)
+					(length 6.35)
+					(name "Dn1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -6.35 -3.81 0)
+					(length 6.35)
+					(name "Dp2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -6.35 -6.35 0)
+					(length 6.35)
+					(name "SBU1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -6.35 -8.89 0)
+					(length 6.35)
+					(name "CC2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -6.35 -11.43 0)
+					(length 6.35)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B4A9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin unspecified line
+					(at -6.35 -13.97 0)
+					(length 6.35)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B1A12"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -4234,214 +4410,16 @@
 					)
 				)
 				(pin unspecified line
-					(at -6.35 13.97 0)
+					(at 11.43 13.97 180)
 					(length 2.54)
-					(name "GND"
+					(name "EH"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "A1B12"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin unspecified line
-					(at -6.35 11.43 0)
-					(length 2.54)
-					(name "VBUS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "A4B9"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin unspecified line
-					(at -6.35 6.35 0)
-					(length 2.54)
-					(name "CC1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "A5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin unspecified line
-					(at -6.35 1.27 0)
-					(length 2.54)
-					(name "Dp1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "A6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin unspecified line
-					(at -6.35 -1.27 0)
-					(length 2.54)
-					(name "Dn1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "A7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin unspecified line
-					(at -6.35 -6.35 0)
-					(length 2.54)
-					(name "SBU1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "A8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin unspecified line
-					(at -6.35 -13.97 0)
-					(length 2.54)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B1A12"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin unspecified line
-					(at -6.35 -11.43 0)
-					(length 2.54)
-					(name "VBUS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B4A9"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin unspecified line
-					(at -6.35 -8.89 0)
-					(length 2.54)
-					(name "CC2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin unspecified line
-					(at -6.35 -3.81 0)
-					(length 2.54)
-					(name "Dp2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin unspecified line
-					(at -6.35 3.81 0)
-					(length 2.54)
-					(name "Dn2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin unspecified line
-					(at -6.35 8.89 0)
-					(length 2.54)
-					(name "SBU2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B8"
+					(number "13"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -4450,7 +4428,6 @@
 					)
 				)
 			)
-			(embedded_fonts no)
 		)
 		(symbol "easyeda2kicad:XT60PW-M"
 			(exclude_from_sim no)
@@ -5237,18 +5214,6 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "reset switch"
-		(exclude_from_sim no)
-		(at 30.988 51.816 0)
-		(effects
-			(font
-				(face "宋体")
-				(size 1.9558 1.9558)
-			)
-			(justify left bottom)
-		)
-		(uuid "9ff136be-5eab-43a0-98a2-fa3f9ee30c17")
-	)
 	(junction
 		(at 58.42 165.1)
 		(diameter 0)
@@ -5761,7 +5726,7 @@
 	)
 	(wire
 		(pts
-			(xy 25.4 163.83) (xy 27.94 163.83)
+			(xy 26.67 163.83) (xy 27.94 163.83)
 		)
 		(stroke
 			(width 0)
@@ -6869,16 +6834,6 @@
 		)
 		(uuid "be9f120c-7ccf-5b94-8d4d-a4f74a2a46f2")
 	)
-	(label "VBUS"
-		(at 53.34 152.4 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "ddcd662e-c5dd-5cb4-94d1-1dab3b6f4928")
-	)
 	(global_label "VOUT"
 		(shape bidirectional)
 		(at 140.97 140.97 180)
@@ -7676,7 +7631,7 @@
 		(dnp no)
 		(uuid "0e5ba111-5e8a-44f8-9595-58fca7b9132f")
 		(property "Reference" "TH401"
-			(at 179.07 79.756 0)
+			(at 179.07 77.47 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7687,7 +7642,7 @@
 			)
 		)
 		(property "Value" "TEMP"
-			(at 179.07 90.424 0)
+			(at 179.07 79.756 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7790,7 +7745,7 @@
 		(dnp no)
 		(uuid "1e31f30a-0bcc-4bc3-a098-85e6c1fd22f7")
 		(property "Reference" "R404"
-			(at 34.798 177.8 0)
+			(at 35.306 177.8 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7801,7 +7756,7 @@
 			)
 		)
 		(property "Value" "5.1kΩ"
-			(at 34.798 180.34 0)
+			(at 35.306 180.34 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8665,7 +8620,7 @@
 		(dnp no)
 		(uuid "3dfb29bc-e212-5e24-a5a5-33a32fdb026e")
 		(property "Reference" "R409"
-			(at 143.51 33.78 90)
+			(at 143.51 33.02 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8675,7 +8630,7 @@
 			)
 		)
 		(property "Value" "100R"
-			(at 151.13 33.78 90)
+			(at 151.13 33.02 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9447,7 +9402,7 @@
 		(dnp no)
 		(uuid "5a4901e6-48ea-51e0-bc64-d922647bdf02")
 		(property "Reference" "R412"
-			(at 143.51 49.02 90)
+			(at 143.51 48.26 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9457,7 +9412,7 @@
 			)
 		)
 		(property "Value" "100R"
-			(at 151.13 49.02 90)
+			(at 151.13 48.26 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9537,7 +9492,7 @@
 		(dnp no)
 		(uuid "612ff737-a52b-56e8-b1a8-a6d3fd583229")
 		(property "Reference" "R413"
-			(at 143.51 54.1 90)
+			(at 143.51 53.34 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9547,7 +9502,7 @@
 			)
 		)
 		(property "Value" "100R"
-			(at 151.13 54.1 90)
+			(at 151.13 53.34 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9862,7 +9817,7 @@
 		(dnp no)
 		(uuid "70b3ea3b-85ed-4eec-b5a5-c9582d9bf4c2")
 		(property "Reference" "R406"
-			(at 56.388 180.34 0)
+			(at 57.023 180.34 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9873,7 +9828,7 @@
 			)
 		)
 		(property "Value" "5.1kΩ"
-			(at 56.388 182.88 0)
+			(at 57.023 182.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10579,7 +10534,7 @@
 		(dnp no)
 		(uuid "92b4fedb-7e92-5929-bb9b-00760b4e67df")
 		(property "Reference" "R414"
-			(at 143.51 59.18 90)
+			(at 143.51 58.42 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10589,7 +10544,7 @@
 			)
 		)
 		(property "Value" "100R"
-			(at 151.13 59.18 90)
+			(at 151.13 58.42 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10965,7 +10920,7 @@
 		(dnp no)
 		(uuid "a0826af0-980c-5862-b948-cd624bc4642c")
 		(property "Reference" "R421"
-			(at 224.79 62.99 90)
+			(at 224.79 62.23 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10975,7 +10930,7 @@
 			)
 		)
 		(property "Value" "100R"
-			(at 232.41 62.99 90)
+			(at 232.41 62.23 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11679,7 +11634,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 173.99 83.82 0)
+		(at 170.18 83.82 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -11689,7 +11644,7 @@
 		(dnp no)
 		(uuid "b41865da-4acc-4994-a6df-2ecd9d3ebf75")
 		(property "Reference" "#PWR032"
-			(at 173.99 83.82 0)
+			(at 170.18 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11700,7 +11655,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 173.99 80.264 0)
+			(at 170.18 80.264 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11710,7 +11665,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 173.99 83.82 0)
+			(at 170.18 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11721,7 +11676,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 173.99 83.82 0)
+			(at 170.18 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11732,7 +11687,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 173.99 83.82 0)
+			(at 170.18 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12316,7 +12271,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 162.56 37.084 0)
+			(at 163.83 37.084 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12391,7 +12346,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10kΩ"
+		(property "Value" "510Ω"
 			(at 30.226 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12435,7 +12390,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25744"
+		(property "LCSC" "C25123"
 			(at -142.24 198.12 0)
 			(hide yes)
 			(show_name no)
@@ -12456,7 +12411,7 @@
 				)
 			)
 		)
-		(property "Manufacturer Part" "0402WGF1002TCE"
+		(property "Manufacturer Part" "0402WGF5100TCE"
 			(at 27.94 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -12863,7 +12818,7 @@
 		(dnp no)
 		(uuid "dfeb7757-7125-55bf-bfdc-1415d5c71675")
 		(property "Reference" "R411"
-			(at 143.51 43.94 90)
+			(at 143.51 43.18 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12873,7 +12828,7 @@
 			)
 		)
 		(property "Value" "100R"
-			(at 151.13 43.94 90)
+			(at 151.13 43.18 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13030,7 +12985,7 @@
 		(dnp no)
 		(uuid "ea26fe1d-e029-4148-9b07-a9edf792afbb")
 		(property "Reference" "C401"
-			(at 44.45 179.07 0)
+			(at 43.18 177.8 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13041,7 +12996,7 @@
 			)
 		)
 		(property "Value" "1uF"
-			(at 44.45 181.61 0)
+			(at 43.18 182.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13252,7 +13207,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10kΩ"
+		(property "Value" "510Ω"
 			(at 30.226 157.48 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13296,7 +13251,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25744"
+		(property "LCSC" "C25123"
 			(at -129.54 185.42 0)
 			(hide yes)
 			(show_name no)
@@ -13317,7 +13272,7 @@
 				)
 			)
 		)
-		(property "Manufacturer Part" "0402WGF1002TCE"
+		(property "Manufacturer Part" "0402WGF5100TCE"
 			(at 27.94 157.48 0)
 			(hide yes)
 			(show_name no)
@@ -13903,7 +13858,7 @@
 		(dnp no)
 		(uuid "fe6bff22-8301-5586-9676-fd10a1f6c5dc")
 		(property "Reference" "R410"
-			(at 143.51 38.86 90)
+			(at 143.51 38.1 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13913,7 +13868,7 @@
 			)
 		)
 		(property "Value" "100R"
-			(at 151.13 38.86 90)
+			(at 151.13 38.1 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14055,7 +14010,7 @@
 	)
 	(hierarchical_label "VBUS_SENSE"
 		(shape bidirectional)
-		(at 25.4 163.83 180)
+		(at 26.67 163.83 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14359,5 +14314,136 @@
 			(type default)
 		)
 		(uuid "c2b7eb62-3f0a-5022-be69-f64e68c5ce33")
+	)
+	(wire
+		(pts
+			(xy 39.37 152.4) (xy 39.37 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "796be575-a2d0-5aac-ad63-5e7154dbff28")
+	)
+	(global_label "VBUS"
+		(shape bidirectional)
+		(at 39.37 149.86 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "686fcd77-8321-556f-8220-2e7d5b3b40f3")
+	)
+	(text "Reset and boot"
+		(exclude_from_sim no)
+		(at 25.4 43.18 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "e9fc166d-e397-4ce0-940c-2726d7b5be66")
+	)
+	(text "SWD pull resistors"
+		(exclude_from_sim no)
+		(at 80.01 43.18 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "7ad37085-f30d-4aff-a66b-d77a03294e61")
+	)
+	(text "Programming and serial"
+		(exclude_from_sim no)
+		(at 133.35 29.21 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "1397f9f5-8c90-4138-8591-824fcf7410cd")
+	)
+	(text "LCD or CAN (not fitted)"
+		(exclude_from_sim no)
+		(at 210.82 33.02 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "5d9fc16a-6273-43eb-b2a8-34df11861b28")
+	)
+	(text "External NTC"
+		(exclude_from_sim no)
+		(at 152.4 73.66 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "ffacb25e-4d5b-4011-97c5-f81be296b901")
+	)
+	(text "GPIO and I2C (not fitted)"
+		(exclude_from_sim no)
+		(at 233.68 87.63 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "63703487-2a87-49c3-a966-57a5029b8c7f")
+	)
+	(text "Power ports"
+		(exclude_from_sim no)
+		(at 114.3 99.06 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "8269fe2e-00f5-4fe2-90af-a1809a4c7599")
+	)
+	(text "Fan"
+		(exclude_from_sim no)
+		(at 185.42 124.46 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "d52ddac4-8a61-4379-825f-809589b03392")
+	)
+	(text "USB-C: data, logic supply"
+		(exclude_from_sim no)
+		(at 48.26 137.16 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "bd5536f6-c2c1-4a25-ae5c-0783aa5dd1ba")
+	)
+	(wire
+		(pts
+			(xy 173.99 83.82) (xy 170.18 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c1496274-ab32-52c5-95fc-69fa09efe5e0")
 	)
 )

@@ -27,7 +27,7 @@ The KiCad files win if this table disagrees with them. The full pin map is in `H
 | PC0 | ADC12_IN6 | NTC connector (NTC_TEMP) | |
 | PB1 (25) | ADC1_IN12 / ADC3_IN1 | On-board FET NTC (NTC_FET) | 10k NTC to GND, 10k to +3V3A |
 | PA11 / PA12 | USB DM / DP | USB CDC, DFU | |
-| PC13 | GPIO | VBUS detect | R401/R402 10k/10k |
+| PC13 | GPIO | VBUS detect | R401/R402 510R/510R from the net `VBUS` (low, so that D503 leakage cannot lift an unplugged VBUS) |
 | PA13 / PA14 / PB3 | SWDIO / SWCLK / SWO | Dev header pins 2, 3, 5 (100R) | R407 pull-up, R408 pull-down |
 | PG10 | NRST | Reset, dev header pin 4 (100R) | R405, C402, SW401 |
 | PA2 / PA3 | USART2 TX / RX | Dev header pins 6, 7 (100R) | also a ROM bootloader port (AN2606) |
@@ -60,7 +60,9 @@ J406 (1x8 socket, order matched against a photo of the owner's red Nokia 5110 mo
 | R505 | 100k 0603 | U502 RON, 300 kHz at 12 V | C25803 |
 | R506/C512/C513 | 470k 0805 / 3.3nF 0603 / 100pF C0G 0603 | U502 Type-3 ripple injection RA/CA/CB | C17709 / C1613 / C14858 |
 | R503/R504 | 330k / 47k 0603 | U502 EN/UVLO: on 12.0 V, off 11.2 V | C23137 / (unchanged) |
-| U501 | **SY8120B1ABC** | 3.3V Logic Buck | C88474 |
+| U501 | **SY8120B1ABC** | 3.3V Logic Buck, input net `3V3_IN` | C88474 |
+| D502 / D503 | **B5819W SL**, 40 V 1 A Schottky, SOD-123, footprint PCM_JLCPCB:D_SOD-123 | Supply OR for U501: +12V (D502) or USB `VBUS` (D503) to `3V3_IN` | C8598 |
+| R401/R402 | **0402WGF5100TCE**, 510 Ω 0402 | VBUS detect divider | C25123 |
 | L201 | **HCZH-3218-150-M** | Buck-Boost Inductor, 15 µH | C53699952 |
 | L502 | **GXDR1207-470MT** | 12V Aux Buck Inductor, 47 µH | C52196367 |
 | L501 | **FXL0530-4R7-M** | 3.3V Buck Inductor, 4.7 µH, molded (shielded), 5.4x5.2 mm | C177246 |
