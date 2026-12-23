@@ -432,7 +432,7 @@ SY8120B1ABC (C88474), 2 A, 500 kHz, input 4.5 to 18 V, fed from +12 V with EN ti
   [TH401], [1×2 header], [1 3V3, 2 NTC],
 )
 
-Input, output and USB share one ground. Mind ground offsets when connecting a PC to a powered system. Test points TP301 to TP317 cover the supplies, ground, PWM, DRV_EN and the four sense signals [NL]. They have a 0.7 mm plated hole so that a probe tip centres itself or a wire can be soldered in. TP306, TP314 and TP315 are flat pads, because tracks run on the other side of the board; TP314 is on the bottom.
+Input, output and USB share one ground. Mind ground offsets when connecting a PC to a powered system. Test points TP301 to TP317 cover the supplies, ground, PWM, DRV_EN and the four sense signals [NL]. They have a 0.7 mm plated hole so that a probe tip centres itself or a wire can be soldered in. TP306, TP314 and TP315 are flat pads, because tracks run on the other side of the board; TP314 is on the bottom. TP309 (PWM_AH) has no label on the board for lack of room: it is the hole between R203 and TP310, left of U301.
 
 === LCD / CAN header J406
 
@@ -683,14 +683,14 @@ Two layers, 1 oz copper (35 µm), 1.6 mm. Widths are the narrowest cut through t
   [`VIN_PORT`], [J402 to F401], [5.75], [5.75], [22 K],
   [`VIN`], [F401 to Q201], [11.25], [0], [23 K],
   [`VS_A`], [Q201 to R209], [4.5], [4.5], [33 K],
-  [`VS_L`], [R209 to L201], [7.5], [7.5], [14 K],
+  [`VS_L`], [R209 to L201], [7.5], [8.0], [14 K],
   [`VS_B`], [L201 to Q203], [5.75], [5.75], [22 K],
   [`OUT_CAP`], [Q203 to R216], [8.25], [0], [39 K],
   [`VOUT`], [R216 to F402], [8.5], [7.0], [14 K],
   [`VOUT_PORT`], [F402 to J403], [10.25], [0], [27 K],
   [`GND`], [J402 to Q202], [0], [16.75], [12 K],
   [`GND`], [J403 to Q204], [0], [10.25], [27 K],
-  [`GND`], [J403 to J402], [0.25], [10.25], [26 K],
+  [`GND`], [J403 to J402], [1.5], [10.25], [22 K],
 )
 
 The rise is the IPC-2221 formula for outer layers with the cross-section $A$ in square mils, applied to the narrowest width as if the whole path were that narrow:
@@ -718,9 +718,9 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   [`OUT_CAP`], [Q203 to R216], [1.96], [0.78],
   [`VOUT`], [R216 to F402], [0.16], [0.06],
   [`VOUT_PORT`], [F402 to J403], [0.31], [0.12],
-  [`GND`], [J402 to Q202], [1.40], [0.56],
-  [`GND`], [J403 to Q204], [1.73], [0.69],
-  [`GND`], [J403 to J402], [1.96], [0.78],
+  [`GND`], [J402 to Q202], [1.39], [0.56],
+  [`GND`], [J403 to Q204], [1.72], [0.69],
+  [`GND`], [J403 to J402], [1.85], [0.74],
 )
 
 #figure(

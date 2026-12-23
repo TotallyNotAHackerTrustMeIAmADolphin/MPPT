@@ -71,8 +71,10 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
       (alert below 0.61 mm, their minimum for plated slots is 0.5 mm); through-hole pads close to SMD pads
       (checked when the through-hole parts were still to be soldered by hand; JLCPCB solders them now and may ask about it). "PTH without pad" are the 4 mounting holes and 2 USB pegs, not plated
 - [ ] The JLCPCB checks above (viewer, preview, DFM) used the files before the hand-optimised layout of 2026-12-22. That layout moved
-      34 parts and rerouted copper, but added no part number, no smaller track, gap or hole. Look through viewer, placement
-      preview and DFM once more with the current files; R216, U204, D203 and R409-R414 are the ones that moved or turned
+      34 parts, and the second pass on the same day moved 31 around U301 and rerouted the signals. Neither added a part number,
+      a smaller track, gap or hole. Look through viewer, placement preview and DFM once more with the current files. Moved or
+      turned: R216, U204, D203 and R409-R414 in the first pass; in the second U301 (moved, not turned), Y301 (turned by
+      90 degrees), FB301 and the small capacitors and resistors around them
 - [x] J406 is a 2.54 mm socket; pin order matched against a photo of the owner's module
 - [ ] F401/F402: buy two 30 A ATO fuses separately, they are in no order file. 32 V DC type only if the battery
       never exceeds 32 V, otherwise 80 V DC (36 V packs included); see "Choosing the fuses" in the main README
