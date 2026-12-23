@@ -29,7 +29,7 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 
 ## Checked
 
-- kicad-cli DRC with schematic parity (2026-12-22, routed 2-layer board): 0 errors, 0 unconnected; Boardproof `verify_board`: PASS
+- kicad-cli DRC with schematic parity (2026-12-23, routed 2-layer board): 0 errors, 0 unconnected; Boardproof `verify_board`: PASS
 - Copper widths and calculated temperature rise: `docs/HARDWARE_v1.4.typ`, last section. `VS_A` and
   `OUT_CAP` have short necks that exceed 30 K at 20 A by the IPC-2221 formula
 
@@ -43,7 +43,7 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 - [x] XT60PW-M: pin pitch, tabs and polarity (pin 1 = minus) match KiCad's AMASS footprint; drill 2.9 vs 2.7 mm
 - [x] Switching loops on the routed 2-layer board: about 5 nH per leg, estimated with `sim/loop_inductance.py`. The
       ringing it causes is an open risk (`docs/HARDWARE_v1.4.typ`, section 8.3)
-- [x] Order files agree: 59 BOM lines, 167 parts, 167 placements, all on the top side. JLCPCB reads the Gerbers as
+- [x] Order files agree: 60 BOM lines, 169 parts, 169 placements, all on the top side (2026-12-23). JLCPCB read the Gerbers as
       2 layers, 82 x 124 mm, and its preview shows both sides complete. Mask at the 28 vias of Q201-Q204: open on top,
       closed on the bottom
 - [x] Stock on 2026-12-22 covers 5 boards for every part. Tightest: L201 33 pcs, INA241A4IDDFR 765 pcs
@@ -72,9 +72,11 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
       (checked when the through-hole parts were still to be soldered by hand; JLCPCB solders them now and may ask about it). "PTH without pad" are the 4 mounting holes and 2 USB pegs, not plated
 - [ ] The JLCPCB checks above (viewer, preview, DFM) used the files before the hand-optimised layout of 2026-12-22. That layout moved
       34 parts, and the second pass on the same day moved 31 around U301 and rerouted the signals. Neither added a part number,
-      a smaller track, gap or hole. Look through viewer, placement preview and DFM once more with the current files. Moved or
+      a smaller track, gap or hole. On 2026-12-23 the USB supply diodes D502 and D503 (C8598) came in, R401 and R402 changed
+      to 510 ohm (C25123) and the +12 V track on the bottom moved. Look through viewer, placement preview and DFM once more with the current files. Moved or
       turned: R216, U204, D203 and R409-R414 in the first pass; in the second U301 (moved, not turned), Y301 (turned by
-      90 degrees), FB301 and the small capacitors and resistors around them
+      90 degrees), FB301 and the small capacitors and resistors around them. D502 and D503 are new: their cathodes
+      (the side with the bar on the silkscreen) must both point to U501's input net 3V3_IN; check rotation and stock
 - [x] J406 is a 2.54 mm socket; pin order matched against a photo of the owner's module
 - [ ] F401/F402: buy two 30 A ATO fuses separately, they are in no order file. 32 V DC type only if the battery
       never exceeds 32 V, otherwise 80 V DC (36 V packs included); see "Choosing the fuses" in the main README

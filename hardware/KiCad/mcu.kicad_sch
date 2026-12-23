@@ -6246,30 +6246,6 @@
 		)
 		(uuid "791534b6-ab63-4f77-8888-577f13168f6e")
 	)
-	(text "Status LEDs"
-		(exclude_from_sim no)
-		(at 172.72 106.68 0)
-		(effects
-			(font
-				(face "宋体")
-				(size 1.9558 1.9558)
-			)
-			(justify left bottom)
-		)
-		(uuid "90ceeb03-849c-47cf-af91-b88ce45017b7")
-	)
-	(text "decoupling caps"
-		(exclude_from_sim no)
-		(at 26.67 155.3972 0)
-		(effects
-			(font
-				(face "宋体")
-				(size 1.9558 1.9558)
-			)
-			(justify left bottom)
-		)
-		(uuid "bf4bdb87-ba00-44ac-b8dd-44ef473b7fa3")
-	)
 	(junction
 		(at 227.33 113.03)
 		(diameter 0)
@@ -7285,28 +7261,6 @@
 		(uuid "f7bee0ed-8cb4-40a4-92a8-e526153e2dfb")
 	)
 	(global_label "LED_STATUS"
-		(shape input)
-		(at 208.28 113.03 180)
-		(effects
-			(font
-				(size 1.7272 1.7272)
-			)
-			(justify right)
-		)
-		(uuid "685903eb-d1b7-4f8f-83af-dd6741d4dc3d")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 208.28 113.03 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
-	(global_label "LED_STATUS"
 		(shape bidirectional)
 		(at 80.01 102.87 180)
 		(fields_autoplaced yes)
@@ -8091,7 +8045,7 @@
 		(dnp no)
 		(uuid "2849d71d-dba9-5077-be17-c10307dd7ce0")
 		(property "Reference" "FB301"
-			(at 106.68 171.45 90)
+			(at 106.68 172.72 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8101,7 +8055,7 @@
 			)
 		)
 		(property "Value" "600R"
-			(at 106.68 173.482 90)
+			(at 106.68 174.752 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9654,7 +9608,7 @@
 			)
 		)
 		(property "Value" "KT-0603R"
-			(at 220.98 98.806 0)
+			(at 218.44 104.648 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10479,7 +10433,7 @@
 		(dnp no)
 		(uuid "64d028e7-291b-4536-b1af-9110a8acc961")
 		(property "Reference" "D302"
-			(at 220.98 108.204 0)
+			(at 220.98 108.458 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10489,7 +10443,7 @@
 			)
 		)
 		(property "Value" "KT-0603R"
-			(at 220.98 110.236 0)
+			(at 218.44 116.078 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13040,6 +12994,7 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -14810,6 +14765,7 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -14866,6 +14822,7 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -14922,6 +14879,7 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -15067,5 +15025,50 @@
 	(no_connect
 		(at 118.11 130.81)
 		(uuid "97072bad-b200-4cae-b68c-18e6b2e5d036")
+	)
+	(text "Status LEDs"
+		(exclude_from_sim no)
+		(at 190.5 92.71 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "3307bac2-510c-4f1a-8c60-ac5c58f49b25")
+	)
+	(text "Decoupling"
+		(exclude_from_sim no)
+		(at 20.32 161.29 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "0ee3ea78-a93d-434d-aa9f-9e9c88717291")
+	)
+	(text "16 MHz crystal"
+		(exclude_from_sim no)
+		(at 26.67 46.99 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "4d6bd3e7-7cc0-4df2-904c-3d6789d86579")
+	)
+	(global_label "LED_STATUS"
+		(shape input)
+		(at 208.28 113.03 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e65daaeb-9bb4-5959-b094-0abd29baaffa")
 	)
 )
