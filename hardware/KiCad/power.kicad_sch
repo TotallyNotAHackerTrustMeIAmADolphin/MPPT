@@ -8,7 +8,7 @@
 		(title "openMPPT - auxiliary supply")
 		(date "2026-12-17")
 		(rev "1.4")
-		(comment 1 "VIN to +12 V (LM5164), +12 V or USB to +3V3 (SY8120B)")
+		(comment 1 "VIN to +12 V (LM5163), +12 V or USB to +3V3 (SY8120B)")
 	)
 	(lib_symbols
 		(symbol "Device:C"
@@ -8589,7 +8589,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/C437430.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C697607.pdf"
 			(at 55.88 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -8611,7 +8611,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Manufacturer" "Taiyo Yuden"
 			(at 58.42 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -8622,7 +8622,7 @@
 				)
 			)
 		)
-		(property "MPN" "GCJ32DC72A475KE01L"
+		(property "MPN" "HMK325C7475KN-TE"
 			(at 60.96 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -8633,7 +8633,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C437430"
+		(property "LCSC" "C697607"
 			(at 63.5 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -10368,7 +10368,7 @@
 				)
 			)
 		)
-		(property "Value" "47uH"
+		(property "Value" "150uH"
 			(at 152.4 53.086 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10389,7 +10389,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/C52196367.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C52196369.pdf"
 			(at 152.4 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -10422,7 +10422,7 @@
 				)
 			)
 		)
-		(property "MPN" "GXDR1207-470MT"
+		(property "MPN" "GXDR1207-151MT"
 			(at 152.4 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -10433,7 +10433,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C52196367"
+		(property "LCSC" "C52196369"
 			(at 152.4 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -10481,7 +10481,7 @@
 				(justify top)
 			)
 		)
-		(property "Value" "470kΩ"
+		(property "Value" "220kΩ"
 			(at 158.75 101.346 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10503,7 +10503,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/C17709.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C17556.pdf"
 			(at 158.75 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -10591,7 +10591,7 @@
 				)
 			)
 		)
-		(property "Part" "0805W8F4703T5E"
+		(property "Part" "0805W8F2203T5E"
 			(at 158.75 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -10602,7 +10602,7 @@
 				)
 			)
 		)
-		(property "Resistance" "200kΩ"
+		(property "Resistance" "220kΩ"
 			(at 158.75 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -10679,7 +10679,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17709"
+		(property "LCSC" "C17556"
 			(at 158.75 99.06 0)
 			(hide yes)
 			(show_name no)
@@ -11711,7 +11711,7 @@
 				)
 			)
 		)
-		(property "Description" "50V 2.2nF X7R 10% 0603 MLCC, LM5164 bootstrap (datasheet: 1.5-2.5 nF)"
+		(property "Description" "50V 2.2nF X7R 10% 0603 MLCC, LM5163 bootstrap (datasheet: 1.5-2.5 nF)"
 			(at 139.7 59.69 0)
 			(hide yes)
 			(show_name no)
@@ -12562,7 +12562,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/C437430.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C697607.pdf"
 			(at 68.58 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -12584,7 +12584,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Manufacturer" "Taiyo Yuden"
 			(at 71.12 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -12595,7 +12595,7 @@
 				)
 			)
 		)
-		(property "MPN" "GCJ32DC72A475KE01L"
+		(property "MPN" "HMK325C7475KN-TE"
 			(at 73.66 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -12606,7 +12606,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C437430"
+		(property "LCSC" "C697607"
 			(at 76.2 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -13771,7 +13771,7 @@
 				(justify bottom)
 			)
 		)
-		(property "Value" "LM5164DDAR"
+		(property "Value" "LM5163DDAR"
 			(at 114.3 72.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13793,7 +13793,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/DC-DC-Converters_Texas-Instruments-Texas-Instruments-LM5164DDAR_C477928.html"
+		(property "Datasheet" "https://www.ti.com/lit/gpn/lm5163"
 			(at 114.3 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -13804,7 +13804,7 @@
 				)
 			)
 		)
-		(property "Description" "100V 1A synchronous COT buck, aux 12V rail"
+		(property "Description" "100V 0.5A synchronous COT buck, aux 12V rail"
 			(at 114.3 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -13826,7 +13826,7 @@
 				)
 			)
 		)
-		(property "MPN" "LM5164DDAR"
+		(property "MPN" "LM5163DDAR"
 			(at 114.3 83.82 0)
 			(hide yes)
 			(show_name no)
@@ -13837,7 +13837,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C477928"
+		(property "LCSC" "C2873264"
 			(at 114.3 86.36 0)
 			(hide yes)
 			(show_name no)

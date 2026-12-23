@@ -53,7 +53,7 @@ Four switches surround one inductor. Leg A switches to step the voltage down, le
 | **Microcontroller** | STM32G474RBT3 |
 | **Power stage** | 4 × BSC040N10NS5 (100 V), 2 × UCC27282 drivers, 200 kHz |
 | **Current sensing** | 0.5 mΩ shunts with INA241A4, on the inductor and the output |
-| **Own supply** | LM5164 (input to 12 V), then SY8120B (12 V to 3.3 V). USB can feed the 3.3 V part alone, for flashing |
+| **Own supply** | LM5163 (input to 12 V), then SY8120B (12 V to 3.3 V). USB can feed the 3.3 V part alone, for flashing |
 | **Protection** | Fuse holder and surge clamp on each port, drivers that block both switches of a leg turning on together. Fast overcurrent trip is wired but needs firmware |
 | **Connections** | XT60 in and out, USB-C (data, 3.3 V supply for flashing), debug/UART, display or CAN, I²C/GPIO, fan, temperature sensor |
 | **Board** | 124 × 82 mm, 2 layers, 1 oz copper, chosen for JLCPCB's economic assembly |

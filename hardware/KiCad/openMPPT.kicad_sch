@@ -44,7 +44,7 @@
 		)
 		(uuid "866f45ac-ae98-45da-9a6a-7aa12d2c0b46")
 	)
-	(text "VIN to +12 V (LM5164): drivers, fan\n+12 V or USB to +3V3 (SY8120B): logic"
+	(text "VIN to +12 V (LM5163): drivers, fan\n+12 V or USB to +3V3 (SY8120B): logic"
 		(exclude_from_sim no)
 		(at 218.44 139.7 0)
 		(effects
@@ -137,16 +137,6 @@
 		(pin "PWM_BL" bidirectional
 			(at 218.44 63.5 180)
 			(uuid "32b00356-c8ad-4fd2-9aa1-2fe6da9ac0c7")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "DRV_EN" bidirectional
-			(at 218.44 66.04 180)
-			(uuid "974355c3-68e7-4828-bae7-80d08e0690aa")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -523,16 +513,6 @@
 		(pin "PWM_BL" bidirectional
 			(at 182.88 63.5 0)
 			(uuid "bca8b281-15f6-4623-afdb-aeae761f3562")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "DRV_EN" bidirectional
-			(at 182.88 66.04 0)
-			(uuid "6e08f655-b40d-44e5-9cdb-728021f2ba4e")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1212,16 +1192,6 @@
 	)
 	(wire
 		(pts
-			(xy 182.88 66.04) (xy 218.44 66.04)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "94145796-6723-5178-81e4-209388e246e1")
-	)
-	(wire
-		(pts
 			(xy 182.88 68.58) (xy 218.44 68.58)
 		)
 		(stroke
@@ -1577,17 +1547,6 @@
 			(justify left bottom)
 		)
 		(uuid "eb4d2266-b387-5dcd-8617-ff2e386ff9c9")
-	)
-	(label "DRV_EN"
-		(at 190.5 66.04 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "3bfbbc0c-9c41-50a1-a34a-8cc88e9384c3")
 	)
 	(label "I_L_SENSE"
 		(at 190.5 68.58 0)

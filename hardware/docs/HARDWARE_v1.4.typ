@@ -73,7 +73,7 @@ The 80 V and 20 A limits were taken over from the old STM32F072 firmware [FW]. N
   blk(136pt, 104pt, 282pt, fill: luma(235))[U301 STM32G474: HRTIM PWM, ADC, comparators, USB]
   for x in (165pt, 241pt, 317pt, 387pt) { vl(x, 82pt, 22pt) }
 
-  blk(0pt, 104pt, 58pt)[U502 LM5164\ 12.1 V]
+  blk(0pt, 104pt, 58pt)[U502 LM5163\ 12.1 V]
   blk(68pt, 104pt, 58pt)[U501 SY8120B\ 3.32 V]
   blk(68pt, 148pt, 58pt)[D503 from\ USB VBUS]
   vl(97pt, 134pt, 14pt)
@@ -112,7 +112,7 @@ A source on the output port alone does not power the board: the aux supply hangs
   columns: (0.9fr, 1.2fr, 3.2fr),
   table.header[Topic][Choice][Reason [DEC]],
   [MCU], [STM32G474], [HRTIM with 184 ps steps (no dithering) and separate rising and falling dead times, ADCs triggered by the PWM, comparators with DACs for a trip without the CPU, 170 MHz with FPU. The STM32F072 was out of stock at JLCPCB.],
-  [Gate driver], [UCC27282], [120 V, bootstrap diode inside, input interlock (a leg cannot short even with a firmware bug) and an enable pin. The UCC27211A has neither interlock nor enable.],
+  [Gate driver], [UCC27282], [120 V, bootstrap diode inside, and input interlock (a leg cannot short even with a firmware bug), which the UCC27211A lacks. The 8-pin package has no enable pin; it costs less than half of the 10-pin one that has it.],
   [Current sensing], [Shunts in the inductor and the output], [The inductor current allows a cycle-by-cycle trip in both directions; the output current covers the battery and backflow.],
   [Frequency], [200 kHz, 15 µH], [A cheaper inductor with less resistance than 22 µH at 125 kHz. The price is about 2.5 W more loss in the switching leg at 80 V to 48 V and 20 A [SIM].],
   [Reverse polarity], [Fuse plus TVS on each port], [No loss in normal operation and power can still flow both ways. A series MOSFET costs 0.6 to 2.6 W. The bridge itself cannot protect: a reversed source conducts through its body diodes.],
@@ -198,7 +198,7 @@ Copper loss at 20 A is at most $I_"rms"^2 R_"DC" = 403 thin "A"^2 times 2.55 thi
   table.header[Type (per side)][Input (`VIN`)][Output (`OUT_CAP`)][Rating],
   [4 × 330 µF 100 V electrolytic, Ymin LKML2502A331MF (C443153)], [C202, 203, 207, 210], [C204, 205, 208, 211], [47 mΩ, 2.14 A at 100 kHz [DEC]],
   [4 × 100 µF 100 V polymer, 217EC0028 (C42371899)], [C240, 246, 247, 254], [C242, 250, 251, 256], [≤ 35 mΩ, 2.5 A at 100 kHz [DEC]],
-  [4 × 4.7 µF 100 V X7S 1210, GCJ32DC72A475KE01L (C437430)], [C241, 248, 249, 255], [C243, 252, 253, 257], [place at the hot loops [STD]],
+  [4 × 4.7 µF 100 V X7S 1210, HMK325C7475KN-TE (C697607)], [C241, 248, 249, 255], [C243, 252, 253, 257], [place at the hot loops [STD]],
   [10 × 100 nF 100 V 0805 (C28233)], [C212, 215, 216, 220, 221, 224, 226, 227, 230, 231], [C213, 217, 218, 222, 223, 225, 228, 229, 232, 233], [part number CL21B104KCF [DS]],
 )
 
@@ -230,7 +230,9 @@ Simulated RMS current per part [SIM, `v14_bulk_surge.cir`: ideal current sources
 
 35 mΩ is the datasheet maximum of the polymer, 15 mΩ an assumed low value. All parts stay inside their rating. The switched model of @simulation agrees within 0.25 A for the electrolytics and the polymers.
 
-The *ceramics* are weaker than their label. 4 × 4.7 µF are assumed to keep about 1.2 µF each at 48 to 80 V and 10 × 100 nF about 50 nF each, together 5.3 µF. The datasheets have no curve for this voltage. With 12 µF the results change by less than 0.3 A.
+The *ceramics* have no soft termination: a crack from bending can short the port behind its 30 A fuse. Do not bend the board.
+
+They are also weaker than their label. 4 × 4.7 µF are assumed to keep about 1.2 µF each at 48 to 80 V and 10 × 100 nF about 50 nF each, together 5.3 µF. The datasheets have no curve for this voltage. With 12 µF the results change by less than 0.3 A.
 
 === Stored energy and connection spark
 
@@ -242,18 +244,19 @@ There is no precharge or inrush limiting. A 48 V battery connected to the empty 
 
 == Gate drive and bootstrap
 
-One UCC27282QDRCRQ1 (C3654985) per leg, U201 and U202 [NL]: integrated bootstrap diode, input interlock (both inputs high turns both outputs off), enable pin, 3 A peak class outputs, 16 ns typical propagation delay. VDD is 5.5 to 16 V recommended (UVLO 5.0 V rising); the high-side UVLO is 3.0 V falling. Absolute maximum: HS 100 V DC, HB 120 V [DS UCC27282-Q1]. It is the automotive version of the UCC27282DRCR, with the same package and pins, chosen on 2026-12-22 because it costs half as much at JLCPCB.
+One UCC27282DRMR (C6902719) per leg, U201 and U202 [NL]: integrated bootstrap diode, input interlock (both inputs high turns both outputs off), 3 A peak class outputs, 16 ns typical propagation delay. VDD is 5.5 to 16 V recommended (UVLO 5.0 V rising); the high-side UVLO is 3.3 V falling, 4.1 V at most. Absolute maximum: HS 100 V DC, HB 120 V [DS UCC27282]. The 8-pin VSON package (4 × 4 mm) has no enable pin. It replaced the 10-pin version on 2026-12-23 because it costs less than half as much at JLCPCB. TI gives no thermal data for it, so measure the temperature of both drivers on the first board.
 
 - VDD: +12 V, 22 µF per driver (C209, C235). Bootstrap: 1 µF 50 V (C219, C237) between HB and HS [NL].
 - Gate path per FET: 10 Ω series (R207, R208, R217, R219) with an SS210 across it for turn-off (D201 to D204), and 100 kΩ gate to source (R210, R211, R218, R220) [NL].
-- `DRV_EN` (PB12) drives both EN pins, with 10 kΩ pull-down R201 and 1 nF at each pin. 10 kΩ pull-downs on all four PWM lines (R204, R205, R214, R215) keep the FETs off while the MCU is in reset [NL].
+- *No common enable line.* 10 kΩ pull-downs on all four PWM lines (R204, R205, R214, R215) keep the FETs off while the MCU is in reset [NL]. After that only the PWM outputs of the MCU switch the drivers off, so every shutdown must act on all four, on two independent ways (@firmware).
+- *Flashing over USB with a supply connected:* the ROM bootloader uses three of the PWM pins as I²C lines with a weak pull-up; the 10 kΩ pull-downs hold them at 0.6 V, 0.9 V with the strongest pull-up (25 kΩ), below the turn-on threshold of the driver (1.9 V minimum, 2.1 V typical). An input that is already high may stay high down to 0.9 V, so firmware that jumps into the bootloader must first drive all four PWM pins low; entering it by reset is safe. PA9 (`PWM_AL`) becomes a UART output and can go high (AN2606 Rev 71, table 118). Then only Q202 is on. It connects `VS_A` to ground while Q201 is off and the body diode of Q203 blocks the output, so no current flows [calc]. Flashing without a supply avoids the case.
 - Gate charge power is $Q_"G" V_"drv" f_"sw" = 58 thin "nC" times 12 thin "V" times 200 thin "kHz" = 0.14 thin "W"$ per switching FET [calc].
 
 A leg whose high side stays on cannot recharge its bootstrap capacitor, so firmware must pulse the low side periodically. Between two refreshes the capacitor supplies the driver (0.4 mA maximum) and the 100 kΩ gate resistor. With one refresh every 16 periods the voltage falls by
 
 $ Delta V_"BS" = ((I_"HB" + V_"drv" slash R_"GS") times 16 slash f_"sw") / C_"BS" = ((0.4 + 0.12) thin "mA" times 80 thin µ"s") / (1 thin µ"F") = 42 thin "mV" $ <eq-boot>
 
-and by $Q_"G" slash C_"BS" = 58 thin "mV"$ at each turn-on. Both are negligible against the 3.0 V undervoltage threshold: the driver simply does not need a refresh in every period.
+and by $Q_"G" slash C_"BS" = 58 thin "mV"$ at each turn-on. Both are negligible against the undervoltage threshold of at most 4.1 V: the driver simply does not need a refresh in every period.
 
 #plot("bootstrap", [Simulated bootstrap voltage of the leg that stands still, two refresh cycles. In buck mode it settles lower because the 200 ns pulse is short [SIM].])
 
@@ -282,7 +285,7 @@ The 80 V operating limit leaves little room below the 100 V parts:
   table.header[Part on the bus][Absolute maximum][Remark],
   [BSC040N10NS5 V#sub[DS]], [100 V breakdown], [Avalanche rated [DS]],
   [UCC27282 HS], [100 V], [HS follows the switch node [DS]],
-  [LM5164 VIN, EN, SW], [100 V], [VIN is directly on the bus [DS, NL]],
+  [LM5163 VIN, EN, SW], [100 V], [VIN is directly on the bus [DS, NL]],
   [INA241A4 inputs], [120 V (110 V operating)], [[DS]; the TVS clamp figure is 126 V],
   [TVS D401/D402 working voltage], [78 V stand-off, 86.7 V min. breakdown [DS]], [Below the 80 V operating limit; see below],
   [R503 (0603)], [75 V element rating [DEC]], [70 V at 80 V in; about 88 V at a 100 V bus [calc]],
@@ -357,31 +360,35 @@ $ R(T) = 10 thin "kΩ" times e^(B (1/T - 1/(298 thin "K"))), quad V_"PB1" = V_"r
 
 = Supplies <aux>
 
-== 12 V: LM5164 (U502)
+== 12 V: LM5163 (U502)
 
-Synchronous constant-on-time buck, 100 V input, 1 A, fed directly from `VIN`; input capacitors C501, C502 (4.7 µF 100 V) and C504 (100 nF) [NL]. Inductor L502 47 µH (GXDR1207-470MT: 90 mΩ max, I#sub[sat] 4 A, heating current 2.5 A [DS]), output C510, C511 (2 × 22 µF 25 V), TVS D501 (H12VH22U, 12 V working) [NL].
+LM5163DDAR (C2873264), synchronous constant-on-time buck, 100 V input, 0.5 A, fed directly from `VIN`; input capacitors C501, C502 (4.7 µF 100 V) and C504 (100 nF) [NL]. Inductor L502 150 µH (GXDR1207-151MT: 300 mΩ max, I#sub[sat] 2.3 A, heating current 1.4 A [DS]), output C510, C511 (2 × 22 µF 25 V), TVS D501 (H12VH22U, 12 V working) [NL].
 
 #table(
   columns: (1.3fr, 2.9fr),
-  table.header[Quantity][Value [calc from NL values, formulas DS LM5164]],
-  [Output], [1.2 V × (1 + R507 300k / R508 33k) = 12.11 V],
+  table.header[Quantity][Value [calc from NL values, formulas DS LM5163]],
+  [Output], [1.2 V × (1 + R507 300k / R508 33k) = 12.11 V; about half of the FB ripple adds to it, so up to 12.35 V at 80 V in],
   [Frequency (R505 = 100 kΩ)], [V#sub[OUT] × 2500 / R#sub[ON] (kΩ) = 303 kHz; t#sub[on] = 40 µs·V / V#sub[IN]],
   [Enable (R503 330k, R504 47k)], [on 1.5 V × 377/47 = 12.0 V, off 1.4 V × 377/47 = 11.2 V; EN = 10.0 V at 80 V in],
-  [Inductor ripple at 80 V], [12.11 × (1 − 12.11/80) / (47 µH × 303 kHz) = 0.72 A p-p],
-  [Current limit], [1.5 A typical peak, 1.25 A minimum [DS]],
+  [Inductor ripple at 80 V], [12.11 × (1 − 12.11/80) / (150 µH × 303 kHz) = 0.23 A p-p; 0.13 A at 24 V],
+  [Current limit], [0.75 A typical peak, 0.63 A minimum [DS]. Guaranteed output at 80 V with L502 at −20 %: 0.63 − 0.28/2 = *0.49 A* [calc]],
 )
 
-*Type-3 ripple network.* The ceramic output has too little ESR ripple for the on-time comparator, so a ramp is synthesised from the switch node: R506 (R#sub[A] = 470 kΩ) from `AUX_SW` to a node tied to +12 V by C512 (C#sub[A] = 3.3 nF), coupled into FB by C513 (C#sub[B] = 100 pF) [NL].
+*Load budget.* The gate drive takes about 64 mA (four FETs with 80 nC at 12 V, extrapolated from the 72 nC maximum at 10 V, at 200 kHz), the drivers themselves 8 mA at most, and the 3.3 V supply about 100 mA at 0.3 A output, 85 % efficiency assumed [calc]. About 0.3 A of the guaranteed 0.49 A remains. *Limit the fan on J405 to 0.2 A including its starting current.* In current limit +12 V sags, and the drivers keep switching down to 4.2 to 4.9 V, with FETs that are no longer fully on. The LM5163 replaced the 1 A LM5164 on 2026-12-23: same pins and package, lower price. If a stronger fan is needed, the LM5164 with 47 µH and 470 kΩ for R506 fits the same pads.
+
+At start-up C209, C235, C510 and C511 (88 µF nominal together) are charged within the soft-start time of 3 ms typical, 1.75 ms minimum [DS]. That takes 0.36 A, or 0.6 A in the fastest case [calc], so the current limit may stretch the start.
+
+*Type-3 ripple network.* The ceramic output has too little ESR ripple for the on-time comparator, so a ramp is synthesised from the switch node: R506 (R#sub[A] = 220 kΩ) from `AUX_SW` to a node tied to +12 V by C512 (C#sub[A] = 3.3 nF), coupled into FB by C513 (C#sub[B] = 100 pF) [NL].
 
 - C#sub[A] ≥ 10 / (f#sub[SW] × (R507 ∥ R508)) = 10 / (303 kHz × 29.7 kΩ) = 1.11 nF: met [calc].
-- FB ripple, @eq-fb: *5.0 mV at 15 V*, 18 mV at 40 V, 22 mV at 80 V [calc]. TI recommends 20 mV typical and at least 12 mV at minimum input [DS], which is reached only from about 23 V input. Check for jitter near low input.
+- FB ripple, @eq-fb: *10.6 mV at 15 V*, 38 mV at 40 V, 47 mV at 80 V [calc]. TI recommends 20 mV typical and at least 12 mV at minimum input [DS]; 12 mV is reached from about 15.5 V input. Check for jitter below that.
 - C#sub[B] settling time 3 × R507 × C513 = 90 µs [calc].
 
 $ Delta V_"FB" = ((V_"in" - V_"out") t_"on") / (R_"A" C_"A"), quad t_"on" = (40 thin µ"s" dot "V") / V_"in" $ <eq-fb>
 
 #plot("fb_ripple", [Ripple at the feedback pin of the 12 V supply over the input voltage, @eq-fb [calc].], width: 80%)
 
-C508, between BST and SW (U502 pins 7 and 8) [NL], is 2.2 nF 50 V X7R (C1604). The datasheet gives 1.5 to 2.5 nF as absolute maximum [DS LM5164].
+C508, between BST and SW (U502 pins 7 and 8) [NL], is 2.2 nF 50 V X7R (C1604). The datasheet gives 1.5 to 2.5 nF as absolute maximum [DS LM5163].
 
 == 3.3 V: SY8120B (U501)
 
@@ -413,7 +420,6 @@ If D503 fails short, up to 12 V reaches the VBUS pin of the connected computer. 
   table.header[Pin (number)][Net][Function],
   [PA8 (42), PA9 (43)], [PWM_AH, PWM_AL], [HRTIM CHA1/CHA2, leg A],
   [PC8 (40), PC9 (41)], [PWM_BH, PWM_BL], [HRTIM CHE1/CHE2, leg B],
-  [PB12 (34)], [DRV_EN], [Enable of both gate drivers],
   [PA1 (13), PB11 (33)], [I_L_SENSE], [ADC12_IN2; COMP1 and COMP6 (inverted signal)],
   [PA0 (12)], [I_OUT_SENSE], [ADC12_IN1],
   [PA7 (21)], [V_OUT_SENSE], [ADC2_IN4, COMP2],
@@ -442,13 +448,13 @@ If D503 fails short, up to 12 V reaches the VBUS pin of the connected computer. 
   [J402 (in), J403 (out)], [XT60PW-M], [2 = + (to fuse); 1, 3, 4 = GND],
   [J401], [USB-C], [data, CC (5.1 kΩ), VBUS through D503 to U501; no ESD array on D+/D−],
   [J404], [JST B8B-XH-A, upright], [1 3V3, 2 SWDIO, 3 SWCLK, 4 NRST, 5 SWO, 6 TX, 7 RX, 8 GND],
-  [J405], [1×4 header], [1 GND, 2 +12 V, 3 not connected, 4 fan PWM (3.3 V, no series resistor)],
+  [J405], [1×4 header], [1 GND, 2 +12 V (fan up to 0.2 A including starting current, @aux), 3 not connected, 4 fan PWM (3.3 V, no series resistor)],
   [J406 (not fitted)], [1×8 socket, 2.54 mm], [1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 3V3, 7 BL, 8 GND],
   [J407 (not fitted)], [1×8 header], [1 GND, 2 3V3, 3 SCL, 4 SDA, 5 to 7 GPIO1 to 3, 8 GPIO4/AIN. No I²C pull-ups on the board.],
   [TH401], [1×2 header], [1 3V3, 2 NTC],
 )
 
-Input, output and USB share one ground. Mind ground offsets when connecting a PC to a powered system. Test points TP301 to TP317 cover the supplies, ground, PWM, DRV_EN and the four sense signals [NL]. They have a 0.7 mm plated hole so that a probe tip centres itself or a wire can be soldered in. TP306, TP314 and TP315 are flat pads, because tracks run on the other side of the board; TP314 is on the bottom. TP309 (PWM_AH) has no label on the board for lack of room: it is the hole between R203 and TP310, left of U301.
+Input, output and USB share one ground. Mind ground offsets when connecting a PC to a powered system. Test points TP301 to TP317 (without TP313) cover the supplies, ground, PWM and the four sense signals [NL]. They have a 0.7 mm plated hole so that a probe tip centres itself or a wire can be soldered in. TP306, TP314 and TP315 are flat pads, because tracks run on the other side of the board; TP314 is on the bottom. TP309 (PWM_AH) has no label on the board for lack of room: it is the hole between R203 and TP310, left of U301.
 
 === LCD / CAN header J406
 
@@ -469,7 +475,7 @@ The connector is a 2.54 mm female socket (`PinSocket_1x08_P2.54mm`, C27438), so 
   [Overcurrent trip], [about ±27 A inductor current], [COMP + DAC into HRTIM fault, planned [DEC]],
   [Overvoltage trip], [85 to 88 V], [Same, planned [DEC]; 46 µs input filter],
   [Shoot-through], [both inputs high: both FETs off], [Driver interlock (hardware)],
-  [MCU in reset], [all FETs off], [Pull-downs on PWM and DRV_EN (hardware)],
+  [MCU in reset], [all FETs off], [Pull-downs on the four PWM lines (hardware)],
   [Port overcurrent], [30 A fuse], [Blade fuse],
   [Port surge, reversal], [TVS 78 V stand-off], [See @margin],
 )
@@ -505,7 +511,8 @@ The firmware will be written from scratch. The old STM32F072 code is only a refe
 - *Input current* is not measured; derive it from inductor current and duty.
 - *Start-up:* set the duty to match the two port voltages before closing the loop, or current flows backwards at once.
 - *Settings in flash:* the G474 writes 64 bits at a time. Switch the PWM off before a write.
-- *USB supply only:* the MCU can run from USB while +12 V is missing. Set `DRV_EN` only while V_IN is above 12.5 V.
+- *USB supply only:* the MCU can run from USB while +12 V is missing. Keep all HRTIM outputs off until V_IN is above 12.5 V.
+- *Switching off:* the drivers have no enable pin. Every fault and every stop must switch all four PWM outputs off, and their idle and fault state must be low. Do it on two independent ways: the HRTIM (fault, output disable), and the GPIO registers, which set PA8, PA9, PC8 and PC9 to output low or analog so that the pull-downs hold the FETs off. Run the independent watchdog (IWDG): its reset releases the pins too.
 - *USB* runs from HSI48 with clock recovery and does not need the crystal. The crystal is for CAN; measure its frequency on the first board, because the 12 pF load capacitors are calculated.
 - *Controller tuning:* the simulation is open loop and needs a closed-loop model first. The corner points of the power stage are calculated below; confirm them on the bench.
 - *Floating point* is fine on this MCU; the integer-only rule belonged to the STM32F072.
@@ -679,7 +686,8 @@ Everything below is calculated or simulated only.
 
 The new firmware comes first: without it no comparator trip exists, so no powered test of the power stage is protected. Raise the current in steps while watching the temperature of Q201.
 
-- Aux supply: start-up and stability from 12 to 80 V, FB ripple and jitter below 23 V, rail voltage under gate-drive and fan load.
+- Before the first power-up: resistance from VIN to GND and from OUT_CAP to GND, to find a shorted capacitor.
+- Aux supply: start-up and stability from 12 to 80 V, FB ripple and jitter below 16 V, rail voltage under gate-drive and fan load, temperature of L502, U201 and U202.
 - USB supply: start of the 3.3 V rail from a 4.75 V and a 5.0 V port, VBUS with the cable unplugged on a warm board, and changeover when +12 V comes and goes.
 - Double-pulse test: V#sub[DS] and HS overshoot, body-diode recovery.
 - Gate drive: dead time, gate resistor value, bootstrap refresh interval, HB voltage in single-leg modes.
@@ -736,7 +744,7 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   [`OUT_CAP`], [Q203 to R216], [1.96], [0.78],
   [`VOUT`], [R216 to F402], [0.16], [0.06],
   [`VOUT_PORT`], [F402 to J403], [0.31], [0.12],
-  [`GND`], [J402 to Q202], [1.39], [0.56],
+  [`GND`], [J402 to Q202], [1.38], [0.55],
   [`GND`], [J403 to Q204], [1.73], [0.69],
   [`GND`], [J403 to J402], [1.86], [0.74],
 )

@@ -70,8 +70,8 @@ say("rise at 20 A", {k: round(rise(w_, 20)) for k, w_ in PATHS.items()})
 say("20 A at 30 K needs", f"{(20/(.048*30**.44))**(1/.725)/1550.0031/.035:.1f} mm"); say("OUT_CAP, VS_A current for 30 K", [round(.048 * 30**.44 * (PATHS[k] * .035 * 1550.0031) ** .725, 1) for k in ("OUT_CAP", "VS_A")])
 
 print("== 12 V supply"); fsw = 303e3
-def fbr(v): return (v - 12.11) * (40e-6 / v) / (470e3 * 3.3e-9)
-say("FB ripple 15 / 23 / 40 / 80 V", [f"{fbr(v)*1e3:.1f} mV" for v in (15, 23, 40, 80)])
+def fbr(v): return (v - 12.11) * (40e-6 / v) / (220e3 * 3.3e-9)
+say("FB ripple 15 / 15.5 / 40 / 80 V", [f"{fbr(v)*1e3:.1f} mV" for v in (15, 15.5, 40, 80)])
 
 # ---------------------------------------------------------------- figures from formulas
 vin = np.linspace(12.5, 80, 400); fig, ax = plt.subplots(figsize=(6.6, 2.7))
@@ -95,8 +95,8 @@ for t_ in (25, 60, 85, 100):
     r_ = 10e3 * np.exp(3380 * (1 / (t_ + 273.15) - 1 / 298.15)); u = 3.32 * r_ / (r_ + 10e3); say(f"{t_} C", f"{r_/1e3:.2f} kOhm, {u:.2f} V"); ax.plot(t_, u, "o", color=C[1], ms=6, mec="white"); ax.annotate(f"{u:.2f} V", (t_, u), xytext=(6, 4), textcoords="offset points", fontsize=9)
 ax.set(xlabel="temperature of TH201 (°C)", ylabel="voltage at PB1 (V)", ylim=(0, 3.4), xlim=(-20, 125)); save(fig, "ntc")
 
-v = np.linspace(12.5, 80, 300); fig, ax = plt.subplots(figsize=(6.6, 2.4)); ax.plot(v, fbr(v) * 1e3, color=C[0]); ax.axhline(12, color=GREY, lw=.8, ls=(0, (4, 3))); ax.text(80, 12.5, "TI minimum, 12 mV", ha="right", color=GREY, fontsize=9); ax.axhline(20, color=GREY, lw=.8, ls=(0, (4, 3))); ax.text(13, 20.5, "TI typical, 20 mV", color=GREY, fontsize=9)
-ax.set(xlabel="input voltage (V)", ylabel="ripple at FB (mV)", ylim=(0, 25), xlim=(12, 80)); save(fig, "fb_ripple")
+v = np.linspace(12.5, 80, 300); fig, ax = plt.subplots(figsize=(6.6, 2.4)); ax.plot(v, fbr(v) * 1e3, color=C[0]); ax.axhline(12, color=GREY, lw=.8, ls=(0, (4, 3))); ax.text(80, 13, "TI minimum, 12 mV", ha="right", color=GREY, fontsize=9); ax.axhline(20, color=GREY, lw=.8, ls=(0, (4, 3))); ax.text(80, 21, "TI typical, 20 mV", ha="right", color=GREY, fontsize=9)
+ax.set(xlabel="input voltage (V)", ylabel="ripple at FB (mV)", ylim=(0, 50), xlim=(12, 80)); save(fig, "fb_ripple")
 
 ii = np.linspace(0, 25, 200); fig, ax = plt.subplots(figsize=(6.6, 2.7)); ax.set(ylim=(0, 70), xlim=(0, 25))
 for (k, n), c in zip((("OUT_CAP", "OUT_CAP, 8.25 mm"), ("VS_A", "VS_A, 9 mm"), ("GND_out", "GND, 10.25 mm"), ("VS_L", "VS_L, 15 mm")), C): ax.plot(ii, rise(PATHS[k], ii), color=c, label=n)

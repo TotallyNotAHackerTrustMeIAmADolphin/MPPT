@@ -6452,16 +6452,6 @@
 	)
 	(wire
 		(pts
-			(xy 203.2 73.66) (xy 203.2 76.2)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1bec5b03-003a-5fce-8807-be181b1bfb87")
-	)
-	(wire
-		(pts
 			(xy 118.11 115.57) (xy 120.65 115.57)
 		)
 		(stroke
@@ -6679,16 +6669,6 @@
 			(type default)
 		)
 		(uuid "620c37dc-ad65-4367-9ce5-41d767b0f16a")
-	)
-	(wire
-		(pts
-			(xy 118.11 123.19) (xy 120.65 123.19)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "65092d48-630d-56d6-ad5f-1f1e134b9d1e")
 	)
 	(wire
 		(pts
@@ -12423,83 +12403,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 203.2 73.66 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "c1bcdfb3-13a3-5c8f-8e44-1201e3e7fb5b")
-		(property "Reference" "TP313"
-			(at 203.2 68.58 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "DRV_EN"
-			(at 203.2 71.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm"
-			(at 203.2 73.66 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 203.2 73.66 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "test point"
-			(at 203.2 73.66 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "a8905794-a30d-5b7e-969d-18e98bedc0f4")
-		)
-		(instances
-			(project "openMPPT"
-				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
-					(reference "TP313")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 228.6 48.26 0)
 		(unit 1)
@@ -14051,18 +13954,6 @@
 		)
 		(uuid "4c99b412-9892-59ab-bc48-f93ece9f3899")
 	)
-	(hierarchical_label "DRV_EN"
-		(shape bidirectional)
-		(at 203.2 76.2 270)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "1b2a2dbc-8e42-56fe-a0be-627fe8e5819e")
-	)
 	(hierarchical_label "PWM_BH"
 		(shape bidirectional)
 		(at 177.8 76.2 270)
@@ -14086,18 +13977,6 @@
 			(justify left)
 		)
 		(uuid "f1995437-2498-5f0b-b6cb-1fde1cc6ccab")
-	)
-	(hierarchical_label "DRV_EN"
-		(shape bidirectional)
-		(at 120.65 123.19 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "7d677b8b-9960-5880-ab83-7eb6ac277e3c")
 	)
 	(hierarchical_label "GPIO2"
 		(shape bidirectional)
@@ -15070,5 +14949,9 @@
 			(justify right)
 		)
 		(uuid "e65daaeb-9bb4-5959-b094-0abd29baaffa")
+	)
+	(no_connect
+		(at 118.11 123.19)
+		(uuid "85231d63-6205-43e8-95a4-d8f4d5d1b7e1")
 	)
 )
