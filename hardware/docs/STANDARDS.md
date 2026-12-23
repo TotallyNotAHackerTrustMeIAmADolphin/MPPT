@@ -18,7 +18,6 @@ The KiCad files win if this table disagrees with them. The full pin map is in `H
 | :--- | :--- | :--- | :--- |
 | PA8 / PA9 | HRTIM CHA1 / CHA2 | Leg A high / low (U201 HI / LI), PWM_AH / PWM_AL | 10k pull-downs |
 | PC8 / PC9 | HRTIM CHE1 / CHE2 | Leg B high / low (U202 HI / LI), PWM_BH / PWM_BL | 10k pull-downs |
-| PB12 | GPIO | DRV_EN, both gate drivers | R201 10k pull-down |
 | PA1, PB11 | ADC12_IN2, COMP1 / COMP6 | Inductor current I_L (net I_L_SENSE), OC trip both directions | 1.65 V = 0 A, 50 mV/A; sign inverted from 2026-12-17 (inputs crossed for the layout) |
 | PF0 / PF1 (5, 6) | HSE OSC_IN / OSC_OUT | 16 MHz crystal, for CAN bit timing | Y301 X322516MLB4SI (C13738), C311 / C312 12 pF (C1547); measure the frequency on the first prototype |
 | PA0 | ADC12_IN1 | Output current (net I_OUT_SENSE) | 1.65 V = 0 A, 50 mV/A |
@@ -49,34 +48,33 @@ J406 (1x8 socket, order matched against a photo of the owner's red Nokia 5110 mo
 | :--- | :--- | :--- | :--- |
 | Q201-Q204 | **BSC040N10NS5** (100 V), footprint openMPPT:PG-TDSON-8_5x6_ThermalVias_0.3mm (one solder area, 28 vias 0.3 mm, open on top, solder mask on the bottom: still insulate the heatsink; see ORDER.md) | Power MOSFETs, symbol openMPPT:BSC040N10NS5_TDSON8 (1-3 S, 4 G, 5-8 D, pins 6-8 hidden on 5) | C534334 |
 | U301 | **STM32G474RBT3** (LQFP64 10x10, KiCad stock symbol and footprint) | MCU | C1235414 |
-| U201/U202 | **UCC27282QDRCRQ1** | Half-Bridge Gate Driver, EN = DRV_EN; footprint openMPPT:VSON-10-1EP_3x3mm_CoveredVias | C3654985 |
+| U201/U202 | **UCC27282DRMR** | Half-Bridge Gate Driver with interlock, no enable pin; footprint openMPPT:VSON-8-1EP_4x4mm_DRM_CoveredVias | C6902719 |
 | R207/R208/R217/R219 | **10 Ω** | Gate resistors (turn-on) | C22859 |
 | R210/R211/R218/R220 | **100 kΩ** | Gate-source pull-downs | C25803 |
 | U203/U204 | **INA241A4IDDFR** | Current-sense amp, gain 100, CM -5..110 V. U203 on the inductor shunt R209, U204 on the output shunt R216. REF1 to 3V3, REF2 to GND (midpoint 1.65 V); NC pin to GND per datasheet; C238/C239 100 nF on VS | C20345440 |
 | R209/R216 | **RLM25FEGMR50M** | 0.5 mΩ 2512 shunt. R209 between VS_A and L201, R216 between OUT_CAP and VOUT. Kelvin sense via net ties NT201–NT204 (nets ISNS_L_VSA/VSL, ISNS_O_P/N, P on the VS_A / OUT_CAP side; IN+/IN- may be swapped at layout if it places better, firmware just flips the sign, Sebastian 2026-12-16). R209-L201 node is the global net VS_L (Power_20A via VS_*) | C710260 |
 | NT201–NT204 | **NetTie_2** (NetTie-2_SMD_Pad0.5mm) | Kelvin taps at the R209/R216 pads, so the sense pair leaves the shunt as its own nets | — |
 | R221/R222 | **0402WGF1000TCE** | 100 Ω between INA241 OUT and the 1 nF ADC caps C244/C245 (INA241 drives at most 1 nF directly) | C25076 |
-| U502 | **LM5164DDAR** (SO-8 PowerPAD) | 12V aux buck, 100 V 1 A sync COT, EN/UVLO divider straight from VIN; footprint openMPPT:SO-8-1EP_LM5164_CoveredVias | C477928 |
+| U502 | **LM5163DDAR** (SO-8 PowerPAD, same pins as LM5164) | 12V aux buck, 100 V 0.5 A sync COT, EN/UVLO divider straight from VIN; footprint openMPPT:SO-8-1EP_LM5164_CoveredVias | C2873264 |
 | R505 | 100k 0603 | U502 RON, 300 kHz at 12 V | C25803 |
-| R506/C512/C513 | 470k 0805 / 3.3nF 0603 / 100pF C0G 0603 | U502 Type-3 ripple injection RA/CA/CB | C17709 / C1613 / C14858 |
+| R506/C512/C513 | 220k 0805 / 3.3nF 0603 / 100pF C0G 0603 | U502 Type-3 ripple injection RA/CA/CB | C17556 / C1613 / C14858 |
 | R503/R504 | 330k / 47k 0603 | U502 EN/UVLO: on 12.0 V, off 11.2 V | C23137 / (unchanged) |
 | U501 | **SY8120B1ABC** | 3.3V Logic Buck, input net `3V3_IN` | C88474 |
 | D502 / D503 | **B5819W SL**, 40 V 1 A Schottky, SOD-123, footprint PCM_JLCPCB:D_SOD-123 | Supply OR for U501: +12V (D502) or USB `VBUS` (D503) to `3V3_IN` | C8598 |
 | R401/R402 | **0402WGF5100TCE**, 510 Ω 0402 | VBUS detect divider | C25123 |
 | L201 | **HCZH-3218-150-M** | Buck-Boost Inductor, 15 µH | C53699952 |
-| L502 | **GXDR1207-470MT** | 12V Aux Buck Inductor, 47 µH | C52196367 |
+| L502 | **GXDR1207-151MT** | 12V Aux Buck Inductor, 150 µH | C52196369 |
 | L501 | **FXL0530-4R7-M** | 3.3V Buck Inductor, 4.7 µH, molded (shielded), 5.4x5.2 mm | C177246 |
 | C202/C203/C207/C210,C204/C205/C208/C211 | **LKML2502A331MF** | 330uF 100 V Bulk Electrolytic Cap | C443153 |
-| C501/C502 | **GCJ32DC72A475KE01L**, 4.7 uF 100 V 1210 | U502 (LM5164) input caps | C437430 |
+| C501/C502 | **HMK325C7475KN-TE**, 4.7 uF 100 V X7S 1210 | U502 (LM5163) input caps | C697607 |
 | D401/D402 | **5.0SMDJ78A** (hongjiacheng, unidirectional, cathode to +, SMC) | Port TVS and reverse-polarity diode behind the fuse | C55967758 |
 | F401/F402 | **XF-509P** ATO blade-fuse holder, footprint openMPPT:XF-509P, symbol openMPPT:Fuse_XF-509P (pads 1+2 = one blade clip, 3+4 = the other, confirmed against the XFCN drawing rev A1; holder 50 A) | In series with J402+ / J403+; 30 A fuse bought separately | C41371872 |
 | C240/C246/C247/C254, C242/C250/C251/C256 | 217EC0028, 100 uF 100 V polymer, D401 P5 | 4 per side beside the electrolytics | C42371899 |
-| C241/C248/C249/C255, C243/C252/C253/C257 | GCJ32DC72A475KE01L, 4.7 uF 100 V 1210 | 4 per side, place at the hot loops | C437430 |
+| C241/C248/C249/C255, C243/C252/C253/C257 | HMK325C7475KN-TE, 4.7 uF 100 V X7S 1210 | 4 per side, place at the hot loops | C697607 |
 | TH201 / R206 / C214 | NCP18XH103F03RB 10k NTC, 10k 0603 to +3V3A, 100 nF | FET temperature, net NTC_FET on PB1 (ADC1_IN12); place beside Q201-Q204 | C13564 / C25804 / C1525 |
 | D501 | **H12VH22U** | +12V aux rail TVS | C20615799 |
 | C219/C237 | 1 uF 50 V 0603 | Bootstrap caps (diode inside UCC27282) | C15849 |
 | C209/C235 | 22 uF 25 V 0805 | Gate-driver VDD caps | C45783 |
-| R201 / C206, C234 | 10k / 1 nF 0402 | DRV_EN pull-down (drivers off until the MCU drives it) and EN filter | C25744 / C1523 |
 | D201/D202/D203/D204 | **SS210** | Gate Discharge Diode | C14996 |
 | C509 | 22 µF 6.3 V X5R 0603 | Second 3V3 output cap beside C507 | C59461 |
 | J407 | **2541WV-08P** | 8-pin Header (GPIO/I2C) | C5383116 |

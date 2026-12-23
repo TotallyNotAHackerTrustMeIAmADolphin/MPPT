@@ -130,7 +130,7 @@ COMMON=[
  "!.model DBOOT D(Is=2.5p N=1.216 Rs=1.5 Tt=20n Cjo=30p Bv=130)",   # UCC27282 internal diode: 0.55 V at 100 uA, 0.88 V at 80 mA; Tt, Cjo assumed
  "!.model SS210 D(Is=20u Rs=40m N=1.05 Cjo=120p M=0.5 Bv=100 Ibv=1m Iave=2 Vpk=100 type=Schottky)",
  "!.model QSW VDMOS("+" ".join(f"{k}={{table(fet,1,{a},2,{b})}}" if a!=b else f"{k}={a}" for k,(a,b) in QSW.items())+")",
- "!.param Tp={1/f} tr=10n Ccer=5.3u",   # 4x 4.7u GCJ32 at about 1.2u each + 10x 100n at about 50n, under bias (assumed, no curve in the datasheets)
+ "!.param Tp={1/f} tr=10n Ccer=5.3u",   # 4x 4.7u 1210 at about 1.2u each + 10x 100n at about 50n, under bias (assumed, no curve in the datasheets)
  # leg L: high side off from tL for wL (TIM1 notch) + dt, low side on from tL+dt for wL-dt; TIM1 drops a low pulse shorter than dt; repeats every RL periods
  "!.param hA={wA+dt-tr} lA={max(wA-dt-tr,1n)} aA={if(wA>dt+tr+20n,3.3,0)} PA={RA*Tp}",
  "!.param hB={wB+dt-tr} lB={max(wB-dt-tr,1n)} aB={if(wB>dt+tr+20n,3.3,0)} PB={RB*Tp}",

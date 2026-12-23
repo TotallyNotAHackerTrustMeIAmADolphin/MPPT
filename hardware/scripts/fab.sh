@@ -15,7 +15,7 @@ python - <<'PY'
 import csv, math
 # JLCPCB's models of these packages are turned against KiCad's footprints (seen in their preview, 2026-12-22).
 # J404 matters most: the wrong way round, a keyed cable would swap 3.3 V and GND
-TURN = {'U201': -90, 'U202': -90, 'U301': -90, 'J404': 180}
+TURN = {'U301': -90, 'J404': 180}
 # KiCad puts the origin of these footprints on pin 1, JLCPCB places by the middle: distance pin 1 to middle in mm
 MIDDLE = {'CP_Radial_D10.0mm_P5.00mm': 2.5, 'JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical': 8.75}
 # drop unplaced lines (net ties, holes, bare headers have no LCSC number in the BOM)

@@ -184,7 +184,7 @@ L 458.0375 107.719141
       </g>
      </g>
      <g id="text_10">
-      <text style="font-size: 10px; font-family: 'Libertinus Serif'; text-anchor: end; fill: #666666" x="37.525781" y="111.517969" transform="rotate(-0 37.525781 111.517969)">5</text>
+      <text style="font-size: 10px; font-family: 'Libertinus Serif'; text-anchor: end; fill: #666666" x="37.525781" y="111.517969" transform="rotate(-0 37.525781 111.517969)">10</text>
      </g>
     </g>
     <g id="ytick_3">
@@ -199,7 +199,7 @@ L 458.0375 84.439062
       </g>
      </g>
      <g id="text_11">
-      <text style="font-size: 10px; font-family: 'Libertinus Serif'; text-anchor: end; fill: #666666" x="37.525781" y="88.237891" transform="rotate(-0 37.525781 88.237891)">10</text>
+      <text style="font-size: 10px; font-family: 'Libertinus Serif'; text-anchor: end; fill: #666666" x="37.525781" y="88.237891" transform="rotate(-0 37.525781 88.237891)">20</text>
      </g>
     </g>
     <g id="ytick_4">
@@ -214,7 +214,7 @@ L 458.0375 61.158984
       </g>
      </g>
      <g id="text_12">
-      <text style="font-size: 10px; font-family: 'Libertinus Serif'; text-anchor: end; fill: #666666" x="37.525781" y="64.957812" transform="rotate(-0 37.525781 64.957812)">15</text>
+      <text style="font-size: 10px; font-family: 'Libertinus Serif'; text-anchor: end; fill: #666666" x="37.525781" y="64.957812" transform="rotate(-0 37.525781 64.957812)">30</text>
      </g>
     </g>
     <g id="ytick_5">
@@ -229,7 +229,7 @@ L 458.0375 37.878906
       </g>
      </g>
      <g id="text_13">
-      <text style="font-size: 10px; font-family: 'Libertinus Serif'; text-anchor: end; fill: #666666" x="37.525781" y="41.677734" transform="rotate(-0 37.525781 41.677734)">20</text>
+      <text style="font-size: 10px; font-family: 'Libertinus Serif'; text-anchor: end; fill: #666666" x="37.525781" y="41.677734" transform="rotate(-0 37.525781 41.677734)">40</text>
      </g>
     </g>
     <g id="ytick_6">
@@ -244,7 +244,7 @@ L 458.0375 14.598828
       </g>
      </g>
      <g id="text_14">
-      <text style="font-size: 10px; font-family: 'Libertinus Serif'; text-anchor: end; fill: #666666" x="37.525781" y="18.397656" transform="rotate(-0 37.525781 18.397656)">25</text>
+      <text style="font-size: 10px; font-family: 'Libertinus Serif'; text-anchor: end; fill: #666666" x="37.525781" y="18.397656" transform="rotate(-0 37.525781 18.397656)">50</text>
      </g>
     </g>
     <g id="text_15">
@@ -252,54 +252,56 @@ L 458.0375 14.598828
     </g>
    </g>
    <g id="line2d_27">
-    <path d="M 47.566309 127.252792 
-L 50.311935 123.197342 
-L 54.430375 117.617988 
-L 58.548815 112.566895 
-L 62.667255 107.97243 
-L 66.785695 103.77535 
-L 70.904136 99.926238 
-L 75.022576 96.383541 
-L 79.141016 93.112071 
-L 83.259456 90.08183 
-L 88.750709 86.372797 
-L 94.241962 82.995778 
-L 99.733216 79.908103 
-L 105.224469 77.074114 
-L 110.715723 74.463778 
-L 117.579789 71.476935 
-L 124.443856 68.758281 
-L 131.307923 66.273248 
-L 139.544803 63.559268 
-L 147.781683 61.098989 
-L 156.018563 58.858426 
-L 165.628257 56.484811 
-L 175.23795 54.335166 
-L 186.220457 52.114095 
-L 197.202964 50.109225 
-L 209.558284 48.07491 
-L 223.286417 46.048767 
-L 238.387364 44.060807 
-L 254.861124 42.133823 
-L 272.707698 40.284162 
-L 291.927085 38.522678 
-L 312.519285 36.855738 
-L 335.857112 35.194351 
-L 361.940566 33.572575 
-L 390.769646 32.01488 
-L 422.344353 30.537436 
-L 458.0375 29.098219 
-L 458.0375 29.098219 
+    <path d="M 47.566309 126.997354 
+L 50.311935 122.665396 
+L 53.057562 118.625297 
+L 57.176002 113.050969 
+L 61.294442 107.988279 
+L 65.412882 103.369877 
+L 69.531322 99.139737 
+L 73.649762 95.250873 
+L 77.768202 91.663587 
+L 81.886642 88.344108 
+L 86.005082 85.263525 
+L 91.496336 81.485164 
+L 96.987589 78.03762 
+L 102.478843 74.879268 
+L 107.970096 71.975186 
+L 113.461349 69.295855 
+L 120.325416 66.224834 
+L 127.189483 63.424697 
+L 134.05355 60.861118 
+L 142.29043 58.056907 
+L 150.52731 55.510811 
+L 158.76419 53.18876 
+L 168.373883 50.725343 
+L 177.983577 48.491278 
+L 188.966084 46.179889 
+L 199.94859 44.090788 
+L 212.30391 41.968376 
+L 226.032044 39.851854 
+L 241.132991 37.772656 
+L 256.233938 35.914041 
+L 272.707698 34.099044 
+L 291.927085 32.21746 
+L 312.519285 30.436865 
+L 334.484299 28.760275 
+L 359.194939 27.101223 
+L 386.651206 25.489498 
+L 416.8531 23.946158 
+L 449.80062 22.484828 
+L 458.0375 22.150424 
+L 458.0375 22.150424 
 " clip-path="url(#p20789f9953)" style="fill: none; stroke: #257de0; stroke-width: 1.8; stroke-linecap: square"/>
    </g>
    <g id="line2d_28">
-    <path d="M 44.525781 75.127031 
-L 458.0375 75.127031 
+    <path d="M 44.525781 103.063125 
+L 458.0375 103.063125 
 " clip-path="url(#p20789f9953)" style="fill: none; stroke-dasharray: 3.2,2.4; stroke-dashoffset: 0; stroke: #666666; stroke-width: 0.8"/>
    </g>
    <g id="line2d_29">
-    <path d="M 44.525781 37.878906 
-L 458.0375 37.878906 
+    <path d="M 44.525781 84.439062 
+L 458.0375 84.439062 
 " clip-path="url(#p20789f9953)" style="fill: none; stroke-dasharray: 3.2,2.4; stroke-dashoffset: 0; stroke: #666666; stroke-width: 0.8"/>
    </g>
    <g id="patch_3">
@@ -313,10 +315,10 @@ L 458.0375 130.999219
 " style="fill: none; stroke: #666666; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_16">
-    <text style="font-size: 9px; font-family: 'Libertinus Serif'; text-anchor: end; fill: #666666" x="458.0375" y="72.799023" transform="rotate(-0 458.0375 72.799023)">TI minimum, 12 mV</text>
+    <text style="font-size: 9px; font-family: 'Libertinus Serif'; text-anchor: end; fill: #666666" x="458.0375" y="100.735117" transform="rotate(-0 458.0375 100.735117)">TI minimum, 12 mV</text>
    </g>
    <g id="text_17">
-    <text style="font-size: 9px; font-family: 'Libertinus Serif'; text-anchor: start; fill: #666666" x="50.606836" y="35.550898" transform="rotate(-0 50.606836 35.550898)">TI typical, 20 mV</text>
+    <text style="font-size: 9px; font-family: 'Libertinus Serif'; text-anchor: end; fill: #666666" x="458.0375" y="82.111055" transform="rotate(-0 458.0375 82.111055)">TI typical, 20 mV</text>
    </g>
   </g>
  </g>

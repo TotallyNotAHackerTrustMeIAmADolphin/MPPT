@@ -43,20 +43,29 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 - [x] XT60PW-M: pin pitch, tabs and polarity (pin 1 = minus) match KiCad's AMASS footprint; drill 2.9 vs 2.7 mm
 - [x] Switching loops on the routed 2-layer board: about 5 nH per leg, estimated with `sim/loop_inductance.py`. The
       ringing it causes is an open risk (`docs/HARDWARE_v1.4.typ`, section 8.3)
-- [x] Order files agree: 60 BOM lines, 169 parts, 169 placements, all on the top side (2026-12-23). JLCPCB read the Gerbers as
-      2 layers, 82 x 124 mm, and its preview shows both sides complete. Mask at the 28 vias of Q201-Q204: open on top,
+- [x] Order files agree: 60 BOM lines, 166 parts, 166 placements, all on the top side (2026-12-23, after the cheaper parts
+      below). With the files before that change, JLCPCB read the Gerbers as 2 layers, 82 x 124 mm, and its preview showed both
+      sides complete. Mask at the 28 vias of Q201-Q204: open on top,
       closed on the bottom
-- [x] Stock on 2026-12-22 covers 5 boards for every part. Tightest: L201 33 pcs, INA241A4IDDFR 765 pcs
+- [x] Stock on 2026-12-22 covers 5 boards for every part. Tightest: L201 33 pcs, INA241A4IDDFR 765 pcs. The five new part
+      numbers of 2026-12-23 are in stock at LCSC (fewest: UCC27282DRMR, 924 pcs); JLCPCB's own stock shows in the new quote
 - [x] TVS leakage at 80 V: below 1 mA (80 mW) per diode down to -40 C, because the 1 mA breakdown point is at 86.7 V
       or more at 25 C and about 81 V at -40 C [calculated from the datasheet]
 - [x] Vias in the pads of Q201-Q204: 28 of 0.3 mm instead of 63 of 0.2 mm, because 0.2 mm holes cost about USD 50 more on
       a 2-layer board (quote check below). Same hole volume for the solder (3.2 mm3 per pad), about 0.6 K/W more
-- [x] Gate driver UCC27282QDRCRQ1 (C3654985) instead of UCC27282DRCR: same package, pinout, enable pin and interlock
-      (TI SLUSDN5D), USD 6.29 instead of 13.95 each at 10 pcs
+- [x] Cheaper parts, 2026-12-23 (JLCPCB page prices of that day, 5 boards; about USD 67 less in total):
+      - U201, U202: UCC27282DRMR (C6902719), 8-pin package without enable pin, USD 2.87 instead of 6.29 each
+      - U502: LM5163DDAR (C2873264, 0.5 A) instead of LM5164DDAR (1 A), with L502 150 uH and R506 220 kOhm
+      - Ten 4.7 uF 100 V ceramics per board: Taiyo Yuden HMK325C7475KN-TE (C697607). Unlike the Murata GCJ part before, it has
+        no soft termination: do not bend the board, and break it from the panel carefully
+- [ ] JLCPCB has not seen these files yet. Upload them, get a new quote (the cart from 2026-12-23 holds the old files) and check
+      pin 1 of U201, U202 and U502 in the placement preview. The drivers need no rotation correction any more, according to the
+      footprint data of LCSC
 - [x] Every LCSC number stands on one BOM line only. JLCPCB deselects parts that are on two lines: C1525, C437430 and C52923
       (24 capacitors per board) would have been left out. `fab.sh` now groups by LCSC number and stops if one repeats
 - [x] Rotation in JLCPCB's placement preview, 2026-12-22: pin 1 or cathode matches the board for all ICs, Q201-Q204, D201-D204,
-      D301, D302, D501, Y301 and J401. U201, U202 and U301 were 90 degrees off; `fab.sh` corrects them in the CPL
+      D301, D302, D501, Y301 and J401. U201, U202 and U301 were 90 degrees off; `fab.sh` corrects U301 in the CPL.
+      U201 and U202 have another package since 2026-12-23
 - [x] Through-hole parts in the same preview: "+" of all 16 capacitors and both XT60s matches the board. `fab.sh` corrects two
       things: the 100 uF capacitors and J404 are placed by their middle (KiCad exports pin 1), and J404 is turned by 180 degrees.
       Without the turn its keyed side is wrong and a cable would swap 3.3 V and GND

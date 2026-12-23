@@ -28,7 +28,7 @@
 | U201, U202 | UCC27282 | Half-bridge drivers, bootstrap supply |
 | L201 | HCZH-3218-150-M, 15 µH | Power inductor |
 | R209, R216 + U203, U204 | 0.5 mΩ + INA241A4 | Inductor and output current |
-| U502 | LM5164 | 12 V supply from the input |
+| U502 | LM5163 | 12 V supply from the input |
 | U501 | SY8120B1 | 3.3 V supply from 12 V |
 | F401, F402 | 30 A blade fuse | Input and output protection |
 | J402, J403 | XT60 | Power connectors |
