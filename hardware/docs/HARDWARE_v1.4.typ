@@ -20,7 +20,7 @@
 #align(center)[
   #text(16pt, weight: "bold")[openMPPT v1.4: hardware design]
 
-  4-switch non-inverting buck-boost solar charge controller. State of 2026-12-22.
+  4-switch non-inverting buck-boost solar charge controller. State of 2026-12-23.
 ]
 
 This document describes the schematic in `hardware/KiCad/openMPPT.kicad_sch`. Nothing here is measured: no v1.4 board has been built. Where documents and schematic disagree, the schematic wins.
@@ -41,7 +41,7 @@ Source tags: *[NL]* netlist exported from the schematic with `kicad-cli`; *[STD]
   [MCU], [STM32G474RBT3, LQFP64, 16 MHz crystal Y301 (for CAN bit timing)], [NL],
   [Current sensing], [2 × 0.5 mΩ with INA241A4: inductor and output], [NL],
   [Protection], [30 A blade fuse and 78 V TVS per port; comparator trip planned in firmware], [NL, DEC],
-  [Interfaces], [USB-C (data only), SWD/UART, LCD/CAN socket, I²C/GPIO, fan, NTC], [NL],
+  [Interfaces], [USB-C (data, and 3.3 V supply for flashing), SWD/UART, LCD/CAN socket, I²C/GPIO, fan, NTC], [NL],
 )
 
 The 80 V and 20 A limits were taken over from the old STM32F072 firmware [FW]. No firmware exists for this board yet; see @firmware.
@@ -75,6 +75,9 @@ The 80 V and 20 A limits were taken over from the old STM32F072 firmware [FW]. N
 
   blk(0pt, 104pt, 58pt)[U502 LM5164\ 12.1 V]
   blk(68pt, 104pt, 58pt)[U501 SY8120B\ 3.32 V]
+  blk(68pt, 148pt, 58pt)[D503 from\ USB VBUS]
+  vl(97pt, 134pt, 14pt)
+  hl(126pt, 163pt, 10pt)
   hl(58pt, 119pt, 10pt)
   hl(126pt, 119pt, 10pt)
   vl(29pt, 30pt, 74pt)
@@ -87,7 +90,7 @@ The 80 V and 20 A limits were taken over from the old STM32F072 firmware [FW]. N
   for x in (169pt, 241pt, 313pt, 385pt) { vl(x, 134pt, 14pt) }
 }))
 
-Gate supply (12 V) and logic supply (3.32 V) both come from the input port. V_IN is sensed after F401, V_OUT at `OUT_CAP`, before R216 [NL].
+Gate supply (12 V) and logic supply (3.32 V) both come from the input port. USB can feed the logic supply alone, not the gate supply. V_IN is sensed after F401, V_OUT at `OUT_CAP`, before R216 [NL].
 
 == Operating modes
 
@@ -382,11 +385,24 @@ C508, between BST and SW (U502 pins 7 and 8) [NL], is 2.2 nF 50 V X7R (C1604). T
 
 == 3.3 V: SY8120B (U501)
 
-SY8120B1ABC (C88474), 2 A, 500 kHz, input 4.5 to 18 V, fed from +12 V with EN tied to it [NL, DS SY8120B1]. Output = 0.6 V × (1 + 68 kΩ / 15 kΩ) = 3.32 V [calc]; feedforward C503 47 pF, bootstrap C505 100 nF, inductor L501 4.7 µH (FXL0530-4R7-M, C177246), output C507 + C509 (2 × 22 µF 6.3 V), input C506 10 µF [NL].
+SY8120B1ABC (C88474), 2 A, 500 kHz, input 4.5 to 18 V, fed from `3V3_IN` with EN tied to it [NL, DS SY8120B1]. `3V3_IN` gets the higher of +12 V (through D502) and USB VBUS (through D503). Output = 0.6 V × (1 + 68 kΩ / 15 kΩ) = 3.32 V [calc]; feedforward C503 47 pF, bootstrap C505 100 nF, inductor L501 4.7 µH (FXL0530-4R7-M, C177246), output C507 + C509 (2 × 22 µF 6.3 V), input C506 10 µF [NL].
 
 +3V3A for VDDA and VREF+ is taken through ferrite FB301 (600 Ω at 100 MHz) with 1 µF + 10 nF at VDDA and 1 µF + 100 nF at VREF+ [NL].
 
-*USB does not power the board.* VBUS only feeds the detect divider (R401/R402, PC13). DFU or SWD needs the input above 12 V, or 3V3 supplied from outside (J404 pin 1) [NL].
+*USB powers the 3.3 V parts only.* That is meant for flashing and reading data without a supply on the input. +12 V, the fan and the gate drivers then have no supply, so the power stage cannot run [NL].
+
+D502 and D503 are B5819W SL (C8598, JLCPCB Basic, SOD-123, 40 V 1 A). They drop about 0.30 V at 0.1 A and 0.38 to 0.40 V at 0.5 A (typical curve) [DS]. The SS210 already used at the gates drops about 0.50 V at 0.1 A, which is too much here:
+
+#table(
+  columns: (1.2fr, 1.2fr, 2.6fr),
+  table.header[USB port voltage][At U501, 0.1 to 0.2 A [calc]][Against the 4.5 V maximum start threshold of U501 [DS]],
+  [5.0 V], [about 4.65 V], [starts],
+  [4.75 V], [about 4.40 V], [start not guaranteed; measure on the first board],
+)
+
+R401/R402 are 510 Ω each instead of 10 kΩ. The leakage of D503 would otherwise lift VBUS above 1 V on a warm board without a USB cable, and a USB-C source may then refuse to switch on. The divider ratio is unchanged; it draws 5 mA from the port [calc].
+
+If D503 fails short, up to 12 V reaches the VBUS pin of the connected computer. A P-FET instead of the diode was rejected: when +12 V collapses quickly it could push the charge of C506 back into the port.
 
 = MCU pin map and connectors
 
@@ -404,7 +420,7 @@ SY8120B1ABC (C88474), 2 A, 500 kHz, input 4.5 to 18 V, fed from +12 V with EN ti
   [PB13 (35)], [V_IN_SENSE], [ADC3_IN5, COMP5],
   [PB1 (25), PC0 (8)], [NTC_FET, NTC_TEMP], [ADC1_IN12 or ADC3_IN1, ADC12_IN6],
   [PA11 (45), PA12 (46)], [USB_DM, USB_DP], [USB CDC and DFU; HSI48 with CRS, independent of the crystal],
-  [PC13 (2)], [VBUS_SENSE], [10k/10k from VBUS],
+  [PC13 (2)], [VBUS_SENSE], [510 Ω / 510 Ω from VBUS],
   [PA13 (49), PA14 (50), PB3 (56)], [SWDIO, SWCLK, SWO], [J404 through 100 Ω],
   [PG10 (7)], [NRST], [J404, SW401, 10k up, 1 µF],
   [PB8 (61)], [BOOT0], [SW402 to 3V3, R403 10k down],
@@ -424,7 +440,7 @@ SY8120B1ABC (C88474), 2 A, 500 kHz, input 4.5 to 18 V, fed from +12 V with EN ti
   columns: (1.1fr, 1.3fr, 3fr),
   table.header[Ref][Type][Pins [NL]],
   [J402 (in), J403 (out)], [XT60PW-M], [2 = + (to fuse); 1, 3, 4 = GND],
-  [J401], [USB-C], [data and CC (5.1 kΩ); no ESD array on D+/D−],
+  [J401], [USB-C], [data, CC (5.1 kΩ), VBUS through D503 to U501; no ESD array on D+/D−],
   [J404], [JST B8B-XH-A, upright], [1 3V3, 2 SWDIO, 3 SWCLK, 4 NRST, 5 SWO, 6 TX, 7 RX, 8 GND],
   [J405], [1×4 header], [1 GND, 2 +12 V, 3 not connected, 4 fan PWM (3.3 V, no series resistor)],
   [J406 (not fitted)], [1×8 socket, 2.54 mm], [1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 3V3, 7 BL, 8 GND],
@@ -432,7 +448,7 @@ SY8120B1ABC (C88474), 2 A, 500 kHz, input 4.5 to 18 V, fed from +12 V with EN ti
   [TH401], [1×2 header], [1 3V3, 2 NTC],
 )
 
-Input, output and USB share one ground. Mind ground offsets when connecting a PC to a powered system. Test points TP301 to TP317 cover the supplies, ground, PWM, DRV_EN and the four sense signals [NL]. They have a 0.7 mm plated hole so that a probe tip centres itself or a wire can be soldered in. TP306, TP314 and TP315 are flat pads, because tracks run on the other side of the board; TP314 is on the bottom.
+Input, output and USB share one ground. Mind ground offsets when connecting a PC to a powered system. Test points TP301 to TP317 cover the supplies, ground, PWM, DRV_EN and the four sense signals [NL]. They have a 0.7 mm plated hole so that a probe tip centres itself or a wire can be soldered in. TP306, TP314 and TP315 are flat pads, because tracks run on the other side of the board; TP314 is on the bottom. TP309 (PWM_AH) has no label on the board for lack of room: it is the hole between R203 and TP310, left of U301.
 
 === LCD / CAN header J406
 
@@ -489,6 +505,7 @@ The firmware will be written from scratch. The old STM32F072 code is only a refe
 - *Input current* is not measured; derive it from inductor current and duty.
 - *Start-up:* set the duty to match the two port voltages before closing the loop, or current flows backwards at once.
 - *Settings in flash:* the G474 writes 64 bits at a time. Switch the PWM off before a write.
+- *USB supply only:* the MCU can run from USB while +12 V is missing. Set `DRV_EN` only while V_IN is above 12.5 V.
 - *USB* runs from HSI48 with clock recovery and does not need the crystal. The crystal is for CAN; measure its frequency on the first board, because the 12 pF load capacitors are calculated.
 - *Controller tuning:* the simulation is open loop and needs a closed-loop model first. The corner points of the power stage are calculated below; confirm them on the bench.
 - *Floating point* is fine on this MCU; the integer-only rule belonged to the STM32F072.
@@ -663,6 +680,7 @@ Everything below is calculated or simulated only.
 The new firmware comes first: without it no comparator trip exists, so no powered test of the power stage is protected. Raise the current in steps while watching the temperature of Q201.
 
 - Aux supply: start-up and stability from 12 to 80 V, FB ripple and jitter below 23 V, rail voltage under gate-drive and fan load.
+- USB supply: start of the 3.3 V rail from a 4.75 V and a 5.0 V port, VBUS with the cable unplugged on a warm board, and changeover when +12 V comes and goes.
 - Double-pulse test: V#sub[DS] and HS overshoot, body-diode recovery.
 - Gate drive: dead time, gate resistor value, bootstrap refresh interval, HB voltage in single-leg modes.
 - Inductor: temperature at 20 A and 200 kHz, saturation near the trip level.
@@ -683,14 +701,14 @@ Two layers, 1 oz copper (35 µm), 1.6 mm. Widths are the narrowest cut through t
   [`VIN_PORT`], [J402 to F401], [5.75], [5.75], [22 K],
   [`VIN`], [F401 to Q201], [11.25], [0], [23 K],
   [`VS_A`], [Q201 to R209], [4.5], [4.5], [33 K],
-  [`VS_L`], [R209 to L201], [7.5], [7.5], [14 K],
+  [`VS_L`], [R209 to L201], [7.5], [8.0], [14 K],
   [`VS_B`], [L201 to Q203], [5.75], [5.75], [22 K],
   [`OUT_CAP`], [Q203 to R216], [8.25], [0], [39 K],
   [`VOUT`], [R216 to F402], [8.5], [7.0], [14 K],
   [`VOUT_PORT`], [F402 to J403], [10.25], [0], [27 K],
   [`GND`], [J402 to Q202], [0], [16.75], [12 K],
   [`GND`], [J403 to Q204], [0], [10.25], [27 K],
-  [`GND`], [J403 to J402], [0.25], [10.25], [26 K],
+  [`GND`], [J403 to J402], [1.5], [10.25], [22 K],
 )
 
 The rise is the IPC-2221 formula for outer layers with the cross-section $A$ in square mils, applied to the narrowest width as if the whole path were that narrow:
@@ -718,9 +736,9 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   [`OUT_CAP`], [Q203 to R216], [1.96], [0.78],
   [`VOUT`], [R216 to F402], [0.16], [0.06],
   [`VOUT_PORT`], [F402 to J403], [0.31], [0.12],
-  [`GND`], [J402 to Q202], [1.40], [0.56],
+  [`GND`], [J402 to Q202], [1.39], [0.56],
   [`GND`], [J403 to Q204], [1.73], [0.69],
-  [`GND`], [J403 to J402], [1.96], [0.78],
+  [`GND`], [J403 to J402], [1.86], [0.74],
 )
 
 #figure(

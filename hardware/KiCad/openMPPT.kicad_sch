@@ -44,7 +44,7 @@
 		)
 		(uuid "866f45ac-ae98-45da-9a6a-7aa12d2c0b46")
 	)
-	(text "VIN to +12 V (LM5164): drivers, fan\n+12 V to +3V3 (SY8120B): logic"
+	(text "VIN to +12 V (LM5164): drivers, fan\n+12 V or USB to +3V3 (SY8120B): logic"
 		(exclude_from_sim no)
 		(at 218.44 139.7 0)
 		(effects

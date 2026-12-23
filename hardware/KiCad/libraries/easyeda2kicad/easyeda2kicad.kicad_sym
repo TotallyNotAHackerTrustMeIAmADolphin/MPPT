@@ -234,6 +234,8 @@
 
 
   (symbol "TCC1210X7R225K101MT"
+    (pin_numbers hide)
+    (pin_names hide)
     (in_bom yes)
     (on_board yes)
     (property
@@ -330,6 +332,8 @@
   )
 
   (symbol "FTC201610S4R7MBCA"
+    (pin_numbers hide)
+    (pin_names hide)
     (in_bom yes)
     (on_board yes)
     (property
@@ -494,80 +498,80 @@
     )
     (symbol "TYPE-C16PIN2MD_0_1"
       (rectangle
-        (start -3.81 16.51)
+        (start 0 16.51)
         (end 8.89 -16.51)
         (stroke (width 0) (type default))
         (fill (type background))
       )
       (pin unspecified line
         (at -6.35 13.97 0)
-        (length 2.54)
+        (length 6.35)
         (name "GND" (effects (font (size 1.27 1.27))))
         (number "A1B12" (effects (font (size 1.27 1.27))))
       )
       (pin unspecified line
         (at -6.35 11.43 0)
-        (length 2.54)
+        (length 6.35)
         (name "VBUS" (effects (font (size 1.27 1.27))))
         (number "A4B9" (effects (font (size 1.27 1.27))))
       )
       (pin unspecified line
         (at -6.35 8.89 0)
-        (length 2.54)
+        (length 6.35)
         (name "SBU2" (effects (font (size 1.27 1.27))))
         (number "B8" (effects (font (size 1.27 1.27))))
       )
       (pin unspecified line
         (at -6.35 6.35 0)
-        (length 2.54)
+        (length 6.35)
         (name "CC1" (effects (font (size 1.27 1.27))))
         (number "A5" (effects (font (size 1.27 1.27))))
       )
       (pin unspecified line
         (at -6.35 3.81 0)
-        (length 2.54)
+        (length 6.35)
         (name "Dn2" (effects (font (size 1.27 1.27))))
         (number "B7" (effects (font (size 1.27 1.27))))
       )
       (pin unspecified line
         (at -6.35 1.27 0)
-        (length 2.54)
+        (length 6.35)
         (name "Dp1" (effects (font (size 1.27 1.27))))
         (number "A6" (effects (font (size 1.27 1.27))))
       )
       (pin unspecified line
         (at -6.35 -1.27 0)
-        (length 2.54)
+        (length 6.35)
         (name "Dn1" (effects (font (size 1.27 1.27))))
         (number "A7" (effects (font (size 1.27 1.27))))
       )
       (pin unspecified line
         (at -6.35 -3.81 0)
-        (length 2.54)
+        (length 6.35)
         (name "Dp2" (effects (font (size 1.27 1.27))))
         (number "B6" (effects (font (size 1.27 1.27))))
       )
       (pin unspecified line
         (at -6.35 -6.35 0)
-        (length 2.54)
+        (length 6.35)
         (name "SBU1" (effects (font (size 1.27 1.27))))
         (number "A8" (effects (font (size 1.27 1.27))))
       )
       (pin unspecified line
         (at -6.35 -8.89 0)
-        (length 2.54)
+        (length 6.35)
         (name "CC2" (effects (font (size 1.27 1.27))))
         (number "B5" (effects (font (size 1.27 1.27))))
       )
       (pin unspecified line
         (at -6.35 -11.43 0)
-        (length 2.54)
+        (length 6.35)
         (name "VBUS" (effects (font (size 1.27 1.27))))
         (number "B4A9" (effects (font (size 1.27 1.27))))
       )
       (pin unspecified line
         (at -6.35 -13.97 0)
-        (length 2.54)
+        (length 6.35)
         (name "GND" (effects (font (size 1.27 1.27))))
         (number "B1A12" (effects (font (size 1.27 1.27))))
       )
@@ -995,6 +999,8 @@
   )
 
   (symbol "HCZH-3218-150-M"
+    (pin_numbers hide)
+    (pin_names hide)
     (in_bom yes)
     (on_board yes)
     (property
@@ -1091,6 +1097,8 @@
   )
 
   (symbol "GXDR1207-470MT"
+    (pin_numbers hide)
+    (pin_names hide)
     (in_bom yes)
     (on_board yes)
     (property
