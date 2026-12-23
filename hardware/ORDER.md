@@ -52,14 +52,15 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
       or more at 25 C and about 81 V at -40 C [calculated from the datasheet]
 - [x] Vias in the pads of Q201-Q204: 28 of 0.3 mm instead of 63 of 0.2 mm, because 0.2 mm holes cost about USD 50 more on
       a 2-layer board (quote check below). Same hole volume for the solder (3.2 mm3 per pad), about 0.6 K/W more
-- [x] Cheaper parts, 2026-12-23 (JLCPCB page prices of that day, 5 boards; USD 73.70 less in the quote below):
+- [x] Cheaper parts, 2026-12-23 (JLCPCB page prices of that day, 5 boards; USD 73.66 less in the quote below):
       - U201, U202: UCC27282DRMR (C6902719), 8-pin package without enable pin, USD 2.87 instead of 6.29 each
       - U502: LM5163DDAR (C2873264, 0.5 A) instead of LM5164DDAR (1 A), with L502 150 uH and R506 220 kOhm
       - Ten 4.7 uF 100 V ceramics per board: Taiyo Yuden HMK325C7475KN-TE (C697607). Unlike the Murata GCJ part before, it has
         no soft termination: do not bend the board, and break it from the panel carefully
 - [x] JLCPCB check with these files, 2026-12-23: pin 1 of U201, U202 and U502 matches the board in the placement preview, without a
       rotation correction for the drivers. DFM of the bare board: the same red groups with the same counts as before
-- [ ] The JLCPCB cart still holds the quote with the old parts. Replace it before ordering
+- [x] The JLCPCB cart holds the quote for these files, saved 2026-12-23; the entry with the old parts is deleted. If anything in
+      `fab/` changes, replace it again
 - [x] Every LCSC number stands on one BOM line only. JLCPCB deselects parts that are on two lines: C1525, C437430 and C52923
       (24 capacitors per board) would have been left out. `fab.sh` now groups by LCSC number and stops if one repeats
 - [x] Rotation in JLCPCB's placement preview, 2026-12-22: pin 1 or cathode matches the board for all ICs, Q201-Q204, D201-D204,
@@ -115,11 +116,10 @@ After the boards arrive, not before ordering: temperature rise at 20 A and switc
 - The files in `fab/` are for "all parts, through-hole included".
 - Repeated on 2026-12-23 with the files before the cheaper parts, all parts: USD 325.82 without shipping (boards 10.20, parts 252.46, extended
   part fees 40.17, setup, stencil, SMT and nitrogen 14.59, hand soldering and manual assembly 8.40). JLCPCB prices the assembly
-  remark only after its review, so that comes on top. Old parts, still in the JLCPCB cart with the customs description "Charger - HS Code
-  850490"; not ordered.
-- **Current: with the cheaper parts of 2026-12-23, all parts: USD 252.12** without shipping and assembly remark (boards 10.20, parts
-  178.84, extended part fees 40.17, setup, stencil, SMT and nitrogen 14.51, hand soldering and manual assembly 8.40). Not saved
-  to the cart, not ordered.
+  remark only after its review, so that comes on top. Old parts, no longer in the cart; not ordered.
+- **Current: with the cheaper parts of 2026-12-23, all parts: USD 252.16** without shipping and assembly remark (boards 10.20, parts
+  178.88, extended part fees 40.17, setup, stencil, SMT and nitrogen 14.51, hand soldering and manual assembly 8.40). Saved to
+  the JLCPCB cart with both remarks and the customs description "Charger - HS Code 850490"; not ordered.
 
 ## JLCPCB quote check (2026-12-17, with the old 4-layer files; get a new quote)
 
