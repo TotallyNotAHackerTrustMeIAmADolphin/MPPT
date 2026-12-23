@@ -484,7 +484,7 @@ The current trip must act before the inductor saturates or the FETs fail. At a s
 
 $ (dif I) / (dif t) = V / L = (80 thin "V") / (15 thin µ"H") = 5.3 thin "A/µs" $ <eq-short>
 
-so the 0.25 µs of the sense path let it overshoot the 27 A threshold by about 1.3 A. Comparator, HRTIM and driver delays come on top. The thresholds for the DACs are
+so the 0.25 µs of the sense path let it overshoot the 27 A threshold by about 1.3 A. Comparator and HRTIM together add 16 ns (31 ns maximum, DS12288 Rev 6, table 60), the driver another 16 ns (30 ns maximum) [DS]. With the inductor already saturating (11.4 µH) the current peaks at about 29 A [calc], plus what it gains while the FETs turn off. The thresholds for the DACs are
 
 $ V_"trip" = V_"ref"/2 minus.plus 50 thin "mV/A" times 27 thin "A" = 0.31 thin "V" "and" 3.01 thin "V" quad ("12-bit codes" 382 "and" 3713). $ <eq-trip>
 
@@ -503,8 +503,13 @@ The firmware will be written from scratch. The old STM32F072 code is only a refe
   [V_IN, 85 to 88 V], [PB13, COMP5], [DAC4_CH1], [FLT6],
 )
 
+The pins, comparators, thresholds and fault inputs in this table are checked against RM0440 Rev 9 (tables 84, 199 and 200). None of it is tested.
+
+- *Fault behaviour:* with the fault filter off (`FLTxF` = 0) a trip works without the HRTIM clock. The outputs then stay off until software enables them again. Set the fault state of all four outputs to inactive (`FAULTx` = 10; the reset value 00 ignores faults), then lock the fault settings (`FLTxLCK`, `FLTLCK`).
+- *False trips:* the current amplifier sits on the switching node, so its edges may trip COMP1 or COMP6. Measure this before adding a fault filter or blanking, because a filter delays the trip and blanking hides a real fault.
+- *Comparator offset:* −20 to +3 mV (errata sheet ES0430 Rev 10, 2.9.1), worse than the datasheet says. 20 mV move a current trip by 0.4 A and a voltage trip by 0.9 V [calc].
 - *Current polarity:* the inductor signal is inverted, so set the comparator output polarities for the table above, not for the usual direction.
-- *Other faults into HRTIM:* watchdog (a hung loop), supply dip (PVD/BOR), flash ECC error and clock failure should stop the PWM without the CPU.
+- *Other faults into HRTIM:* clock failure (CSS), supply dip (PVD), flash ECC error, SRAM parity error and CPU lockup can stop the PWM without the CPU (RM0440, table 85). All but the clock failure must first be connected in `SYSCFG_CFGR2`. The watchdog is not on that list: it cannot stop the HRTIM, it only resets the MCU.
 - *Dead time:* about 80 ns, set separately for rising and falling edges. Check it with the double-pulse test.
 - *Bootstrap refresh:* in buck and boost mode one leg stands still with its high side on. Refresh it about once in 16 periods, not in every one (about 3 W less loss in buck mode). Buck: low-side pulse at the end of the period, at least dead time + 100 ns wide. Boost: switching the high side off briefly is enough [SIM].
 - *Sampling:* trigger the ADC from HRTIM in the middle of the on-time, so that one sample is the average inductor current.
@@ -512,7 +517,8 @@ The firmware will be written from scratch. The old STM32F072 code is only a refe
 - *Start-up:* set the duty to match the two port voltages before closing the loop, or current flows backwards at once.
 - *Settings in flash:* the G474 writes 64 bits at a time. Switch the PWM off before a write.
 - *USB supply only:* the MCU can run from USB while +12 V is missing. Keep all HRTIM outputs off until V_IN is above 12.5 V.
-- *Switching off:* the drivers have no enable pin. Every fault and every stop must switch all four PWM outputs off, and their idle and fault state must be low. Do it on two independent ways: the HRTIM (fault, output disable), and the GPIO registers, which set PA8, PA9, PC8 and PC9 to output low or analog so that the pull-downs hold the FETs off. Run the independent watchdog (IWDG): its reset releases the pins too.
+- *Switching off:* the drivers have no enable pin. Every fault and every stop must switch all four PWM outputs off, and their idle and fault state must be low. Do it on two independent ways: the HRTIM (fault, output disable), and the GPIO registers, which set PA8, PA9, PC8 and PC9 to output low or analog so that the pull-downs hold the FETs off. Run the independent watchdog (IWDG) for a hung loop: its reset releases the pins too, but only after its timeout, so keep that short.
+- *PA9 and PB6:* a high level on PA9 (`PWM_AL`) switches a 5.1 kΩ pull-down onto PB6 (`LCD_CE_CAN_TX`). Set `UCPD1_DBDIS` in `PWR_CR3` at start-up (DS12288, pin table note 6).
 - *USB* runs from HSI48 with clock recovery and does not need the crystal. The crystal is for CAN; measure its frequency on the first board, because the 12 pF load capacitors are calculated.
 - *Controller tuning:* the simulation is open loop and needs a closed-loop model first. The corner points of the power stage are calculated below; confirm them on the bench.
 - *Floating point* is fine on this MCU; the integer-only rule belonged to the STM32F072.
