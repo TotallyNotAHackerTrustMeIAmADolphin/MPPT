@@ -13,7 +13,9 @@ from power_stage import PERIOD_TICKS, PERIOD_s, PowerStage, average, peak_to_pea
 
 FIRMWARE = pathlib.Path(__file__).resolve().parents[1]
 MIN_PULSE_TICKS = 1088
-REFRESH_PERIODS = 16
+REFRESH_PERIODS = 64
+REFRESH_PULSE_TICKS = 2176
+LOWEST_RATIO = MIN_PULSE_TICKS / (PERIOD_TICKS - REFRESH_PULSE_TICKS)
 
 
 class PwmCompare(C.Structure):
@@ -45,11 +47,11 @@ def modulate(ratio, period):
 
 class Modulator(unittest.TestCase):
     def test_every_ratio_keeps_ratio_and_pulse_lengths(self):
-        ratio = 0.05
+        ratio = 0.01
         while ratio < 8.0:
             for period in (0, 1):
                 high_a, low_b = modulate(ratio, period)
-                self.assertAlmostEqual(high_a / (PERIOD_TICKS - low_b) / ratio, 1, delta=2e-3, msg=f"ratio {ratio}")
+                self.assertAlmostEqual(high_a / (PERIOD_TICKS - low_b) / max(ratio, LOWEST_RATIO), 1, delta=2e-3, msg=f"ratio {ratio}")
                 for high in (high_a, PERIOD_TICKS - low_b):
                     self.assertGreaterEqual(high, MIN_PULSE_TICKS)
                     self.assertLessEqual(high, PERIOD_TICKS)
@@ -59,8 +61,13 @@ class Modulator(unittest.TestCase):
     def test_both_bootstraps_are_refreshed(self):
         for ratio in (0.3, 0.97, 1.0, 1.03, 3.0):
             pulses = [modulate(ratio, period) for period in range(REFRESH_PERIODS)]
-            self.assertTrue(any(high_a < PERIOD_TICKS for high_a, _ in pulses), f"leg A, ratio {ratio}")
-            self.assertTrue(any(low_b > 0 for _, low_b in pulses), f"leg B, ratio {ratio}")
+            for leg, low_ticks in (("A", [PERIOD_TICKS - high_a for high_a, _ in pulses]), ("B", [low_b for _, low_b in pulses])):
+                self.assertGreaterEqual(sum(low_ticks), REFRESH_PULSE_TICKS, f"leg {leg}, ratio {ratio}")
+
+    def test_standing_leg_pulses_only_once_per_refresh(self):
+        for ratio, standing_low in ((0.6, lambda c: c[1]), (2.0, lambda c: PERIOD_TICKS - c[0])):
+            pulses = [standing_low(modulate(ratio, period)) for period in range(2 * REFRESH_PERIODS)]
+            self.assertEqual([p for p in pulses if p], [REFRESH_PULSE_TICKS] * 2, f"ratio {ratio}")
 
     def test_out_of_range_is_clamped_and_nan_is_refused(self):
         self.assertEqual(modulate(-math.inf, 1), modulate(0.0, 1))
@@ -76,7 +83,7 @@ class AgainstLtspice(unittest.TestCase):
     def check(self, vin_V, vout_V, iout_A, il0_A, iin0_A, il_A, ripple_A, vout_ref_V, high_off_a_s=None, high_on_b_s=None):
         ticks = lambda time_s: round(time_s / PERIOD_s * PERIOD_TICKS)
         def compare(period):
-            refresh = period % REFRESH_PERIODS == REFRESH_PERIODS - 1
+            refresh = period % 16 == 15  # as in the LTspice runs
             if high_off_a_s:  # buck
                 return ticks(high_off_a_s), ticks(200e-9) if refresh else 0
             return ticks(4.9e-6) if refresh else PERIOD_TICKS, ticks(high_on_b_s)
@@ -105,7 +112,7 @@ class ModulatorOnPowerStage(unittest.TestCase):
             vin_V, rload_ohm = 40.0, 40.0 * ratio / 5
             with self.subTest(ratio=ratio):
                 signals = stage.run(lambda period: modulate(ratio, period), vin_V, vin_V * ratio, rload_ohm, 5 * max(ratio, 1), 5 * ratio,
-                                    periods=400, record_periods=32)
+                                    periods=384, record_periods=64)
                 self.assertAlmostEqual(average(signals, "vout_plug") / (vin_V * ratio), 1, delta=0.05)
 
 

@@ -79,6 +79,15 @@ No emulator covers them: Renode has no STM32G4 and no HRTIM model, QEMU has no S
 
 Our own model only repeats how we read the manual. A wrong reading shows up on the chip, not on the PC.
 
+Read in RM0440 Rev 9 on 2026-12-24, all to be confirmed on the Nucleo:
+
+- **Trip direction:** the comparator's polarity bit and blanking do not reach the HRTIM. Direction is set in the fault input: FLT4P = 0 (forward current, the signal goes low), FLT1P, FLT3P and FLT6P = 1.
+- **Fault source:** after reset the fault inputs listen to pins. Select the comparators (`FLTxSRC` = 01) and read it back before locking.
+- **"Always on" is not a compare value:** a compare event at the period beats the period event, so leg A would be off all period. The target code has to remove the edge instead.
+- **Dead time:** a low pulse shorter than the dead time is dropped, one just above it becomes arbitrarily short. The modulator therefore never makes a pulse below 200 ns.
+- **Re-arm:** a fault clears the output enable. Enabling again does nothing while the fault is still active.
+- **Hysteresis** only acts on the falling edge of the comparator, which would delay the forward trip. Leave it off there.
+
 **Check first:** a [report from June 2026](https://community.st.com/stm32-mcus-embedded-software-32/stm32g474-hrtim-fault-threshold-does-not-match-comparator-threshold-166396) says that the HRTIM fault from COMP6 on PB11 through FLT3 fires about 0.4 V too early, although the comparator output itself is right. Nobody has explained it. This is exactly our reverse-current trip; 0.4 V are 8 A, so it would fire at about -19 A instead of -27 A.
 
 ## Safety logic must not depend on the controller
@@ -104,11 +113,11 @@ Rules that follow:
 ## Control structure
 
 - Inner loop: average inductor current. One ratio V_OUT/V_IN sets both legs through buck, buck-boost and boost (`control/modulator.c`).
-- The refresh pulse of the standing leg is always a real low-side pulse at the start of the period, and the other leg is shortened by the same factor, so the current does not see it. LTspice shows the same loss as at the end of the period. Without the low-side pulse the bootstrap drains at reverse current in boost mode.
+- The standing leg recharges its bootstrap only when needed: 400 ns every 64 periods, timed for the worst-case drain, and not at all near the crossover, where both legs switch anyway. It is always a real low-side pulse, because without it the bootstrap drains at reverse current in boost mode. The other leg is shortened by the same factor, so the average current does not see it.
 - A ratio that is not a number is refused and the outputs go off. A low default would drive current backwards.
 - Outer loops: V_OUT, I_OUT, I_IN, V_IN, temperature. Each asks for an inductor current, the most restrictive one wins, and the others follow it so that none winds up.
 - The modes only differ in their limits. Solar: current never below 0, MPPT moves the V_IN target. Bidirectional: negative limit allowed. Bench supply: CV/CC.
-- Start: duty matched to both port voltages, current target 0, then ramp.
+- Start: both low sides on for about 10 µs with no current in the inductor, which charges both bootstraps. Then duty matched to both port voltages, current target 0, ramp.
 
 ## What the first numbers show
 

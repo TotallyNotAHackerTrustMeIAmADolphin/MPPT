@@ -6,14 +6,19 @@
 #define PWM_PERIOD_TICKS 27200u
 /* Shortest time a leg's reference signal is high or low: 200 ns. With 80 ns dead time, 120 ns of real gate pulse are left. */
 #define PWM_MIN_PULSE_TICKS 1088u
-/* The leg that stands still recharges its bootstrap once in this many periods. */
-#define PWM_REFRESH_PERIODS 16u
+/* The leg that stands still recharges its bootstrap only when it has to. The voltage cannot be measured, so this is timed
+   for the worst case: 0.52 mA drain 1 uF by 0.17 V in 64 periods. The pulse is longer than PWM_MIN_PULSE_TICKS (400 ns)
+   to bring that back, because every pulse costs the same loss, long or short. */
+#define PWM_REFRESH_PERIODS 64u
+#define PWM_REFRESH_PULSE_TICKS 2176u
 /* Highest V_OUT / V_IN: 12.5 V to 80 V is 6.4, plus room for losses. */
 #define PWM_RATIO_MAX 8.0f
 
 /* Reference signal of each leg, before the HRTIM adds the dead time. Both legs are aligned to the period start:
    leg A is high from 0 to highOffA_ticks (PWM_PERIOD_TICKS = high all period),
-   leg B is high from highOnB_ticks to the end (0 = high all period). */
+   leg B is high from highOnB_ticks to the end (0 = high all period).
+   "High all period" means no edge. Never write these two values to an HRTIM compare register: a compare event at the period
+   beats the period event (RM0440 28.3.7), so leg A would be low all period and drive full reverse current. */
 typedef struct {
     uint16_t highOffA_ticks;
     uint16_t highOnB_ticks;
