@@ -2,8 +2,8 @@
 # Custom Design Rules (DRC) for KiCad 10.0 — JLCPCB standard 2-layer FR4 tier.
 #
 # These are the fab's manufacturability floor: what JLCPCB can physically etch/drill on the
-# *standard* (no special-process surcharge) 2-layer service, at the board's chosen 2oz copper
-# and 1.6mm thickness. They apply board-wide regardless of net.
+# *standard* (no special-process surcharge) 2-layer service, at the board's chosen 1oz copper
+# and 1.0mm thickness. They apply board-wide regardless of net.
 #
 # Per-net current-carrying width/clearance (20A power path, aux supply rails) is owned by the
 # net classes in openMPPT.kicad_pro (Board Setup -> Net Classes: Power_20A / AuxSupply /

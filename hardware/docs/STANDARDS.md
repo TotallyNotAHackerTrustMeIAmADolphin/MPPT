@@ -123,7 +123,7 @@ INA241 analog *outputs*; `ISNS_*` are the Kelvin sense pairs (route them as tigh
 
 Board-wide DRC floor — applies regardless of net, on top of (not instead of) the net classes
 above. Targets JLCPCB's **standard 2-layer FR4 service** (no HDI/special-process surcharge),
-at **1oz copper, 1.6mm thickness** (v1.4, chosen for economic PCBA; the values below were set for
+at **1oz copper, 1.0mm thickness** (v1.4, chosen for economic PCBA; the values below were set for
 v1.3's 2oz and are stricter than 1oz needs). Split across two places, both must agree:
 
 - `openMPPT.kicad_dru` (Board Setup → Custom Rules): track/spacing, hole/via/annular-ring,

@@ -13,7 +13,7 @@ import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sla
 import pcbnew
 G = 0.25                       # grid, mm
 RS = 1.72e-8 * 1.25 / 35e-6    # ohm per square, 1 oz copper at about 85 C
-RV = 1.72e-8 * 1.25 * 1.6e-3   # rho * board thickness, divided by the barrel cross-section below
+RV = 1.72e-8 * 1.25 * 1.0e-3   # rho * board thickness, divided by the barrel cross-section below
 I = 20.0
 PATHS = [('J402.2', 'F401.3+4', 'VIN_PORT'), ('F401.1+2', 'Q201.5+6+7+8', 'VIN'), ('Q201.1+2+3', 'R209.1', 'VS_A high side'),
          ('Q202.5+6+7+8', 'R209.1', 'VS_A low side'), ('R209.2', 'L201.1', 'VS_L'), ('L201.2', 'Q203.1+2+3', 'VS_B high side'),

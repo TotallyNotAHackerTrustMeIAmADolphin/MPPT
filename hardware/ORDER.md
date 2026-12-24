@@ -10,7 +10,7 @@ Files in `fab/` (regenerate with `sh hardware/scripts/fab.sh`):
 
 PCB settings:
 
-- 2 layers, 124 x 82 mm, 1.6 mm, 1 oz copper (chosen for JLCPCB's economic PCBA)
+- 2 layers, 124 x 82 mm, **1.0 mm** (JLCPCB preselects 1.6 mm), 1 oz copper (chosen for JLCPCB's economic PCBA)
 - All vias 0.3 mm drill / 0.6 mm, the free option "0.3mm/(0.4/0.45mm)"; smallest track 0.2 mm, smallest gap 0.18 mm
 - Via covering: **tented** (the default, free), no filling or capping. Exception, on purpose: the 28 vias in the pad of each
   of Q201-Q204 are open on top and covered on the bottom. In the Gerber viewer check that the top mask is open and the
@@ -119,7 +119,8 @@ After the boards arrive, not before ordering: temperature rise at 20 A and switc
   remark only after its review, so that comes on top. Old parts, no longer in the cart; not ordered.
 - **Current: with the cheaper parts of 2026-12-23, all parts: USD 252.16** without shipping and assembly remark (boards 10.20, parts
   178.88, extended part fees 40.17, setup, stencil, SMT and nitrogen 14.51, hand soldering and manual assembly 8.40). Saved to
-  the JLCPCB cart with both remarks and the customs description "Charger - HS Code 850490"; not ordered.
+  the JLCPCB cart with both remarks and the customs description "Charger - HS Code 850490"; not ordered. The cart entry still has 1.6 mm: replace it with
+  one at 1.0 mm and the new Gerbers before ordering (same board price; only the thickness in the job file changed).
 
 ## JLCPCB quote check (2026-12-17, with the old 4-layer files; get a new quote)
 
