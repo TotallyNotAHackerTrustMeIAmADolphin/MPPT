@@ -7,7 +7,7 @@
 | Path | Contents |
 |---|---|
 | [`KiCad/`](KiCad/) | KiCad 10 project `openMPPT.kicad_pro`, libraries in `KiCad/libraries/`. |
-| [`docs/`](docs/) | [Design document](docs/HARDWARE_v1.4.pdf) ([source](docs/HARDWARE_v1.4.typ)), [design rules and pin map](docs/STANDARDS.md), datasheets. |
+| [`docs/`](docs/) | [Schematic](docs/SCHEMATIC_v1.4.pdf), [design document](docs/HARDWARE_v1.4.pdf) ([source](docs/HARDWARE_v1.4.typ)), [design rules and pin map](docs/STANDARDS.md), datasheets. |
 | [`fab/`](fab/) | JLCPCB order files. |
 | [`sim/`](sim/) | LTspice simulation, see its README. |
 | [`scripts/`](scripts/) | Order files, copper checks, stock check. |
