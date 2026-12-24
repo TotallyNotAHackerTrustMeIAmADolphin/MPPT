@@ -59,7 +59,7 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
         no soft termination: do not bend the board, and break it from the panel carefully
 - [x] JLCPCB check with these files, 2026-12-23: pin 1 of U201, U202 and U502 matches the board in the placement preview, without a
       rotation correction for the drivers. DFM of the bare board: the same red groups with the same counts as before
-- [x] The JLCPCB cart holds the quote for these files, saved 2026-12-23; the entry with the old parts is deleted. If anything in
+- [x] The JLCPCB cart holds the quote for these files, saved 2026-12-24 at 1.0 mm; the older entries are deleted. If anything in
       `fab/` changes, replace it again
 - [x] Every LCSC number stands on one BOM line only. JLCPCB deselects parts that are on two lines: C1525, C437430 and C52923
       (24 capacitors per board) would have been left out. `fab.sh` now groups by LCSC number and stops if one repeats
@@ -117,10 +117,9 @@ After the boards arrive, not before ordering: temperature rise at 20 A and switc
 - Repeated on 2026-12-23 with the files before the cheaper parts, all parts: USD 325.82 without shipping (boards 10.20, parts 252.46, extended
   part fees 40.17, setup, stencil, SMT and nitrogen 14.59, hand soldering and manual assembly 8.40). JLCPCB prices the assembly
   remark only after its review, so that comes on top. Old parts, no longer in the cart; not ordered.
-- **Current: with the cheaper parts of 2026-12-23, all parts: USD 252.16** without shipping and assembly remark (boards 10.20, parts
-  178.88, extended part fees 40.17, setup, stencil, SMT and nitrogen 14.51, hand soldering and manual assembly 8.40). Saved to
-  the JLCPCB cart with both remarks and the customs description "Charger - HS Code 850490"; not ordered. The cart entry still has 1.6 mm: replace it with
-  one at 1.0 mm and the new Gerbers before ordering (same board price; only the thickness in the job file changed).
+- **Current: 1.0 mm board, 2026-12-24, all parts: USD 252.09** without shipping and assembly remark (boards 10.20, parts 178.81,
+  extended part fees 40.17, setup, stencil, SMT and nitrogen 14.51, hand soldering and manual assembly 8.40). The same at 1.6 mm was
+  USD 252.16 the day before. Saved to the JLCPCB cart with both remarks and the customs description "Charger - HS Code 850490"; not ordered.
 
 ## JLCPCB quote check (2026-12-17, with the old 4-layer files; get a new quote)
 
