@@ -54,6 +54,10 @@ class StartTest(C.Structure):
     _fields_ = [("pulses", C.c_uint), ("rests", C.c_uint), ("fet", C.c_int), ("voltageIn_V", C.c_float), ("voltageOut_V", C.c_float)]
 
 
+class TimerEdges(C.Structure):
+    _fields_ = [(name, C.c_uint16) for name in ("period", "riseA", "fallA", "riseB", "fallB", "sample", "rippleSample")]
+
+
 class TripCodes(C.Structure):
     _fields_ = [(name, C.c_uint16) for name in ("currentForward", "currentReverse", "voltageOut", "voltageIn")]
 
@@ -81,6 +85,9 @@ def build_control():
     control.CONVERTER_Step.argtypes = [C.POINTER(Converter), C.POINTER(AdcSample), C.POINTER(PortLimits), C.c_float, C.POINTER(PwmCompare)]
     control.CONVERTER_Step.restype = C.c_bool
     control.START_TEST_Step.argtypes = [C.POINTER(StartTest)] + 4 * [C.c_float] + [C.POINTER(C.c_int)]
+    control.EDGES_Run.argtypes, control.EDGES_Run.restype = [C.POINTER(PwmCompare)], TimerEdges
+    control.EDGES_Pulse.argtypes, control.EDGES_Pulse.restype = [C.c_int], TimerEdges
+    control.EDGES_Idle.argtypes, control.EDGES_Idle.restype = [C.c_int], TimerEdges
     control.SENSORS_Update.argtypes = [C.POINTER(Sensors), C.POINTER(AdcSample), C.c_float, C.c_uint16]
     control.SENSORS_Update.restype = C.c_bool
     control.CURRENT_LOOP_Step.restype = C.c_float
@@ -317,6 +324,60 @@ class TripsSurviveWrongController(unittest.TestCase):
         setup = (supply_without_sink(79), battery("vout", 12.8, 1e-4), 79, 12.8, 80, 14.4, 0)
         self.run_wrong(setup, drifting(4e-4), 1500)
         self.assertEqual(stage.trip[0], "voltageOut")
+
+
+class TimerEdgesOfTheHrtim(unittest.TestCase):
+    """control/edges.c against the rules of the HRTIM: a compare value beyond the period does nothing, 0x60 is the lowest one."""
+    DELAY = 0xC0
+
+    def levels(self, edges, before):
+        """-> [(start tick, A high, B high)] of one period."""
+        a, b = before
+        result = [(0, a, b)]
+        events = {}
+        for name in ("riseA", "fallA", "riseB", "fallB"):
+            tick = getattr(edges, name)
+            self.assertGreaterEqual(tick, 0x60)
+            self.assertNotEqual(tick, edges.period)  # would beat the period event
+            if tick < edges.period:
+                events.setdefault(tick, []).append(name)
+        for tick, names in sorted(events.items()):
+            self.assertFalse({"riseA", "fallA"} <= set(names) or {"riseB", "fallB"} <= set(names))
+            a = "riseA" in names or a and "fallA" not in names
+            b = "riseB" in names or b and "fallB" not in names
+            result.append((tick, a, b))
+        return result
+
+    def test_legs_do_what_the_modulator_wants(self):
+        """Changing between all modes, because a leg without an edge keeps the level from the period before."""
+        draw, before = random.Random(1), (False, False)
+        for index in range(5000):
+            compare = PwmCompare()
+            ticks = draw.choice((PERIOD_TICKS, 2 * PERIOD_TICKS, draw.randint(PERIOD_TICKS, 2 * PERIOD_TICKS)))
+            self.assertTrue(control.MODULATOR_Compute(draw.choice((0.001, 0.05, 0.5, 0.97, 1, 1.03, 2, 7.9)), ticks, index, compare))
+            edges = control.EDGES_Run(compare)
+            levels = self.levels(edges, before)
+            before = levels[-1][1:]
+            for tick in (self.DELAY, ticks - 1, *(max(t + self.DELAY + d, self.DELAY) for t in (compare.highOffA_ticks, compare.highOnB_ticks) for d in (-1, 0))):
+                if tick < ticks:
+                    _, a, b = [level for level in levels if level[0] <= tick][-1]
+                    self.assertEqual((a, b), (tick - self.DELAY < compare.highOffA_ticks, tick - self.DELAY >= compare.highOnB_ticks))
+            self.assertLess(max(edges.sample, edges.rippleSample), ticks)
+
+    def test_pulse_switches_only_its_fet(self):
+        """Idle, pulse, idle, like target/board/app.c does it. The low side conducts while the reference is low."""
+        for fet, (leg, on) in enumerate(((1, True), (1, False), (2, True), (2, False))):
+            for before in ((False, False), (True, True)):
+                idle, pulse = control.EDGES_Idle(fet), control.EDGES_Pulse(fet)
+                rest = self.levels(idle, before)[-1][1:]
+                on_ticks, levels = 0, self.levels(pulse, rest)
+                self.assertNotEqual(levels[0][leg], on)
+                for (start, *level), (end, *_) in zip(levels, levels[1:] + [(PERIOD_TICKS,)]):
+                    on_ticks += (end - start) * (level[leg - 1] == on)
+                self.assertAlmostEqual(on_ticks, 2 * 5440, delta=2)
+                for level in self.levels(idle, levels[-1][1:]):
+                    self.assertNotEqual(level[leg], on)
+                self.assertGreater(pulse.sample, 5440)
 
 
 class ShortedFetBeforeTheStart(unittest.TestCase):

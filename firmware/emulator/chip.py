@@ -1,0 +1,254 @@
+"""Runs the finished firmware of the v1.4 board (.pio/build/board/firmware.elf) on an emulated Cortex-M4.
+
+Only the peripherals that the safety depends on behave as in the reference manual (RM0440): comparators, DACs, the fault inputs,
+outputs and locks of the HRTIM, the flags of the ADCs. Everything else is plain memory. There is no timing.
+"""
+import struct
+from pathlib import Path
+
+from elftools.elf.elffile import ELFFile
+from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_MCLASS, UC_MODE_THUMB, Uc
+from unicorn.arm_const import (UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0, UC_ARM_REG_S0, UC_ARM_REG_SP, UC_CPU_ARM_CORTEX_M4)
+
+ELF = Path(__file__).parent.parent / ".pio/build/board/firmware.elf"
+RETURN = 0x0807FFF0  # functions return here
+
+GPIOA, GPIOB, GPIOC = 0x48000000, 0x48000400, 0x48000800
+ADC1, ADC2, ADC3 = 0x50000000, 0x50000100, 0x50000400
+DAC3, DAC4 = 0x50001000, 0x50001400
+COMP1, COMP2, COMP5, COMP6 = 0x40010200, 0x40010204, 0x40010210, 0x40010214
+RCC, SYSCFG, USART2 = 0x40021000, 0x40010000, 0x40004400
+HRTIM = 0x40016800
+TIMER_A, TIMER_E, COMMON = HRTIM + 0x80, HRTIM + 0x280, HRTIM + 0x380
+TIMISR, TIMICR, PERIOD, CMP1, CMP2, CMP3, CMP4, DEAD_TIME, OUTR, FLTR = 0x04, 0x08, 0x14, 0x1C, 0x24, 0x28, 0x2C, 0x38, 0x64, 0x68
+ISR, ICR, OENR, ODISR, ADC1R, FLTINR1, FLTINR2, FLTINR3, FLTINR4 = 0x08, 0x0C, 0x14, 0x18, 0x3C, 0x50, 0x54, 0x88, 0x8C
+REPETITION = 1 << 4
+ADC_READY, EOC, JEOC, JEOS = 1 << 0, 1 << 2, 1 << 5, 1 << 6
+
+# fault input -> comparator, the pin it looks at, its DAC register (RM0440 tables 228 and COMP inputs)
+FAULTS = {1: (COMP2, "voltageOut", DAC3 + 0x14), 3: (COMP6, "currentL", DAC4 + 0x14),
+          4: (COMP1, "currentL", DAC3 + 0x08), 6: (COMP5, "voltageIn", DAC4 + 0x08)}
+FAULT_FLAG = {1: 1 << 0, 3: 1 << 2, 4: 1 << 3, 6: 1 << 6}
+FAULT_ENABLE = {1: 1 << 0, 3: 1 << 2, 4: 1 << 3, 6: 1 << 5}
+STATES = ("off", "testing FETs", "starting", "running")
+STOPS = ("none", "requested", "register", "trip codes", "trip test", "lock", "voltage", "shorted FET", "trip", "control",
+         "no sample", "too slow")
+
+
+class Chip:
+    """pins_V: what the sensor pins show. Change it and call measure() and period()."""
+
+    def __init__(self, ignore_write=lambda address, value: False):
+        """ignore_write(address, value) -> True: this write to a peripheral does not arrive."""
+        self.registers, self.pins_V = {}, {"currentL": 1.66, "currentOut": 1.66, "voltageIn": 1.18, "voltageOut": 0.59}
+        self.stuck_comparators = {}  # address -> output that no input can change
+        self.conducted = False  # an output was on while the reference signals should have been low
+        self.instructions = 0
+        self._ignore_write = ignore_write
+        cpu = self._cpu = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
+        cpu.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M4)
+        cpu.mem_map(0x08000000, 0x80000)
+        cpu.mem_map(0x10000000, 0x8000)
+        cpu.mem_map(0x20000000, 0x20000)
+        cpu.mem_map(0x1FFF0000, 0x10000)  # calibration values of the factory
+        cpu.mem_map(0xE0000000, 0x100000)
+        for start, size in ((0x40000000, 0x30000), (0x48000000, 0x2000), (0x50000000, 0x2000)):
+            cpu.mmio_map(start, size, self._read, start, self._write, start)
+        with ELF.open("rb") as file:
+            elf = ELFFile(file)
+            for segment in elf.iter_segments("PT_LOAD"):
+                cpu.mem_write(segment["p_paddr"], segment.data())
+            symbols = list(elf.get_section_by_name(".symtab").iter_symbols())
+        self.symbols = {symbol.name: symbol["st_value"] for symbol in symbols}
+        self._functions = sorted((symbol["st_value"] & ~1, symbol.name) for symbol in symbols if symbol["st_info"]["type"] == "STT_FUNC")
+        cpu.hook_add(UC_HOOK_CODE, self._count)
+        cpu.hook_add(UC_HOOK_CODE, self._tick, begin=self.symbols["HAL_GetTick"] & ~1, end=self.symbols["HAL_GetTick"] & ~1)
+        cpu.hook_add(UC_HOOK_CODE, self._failed, begin=self.symbols["Error_Handler"] & ~1, end=self.symbols["Error_Handler"] & ~1)
+        cpu.reg_write(UC_ARM_REG_SP, self.symbols["_estack"])
+        self._run(self.symbols["Reset_Handler"], self.symbols["APP_Poll"])  # up to the main loop
+        self.thread_sp = cpu.reg_read(UC_ARM_REG_SP)
+
+    def _run(self, start, until):
+        self._error = None
+        try:
+            self._cpu.emu_start(start | 1, until & ~1, count=5_000_000)
+        finally:
+            if self._error:
+                raise self._error
+        if self._cpu.reg_read(UC_ARM_REG_PC) & ~1 != until & ~1:
+            raise RuntimeError(f"stuck in {self._function(UC_ARM_REG_PC)}, called from {self._function(UC_ARM_REG_LR)}")
+
+    def _function(self, register):
+        address = self._cpu.reg_read(register)
+        return max(((start, name) for start, name in self._functions if start <= address), default=(0, "?"))[1]
+
+    def call(self, name, r0=0, s0=0.0):
+        self._cpu.reg_write(UC_ARM_REG_SP, self.thread_sp)
+        self._cpu.reg_write(UC_ARM_REG_LR, RETURN | 1)
+        self._cpu.reg_write(UC_ARM_REG_R0, r0)
+        self._cpu.reg_write(UC_ARM_REG_S0, struct.unpack("<I", struct.pack("<f", s0))[0])
+        self._run(self.symbols[name], RETURN)
+        return self._cpu.reg_read(UC_ARM_REG_R0) & 0xFF
+
+    def _count(self, *_):
+        self.instructions += 1
+
+    def _failed(self, *_):
+        self._stop(RuntimeError(f"Error_Handler, called from {self._function(UC_ARM_REG_LR)}"))
+
+    def _tick(self, *_):
+        address = self.symbols["uwTick"]
+        self._cpu.mem_write(address, struct.pack("<I", (struct.unpack("<I", self._cpu.mem_read(address, 4))[0] + 1) & 0xFFFFFFFF))
+
+    # what the firmware shows
+
+    def _app(self, offset, form):
+        return struct.unpack(form, self._cpu.mem_read(self.symbols["app"] + offset, struct.calcsize(form)))[0]
+
+    @property
+    def state(self):
+        return STATES[self._app(0, "<B")]
+
+    @property
+    def last_stop(self):
+        return STOPS[self._app(1, "<B")]
+
+    @property
+    def wrong_register(self):
+        return self._app(4, "<I")
+
+    @property
+    def outputs(self):
+        """The outputs that are on: ha, la, hb, lb. The pin must also still belong to the HRTIM."""
+        enabled = self.get(COMMON + OENR)
+        return {name for name, bit, port, pin in (("ha", 0, GPIOA, 8), ("la", 1, GPIOA, 9), ("hb", 8, GPIOC, 8), ("lb", 9, GPIOC, 9))
+                if enabled >> bit & 1 and self.get(port) >> 2 * pin & 3 == 2}
+
+    # what happens on the chip
+
+    def start(self, limits=(12.5, 80, 0, 80, 20), request_A=5.0):
+        address = 0x2001F000 - 0x100
+        self._cpu.mem_write(address, struct.pack("<5f", *limits))
+        return bool(self.call("APP_Start", address, request_A))
+
+    def measure(self):
+        """All conversions of one period."""
+        def counts(pin, conversions=1):
+            return min(max(round(self.pins_V[pin] / 3.32 * 4096), 0), 4095) * conversions
+        self.registers[ADC1 + 0x80], self.registers[ADC1 + 0x84] = counts("currentL"), counts("currentOut")
+        self.registers[ADC1 + 0x40] = counts("currentRipple" if "currentRipple" in self.pins_V else "currentL")
+        self.registers[ADC2 + 0x80], self.registers[ADC3 + 0x80] = counts("voltageOut", 8), counts("voltageIn", 8)
+        for adc, flags in ((ADC1, EOC | JEOC | JEOS), (ADC2, JEOC | JEOS), (ADC3, JEOC | JEOS)):
+            self.registers[adc] = self.get(adc) | flags
+
+    def period(self):
+        """The interrupt at the start of a period. Returns its number of instructions."""
+        self._update_faults()
+        self.registers[TIMER_A + TIMISR] = REPETITION
+        before = self.instructions
+        self.call("HRTIM1_TIMA_IRQHandler")
+        return self.instructions - before
+
+    # registers
+
+    def get(self, address):
+        return self.registers.get(address, 0)
+
+    def _read(self, _cpu, offset, size, start):
+        try:
+            address = (start + offset) & ~3
+            return self._value(address) >> 8 * ((start + offset) & 3) & ((1 << 8 * size) - 1)
+        except Exception as error:
+            self._stop(error)
+            return 0
+
+    def _value(self, address):
+        value = self.get(address)
+        if address == RCC:  # every oscillator and the PLL are ready at once
+            return value | (value & 1 << 8) << 2 | (value & (1 << 16 | 1 << 24)) << 1
+        if address == RCC + 0x08:  # the clock switches at once
+            return value & ~0xC | (value & 3) << 2
+        if address in (COMP1, COMP2, COMP5, COMP6):
+            return value | self._comparator(address) << 30
+        if address == USART2 + 0x1C:
+            return 3 << 21  # sender and receiver ready
+        if address == COMMON + ISR:
+            return value | 1 << 16  # calibrated
+        return value
+
+    def _write(self, _cpu, offset, size, value, start):
+        try:
+            address, shift = (start + offset) & ~3, 8 * ((start + offset) & 3)
+            mask = (1 << 8 * size) - 1 << shift
+            value = self.get(address) & ~mask | value << shift & mask
+            if not self._ignore_write(address, value):
+                self._set(address, value)
+        except Exception as error:
+            self._stop(error)
+
+    def _stop(self, error):
+        self._error = self._error or error
+        self._cpu.emu_stop()
+
+    def _set(self, address, value):
+        old = self.get(address)
+        if address in (ADC1, ADC2, ADC3):  # write 1 to clear
+            value = old & ~value
+        elif address in (ADC1 + 8, ADC2 + 8, ADC3 + 8):  # control: writing 0 does nothing, calibration is done at once, on = ready
+            value = value & ~(1 << 31) | old & 0b1101
+            if value & 1:
+                self.registers[address - 8] = self.get(address - 8) | ADC_READY
+        elif address in (GPIOA + 0x18, GPIOB + 0x18, GPIOC + 0x18):
+            self.registers[address - 4] = self.get(address - 4) & ~(value >> 16) | value & 0xFFFF
+        elif address in (COMP1, COMP2, COMP5, COMP6) and old >> 31:
+            value = old  # locked
+        elif address in (TIMER_A + TIMICR, TIMER_E + TIMICR):
+            self.registers[address - 4] = self.get(address - 4) & ~value
+        elif address == COMMON + ICR:
+            self.registers[COMMON + ISR] = self.get(COMMON + ISR) & ~value
+        elif address == COMMON + OENR:
+            value |= old
+        elif address == COMMON + ODISR:
+            self.registers[COMMON + OENR] = self.get(COMMON + OENR) & ~value
+        elif address in (COMMON + FLTINR1, COMMON + FLTINR2):
+            for shift in (0, 8, 16, 24):
+                if old >> shift + 7 & 1 and (address == COMMON + FLTINR1 or shift < 16):
+                    value = value & ~(0xFF << shift) | old & 0xFF << shift
+        elif address in (COMMON + FLTINR3, COMMON + FLTINR4):  # takes a value only while the fault input is off
+            enables = self.get(address - 0x38)
+            for shift in (0, 8, 16, 24):
+                if enables >> shift & 1 and (address == COMMON + FLTINR3 or shift < 16):
+                    value = value & ~(0xFF << shift) | old & 0xFF << shift
+        elif address in (TIMER_A + FLTR, TIMER_E + FLTR) and old >> 31:
+            value = old
+        elif address in (TIMER_A + DEAD_TIME, TIMER_E + DEAD_TIME) and old & 0xC000C000:
+            value = old
+        self.registers[address] = value
+        self._update_faults()
+
+    def _pin_V(self, pin):
+        if pin == "voltageOut" and self.get(GPIOA) >> 14 & 3 == 0 and self.get(GPIOA + 0x0C) >> 14 & 3 == 1:
+            return max(self.pins_V[pin], 0.33)  # pull-up against the divider
+        return self.pins_V[pin]
+
+    def _comparator(self, address):
+        if address in self.stuck_comparators:
+            return self.stuck_comparators[address]
+        _, pin, dac = next(entry for entry in FAULTS.values() if entry[0] == address)
+        dac_on = self.get(dac & ~0xFF) >> (0 if dac & 0xFF == 0x08 else 16) & 1
+        connected = self.get(address) >> 4 & 7 == 0b100 and self.get(address) >> 8 & 1 == 0
+        return int(self.get(address) & 1 and dac_on and connected and self._pin_V(pin) > self.get(dac) / 4096 * 3.32)
+
+    def _update_faults(self):
+        """Fault inputs act on levels. A blanked one counts as deaf: blanking depends on timers that may not even run."""
+        for fault, (comparator, _, _) in FAULTS.items():
+            number, shift = (fault - 1, 8 * (fault - 1)) if fault < 5 else (fault - 1, 8 * (fault - 5))
+            setting = self.get(COMMON + (FLTINR1 if fault < 5 else FLTINR2)) >> shift & 0xFF
+            source = setting >> 2 & 1 | (self.get(COMMON + FLTINR2) >> 16 + number & 1) << 1
+            blanked = self.get(COMMON + (FLTINR3 if fault < 5 else FLTINR4)) >> shift & 1
+            if not setting & 1 or source != 1 or blanked or self._comparator(comparator) != setting >> 1 & 1:
+                continue
+            self.registers[COMMON + ISR] = self.get(COMMON + ISR) | FAULT_FLAG[fault]
+            for timer, outputs in ((TIMER_A, 0x003), (TIMER_E, 0x300)):
+                if self.get(timer + FLTR) & FAULT_ENABLE[fault]:
+                    self.registers[COMMON + OENR] = self.get(COMMON + OENR) & ~outputs

@@ -28,6 +28,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "app.h"
+#include "outputs.h"
 
 /* USER CODE END Includes */
 
@@ -105,6 +107,7 @@ int main(void)
   MX_TIM3_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
+  APP_Init();
 
   /* USER CODE END 2 */
 
@@ -115,6 +118,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    APP_Poll();
   }
   /* USER CODE END 3 */
 }
@@ -178,6 +182,7 @@ void Error_Handler(void)
   /* USER CODE BEGIN Error_Handler_Debug */
   /* User can add his own implementation to report the HAL error return state */
   __disable_irq();
+  OUTPUTS_Kill();
   while (1)
   {
   }

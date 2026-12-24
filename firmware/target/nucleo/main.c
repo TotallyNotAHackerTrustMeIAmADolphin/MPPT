@@ -1,8 +1,6 @@
 /* Not a controller yet: measures on a Nucleo how many cycles one step of the control code takes. No pin is driven.
    Read cyclesMax with the debugger. Budget: 850 cycles = one period at 200 kHz. */
-#include "current_loop.h"
-#include "modulator.h"
-#include "sensors.h"
+#include "converter.h"
 /* ST's headers do not pass our warnings. */
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wconversion"
@@ -31,11 +29,10 @@ int main(void)
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
     DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
 
-    static Sensors_t sensors;
-    static CurrentLoop_t loop;
+    static Converter_t converter;
     const PortLimits_t limits = {12.5f, 82.0f, 12.5f, 57.0f, 20.0f};
-    uint16_t period_ticks = PWM_PERIOD_MIN_TICKS;
-    float ratio = 0.6f;
+    PwmCompare_t compare;
+    CONVERTER_Start(&converter, 0.6f, PWM_PERIOD_MIN_TICKS, &compare);
     for (uint32_t period = 0;; period++) {
         /* 80 V to 48 V, inductor current moving between 0 and 10 A */
         const uint16_t current = (uint16_t)(2048u - (period % 512u));
@@ -44,11 +41,7 @@ int main(void)
         __disable_irq();
         const uint32_t start = DWT->CYCCNT;
         const AdcSample_t sample = {raw.currentL, raw.currentLRipple, raw.currentOut, raw.voltageIn, raw.voltageOut};
-        PwmCompare_t compare = {0};
-        bool valid = SENSORS_Update(&sensors, &sample, ratio, period_ticks);
-        ratio = CURRENT_LOOP_Step(&loop, &sensors, &limits, 10.0f, period_ticks);
-        period_ticks = MODULATOR_Period(period_ticks, sensors.voltageIn_V, sensors.voltageOut_V, loop.target_A);
-        valid = MODULATOR_Compute(ratio, period_ticks, period, &compare) && valid;
+        const bool valid = CONVERTER_Step(&converter, &sample, &limits, 10.0f, &compare);
         const uint32_t cycles = DWT->CYCCNT - start;
         __enable_irq();
 

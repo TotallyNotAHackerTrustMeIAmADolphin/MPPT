@@ -1,0 +1,42 @@
+#pragma once
+#include "current_loop.h"
+#include "trips.h"
+
+typedef enum { APP_OFF, APP_TESTING_FETS, APP_STARTING, APP_RUNNING } AppState_t;
+
+typedef enum {
+    APP_STOP_NONE,
+    APP_STOP_REQUESTED,
+    APP_STOP_REGISTER,    /* see wrongRegister */
+    APP_STOP_TRIP_CODES,  /* a DAC does not hold its trip threshold */
+    APP_STOP_TRIP_TEST,   /* a trip does not work, or comes although nothing is wrong */
+    APP_STOP_LOCK,
+    APP_STOP_VOLTAGE,     /* V_IN or V_OUT outside the limits before the start */
+    APP_STOP_SHORTED_FET, /* or a gate driver, or the current sensor */
+    APP_STOP_TRIP,        /* see trips */
+    APP_STOP_CONTROL,     /* the sensors contradict each other, or the current does not follow */
+    APP_STOP_NO_SAMPLE,   /* an ADC did not deliver in time */
+    APP_STOP_TOO_SLOW,    /* the interrupt took longer than a period */
+} AppStop_t;
+
+typedef struct {
+    volatile AppState_t state;
+    volatile AppStop_t lastStop;
+    volatile uint32_t wrongRegister; /* its address */
+    volatile uint32_t trips;         /* HRTIM_ISR_FLTx: 1 = V_OUT, 3 = reverse, 4 = forward current, 6 = V_IN */
+    PortLimits_t limits;
+    volatile float request_A;
+} App_t;
+
+extern App_t app;
+
+/* After CubeMX's set-up. Measures from here on, all FETs stay off. */
+void APP_Init(void);
+
+/* Checks everything and switches on. Takes about 11 ms, the test of the FETs then runs in the interrupt.
+   Returns false when a check fails, app.lastStop says which. A trip never restarts by itself. */
+bool APP_Start(const PortLimits_t *limits, float request_A);
+void APP_Stop(void);
+
+/* From the main loop: checks the registers while the converter runs. */
+void APP_Poll(void);
