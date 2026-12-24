@@ -159,7 +159,7 @@ The thermal model of the board [calc] gives the temperature of a drain pad per w
 
 *20 A at 80 V input is not possible without a heatsink and airflow.* Q201 is the hottest part, about 61 K above the heatsink with a 1 mm pad and 50 K with a 0.5 mm pad. Q202 has not been modelled thermally; if its path to the heatsink is as good as that of Q201, its 2.5 W put it about 28 K above. In boost mode Q204 takes the place of Q201 with 5.1 W. *Whether 20 A at 80 V can be held is still open;* expect to need a lower current limit at high input voltage until the temperatures are measured. Q203 as the standing FET sits about 17 K above the heatsink. The solder mask under the FET pads costs 1.5 K at 2.5 W.
 
-*The heatsink must be electrically insulated:* the copper under the four FETs carries `VIN`, `VS_A`, `OUT_CAP` and `VS_B`, up to 80 V. Solder mask does not count as insulation. Check the surface for solder bumps before mounting. The strip on the bottom along the board edge beside C204 to C256 carries `OUT_CAP` too: keep a metal case or rail away from it. 
+*The heatsink must be electrically insulated:* the copper under the four FETs carries `VIN`, `VS_A`, `OUT_CAP` and `VS_B`, up to 80 V. Solder mask does not count as insulation. Check the surface for solder bumps before mounting. The bottom also carries `VIN` and `OUT_CAP` beside the FETs (towards the capacitors), under both capacitor blocks and along the board edge beside C204 to C256: keep a metal case or rail away from there. 
 
 *Use one heatsink per leg, not one across both.* The snubber pads lie around the two FET areas on the bottom: beside Q201 and Q203 towards the inductor, and below Q202 and Q204. The leads of L201 come through between the legs. Seen from the bottom, a heatsink may cover each FET pair up to 0.5 mm before those pads.
 
@@ -581,7 +581,7 @@ The power stage is simulated in LTspice, from plug to plug. Files, run instructi
   [Copper, output fuse], [not in the circuit], [loss added afterwards from the resistances in @copper],
 )
 
-All values match the schematic as of 2026-12-22. Two faults of the earlier model are corrected. It still had the 1 mΩ shunts, 12 µF of ceramics and an external Schottky diode for the bootstrap. That diode had a breakdown voltage of 100 V and sat across the switch node: it secretly clamped the ringing and burnt 13 W that appeared nowhere in the results. This is why the older switching loss of 3.97 W was far too low.
+All values match the schematic as of 2026-12-24. Two faults of the earlier model are corrected. It still had the 1 mΩ shunts, 12 µF of ceramics and an external Schottky diode for the bootstrap. That diode had a breakdown voltage of 100 V and sat across the switch node: it secretly clamped the ringing and burnt 13 W that appeared nowhere in the results. This is why the older switching loss of 3.97 W was far too low.
 
 == Operating points
 
@@ -593,8 +593,8 @@ All values match the schematic as of 2026-12-22. Two faults of the earlier model
   [Loss in Q201 / Q202], [*5.5* / 2.5 W], [1.5 / 0.0 W], [*5.1* / 3.4 W], [1.5 / 0.1 W],
   [Loss in Q203 / Q204], [1.5 / 0.1 W], [2.2 / *2.6* W], [1.5 / 0.0 W], [2.9 / *5.1* W],
   [Highest V#sub[DS]], [108 V (Q202)], [108 V (Q203)], [108 V (Q202)], [108 V (Q203)],
-  [Total loss], [15.2 W], [11.7 W], [14.9 W], [15.0 W],
-  [Efficiency], [98.4 %], [97.6 %], [94.8 %], [98.1 %],
+  [Total loss], [15.0 W], [11.5 W], [14.8 W], [14.9 W],
+  [Efficiency], [98.5 %], [97.6 %], [94.9 %], [98.2 %],
   [Bootstrap of the standing leg, minimum], [9.7 V], [11.2 V], [9.8 V], [11.1 V],
   [Inductor current from the sense signal], [19.99 A], [20.51 A], [20.52 A], [20.33 A],
 )
@@ -761,7 +761,7 @@ Two layers, 1 oz copper (35 µm), 1.0 mm (1.6 mm until 2026-12-24; the thinner b
   [`VS_L`], [R209 to L201], [7.5], [8.0], [14 K],
   [`VS_B`], [L201 to Q203], [5.75], [5.75], [22 K],
   [`OUT_CAP`], [Q203 to R216], [8.25], [0], [39 K],
-  [`VOUT`], [R216 to F402], [8.5], [7.0], [14 K],
+  [`VOUT`], [R216 to F402], [8.25], [7.0], [14 K],
   [`VOUT_PORT`], [F402 to J403], [10.25], [0], [27 K],
   [`GND`], [J402 to Q202], [0], [16.75], [12 K],
   [`GND`], [J403 to Q204], [0], [10.25], [27 K],
@@ -784,18 +784,18 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   columns: (1fr, 1.3fr, 1fr, 1fr),
   table.header[Net][Path][Resistance, mΩ][Loss at 20 A, W],
   [`VIN_PORT`], [J402 to F401], [0.21], [0.08],
-  [`VIN`], [F401 to Q201], [2.16], [0.87],
+  [`VIN`], [F401 to Q201], [1.89], [0.76],
   [`VS_A`], [Q201 to R209], [0.52], [0.21],
   [`VS_A`], [Q202 to R209], [0.26], [0.10],
   [`VS_L`], [R209 to L201], [0.05], [0.02],
   [`VS_B`], [L201 to Q203], [0.42], [0.17],
   [`VS_B`], [L201 to Q204], [0.25], [0.10],
-  [`OUT_CAP`], [Q203 to R216], [1.95], [0.78],
-  [`VOUT`], [R216 to F402], [0.15], [0.06],
+  [`OUT_CAP`], [Q203 to R216], [1.69], [0.68],
+  [`VOUT`], [R216 to F402], [0.16], [0.06],
   [`VOUT_PORT`], [F402 to J403], [0.31], [0.12],
-  [`GND`], [J402 to Q202], [1.34], [0.54],
-  [`GND`], [J403 to Q204], [1.67], [0.67],
-  [`GND`], [J403 to J402], [1.84], [0.74],
+  [`GND`], [J402 to Q202], [1.52], [0.61],
+  [`GND`], [J403 to Q204], [1.78], [0.71],
+  [`GND`], [J403 to J402], [1.96], [0.78],
 )
 
 #figure(
@@ -803,6 +803,8 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   caption: [Current density in the power copper at 20 A, both layers; each point shows the highest value of all paths. Dark spots are bottlenecks. Calculated with `currentmap.py`, not measured.],
 )
 
-The tightest spots left are at the drain of Q203 (as dense as in a 3.7 mm wide track), beside the fuse F401 (4.5 mm) and at the drain of Q201 (4.6 mm). They are only a few millimetres long.
+The tightest spots left are at the drain of Q203 and beside the fuse F401 (both as dense as in a 4.5 mm wide track) and at the drain of Q201 (5.2 mm). They are only a few millimetres long.
+
+`VIN` and `OUT_CAP` also run on the bottom, between the rows of the electrolytic capacitors and beside the drains of Q201 and Q203, joined to the top by vias [NL]. This takes copper from the ground, so `GND` rises while `VIN` and `OUT_CAP` fall. Together the copper loss drops from 1.97 to 1.88 W (80 → 48 V, 20 A) and from 1.77 to 1.68 W (24 → 48 V, 10 A) [calc]. Supply and return share the same two layers, so more copper for one is less for the other.
 
 Each FET loses its heat through 28 vias of 0.3 mm in its pad and 23 to 27 vias of 0.3 mm beside it into the bottom copper. Nothing here has been measured.
