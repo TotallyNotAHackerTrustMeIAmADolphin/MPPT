@@ -262,6 +262,8 @@ and by $Q_"G" slash C_"BS" = 58 thin "mV"$ at each turn-on. Both are negligible 
 
 One refresh costs about 16 µJ in buck mode and 7 to 9 µJ in boost mode [SIM]. Once in 16 periods that is 0.21 W and 0.10 W; in every period it would be 3.3 W and 1.6 W. A refresh pulse at the end of the period, where the inductor current is lowest, costs a quarter less than one in the middle of the on-time. Its width hardly matters (600 ns or 180 ns). The planned dead time is 80 ns [DEC]; 333 ns costs a third more per refresh.
 
+*Every refresh needs a real low-side pulse.* With forward current in boost mode, switching Q201 off is enough, because the body diode of Q202 pulls `VS_A` to ground. With reverse current the body diode of Q201 conducts instead, `VS_A` stays at V_IN and nothing is charged. Simulated with 48 V pushing current back into 24 V, starting from 8 V on the bootstrap capacitor: without a low-side pulse it falls by 0.06 V per refresh, with 120 ns it rises by 0.06 to 0.09 V [SIM]. From full charge the driver would reach its undervoltage limit after about 8 ms [calc], and Q201 would then carry the whole current in its body diode. The pulse costs at most 1 µJ more, 0.01 W [SIM].
+
 *Gate resistor:* 10 Ω for turn-on since 2026-12-22 (C22859, JLCPCB Basic), 2.2 Ω before. The reason is in @switching.
 
 == Port protection: fuses and TVS
@@ -323,7 +325,7 @@ VREF+ is the filtered 3.32 V rail (@aux), 12-bit ADC [NL, calc]:
   [Offset error], [10 µV / 0.5 mΩ = 20 mA maximum at 25 °C],
 )
 
-#note[Both current readings are inverted.][U203 IN+ is on the inductor side of R209 and IN− on `VS_A`, U204 IN+ is on the `VOUT` side of R216 and IN− on `OUT_CAP` [NL]: forward current gives a voltage *below* 1.66 V (@eq-sense). This was done for the layout, so that the amplifier inputs face their shunt [STD]. Firmware must negate both, and the comparator polarities of the inductor current are therefore reversed: forward overcurrent is now the low threshold (COMP1, about 0.31 V at +27 A), reverse overcurrent the high one (COMP6, about 3.01 V at −27 A, only 0.11 V below the guaranteed swing).]
+#note[Both current readings are inverted.][U203 IN+ is on the inductor side of R209 and IN− on `VS_A`, U204 IN+ is on the `VOUT` side of R216 and IN− on `OUT_CAP` [NL]: forward current gives a voltage *below* 1.66 V (@eq-sense). This was done for the layout, so that the amplifier inputs face their shunt [STD]. Firmware must negate both, and the two inductor current trips are therefore reversed: forward overcurrent is now the low threshold (COMP1, about 0.31 V at +27 A), reverse overcurrent the high one (COMP6, about 3.01 V at −27 A, only 0.11 V below the guaranteed swing).]
 
 There is no input current sensor. Input current must be derived from I_L and duty; MPPT uses V_OUT × I_OUT [DEC]. The inductor shunt sits on the switching node, so its amplifier sees 0 to 80 V edges; the simulation uses an ideal amplifier and cannot predict the resulting disturbance [SIM]. Amplifier and filter together delay the signal by about 0.25 µs, which rounds its corners (@fig-buck).
 
@@ -534,10 +536,11 @@ The pins, comparators, thresholds and fault inputs in this table are checked aga
 - *Fault behaviour:* with the fault filter off (`FLTxF` = 0) a trip works without the HRTIM clock. The outputs then stay off until software enables them again. Set the fault state of all four outputs to inactive (`FAULTx` = 10; the reset value 00 ignores faults), then lock the fault settings (`FLTxLCK`, `FLTLCK`).
 - *False trips:* the current amplifier sits on the switching node, so its edges may trip COMP1 or COMP6. Measure this before adding a fault filter or blanking, because a filter delays the trip and blanking hides a real fault.
 - *Comparator offset:* −20 to +3 mV (errata sheet ES0430 Rev 10, 2.9.1), worse than the datasheet says. 20 mV move a current trip by 0.4 A and a voltage trip by 0.9 V [calc].
-- *Current polarity:* both current signals are inverted: negate them, and for the inductor current set the comparator output polarities for the table above, not for the usual direction.
+- *Current polarity:* both current signals are inverted: negate them. The trip direction belongs in the *HRTIM fault polarity*: `FLT4P` = 0 (the comparator goes low at forward overcurrent) and `FLT1P`, `FLT3P`, `FLT6P` = 1. The polarity bit of the comparator (`POL`) and its blanking do not reach the HRTIM, which takes the signal before them (RM0440 Rev 9, figure 168 and `VALUE` in 24.6.1). With `POL` alone the forward trip would work backwards: a fault at normal current and none at overcurrent.
+- *Fault source:* after reset the fault inputs listen to pins, active low (`FLTxSRC` = 00), and PB11 is then the input of FLT4. Select the comparators (`FLTxSRC` = 01), read it back and only then lock.
 - *Other faults into HRTIM:* clock failure (CSS), supply dip (PVD), flash ECC error, SRAM parity error and CPU lockup can stop the PWM without the CPU (RM0440, table 85). All but the clock failure must first be connected in `SYSCFG_CFGR2`. The watchdog is not on that list: it cannot stop the HRTIM, it only resets the MCU.
 - *Dead time:* about 80 ns, set separately for rising and falling edges. Check it with the double-pulse test.
-- *Bootstrap refresh:* in buck and boost mode one leg stands still with its high side on. Refresh it about once in 16 periods, not in every one (about 3 W less loss in buck mode). Buck: low-side pulse at the end of the period, at least dead time + 100 ns wide. Boost: switching the high side off briefly is enough [SIM].
+- *Bootstrap refresh:* in buck and boost mode one leg stands still with its high side on. Refresh it about once in 16 periods, not in every one (about 3 W less loss in buck mode). Buck: low-side pulse at the end of the period, at least dead time + 100 ns wide. Boost: the same low-side pulse. Switching only the high side off is *not* enough, because with reverse current it charges nothing [SIM].
 - *Sampling:* trigger the ADC from HRTIM in the middle of the on-time, so that one sample is the average inductor current.
 - *Input current* is not measured; derive it from inductor current and duty.
 - *Start-up:* set the duty to match the two port voltages before closing the loop, or current flows backwards at once.
