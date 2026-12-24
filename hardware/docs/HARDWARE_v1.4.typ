@@ -307,7 +307,7 @@ R209 (between `VS_A` and L201) and R216 (between `OUT_CAP` and `VOUT`) are 0.5 m
 
 The pin voltages are
 
-$ V_"IL" = V_"ref" / 2 - G R_"sh" I_"L", quad V_"IOUT" = V_"ref" / 2 + G R_"sh" I_"out", quad G R_"sh" = 100 times 0.5 thin "mΩ" = 50 thin "mV/A" $ <eq-sense>
+$ V_"IL" = V_"ref" / 2 - G R_"sh" I_"L", quad V_"IOUT" = V_"ref" / 2 - G R_"sh" I_"out", quad G R_"sh" = 100 times 0.5 thin "mΩ" = 50 thin "mV/A" $ <eq-sense>
 
 VREF+ is the filtered 3.32 V rail (@aux), 12-bit ADC [NL, calc]:
 
@@ -318,12 +318,12 @@ VREF+ is the filtered 3.32 V rail (@aux), 12-bit ADC [NL, calc]:
   [Resolution], [3.32 V / 4096 / 50 mV/A = 16.2 mA per LSB],
   [Guaranteed output swing], [20 mV to V#sub[S] − 0.2 V = 3.12 V [DS]],
   [`I_L_SENSE` range (inverted)], [+32.8 A forward, −29.2 A reverse],
-  [`I_OUT_SENSE` range], [+29.2 A forward, −32.8 A reverse],
+  [`I_OUT_SENSE` range (inverted)], [+32.8 A forward, −29.2 A reverse],
   [Shunt loss at 20 A], [0.2 W each],
   [Offset error], [10 µV / 0.5 mΩ = 20 mA maximum at 25 °C],
 )
 
-#note[The inductor current reading is inverted.][U203 IN+ is on the inductor side of R209 and IN− on `VS_A` [NL]: forward current gives a voltage *below* 1.66 V (@eq-sense). This was done for the layout [STD]. Firmware must negate it, and the comparator polarities are therefore reversed: forward overcurrent is now the low threshold (COMP1, about 0.31 V at +27 A), reverse overcurrent the high one (COMP6, about 3.01 V at −27 A, only 0.11 V below the guaranteed swing). `I_OUT_SENSE` is not inverted.]
+#note[Both current readings are inverted.][U203 IN+ is on the inductor side of R209 and IN− on `VS_A`, U204 IN+ is on the `VOUT` side of R216 and IN− on `OUT_CAP` [NL]: forward current gives a voltage *below* 1.66 V (@eq-sense). This was done for the layout, so that the amplifier inputs face their shunt [STD]. Firmware must negate both, and the comparator polarities of the inductor current are therefore reversed: forward overcurrent is now the low threshold (COMP1, about 0.31 V at +27 A), reverse overcurrent the high one (COMP6, about 3.01 V at −27 A, only 0.11 V below the guaranteed swing).]
 
 There is no input current sensor. Input current must be derived from I_L and duty; MPPT uses V_OUT × I_OUT [DEC]. The inductor shunt sits on the switching node, so its amplifier sees 0 to 80 V edges; the simulation uses an ideal amplifier and cannot predict the resulting disturbance [SIM]. Amplifier and filter together delay the signal by about 0.25 µs, which rounds its corners (@fig-buck).
 
@@ -425,7 +425,7 @@ If D503 fails short, up to 12 V reaches the VBUS pin of the connected computer. 
   [PA8 (42), PA9 (43)], [PWM_AH, PWM_AL], [HRTIM CHA1/CHA2, leg A],
   [PC8 (40), PC9 (41)], [PWM_BH, PWM_BL], [HRTIM CHE1/CHE2, leg B],
   [PA1 (13), PB11 (33)], [I_L_SENSE], [ADC12_IN2; COMP1 and COMP6 (inverted signal)],
-  [PA0 (12)], [I_OUT_SENSE], [ADC12_IN1],
+  [PA0 (12)], [I_OUT_SENSE], [ADC12_IN1 (inverted signal)],
   [PA7 (21)], [V_OUT_SENSE], [ADC2_IN4, COMP2],
   [PB13 (35)], [V_IN_SENSE], [ADC3_IN5, COMP5],
   [PB1 (25), PC0 (8)], [NTC_FET, NTC_TEMP], [ADC1_IN12 or ADC3_IN1, ADC12_IN6],
@@ -533,7 +533,7 @@ The pins, comparators, thresholds and fault inputs in this table are checked aga
 - *Fault behaviour:* with the fault filter off (`FLTxF` = 0) a trip works without the HRTIM clock. The outputs then stay off until software enables them again. Set the fault state of all four outputs to inactive (`FAULTx` = 10; the reset value 00 ignores faults), then lock the fault settings (`FLTxLCK`, `FLTLCK`).
 - *False trips:* the current amplifier sits on the switching node, so its edges may trip COMP1 or COMP6. Measure this before adding a fault filter or blanking, because a filter delays the trip and blanking hides a real fault.
 - *Comparator offset:* −20 to +3 mV (errata sheet ES0430 Rev 10, 2.9.1), worse than the datasheet says. 20 mV move a current trip by 0.4 A and a voltage trip by 0.9 V [calc].
-- *Current polarity:* the inductor signal is inverted, so set the comparator output polarities for the table above, not for the usual direction.
+- *Current polarity:* both current signals are inverted: negate them, and for the inductor current set the comparator output polarities for the table above, not for the usual direction.
 - *Other faults into HRTIM:* clock failure (CSS), supply dip (PVD), flash ECC error, SRAM parity error and CPU lockup can stop the PWM without the CPU (RM0440, table 85). All but the clock failure must first be connected in `SYSCFG_CFGR2`. The watchdog is not on that list: it cannot stop the HRTIM, it only resets the MCU.
 - *Dead time:* about 80 ns, set separately for rising and falling edges. Check it with the double-pulse test.
 - *Bootstrap refresh:* in buck and boost mode one leg stands still with its high side on. Refresh it about once in 16 periods, not in every one (about 3 W less loss in buck mode). Buck: low-side pulse at the end of the period, at least dead time + 100 ns wide. Boost: switching the high side off briefly is enough [SIM].

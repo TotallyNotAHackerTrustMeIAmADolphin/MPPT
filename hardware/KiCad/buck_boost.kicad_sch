@@ -11182,7 +11182,7 @@
 		(uuid "56826e9b-86a4-55a2-8452-50ba2e595fca")
 	)
 	(label "ISNS_O_N"
-		(at 223.52 72.39 180)
+		(at 223.52 69.85 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -11322,7 +11322,7 @@
 		(uuid "bc46ef12-afd0-5449-a93e-4c8f533f8e4d")
 	)
 	(label "ISNS_O_P"
-		(at 223.52 69.85 180)
+		(at 223.52 72.39 180)
 		(effects
 			(font
 				(size 1.27 1.27)
