@@ -433,9 +433,9 @@ If D503 fails short, up to 12 V reaches the VBUS pin of the connected computer. 
   [PG10 (7)], [NRST], [J404, SW401, 10k up, 1 µF],
   [PB8 (61)], [BOOT0], [SW402 to 3V3, R403 10k down],
   [PA2 (14), PA3 (17)], [UART_TX, UART_RX], [USART2, J404],
-  [PC10 (52), PB5 (58)], [LCD_CLK, LCD_DIN_CAN_RX], [SPI3 SCK/MOSI; PB5 = FDCAN2 RX],
+  [PC10 (52), PB5 (58)], [LCD_CLK, LCD_DIN_CAN_RX], [SPI3 SCK/MOSI; PC10 = USART3 TX (ESP32), PB5 = FDCAN2 RX],
   [PB6 (59)], [LCD_CE_CAN_TX], [GPIO or FDCAN2 TX],
-  [PC11 (53), PD2 (55), PB7 (60)], [LCD_RST, LCD_DC, LCD_BL], [GPIO, GPIO, TIM4_CH2],
+  [PC11 (53), PD2 (55), PB7 (60)], [LCD_RST, LCD_DC, LCD_BL], [GPIO, GPIO, TIM4_CH2; PC11 = USART3 RX (ESP32)],
   [PA15 (51), PB9 (62)], [I2C_SCL, I2C_SDA], [I2C1],
   [PB4 (57), PC3 (11), PC7 (39), PC2 (10)], [GPIO1 to GPIO4_AIN], [J407; PC3 and PC2 are ADC capable, PB4 has a pull-up at reset (NJTRST)],
   [PC6 (38)], [FAN_PWM], [TIM3_CH1],
@@ -463,6 +463,27 @@ Input, output and USB share one ground. Mind ground offsets when connecting a PC
 The signals run directly to the MCU; only the backlight has 100 Ω in series (R421), because some modules have no LED resistor of their own. R416 to R420 were removed on 2026-12-22, so do not plug or unplug the module while powered. The pin order was matched against the owner's photo of a red Nokia 5110 (PCD8544) module: 1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 VCC 3V3, 7 BL, 8 GND (owner's information, matches [NL]). Backlight polarity differs between modules, so PB7 polarity is a firmware setting. For CAN, an external transceiver module uses pins 2 (TX), 4 (RX), 6 and 8 [DEC]; the board has no transceiver.
 
 The connector is a 2.54 mm female socket (`PinSocket_1x08_P2.54mm`, C27438), so a module with male pins plugs in directly (decided 2026-12-22).
+
+=== ESP32 on J406 <esp>
+
+Wi-Fi, Bluetooth, Zigbee and Thread come from an external ESP32 board on J406, for example with an ESP32-C6 [DEC, 2026-12-24]. The G474 keeps the control loop and all trips, so the converter must keep working when the ESP32 hangs or is missing. An ESP32 instead of the G474 was rejected: none of the types checked (C5, C6, S3, S31) has comparators that can replace the four trips in @firmware, and their PWM steps are 6.25 ns instead of 184 ps.
+
+The link is a plain UART (USART3, 3.3 V on both sides). It needs no transceiver, unlike CAN:
+
+#table(
+  columns: (0.8fr, 1.2fr, 2fr),
+  table.header[J406 pin][G474][ESP32 board],
+  [5 (CLK)], [PC10, USART3_TX], [RX],
+  [1 (RST)], [PC11, USART3_RX], [TX],
+  [6], [3V3], [3.3 V pin],
+  [8], [GND], [GND],
+)
+
+- *LCD or ESP32*, not both: they share pins 1 and 5. Pins 1, 2, 4 and 5 also carry a full SPI (PC11 = SPI3_MISO) if the UART is too slow.
+- *USB on the ESP32 board:* disconnect pin 6 first. Otherwise its regulator and U501 feed the same 3.3 V line.
+- *Supply:* an ESP32-C6 draws up to 0.38 A at 3.3 V in transmit peaks [DS ESP32-C6-MINI-1, v1.5], about 0.12 A from +12 V [calc, 85 % efficiency assumed]. With the fan at 0.2 A that uses up the margin of U502 (@aux). The 3.3 V tracks are 0.3 to 0.5 mm wide, so put about 100 µF at the ESP32.
+
+The pin functions come from KiCad's symbol of the G474, the connections from the netlist. Nothing of this is tested.
 
 = Protection limits
 
