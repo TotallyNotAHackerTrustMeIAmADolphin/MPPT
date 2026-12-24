@@ -147,6 +147,28 @@ All tests also run with random tolerances: inductor ±20 %, capacitors, cables, 
 
 Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the one the first bench test needs. LCD, CAN and ESP32 come after step 4.
 
+## Toolchain (proposal, 2026-12-24)
+
+| Question | Choice | Why |
+|---|---|---|
+| Build and upload | PlatformIO | v1.3 already used it, with its own board file and USB upload. `ststm32` 20.1.0 (2026-11-30) contains STM32CubeG4 1.6.3, the newest one, and a board file for the Nucleo-G474RE. Pin the versions, the default compiler is GCC 7 |
+| CubeMX | as a calculator only | clock tree, pin conflicts, a second opinion on the timer registers. Its output does not go into the build, so nothing overwrites reviewed safety settings. Use version 6: CubeMX2 and HAL2 do not support the G4 |
+| Start-up, clocks, flash, USB | HAL and ST's USB library | slow parts, well tested, in the same package |
+| HRTIM, ADC, DAC, comparators, control interrupt | LL and registers | ST's own `HRTIM_Buck_Boost` example also uses only LL in the interrupt. One user measured about 4 µs in `HAL_HRTIM_IRQHandler`; our whole period is 5 µs |
+| Zephyr | no | OwnTech uses it on the same chip, but had to write its own HRTIM driver. We have one fast interrupt and a slow loop |
+
+**Run time is the first thing to measure on the Nucleo.** One period at 200 kHz is 850 cycles. The control code compiled for the Cortex-M4F has about 500 instructions and 14 divisions or square roots (14 cycles each), so roughly 700 cycles if every line ran, plus interrupt entry and ADC reading. That is an estimate from the compiler output, not a measurement. Run it from CCM RAM. If it needs more than about 70 % of the period, run the loop only every second period at 200 kHz: at 100 kHz it already works with 10 µs in the simulation, but this case has to be simulated first.
+
+## Measuring the inductor
+
+L201 off the board, before the first power-up. The model assumes 15 µH and `L = 15 µH / cosh²(I / 50 A)`, fitted to one typical datasheet point (30 A, down 30 %). Core loss is not in the model at all.
+
+1. **DC resistance:** 10 A from a bench supply, voltage measured directly at the leads. Expected 22 mV (2.2 mΩ).
+2. **Inductance over current:** one pulse from a charged capacitor through a MOSFET, with a freewheeling diode across the inductor; oscilloscope on the inductor voltage and on a shunt. `L = V / (dI/dt)` at every current, with V measured at the inductor. At 24 V the current should reach 20 A after 12 µs, 30 A after 17 µs and 40 A after 21 µs. 2000 µF drop by less than 0.3 V. Repeat with the inductor at 80 to 100 °C. Seconds between pulses.
+3. **Core loss, by temperature:** first heat the inductor with DC only (20, 30, 40 A) and note temperature rise against V × I. The datasheet gives about 11 K per watt. Then run it in the converter on short leads, away from the hot FETs, and read the loss from the same curve. This includes the DC bias and needs no exact phase between voltage and current, which is where the oscilloscope method fails. Points: 100, 150 and 200 kHz at 80 → 40 V, first with little current, then 10 and 20 A.
+
+The curve from 2 replaces the formula in `sim/power_stage.py` and `hardware/sim/gen_power_stage.py`, then all tests run again. **If the inductance at 27 A is below 11 µH, check the trip again:** the overshoot after the trip is calculated with 11.4 µH. The loss from 3 decides how low the frequency may go.
+
 ## To decide
 
 1. FET temperature limits. Proposal until measured: reduce power from 80 °C at the NTC, off at 100 °C.
@@ -155,4 +177,6 @@ Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the 
 ## Sources
 
 How it is usually done: [Plexim, controller workflow](https://forum.plexim.com/t/digital-controller-design-and-implementation-workflow-in-plecs/2673), [Plexim, ideal switches](https://www.plexim.com/products/plecs), [MathWorks, MIL to HIL](https://www.mathworks.com/solutions/power-electronics-control/hardware-in-the-loop.html), [OPAL-RT, faults before hardware](https://www.opal-rt.com/blog/testing-converter-controls-safely-before-connecting-hardware/).
+Toolchain: [platform-ststm32](https://github.com/platformio/platform-ststm32), [STM32CubeG4](https://github.com/STMicroelectronics/STM32CubeG4) (`Projects/B-G474E-DPOW1/Examples_MIX/HRTIM/HRTIM_Buck_Boost`), [CubeMX2 has no plans for older series](https://community.st.com/t5/stm32cubemx2-mcus/will-pre-c5-series-like-f4-be-compatible-with-cubemx2-and-hal2/m-p/886319), [run time of the HAL interrupt handler](https://community.st.com/t5/stm32-mcus-products/hal-hrtim-irqhandler-duration-is-very-long/td-p/258457/page/2), [OwnTech Core](https://github.com/owntech-foundation/Core).
+Inductor: [saturation meter](https://antoninpvr.github.io/hardware/saturation_meter), [phase error in core loss measurements](https://arxiv.org/pdf/2610.07596).
 C firmware with ngspice: [Libre Solar dcdc-control](https://github.com/LibreSolar/dcdc-control), [KiCad forum](https://forum.kicad.info/t/easier-mixed-mode-simulation-and-real-world-comparison/56530), [ngspice as a library](https://ngspice.sourceforge.io/shared.html).
