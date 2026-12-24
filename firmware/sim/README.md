@@ -1,6 +1,6 @@
 # Simulated power stage: method, failure cases, results
 
-The C code from `firmware/control/` runs unchanged against a model of the v1.4 power stage (software in the loop, SIL). ngspice solves the circuit and calls the code once per 5 µs period with raw ADC counts; the code answers with timer compare values. Why it is done this way and what comes next is in [PLAN.md](../PLAN.md).
+The C code from `firmware/control/` runs unchanged against a model of the v1.4 power stage (software in the loop, SIL). ngspice solves the circuit and calls the code once per switching period (5 to 10 µs) with raw ADC counts; the code answers with timer compare values. Why it is done this way and what comes next is in [PLAN.md](../PLAN.md).
 
 **Everything here is simulation. Nothing has been measured on a board or run on the chip.** State: 2026-12-24.
 
@@ -29,12 +29,12 @@ Against the four LTspice points, open loop, 2 s per point (LTspice: 75 to 81 s):
 
 | | Inductor current | Ripple | V_OUT |
 |---|---|---|---|
-| 80 → 48 V | 20.06 A (19.99) | 8.00 A (7.80) | 48.10 V (47.97) |
-| 24 → 48 V | 20.57 A (20.51) | 5.11 A (5.06) | 47.81 V (47.75) |
-| 80 → 13 V | 21.17 A (20.52) | 4.87 A (4.54) | 13.50 V (13.41) |
-| 40 → 80 V | 20.48 A (20.33) | 8.43 A (8.41) | 79.65 V (79.58) |
+| 80 → 48 V | 19.85 A (19.99) | 7.41 A (7.80) | 48.08 V (47.97) |
+| 24 → 48 V | 20.37 A (20.51) | 4.71 A (5.06) | 47.90 V (47.75) |
+| 80 → 13 V | 21.12 A (20.52) | 4.50 A (4.54) | 13.54 V (13.41) |
+| 40 → 80 V | 20.08 A (20.33) | 7.81 A (8.41) | 79.72 V (79.58) |
 
-LTspice in brackets. The 3 % at 80 → 13 V are probably the gate delays, which the ideal switches leave out.
+LTspice in brackets. Its ripple is taken over 32 periods, ours is the mean within one period, so ours is expected to be a little lower. The 3 % at 80 → 13 V are probably the gate delays, which the ideal switches leave out.
 
 ## Failure cases
 
@@ -109,11 +109,11 @@ Result: off in every case tried, at most 40 A in the tests. Sticking at 86 diffe
 
 ### The control loop stops
 
-Stopped for 10 µs to 7 ms exactly when the battery is pulled or the current reverses: the ports stay within limit + 2.2 V; the longest stop is ended by the voltage trip. Tried by hand with an earlier version of the code, not yet a permanent test.
+Stopped for 10 µs to 7 ms exactly when the battery is pulled or the current reverses: the ports stay within limit + 1.2 V. After a stop of 10 or 100 µs it keeps running. After 1 ms or more with the battery pulled, the sensor checks switch off as soon as the loop runs again. Tried by hand, not yet a permanent test.
 
 ## Do the tests notice a mistake?
 
-Each of these was broken on purpose in a copy, and tests failed every time: forward trip, reverse trip, voltage trips, ripple check, current comparison, "does not follow" check, bad-sample filter, pulse skipping, and the voltage limits swapped between the two directions.
+Each of these was broken on purpose in a copy, and tests failed every time: forward trip, reverse trip, voltage trips, ripple check, current comparison, "does not follow" check, bad-sample filter, pulse skipping, the voltage limits swapped between the two directions, and a frequency that drops at once.
 
 ## Variable frequency
 

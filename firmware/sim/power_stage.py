@@ -283,5 +283,11 @@ def average(signals, name):
     return area / (time[-1] - time[0])
 
 
-def peak_to_peak(signals, name):
-    return max(signals[name]) - min(signals[name])
+def ripple(signals, name):
+    """Highest minus lowest value within one 5 us period, averaged over the periods. Over the whole recording it would
+    also contain the slow swing of the average, up to 1 A of pure chance."""
+    periods = {}
+    for time_s, value in zip(signals["time"], signals[name]):
+        periods.setdefault(int(time_s / PERIOD_s), []).append(value)
+    whole = list(periods.values())[1:-1]  # the first and last may be cut
+    return sum(max(values) - min(values) for values in whole) / len(whole)

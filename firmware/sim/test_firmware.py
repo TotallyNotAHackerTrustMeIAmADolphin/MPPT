@@ -10,7 +10,7 @@ import subprocess
 import sys
 import unittest
 
-from power_stage import (PERIOD_TICKS, PERIOD_s, PowerStage, average, battery, motor, peak_to_peak, resistor, short, supply,
+from power_stage import (PERIOD_TICKS, PERIOD_s, PowerStage, average, battery, motor, resistor, ripple, short, supply,
                          supply_without_sink, turned_motor)
 
 FIRMWARE = pathlib.Path(__file__).resolve().parents[1]
@@ -175,7 +175,7 @@ class AgainstLtspice(unittest.TestCase):
                             periods=800, record_periods=32, il_A=il0_A)
         self.assertAlmostEqual(average(signals, "vil#branch") / il_A, 1, delta=0.05)
         self.assertAlmostEqual(average(signals, "vout_plug") / vout_ref_V, 1, delta=0.05)
-        self.assertAlmostEqual(peak_to_peak(signals, "vil#branch") / ripple_A, 1, delta=0.10)
+        self.assertAlmostEqual(ripple(signals, "vil#branch") / ripple_A, 1, delta=0.10)
         self.assertAlmostEqual((1.66 - average(signals, "isense_l")) / 0.05, average(signals, "vil#branch"), delta=0.05)
 
     def test_buck_80_to_48(self):
