@@ -194,6 +194,16 @@
 				(justify left)
 			)
 		)
+		(pin "NTC_FET_B" bidirectional
+			(at 218.44 66.04 180)
+			(uuid "2a4adef4-24d1-4207-a46f-75cb93a6aa55")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(instances
 			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
@@ -563,6 +573,16 @@
 		(pin "NTC_FET" bidirectional
 			(at 182.88 78.74 0)
 			(uuid "ae158918-5cab-41fd-b0f4-fc5f46db9203")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "NTC_FET_B" bidirectional
+			(at 182.88 66.04 0)
+			(uuid "05a0906f-fb42-4d56-b1da-c76f9c494e6f")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1602,6 +1622,27 @@
 			(justify left bottom)
 		)
 		(uuid "b46e399d-8c65-51fb-9ac2-cdece0d1b11a")
+	)
+	(wire
+		(pts
+			(xy 182.88 66.04) (xy 218.44 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "94145796-6723-5178-81e4-209388e246e1")
+	)
+	(label "NTC_FET_B"
+		(at 190.5 66.04 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d335a08e-8df9-57c6-9ad2-db433e1b55c8")
 	)
 	(sheet_instances
 		(path "/"

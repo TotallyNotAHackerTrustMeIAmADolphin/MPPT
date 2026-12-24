@@ -1,0 +1,327 @@
+(footprint "L_LanTu_SDRH104R"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Inductor, LanTu SDRH104R, shielded (drum and ring core), 10.3x10.5x4.0 mm max; land pattern 1.7x3.6 mm, 7.3 mm apart, from the LanTu datasheet. Outline adapted from KiCad L_Coilcraft_MSS1048-XXX (CC-BY-SA 4.0 with exception)")
+	(tags "inductor shielded SMD")
+	(property "Reference" "REF**"
+		(at 0 -5.95 0)
+		(layer "F.SilkS")
+		(uuid "af6ba1ca-1a22-4f07-a07a-290b0f228c5c")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "L_LanTu_SDRH104R"
+		(at 0 5.95 0)
+		(layer "F.Fab")
+		(uuid "acec2765-eafd-454b-8778-8f6a931ffb79")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "8abb472f-2589-470f-93b6-188a8b95eef2")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "02eee380-8763-4d4b-aee4-a9abd3bf901f")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "KiLib_Generator" "inductor/SMD"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "0da52a8a-79c9-417f-b914-630cf7754e06")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -5.21 -5.11)
+		(end -4.997 -5.11)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "808de12a-542a-4cc9-8dba-27b8bd15c883")
+	)
+	(fp_line
+		(start -5.21 -2.04)
+		(end -5.21 -5.11)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "5390fc70-cedf-4be7-a3ac-966e4051feaa")
+	)
+	(fp_line
+		(start -5.21 5.11)
+		(end -5.21 2.04)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "92474716-da2d-49a2-8cf9-784007baad84")
+	)
+	(fp_line
+		(start -4.403 -5.11)
+		(end 5.21 -5.11)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "85727ce3-c229-4c11-af44-cc0925046066")
+	)
+	(fp_line
+		(start 5.21 -5.11)
+		(end 5.21 -2.04)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "e80534dc-2347-4bf4-92b9-37c8d64253c2")
+	)
+	(fp_line
+		(start 5.21 2.04)
+		(end 5.21 5.11)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "200b4d5d-05eb-452c-8d6d-aa1647191a5c")
+	)
+	(fp_line
+		(start 5.21 5.11)
+		(end -5.21 5.11)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "4ffb17ac-e4b5-461d-994f-1cc739a21998")
+	)
+	(fp_poly
+		(pts
+			(xy -4.7 -5.11) (xy -4.94 -5.44) (xy -4.46 -5.44)
+		)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "3d76e080-59d7-4aa8-aaa0-8b662afb08c7")
+	)
+	(fp_line
+		(start -5.84 -2.03)
+		(end -5.35 -2.03)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "48b37c31-6bf2-4e09-bff5-d705bff13df3")
+	)
+	(fp_line
+		(start -5.84 2.03)
+		(end -5.84 -2.03)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "27b3aabb-0c1a-4070-83f5-448767263fd1")
+	)
+	(fp_line
+		(start -5.35 -5.25)
+		(end 5.35 -5.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "9c99b764-91da-47df-9a69-3c6ffee1ed46")
+	)
+	(fp_line
+		(start -5.35 -2.03)
+		(end -5.35 -5.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "812835f8-efe2-4ae0-984b-840d76a1b92c")
+	)
+	(fp_line
+		(start -5.35 2.03)
+		(end -5.84 2.03)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "54d4e368-64d5-41c8-956c-664e71d145ea")
+	)
+	(fp_line
+		(start -5.35 5.25)
+		(end -5.35 2.03)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "49fe3394-b1d7-4529-ab64-a6599292efa3")
+	)
+	(fp_line
+		(start 5.35 -5.25)
+		(end 5.35 -2.03)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "1e0917f4-d2b4-4544-a374-767317fe7661")
+	)
+	(fp_line
+		(start 5.35 -2.03)
+		(end 5.84 -2.03)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "7470bdc9-e9ff-4797-ac24-edaba76dd65f")
+	)
+	(fp_line
+		(start 5.35 2.03)
+		(end 5.35 5.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "34ca5033-8e0c-43b8-be24-c374ca225c37")
+	)
+	(fp_line
+		(start 5.35 5.25)
+		(end -5.35 5.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "906121dd-cd13-41dc-973c-14ab41c0c0fb")
+	)
+	(fp_line
+		(start 5.84 -2.03)
+		(end 5.84 2.03)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "9cf645aa-95a5-49bf-aa27-c1912156319d")
+	)
+	(fp_line
+		(start 5.84 2.03)
+		(end 5.35 2.03)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "35ed625e-08b6-4403-b4a8-519ad1ad488c")
+	)
+	(fp_line
+		(start -4.08 2.5)
+		(end -4.08 -2.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "b2b73d59-fe23-4e77-bf6a-900613b01d79")
+	)
+	(fp_poly
+		(pts
+			(xy -4.1 -5) (xy 5.1 -5) (xy 5.1 5) (xy -5.1 5) (xy -5.1 -4)
+		)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "aa1dc69c-4f80-4beb-80ad-ce8e9d2e5a35")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "f8f2fbe3-7bf8-4ba2-8133-13554151e1d6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" smd roundrect
+		(at -4.5 0)
+		(size 1.7 3.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.140449)
+		(uuid "3d3ea89d-be16-49e2-9dad-9cfe63b03e8b")
+	)
+	(pad "2" smd roundrect
+		(at 4.5 0)
+		(size 1.7 3.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.140449)
+		(uuid "58e2cf52-68c9-46f1-8638-baabb94e92ba")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_MSS1048-XXX.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

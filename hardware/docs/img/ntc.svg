@@ -163,7 +163,7 @@ L 449.702182 10.8
      </g>
     </g>
     <g id="text_9">
-     <text style="font-size: 10px; font-family: 'Libertinus Serif'; text-anchor: middle; fill: #191919" x="251.281641" y="159.597656" transform="rotate(-0 251.281641 159.597656)">temperature of TH201 (°C)</text>
+     <text style="font-size: 10px; font-family: 'Libertinus Serif'; text-anchor: middle; fill: #191919" x="251.281641" y="159.597656" transform="rotate(-0 251.281641 159.597656)">temperature of TH201 or TH202 (°C)</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
@@ -233,7 +233,7 @@ L 464.4 24.941085
      </g>
     </g>
     <g id="text_14">
-     <text style="font-size: 10px; font-family: 'Libertinus Serif'; text-anchor: middle; fill: #191919" x="18.398438" y="70.899609" transform="rotate(-90 18.398438 70.899609)">voltage at PB1 (V)</text>
+     <text style="font-size: 10px; font-family: 'Libertinus Serif'; text-anchor: middle; fill: #191919" x="18.398438" y="70.899609" transform="rotate(-90 18.398438 70.899609)">voltage at the pin (V)</text>
     </g>
    </g>
    <g id="line2d_25">

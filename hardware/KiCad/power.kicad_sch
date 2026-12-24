@@ -5378,166 +5378,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "easyeda2kicad:GXDR1207-470MT"
-			(pin_numbers hide)
-			(pin_names hide)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "L"
-				(id 0)
-				(at 0 5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "GXDR1207-470MT"
-				(id 1)
-				(at 0 -5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "easyeda2kicad:IND-SMD_L12.5-W12.5-1"
-				(id 2)
-				(at 0 -7.62 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					hide
-				)
-			)
-			(property "Datasheet" "https://www.lcsc.com/datasheet/C52196367.pdf"
-				(id 3)
-				(at 0 -10.16 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					hide
-				)
-			)
-			(property "Manufacturer" "FAUKU(高芯电子)"
-				(id 4)
-				(at 0 -12.70 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					hide
-				)
-			)
-			(property "MPN" "GXDR1207-470MT"
-				(id 5)
-				(at 0 -15.24 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					hide
-				)
-			)
-			(property "LCSC Part" "C52196367"
-				(id 6)
-				(at 0 -17.78 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					hide
-				)
-			)
-			(symbol "GXDR1207-470MT_0_1"
-				(arc
-					(start -2.03 -0.01)
-					(mid -3.04 1.02)
-					(end -4.06 0.01)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 0.00 -0.01)
-					(mid -1.01 1.02)
-					(end -2.03 0.01)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 4.06 -0.01)
-					(mid 3.05 1.02)
-					(end 2.03 0.01)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 2.03 -0.01)
-					(mid 1.02 1.02)
-					(end 0.00 0.01)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin unspecified line
-					(at 5.08 -0.00 180)
-					(length 1.27)
-					(name "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin unspecified line
-					(at -5.08 -0.00 0)
-					(length 1.27)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-		)
 		(symbol "easyeda2kicad:LM5164DDAR"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -7310,6 +7150,184 @@
 					)
 				)
 			)
+		)
+		(symbol "Device:L"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "L"
+				(at -1.27 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "L"
+				(at 1.905 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Inductor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "inductor choke coil reactor magnetic"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Choke_* *Coil* Inductor_* L_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "L_0_1"
+				(arc
+					(start 0 2.54)
+					(mid 0.6323 1.905)
+					(end 0 1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 1.27)
+					(mid 0.6323 0.635)
+					(end 0 0)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 0)
+					(mid 0.6323 -0.635)
+					(end 0 -1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 -1.27)
+					(mid 0.6323 -1.905)
+					(end 0 -2.54)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "L_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
 		)
 	)
 	(junction
@@ -10348,8 +10366,8 @@
 		)
 	)
 	(symbol
-		(lib_id "easyeda2kicad:GXDR1207-470MT")
-		(at 152.4 55.88 0)
+		(lib_id "Device:L")
+		(at 152.4 55.88 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10359,26 +10377,28 @@
 		(dnp no)
 		(uuid "4472278c-9d07-4836-837d-3b68b5ccaf69")
 		(property "Reference" "L502"
-			(at 152.4 51.054 0)
+			(at 152.4 53.9777 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify top)
 			)
 		)
 		(property "Value" "150uH"
-			(at 152.4 53.086 0)
+			(at 152.4 57.15 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify bottom)
 			)
 		)
-		(property "Footprint" "easyeda2kicad:IND-SMD_L12.5-W12.5-1"
+		(property "Footprint" "openMPPT:L_LanTu_SDRH104R"
 			(at 152.4 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -10389,7 +10409,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/C52196369.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C5127285.pdf"
 			(at 152.4 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -10400,7 +10420,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Inductor"
 			(at 152.4 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -10411,7 +10431,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "FAUKU(高芯电子)"
+		(property "Manufacturer" "LanTu Micro"
 			(at 152.4 68.58 0)
 			(hide yes)
 			(show_name no)
@@ -10422,7 +10442,7 @@
 				)
 			)
 		)
-		(property "MPN" "GXDR1207-151MT"
+		(property "MPN" "SDRH104R-151MT"
 			(at 152.4 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -10433,7 +10453,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C52196369"
+		(property "LCSC" "C5127285"
 			(at 152.4 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -15504,5 +15524,25 @@
 			(justify left bottom)
 		)
 		(uuid "6b2469e6-8a59-4e16-ab78-573d3ef21458")
+	)
+	(wire
+		(pts
+			(xy 147.32 55.88) (xy 148.59 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "12560e2e-6662-5805-a0ba-7a3e60de8c1b")
+	)
+	(wire
+		(pts
+			(xy 156.21 55.88) (xy 157.48 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c68ef790-4729-5c19-9349-e9c6b1e1b90c")
 	)
 )

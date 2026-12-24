@@ -11182,7 +11182,7 @@
 		(uuid "56826e9b-86a4-55a2-8452-50ba2e595fca")
 	)
 	(label "ISNS_O_N"
-		(at 223.52 72.39 180)
+		(at 223.52 69.85 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -11322,7 +11322,7 @@
 		(uuid "bc46ef12-afd0-5449-a93e-4c8f533f8e4d")
 	)
 	(label "ISNS_O_P"
-		(at 223.52 69.85 180)
+		(at 223.52 72.39 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -32801,5 +32801,472 @@
 			(type default)
 		)
 		(uuid "14fb1fc8-bba1-54a4-8145-5ddcabbf2c58")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 129.54 77.47 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "4aef71cd-fba3-5de6-b238-8bf16353e6cb")
+		(property "Reference" "R227"
+			(at 132.08 76.2 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 132.08 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 129.54 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 129.54 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 129.54 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25804"
+			(at 129.54 77.47 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "51547dfb-5621-5cfc-ab77-2f2103c41606")
+		)
+		(pin "2"
+			(uuid "cb0580cc-5d0a-58fb-9409-863ff82d0b0d")
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
+					(reference "R227")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:Thermistor_NTC")
+		(at 129.54 90.17 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "cc43a949-4ee8-5974-8c90-a6dc55cc4cc9")
+		(property "Reference" "TH202"
+			(at 132.08 86.36 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 132.08 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 129.54 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 129.54 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Temperature dependent resistor, negative temperature coefficient"
+			(at 129.54 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C13564"
+			(at 129.54 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "e1579a57-b901-5d20-8ea6-adb75a0f2435")
+		)
+		(pin "2"
+			(uuid "761d7a3c-9299-5824-8f7a-78d918debee9")
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
+					(reference "TH202")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 139.7 90.17 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e605f38c-1506-53ba-863c-a497695e9195")
+		(property "Reference" "C262"
+			(at 142.24 88.9 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF"
+			(at 142.24 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 139.7 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 139.7 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 139.7 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C1525"
+			(at 139.7 90.17 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "fd6acaab-b675-5d80-b02a-39e800fcc30f")
+		)
+		(pin "2"
+			(uuid "fb72bd00-70b5-518f-906a-21630a75048b")
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
+					(reference "C262")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3.3VA")
+		(at 129.54 73.66 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c4bc0511-36f1-5ebe-a338-79ba989f5786")
+		(property "Reference" "#PWR0990"
+			(at 129.54 68.58 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+3V3A"
+			(at 129.54 70.104 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 129.54 73.66 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 129.54 73.66 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3.3VA\""
+			(at 129.54 73.66 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "5c61c33c-6c58-5175-ad7a-0e4983f1cc08")
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
+					(reference "#PWR0990")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 129.54 96.52 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "7fb1ac9c-1cec-5631-af1d-a0e709840bc3")
+		(property "Reference" "#PWR0991"
+			(at 129.54 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 129.54 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Footprint" ""
+			(at 129.54 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 129.54 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 129.54 96.52 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "e737d9d6-d911-5f4a-8a54-2d03ab725dfc")
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/00737124-27db-4b6e-998e-5bf0fe27f985"
+					(reference "#PWR0991")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 129.54 81.28) (xy 129.54 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9a6487dd-8ca2-59ae-ab9d-5ff348dd473f")
+	)
+	(wire
+		(pts
+			(xy 129.54 83.82) (xy 129.54 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f6bd74e5-7c86-565b-a001-b3420da33a9b")
+	)
+	(wire
+		(pts
+			(xy 129.54 83.82) (xy 121.92 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9471df87-5177-55a8-9c28-88cf8045ea0f")
+	)
+	(wire
+		(pts
+			(xy 129.54 83.82) (xy 139.7 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d298d7be-9d50-553f-812f-f894eb01f37c")
+	)
+	(wire
+		(pts
+			(xy 139.7 83.82) (xy 139.7 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fadfc6a5-f614-5f73-9ab0-8efacf120a76")
+	)
+	(wire
+		(pts
+			(xy 139.7 93.98) (xy 139.7 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "39c2c1ae-9ae3-552f-a970-cddced152c57")
+	)
+	(wire
+		(pts
+			(xy 139.7 96.52) (xy 129.54 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "494222d0-a9be-5ce6-8081-4df19590fb64")
+	)
+	(wire
+		(pts
+			(xy 129.54 93.98) (xy 129.54 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7d2b8dc4-a84a-5a96-a59a-9bbdbcb4dbeb")
+	)
+	(hierarchical_label "NTC_FET_B"
+		(shape bidirectional)
+		(at 121.92 83.82 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "1f0d44c1-82db-5c6f-bb74-a2f02fd9f937")
+	)
+	(junction
+		(at 129.54 83.82)
+		(diameter 0)
+		(uuid "93a883d4-102b-5e2d-9de5-aa2087f90385")
+	)
+	(junction
+		(at 68.58 73.66)
+		(diameter 0)
+		(uuid "3a5c4781-39f5-5065-8bfe-0eeb5e73cb8d")
 	)
 )

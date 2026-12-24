@@ -34,6 +34,14 @@ FIX += [B(t=" across Q203, boost", op=4, hi=1), B(2.2, t=" across Q203, boost", 
 # the pads as placed: filament estimate of the snubber path 4 nH at Q202 and Q204, 6 to 8 nH beside Q201 and Q203, less with the copper planes. Which resistor then?
 FIX += [B(r=r, t=f"{t}, {l:g} nH in the snubber", Lsn=l * 1e-9, **d) for l, t, d in ((3, "", {}), (3, " across Q203, boost", dict(op=4, hi=1)), (6, " across Q203, boost", dict(op=4, hi=1))) for r in (2, 3.3, 5)]
 FIX += [B(r=2, t=", 60 V, 4 nH in the snubber", V=60, Lsn=4e-9), B(r=2, t=" across Q203, boost, 60 V, 6 nH in the snubber", op=4, hi=1, V=60, Lsn=6e-9)]
+# the table "Measuring the spike" of the design document: 8 nH hot loop, 100 kHz; then the fallback of 47 R. The label gives the coil current, Io is the
+# value that settles there (the model runs open loop; found by repeating the runs)
+SPIKE = [(24, 12, 3, 3.31), (24, 12, 6, 6.0), (24, 12, 10, 9.78), (40, 24, 3, 3.31), (40, 24, 6, 5.52), (40, 24, 10, 9.29),
+         (50, 24, 3, 3.18), (50, 24, 6, 5.78), (50, 24, 10, 9.0), (60, 48, 3, 3.19), (60, 48, 6, 5.38), (60, 48, 10, 9.04)]
+for q, d in (("", {}), (", 360 nC", dict(Tt=18e-9))):
+    d = dict(Lhot=8e-9, f=100e3, **d)
+    FIX += [(f"8 nH, 100 kHz, {v} to {o} V, {i} A{q}", dict(V=v, Vo=o, Io=io, **d), 10) for v, o, i, io in SPIKE]
+    FIX += [(f"8 nH, 100 kHz, 80 to 48 V, 15 A{q}", dict(V=80, Vo=48, Io=12.29, **d), 47), (f"8 nH, 100 kHz, boost 40 to 80 V, 15 A{q}", dict(op=4, Io=20.21, **d), 47)]
 RUNS += [(c, {**BASE, **d, "Ron": r}) for c, d, r in FIX]
 
 def netlist():
@@ -47,7 +55,7 @@ def sub(pat, new, s):
 def point(p):
     """The operating point of main_runs.py (op 1 or 4), its timing worked out for the frequency of this run."""
     refresh_runs.Tp, keep = 1 / p["f"], refresh_runs.Tp
-    try: return refresh_runs.buck(p["dt"], 200e-9, "end", Vo=p["Vo"], Vin=p["V"], Io=p["Io"]) if p["op"] == 1 else refresh_runs.boost(p["dt"], 100e-9, 2, Vin=p["Vi"], Vo=p["V"])
+    try: return refresh_runs.buck(p["dt"], 200e-9, "end", Vo=p["Vo"], Vin=p["V"], Io=p["Io"]) if p["op"] == 1 else refresh_runs.boost(p["dt"], 100e-9, 2, Vin=p["Vi"], Vo=p["V"], **({} if p["Io"] == 20 else dict(Io=p["Io"] * p["Vi"] / p["V"], IL=p["Io"] + .7)))
     finally: refresh_runs.Tp = keep
 
 def patch(s, p):

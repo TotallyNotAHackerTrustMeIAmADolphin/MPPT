@@ -20,7 +20,7 @@
 #align(center)[
   #text(16pt, weight: "bold")[openMPPT v1.4: hardware design]
 
-  4-switch non-inverting buck-boost solar charge controller. State of 2026-12-23.
+  4-switch non-inverting buck-boost solar charge controller. State of 2026-12-24.
 ]
 
 This document describes the schematic in `hardware/KiCad/openMPPT.kicad_sch`. Nothing here is measured: no v1.4 board has been built. Where documents and schematic disagree, the schematic wins.
@@ -159,7 +159,7 @@ The thermal model of the board [calc] gives the temperature of a drain pad per w
 
 *20 A at 80 V input is not possible without a heatsink and airflow.* Q201 is the hottest part, about 61 K above the heatsink with a 1 mm pad and 50 K with a 0.5 mm pad. Q202 has not been modelled thermally; if its path to the heatsink is as good as that of Q201, its 2.5 W put it about 28 K above. In boost mode Q204 takes the place of Q201 with 5.1 W. *Whether 20 A at 80 V can be held is still open;* expect to need a lower current limit at high input voltage until the temperatures are measured. Q203 as the standing FET sits about 17 K above the heatsink. The solder mask under the FET pads costs 1.5 K at 2.5 W.
 
-*The heatsink must be electrically insulated:* the copper under the four FETs carries `VIN`, `VS_A`, `OUT_CAP` and `VS_B`, up to 80 V. Solder mask does not count as insulation. Check the surface for solder bumps before mounting. The strip on the bottom along the board edge beside C204 to C256 carries `OUT_CAP` too: keep a metal case or rail away from it. 
+*The heatsink must be electrically insulated:* the copper under the four FETs carries `VIN`, `VS_A`, `OUT_CAP` and `VS_B`, up to 80 V. Solder mask does not count as insulation. Check the surface for solder bumps before mounting. The bottom also carries `VIN` and `OUT_CAP` beside the FETs (towards the capacitors), under both capacitor blocks and along the board edge beside C204 to C256: keep a metal case or rail away from there. 
 
 *Use one heatsink per leg, not one across both.* The snubber pads lie around the two FET areas on the bottom: beside Q201 and Q203 towards the inductor, and below Q202 and Q204. The leads of L201 come through between the legs. Seen from the bottom, a heatsink may cover each FET pair up to 0.5 mm before those pads.
 
@@ -307,7 +307,7 @@ R209 (between `VS_A` and L201) and R216 (between `OUT_CAP` and `VOUT`) are 0.5 m
 
 The pin voltages are
 
-$ V_"IL" = V_"ref" / 2 - G R_"sh" I_"L", quad V_"IOUT" = V_"ref" / 2 + G R_"sh" I_"out", quad G R_"sh" = 100 times 0.5 thin "mΩ" = 50 thin "mV/A" $ <eq-sense>
+$ V_"IL" = V_"ref" / 2 - G R_"sh" I_"L", quad V_"IOUT" = V_"ref" / 2 - G R_"sh" I_"out", quad G R_"sh" = 100 times 0.5 thin "mΩ" = 50 thin "mV/A" $ <eq-sense>
 
 VREF+ is the filtered 3.32 V rail (@aux), 12-bit ADC [NL, calc]:
 
@@ -318,12 +318,12 @@ VREF+ is the filtered 3.32 V rail (@aux), 12-bit ADC [NL, calc]:
   [Resolution], [3.32 V / 4096 / 50 mV/A = 16.2 mA per LSB],
   [Guaranteed output swing], [20 mV to V#sub[S] − 0.2 V = 3.12 V [DS]],
   [`I_L_SENSE` range (inverted)], [+32.8 A forward, −29.2 A reverse],
-  [`I_OUT_SENSE` range], [+29.2 A forward, −32.8 A reverse],
+  [`I_OUT_SENSE` range (inverted)], [+32.8 A forward, −29.2 A reverse],
   [Shunt loss at 20 A], [0.2 W each],
   [Offset error], [10 µV / 0.5 mΩ = 20 mA maximum at 25 °C],
 )
 
-#note[The inductor current reading is inverted.][U203 IN+ is on the inductor side of R209 and IN− on `VS_A` [NL]: forward current gives a voltage *below* 1.66 V (@eq-sense). This was done for the layout [STD]. Firmware must negate it, and the comparator polarities are therefore reversed: forward overcurrent is now the low threshold (COMP1, about 0.31 V at +27 A), reverse overcurrent the high one (COMP6, about 3.01 V at −27 A, only 0.11 V below the guaranteed swing). `I_OUT_SENSE` is not inverted.]
+#note[Both current readings are inverted.][U203 IN+ is on the inductor side of R209 and IN− on `VS_A`, U204 IN+ is on the `VOUT` side of R216 and IN− on `OUT_CAP` [NL]: forward current gives a voltage *below* 1.66 V (@eq-sense). This was done for the layout, so that the amplifier inputs face their shunt [STD]. Firmware must negate both, and the comparator polarities of the inductor current are therefore reversed: forward overcurrent is now the low threshold (COMP1, about 0.31 V at +27 A), reverse overcurrent the high one (COMP6, about 3.01 V at −27 A, only 0.11 V below the guaranteed swing).]
 
 There is no input current sensor. Input current must be derived from I_L and duty; MPPT uses V_OUT × I_OUT [DEC]. The inductor shunt sits on the switching node, so its amplifier sees 0 to 80 V edges; the simulation uses an ideal amplifier and cannot predict the resulting disturbance [SIM]. Amplifier and filter together delay the signal by about 0.25 µs, which rounds its corners (@fig-buck).
 
@@ -353,18 +353,18 @@ ADC and DAC accuracy follow VREF+, which is the buck rail (±2 % reference plus 
 
 == Temperature
 
-- *FET NTC:* TH201 (NCP18XH103F03RB, 10 kΩ) to GND with R206 10 kΩ to +3V3A and 100 nF, on PB1. It must sit beside Q201 to Q204 [NL, STD]. With $B = 3380 thin "K"$ (25/50 °C, distributor data for this part) the voltage at PB1 is
+- *FET NTC:* one per leg, because the legs are about 41 mm apart and which FET is hottest depends on the mode: TH201 beside Q202 on PB1 (`NTC_FET`), TH202 beside Q204 on PC4 (`NTC_FET_B`), each about 5 mm from the centre of its FET. Each is an NCP18XH103F03RB (10 kΩ) to GND with 10 kΩ to +3V3A (R206, R227) and 100 nF [NL, STD]. The firmware must read both and act on the hotter one. With $B = 3380 thin "K"$ (25/50 °C, distributor data for this part) the voltage at the pin is
 
-$ R(T) = 10 thin "kΩ" times e^(B (1/T - 1/(298 thin "K"))), quad V_"PB1" = V_"ref" R(T) / (R(T) + 10 thin "kΩ") $ <eq-ntc>
+$ R(T) = 10 thin "kΩ" times e^(B (1/T - 1/(298 thin "K"))), quad V_"NTC" = V_"ref" R(T) / (R(T) + 10 thin "kΩ") $ <eq-ntc>
 
-  #plot("ntc", [Voltage of the FET temperature sensor, @eq-ntc [calc]. Hot means low; an open sensor reads cold.], width: 80%, placement: none)
+  #plot("ntc", [Voltage of the FET temperature sensors, @eq-ntc [calc]. Hot means low; an open sensor reads cold.], width: 80%, placement: none)
 - *External NTC:* TH401 header between +3V3 and PC0, with R415 100 kΩ to GND and 100 nF [NL]. The sensor value is not specified; with a 10 kΩ NTC the reading at 25 °C is 3.02 V [calc], poorly centred. A 100 kΩ NTC would match R415.
 
 = Supplies <aux>
 
 == 12 V: LM5163 (U502)
 
-LM5163DDAR (C2873264), synchronous constant-on-time buck, 100 V input, 0.5 A, fed directly from `VIN`; input capacitors C501, C502 (4.7 µF 100 V) and C504 (100 nF) [NL]. Inductor L502 150 µH (GXDR1207-151MT: 300 mΩ max, I#sub[sat] 2.3 A, heating current 1.4 A [DS]), output C510, C511 (2 × 22 µF 25 V), TVS D501 (H12VH22U, 12 V working) [NL].
+LM5163DDAR (C2873264), synchronous constant-on-time buck, 100 V input, 0.5 A, fed directly from `VIN`; input capacitors C501, C502 (4.7 µF 100 V) and C504 (100 nF) [NL]. Inductor L502 150 µH (LanTu SDRH104R-151MT, drum core in a closed ferrite ring: 506 mΩ max, I#sub[sat] 1.40 A at −30 %, 1.15 A for a 40 K rise, −40 to 125 °C [DS]), output C510, C511 (2 × 22 µF 25 V), TVS D501 (H12VH22U, 12 V working) [NL].
 
 #table(
   columns: (1.3fr, 2.9fr),
@@ -375,6 +375,8 @@ LM5163DDAR (C2873264), synchronous constant-on-time buck, 100 V input, 0.5 A, fe
   [Inductor ripple at 80 V], [12.11 × (1 − 12.11/80) / (150 µH × 303 kHz) = 0.23 A p-p; 0.13 A at 24 V],
   [Current limit], [0.75 A typical peak, 0.63 A minimum [DS]. Guaranteed output at 80 V with L502 at −20 %: 0.63 − 0.28/2 = *0.49 A* [calc]],
 )
+
+*Why this inductor* [DEC, 2026-12-24]. The LM5163 switches off at 0.87 A at most, so 1.40 A leaves 60 %. At 0.5 A it loses $0.5^2 times 0.506 = 0.13 thin "W"$, 0.05 W more than the part before [calc]. That one was 12.5 × 12.5 mm with 2.3 A, a package chosen for the supply chip of v1.3 with its 4 A limit; this one is 10.3 × 10.5 mm. The LCD lines run under L502. An 8 × 8 mm type (Sunlord SWPA8040S) was rejected because it is shielded with magnetic resin only and leaks more field than a closed ring.
 
 *Load budget.* The gate drive takes about 64 mA (four FETs with 80 nC at 12 V, extrapolated from the 72 nC maximum at 10 V, at 200 kHz), the drivers themselves 8 mA at most, and the 3.3 V supply about 100 mA at 0.3 A output, 85 % efficiency assumed [calc]. About 0.3 A of the guaranteed 0.49 A remains. *Limit the fan on J405 to 0.2 A including its starting current.* In current limit +12 V sags, and the drivers keep switching down to 4.2 to 4.9 V, with FETs that are no longer fully on. The LM5163 replaced the 1 A LM5164 on 2026-12-23: same pins and package, lower price. If a stronger fan is needed, the LM5164 with 47 µH and 470 kΩ for R506 fits the same pads.
 
@@ -423,19 +425,20 @@ If D503 fails short, up to 12 V reaches the VBUS pin of the connected computer. 
   [PA8 (42), PA9 (43)], [PWM_AH, PWM_AL], [HRTIM CHA1/CHA2, leg A],
   [PC8 (40), PC9 (41)], [PWM_BH, PWM_BL], [HRTIM CHE1/CHE2, leg B],
   [PA1 (13), PB11 (33)], [I_L_SENSE], [ADC12_IN2; COMP1 and COMP6 (inverted signal)],
-  [PA0 (12)], [I_OUT_SENSE], [ADC12_IN1],
+  [PA0 (12)], [I_OUT_SENSE], [ADC12_IN1 (inverted signal)],
   [PA7 (21)], [V_OUT_SENSE], [ADC2_IN4, COMP2],
   [PB13 (35)], [V_IN_SENSE], [ADC3_IN5, COMP5],
-  [PB1 (25), PC0 (8)], [NTC_FET, NTC_TEMP], [ADC1_IN12 or ADC3_IN1, ADC12_IN6],
+  [PB1 (25), PC4 (22)], [NTC_FET, NTC_FET_B], [ADC1_IN12 or ADC3_IN1, ADC2_IN5],
+  [PC0 (8)], [NTC_TEMP], [ADC12_IN6],
   [PA11 (45), PA12 (46)], [USB_DM, USB_DP], [USB CDC and DFU; HSI48 with CRS, independent of the crystal],
   [PC13 (2)], [VBUS_SENSE], [510 Ω / 510 Ω from VBUS],
   [PA13 (49), PA14 (50), PB3 (56)], [SWDIO, SWCLK, SWO], [J404 through 100 Ω],
   [PG10 (7)], [NRST], [J404, SW401, 10k up, 1 µF],
   [PB8 (61)], [BOOT0], [SW402 to 3V3, R403 10k down],
   [PA2 (14), PA3 (17)], [UART_TX, UART_RX], [USART2, J404],
-  [PC10 (52), PB5 (58)], [LCD_CLK, LCD_DIN_CAN_RX], [SPI3 SCK/MOSI; PB5 = FDCAN2 RX],
+  [PC10 (52), PB5 (58)], [LCD_CLK, LCD_DIN_CAN_RX], [SPI3 SCK/MOSI; PC10 = USART3 TX (ESP32), PB5 = FDCAN2 RX],
   [PB6 (59)], [LCD_CE_CAN_TX], [GPIO or FDCAN2 TX],
-  [PC11 (53), PD2 (55), PB7 (60)], [LCD_RST, LCD_DC, LCD_BL], [GPIO, GPIO, TIM4_CH2],
+  [PC11 (53), PD2 (55), PB7 (60)], [LCD_RST, LCD_DC, LCD_BL], [GPIO, GPIO, TIM4_CH2; PC11 = USART3 RX (ESP32)],
   [PA15 (51), PB9 (62)], [I2C_SCL, I2C_SDA], [I2C1],
   [PB4 (57), PC3 (11), PC7 (39), PC2 (10)], [GPIO1 to GPIO4_AIN], [J407; PC3 and PC2 are ADC capable, PB4 has a pull-up at reset (NJTRST)],
   [PC6 (38)], [FAN_PWM], [TIM3_CH1],
@@ -451,18 +454,39 @@ If D503 fails short, up to 12 V reaches the VBUS pin of the connected computer. 
   [J401], [USB-C], [data, CC (5.1 kΩ), VBUS through D503 to U501; no ESD array on D+/D−],
   [J404], [JST B8B-XH-A, upright], [1 3V3, 2 SWDIO, 3 SWCLK, 4 NRST, 5 SWO, 6 TX, 7 RX, 8 GND],
   [J405], [1×4 header], [1 GND, 2 +12 V (fan up to 0.2 A including starting current, @aux), 3 not connected, 4 fan PWM (3.3 V, no series resistor)],
-  [J406 (not fitted)], [1×8 socket, 2.54 mm], [1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 3V3, 7 BL, 8 GND],
-  [J407 (not fitted)], [1×8 header], [1 GND, 2 3V3, 3 SCL, 4 SDA, 5 to 7 GPIO1 to 3, 8 GPIO4/AIN. No I²C pull-ups on the board.],
+  [J406], [1×8 socket, 2.54 mm], [1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 3V3, 7 BL, 8 GND],
+  [J407], [1×8 header], [1 GND, 2 3V3, 3 SCL, 4 SDA, 5 to 7 GPIO1 to 3, 8 GPIO4/AIN. No I²C pull-ups on the board.],
   [TH401], [1×2 header], [1 3V3, 2 NTC],
 )
 
-Input, output and USB share one ground. Mind ground offsets when connecting a PC to a powered system. Test points TP301 to TP317 (without TP313) cover the supplies, ground, PWM and the four sense signals [NL]. They have a 0.7 mm plated hole so that a probe tip centres itself or a wire can be soldered in. TP306, TP314 and TP315 are flat pads, because tracks run on the other side of the board; TP314 is on the bottom. TP309 (PWM_AH) has no label on the board for lack of room: it is the hole between R203 and TP310, left of U301.
+Input, output and USB share one ground. Mind ground offsets when connecting a PC to a powered system. Test points TP301 to TP317 (without TP313) cover the supplies, ground, PWM and the four sense signals [NL]. They have a 0.7 mm plated hole so that a probe tip centres itself or a wire can be soldered in. TP314 and TP315 are flat pads, because tracks run on the other side of the board; TP314 is on the bottom. A design rule keeps 0.5 mm between a test point and pads of other nets. TP309 (PWM_AH) has no label on the board for lack of room: it is the hole between R203 and TP310, left of U301.
 
 === LCD / CAN header J406
 
 The signals run directly to the MCU; only the backlight has 100 Ω in series (R421), because some modules have no LED resistor of their own. R416 to R420 were removed on 2026-12-22, so do not plug or unplug the module while powered. The pin order was matched against the owner's photo of a red Nokia 5110 (PCD8544) module: 1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 VCC 3V3, 7 BL, 8 GND (owner's information, matches [NL]). Backlight polarity differs between modules, so PB7 polarity is a firmware setting. For CAN, an external transceiver module uses pins 2 (TX), 4 (RX), 6 and 8 [DEC]; the board has no transceiver.
 
 The connector is a 2.54 mm female socket (`PinSocket_1x08_P2.54mm`, C27438), so a module with male pins plugs in directly (decided 2026-12-22).
+
+=== ESP32 on J406 <esp>
+
+Wi-Fi, Bluetooth, Zigbee and Thread come from an external ESP32 board on J406, for example with an ESP32-C6 [DEC, 2026-12-24]. The G474 keeps the control loop and all trips, so the converter must keep working when the ESP32 hangs or is missing. An ESP32 instead of the G474 was rejected: none of the types checked (C5, C6, S3, S31) has comparators that can replace the four trips in @firmware, and their PWM steps are 6.25 ns instead of 184 ps.
+
+The link is a plain UART (USART3, 3.3 V on both sides). It needs no transceiver, unlike CAN:
+
+#table(
+  columns: (0.8fr, 1.2fr, 2fr),
+  table.header[J406 pin][G474][ESP32 board],
+  [5 (CLK)], [PC10, USART3_TX], [RX],
+  [1 (RST)], [PC11, USART3_RX], [TX],
+  [6], [3V3], [3.3 V pin],
+  [8], [GND], [GND],
+)
+
+- *LCD or ESP32*, not both: they share pins 1 and 5. Pins 1, 2, 4 and 5 also carry a full SPI (PC11 = SPI3_MISO) if the UART is too slow.
+- *USB on the ESP32 board:* disconnect pin 6 first. Otherwise its regulator and U501 feed the same 3.3 V line.
+- *Supply:* an ESP32-C6 draws up to 0.38 A at 3.3 V in transmit peaks [DS ESP32-C6-MINI-1, v1.5], about 0.12 A from +12 V [calc, 85 % efficiency assumed]. With the fan at 0.2 A that uses up the margin of U502 (@aux). The 3.3 V tracks are 0.3 to 0.5 mm wide, so put about 100 µF at the ESP32.
+
+The pin functions come from KiCad's symbol of the G474, the connections from the netlist. Nothing of this is tested.
 
 = Protection limits
 
@@ -510,7 +534,7 @@ The pins, comparators, thresholds and fault inputs in this table are checked aga
 - *Fault behaviour:* with the fault filter off (`FLTxF` = 0) a trip works without the HRTIM clock. The outputs then stay off until software enables them again. Set the fault state of all four outputs to inactive (`FAULTx` = 10; the reset value 00 ignores faults), then lock the fault settings (`FLTxLCK`, `FLTLCK`).
 - *False trips:* the current amplifier sits on the switching node, so its edges may trip COMP1 or COMP6. Measure this before adding a fault filter or blanking, because a filter delays the trip and blanking hides a real fault.
 - *Comparator offset:* −20 to +3 mV (errata sheet ES0430 Rev 10, 2.9.1), worse than the datasheet says. 20 mV move a current trip by 0.4 A and a voltage trip by 0.9 V [calc].
-- *Current polarity:* the inductor signal is inverted, so set the comparator output polarities for the table above, not for the usual direction.
+- *Current polarity:* both current signals are inverted: negate them, and for the inductor current set the comparator output polarities for the table above, not for the usual direction.
 - *Other faults into HRTIM:* clock failure (CSS), supply dip (PVD), flash ECC error, SRAM parity error and CPU lockup can stop the PWM without the CPU (RM0440, table 85). All but the clock failure must first be connected in `SYSCFG_CFGR2`. The watchdog is not on that list: it cannot stop the HRTIM, it only resets the MCU.
 - *Dead time:* about 80 ns, set separately for rising and falling edges. Check it with the double-pulse test.
 - *Bootstrap refresh:* in buck and boost mode one leg stands still with its high side on. Refresh it about once in 16 periods, not in every one (about 3 W less loss in buck mode). Buck: low-side pulse at the end of the period, at least dead time + 100 ns wide. Boost: switching the high side off briefly is enough [SIM].
@@ -558,7 +582,7 @@ The power stage is simulated in LTspice, from plug to plug. Files, run instructi
   [Copper, output fuse], [not in the circuit], [loss added afterwards from the resistances in @copper],
 )
 
-All values match the schematic as of 2026-12-22. Two faults of the earlier model are corrected. It still had the 1 mΩ shunts, 12 µF of ceramics and an external Schottky diode for the bootstrap. That diode had a breakdown voltage of 100 V and sat across the switch node: it secretly clamped the ringing and burnt 13 W that appeared nowhere in the results. This is why the older switching loss of 3.97 W was far too low.
+All values match the schematic as of 2026-12-24. Two faults of the earlier model are corrected. It still had the 1 mΩ shunts, 12 µF of ceramics and an external Schottky diode for the bootstrap. That diode had a breakdown voltage of 100 V and sat across the switch node: it secretly clamped the ringing and burnt 13 W that appeared nowhere in the results. This is why the older switching loss of 3.97 W was far too low.
 
 == Operating points
 
@@ -570,8 +594,8 @@ All values match the schematic as of 2026-12-22. Two faults of the earlier model
   [Loss in Q201 / Q202], [*5.5* / 2.5 W], [1.5 / 0.0 W], [*5.1* / 3.4 W], [1.5 / 0.1 W],
   [Loss in Q203 / Q204], [1.5 / 0.1 W], [2.2 / *2.6* W], [1.5 / 0.0 W], [2.9 / *5.1* W],
   [Highest V#sub[DS]], [108 V (Q202)], [108 V (Q203)], [108 V (Q202)], [108 V (Q203)],
-  [Total loss], [15.2 W], [11.7 W], [14.9 W], [15.0 W],
-  [Efficiency], [98.4 %], [97.6 %], [94.8 %], [98.1 %],
+  [Total loss], [15.0 W], [11.5 W], [14.8 W], [14.9 W],
+  [Efficiency], [98.5 %], [97.6 %], [94.9 %], [98.2 %],
   [Bootstrap of the standing leg, minimum], [9.7 V], [11.2 V], [9.8 V], [11.1 V],
   [Inductor current from the sense signal], [19.99 A], [20.51 A], [20.52 A], [20.33 A],
 )
@@ -603,7 +627,7 @@ with 0.5 nF at 80 V; the simulated waveform rings at 95 MHz. Almost nothing damp
 #table(
   columns: (2.4fr, 1fr, 1fr, 1fr, 1fr),
   table.header[Turn-on resistor [SIM], buck 80 → 48 V, 20 A][2.2 Ω][4.7 Ω][*10 Ω*][22 Ω],
-  [Loss of leg A], [10.5 W], [9.3 W], [*8.6 W*], [9.8 W],
+  [Loss of leg A], [10.6 W], [9.3 W], [*8.6 W*], [9.8 W],
   [Q201 / Q202], [3.9 / 6.7 W], [4.9 / 4.5 W], [6.2 / 2.4 W], [8.3 / 1.5 W],
   [Peak current in Q201], [73 A], [66 A], [56 A], [45 A],
   [Slope of the switch node], [58 V/ns], [52 V/ns], [41 V/ns], [29 V/ns],
@@ -709,21 +733,23 @@ The new firmware comes first: without it no comparator trip exists, so no powere
 
 == Measuring the spike <spike>
 
-Highest V#sub[DS] of Q202 with the fitted 10 Ω, 8 nH loop, 100 kHz, no snubber [SIM, 2026-12-24]. The model breaks down at 108 V, so 108 V means "at least". The second figure is for a very bad, hot body diode.
+Highest V#sub[DS] of Q202 with the fitted 10 Ω, 8 nH loop, 100 kHz, no snubber [SIM, 2026-12-24]. The current is the average in the inductor. The model breaks down at 108 V, so 108 V means "at least". The second figure is for a very bad, hot body diode.
 
 #table(
   columns: (1.6fr, 1fr, 1fr, 1fr),
   table.header[Buck, input → output][3 A][6 A][10 A],
-  [24 → 12 V], [67 / 81 V], [74 / 106 V], [80 / 108 V],
-  [40 → 24 V], [91 / 98 V], [103 / 108 V], [108 / 108 V],
-  [50 → 24 V], [100 / 100 V], [108 / 108 V], [108 / 108 V],
+  [24 → 12 V], [69 / 76 V], [82 / 103 V], [95 / 108 V],
+  [40 → 24 V], [84 / 84 V], [108 / 108 V], [108 / 108 V],
+  [50 → 24 V], [59 / 59 V], [108 / 108 V], [108 / 108 V],
   [60 → 48 V], [108 / 108 V], [108 / 108 V], [108 / 108 V],
 )
 
+*A low reading at low current proves nothing.* At 50 → 24 V and 3 A the ripple turns the inductor current negative in every period, Q201 then turns on without having to clear the body diode of Q202, and the spike is small. With a little more current this ends and the peak jumps: from 59 V to 108 V between 3 A and 6 A.
+
 + Measure buck mode from `VS_A` to GND at Q202, which is also the voltage at the HS pin of U201 (100 V maximum), and boost mode from `OUT_CAP` to `VS_B` at Q203 with a differential probe. Keep the ground lead a few millimetres long: a spring or a soldered coaxial cable, not the clip. The ringing is near 100 MHz, so a probe or oscilloscope of 200 MHz or less reads too low.
-+ Start at 24 V input and 3 A in the inductor. Raise the current first, then the voltage, in small steps.
++ Start at 24 V input and 3 A in the inductor. Raise the current first, in steps of 0.5 A or less, then go back to 3 A before each step in voltage.
 + Stop at 90 V. That leaves 10 V to the limit of the driver and the FETs.
-+ If 90 V comes too early, change R207, R208, R217 and R219 to 47 Ω (C23182, 0603, JLCPCB Basic). At 100 kHz and 15 A in the inductor the model then gives 87 / 95 V for 80 → 48 V and 89 / 99 V for 40 → 80 V.
++ If 90 V comes too early, change R207, R208, R217 and R219 to 47 Ω (C23182, 0603, JLCPCB Basic). At 100 kHz and 15 A in the inductor the model then gives 91 / 96 V for 80 → 48 V and 92 / 103 V for 40 → 80 V. That is above the 90 V of the step before, and in boost mode a very bad diode still exceeds 100 V: 47 Ω helps, but does not prove full voltage safe.
 
 = Copper widths and temperature rise <copper>
 
@@ -738,9 +764,9 @@ Two layers, 1 oz copper (35 µm), 1.0 mm (1.6 mm until 2026-12-24; the thinner b
   [`VS_L`], [R209 to L201], [7.5], [8.0], [14 K],
   [`VS_B`], [L201 to Q203], [5.75], [5.75], [22 K],
   [`OUT_CAP`], [Q203 to R216], [8.25], [0], [39 K],
-  [`VOUT`], [R216 to F402], [8.5], [7.0], [14 K],
+  [`VOUT`], [R216 to F402], [8.25], [7.0], [14 K],
   [`VOUT_PORT`], [F402 to J403], [10.25], [0], [27 K],
-  [`GND`], [J402 to Q202], [0], [16.75], [12 K],
+  [`GND`], [J402 to Q202], [0], [17.25], [11 K],
   [`GND`], [J403 to Q204], [0], [10.25], [27 K],
   [`GND`], [J403 to J402], [1.5], [10.25], [22 K],
 )
@@ -761,18 +787,18 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   columns: (1fr, 1.3fr, 1fr, 1fr),
   table.header[Net][Path][Resistance, mΩ][Loss at 20 A, W],
   [`VIN_PORT`], [J402 to F401], [0.21], [0.08],
-  [`VIN`], [F401 to Q201], [2.16], [0.87],
+  [`VIN`], [F401 to Q201], [1.89], [0.76],
   [`VS_A`], [Q201 to R209], [0.52], [0.21],
   [`VS_A`], [Q202 to R209], [0.26], [0.10],
   [`VS_L`], [R209 to L201], [0.05], [0.02],
   [`VS_B`], [L201 to Q203], [0.42], [0.17],
   [`VS_B`], [L201 to Q204], [0.25], [0.10],
-  [`OUT_CAP`], [Q203 to R216], [1.95], [0.78],
-  [`VOUT`], [R216 to F402], [0.15], [0.06],
+  [`OUT_CAP`], [Q203 to R216], [1.70], [0.68],
+  [`VOUT`], [R216 to F402], [0.16], [0.06],
   [`VOUT_PORT`], [F402 to J403], [0.31], [0.12],
-  [`GND`], [J402 to Q202], [1.34], [0.54],
-  [`GND`], [J403 to Q204], [1.67], [0.67],
-  [`GND`], [J403 to J402], [1.84], [0.74],
+  [`GND`], [J402 to Q202], [1.51], [0.60],
+  [`GND`], [J403 to Q204], [1.88], [0.75],
+  [`GND`], [J403 to J402], [1.97], [0.79],
 )
 
 #figure(
@@ -780,6 +806,8 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   caption: [Current density in the power copper at 20 A, both layers; each point shows the highest value of all paths. Dark spots are bottlenecks. Calculated with `currentmap.py`, not measured.],
 )
 
-The tightest spots left are at the drain of Q203 (as dense as in a 3.7 mm wide track), beside the fuse F401 (4.5 mm) and at the drain of Q201 (4.6 mm). They are only a few millimetres long.
+The tightest spots left are in the ground on the bottom below Q204 (as dense as in a 4.3 mm wide track), where the traces of TH202 and of the gate of Q204 cross it, at the drain of Q203 and beside the fuse F401 (both 4.5 mm) and at the drain of Q201 (5.2 mm). They are only a few millimetres long.
+
+`VIN` and `OUT_CAP` also run on the bottom, between the rows of the electrolytic capacitors and beside the drains of Q201 and Q203, joined to the top by vias [NL]. This takes copper from the ground, so `GND` rises while `VIN` and `OUT_CAP` fall. Together the copper loss drops from 1.97 to 1.88 W (80 → 48 V, 20 A) and from 1.77 to 1.68 W (24 → 48 V, 10 A) [calc]. Supply and return share the same two layers, so more copper for one is less for the other.
 
 Each FET loses its heat through 28 vias of 0.3 mm in its pad and 23 to 27 vias of 0.3 mm beside it into the bottom copper. Nothing here has been measured.

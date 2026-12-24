@@ -152,10 +152,10 @@
         "min_silk_clearance": 0.15,
         "min_text_height": 1.0,
         "min_text_thickness": 0.15,
-        "min_through_hole_diameter": 0.15,
+        "min_through_hole_diameter": 0.3,
         "min_track_width": 0.2,
-        "min_via_annular_width": 0.1,
-        "min_via_diameter": 0.35,
+        "min_via_annular_width": 0.15,
+        "min_via_diameter": 0.6,
         "solder_mask_to_copper_clearance": 0.005,
         "use_height_for_length_calcs": true
       },
@@ -834,9 +834,7 @@
       "STM32 MPPT"
     ]
   ],
-  "text_variables": {
-    "EASYEDA2KICAD": "${KIPRJMOD}/libraries/easyeda2kicad"
-  },
+  "text_variables": {},
   "tuning_profiles": {
     "meta": {
       "version": 0

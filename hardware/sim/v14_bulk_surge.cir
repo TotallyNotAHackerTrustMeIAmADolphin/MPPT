@@ -79,7 +79,6 @@ Cm n 0 {Cc} Rser=0.75m Lser=0.125n
 .ends
 
 * 5.0SMDJ78A worst case for clamping: V_BR at its maximum (95.8 V), slope so V_C = 126 V at 39.7 A
-* (the LTspice table in README.md was made with the 5.0SMDJ75A: BV=92.1 RS=0.7)
 .model TVS D(BV=95.8 IBV=1m RS=0.76 IS=1e-12 N=1.8 CJO=3n)
 
 .save V(in1) V(out2) V(port3) V(port4) V(port5) I(D3) I(D4) I(D5) I(Ce1a) I(Cp1a) I(Cma) I(Ce1b) I(Cp1b) I(Cmb)
