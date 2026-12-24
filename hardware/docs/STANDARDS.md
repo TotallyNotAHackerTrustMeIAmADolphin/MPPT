@@ -107,9 +107,13 @@ a pattern pick up the right width automatically.
 | `Power_20A` | 3.5mm | 0.18mm (zones set their own, wider gap) | `VIN`, `VOUT`, `*VIN_PORT`, `*VOUT_PORT`, `*OUT_CAP`, `*VS_*` (incl. `VS_L`) | Input/output current path traces — the actual 20A-carrying nets, plus the shunts R209/R216 in series with L201 and the output |
 | `AuxSupply` | 0.6mm | 0.18mm | `+3V3`, `+12V` | Logic and gate-driver supply rails — meaningful current but nowhere near 20A |
 | `GateDrive` | 0.5mm | 0.18mm | `*/HO_?`, `*/LO_?`, `*/BOOT_?`, `*(U20?-HO)`, `*(U20?-LO)` | Gate and bootstrap tracks |
-| `SwitchNode` | 0.8mm | 0.18mm | `*/AUX_SW`, `*/3V3_SW` | Switch nodes of the two auxiliary regulators |
+| `SwitchNode` | 0.8mm | 0.18mm | `*/AUX_SW`, `*/3V3_SW` | Switch nodes of the two auxiliary regulators; drawn at 0.5mm, the pins of U501 and U502 leave no room for more |
 | `BuckBoot` | 0.3mm | 0.18mm | `*/AUX_BST`, `*/3V3_BST` | Their bootstrap nodes |
 | `Default` | 0.2mm | 0.18mm | everything else, **including `GND`** | Signal/control, plus GND — a poured zone doesn't care about netclass `track_width` (that only governs hand-drawn trace segments; zone fill width is set by the zone's own "minimum thickness"), so forcing GND to 3.5mm would only have added friction on incidental GND stub traces. The gap comes from the zones: 0.4mm around the power zones, 0.25mm around the GND zones; where two zones meet, the larger one counts. |
+
+**One width per net**: a net keeps its width from end to end: gate, bootstrap, driver supply and switch nodes 0.5mm, `VIN` to the
+auxiliary supply 0.8mm, `+12V` and `3V3_IN` 0.6mm, `VBUS` 0.4mm, `+3V3A`, ground stubs and the `+12V` feedback branch 0.3mm, signals 0.2mm. `+3V3` has a 0.5mm trunk
+and 0.3mm branches; the width changes only where a branch leaves. Neck down only where a pin leaves no room.
 
 **Deliberately excluded from `Power_20A` despite the naming**: `I_L_SENSE`/`I_OUT_SENSE` are the
 INA241 analog *outputs* (mA-level signals to the MCU ADC); `ISNS_*` are the Kelvin sense pairs (route them as tight pairs, not as power).
