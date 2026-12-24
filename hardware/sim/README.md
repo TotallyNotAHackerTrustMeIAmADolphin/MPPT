@@ -12,7 +12,7 @@ Part names are older than the board: Q1 = Q201, Q2 = Q202, **Q4 = Q203, Q3 = Q20
 
 - In LTspice: open `power_stage.asc` and press Run. Analysis 1 (operating points) is active. `power_stage.plt` sets up the plots.
 - Everything: `python run_all.py` (about 15 min). Single parts: `python run_all.py main refresh switching diode bulk`. It starts one LTspice process per run, one after another. LTspice uses every CPU thread; several at once take many times as long.
-- Gate resistor, frequency, limits and snubbers: `python gate_runs.py` (103 runs, about 45 min), or single runs with their numbers.
+- Gate resistor, frequency, limits and snubbers: `python gate_runs.py` (131 runs, about an hour), or single runs with their numbers.
 - A run that takes longer than 5 min is stopped, and the script prints how far it got and where the time steps pile up.
 - Results: `python analyse_refresh.py`, `python switching_runs.py`, `python v14_bulk_surge.py`, `python gate_runs.py table`, and `python ../docs/figures.py` for all numbers and plots of the document.
 - `power_stage.asc` is generated: change `gen_power_stage.py` or a run table (`main_runs.py`, `refresh_runs.py`, `switching_runs.py`), then run `python gen_power_stage.py power_stage.asc`. Everything generated in `build/` is git-ignored.
@@ -238,6 +238,7 @@ Buck 80 → 48 V at 20 A or boost 40 → 80 V at 10 A unless the row says otherw
 - With 2.2 Ω the snubbers do not help: 2.2 nF and 4.7 nF with 3.3 Ω both stay at 108 V.
 - In boost mode the snubber must sit across Q203. Across Q204 it does nothing for the peak.
 - **The inductance of the snubber path decides.** The pads on the board have about 4 nH at Q202 and Q204 and 6 to 8 nH beside Q201 and Q203 (filament estimate without the copper planes, so an upper bound). With 3 nH or more the peak stays at 102 to 108 V, but the time above 100 V falls from about 100 ns to a few ns per period.
+- Runs 104 to 131 give the table in the section "Measuring the spike" of the document: 8 nH hot loop, 100 kHz, 170 and 360 nC. The current there is the average in the inductor.
 - The snubber resistor takes 2 to 6 W with 4.7 nF, depending on voltage and current. A 1206 part does not survive that.
 
 The model may be pessimistic: Infineon measured 94.4 V on a 100 V buck stage at 80 V and 10 A without a snubber. Sources and comparison with other designs: [HARDWARE_v1.4.pdf](../docs/HARDWARE_v1.4.pdf), section "Snubbers".

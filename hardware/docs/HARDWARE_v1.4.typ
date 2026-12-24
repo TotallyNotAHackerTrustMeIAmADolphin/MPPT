@@ -732,21 +732,23 @@ The new firmware comes first: without it no comparator trip exists, so no powere
 
 == Measuring the spike <spike>
 
-Highest V#sub[DS] of Q202 with the fitted 10 Ω, 8 nH loop, 100 kHz, no snubber [SIM, 2026-12-24]. The model breaks down at 108 V, so 108 V means "at least". The second figure is for a very bad, hot body diode.
+Highest V#sub[DS] of Q202 with the fitted 10 Ω, 8 nH loop, 100 kHz, no snubber [SIM, 2026-12-24]. The current is the average in the inductor. The model breaks down at 108 V, so 108 V means "at least". The second figure is for a very bad, hot body diode.
 
 #table(
   columns: (1.6fr, 1fr, 1fr, 1fr),
   table.header[Buck, input → output][3 A][6 A][10 A],
-  [24 → 12 V], [67 / 81 V], [74 / 106 V], [80 / 108 V],
-  [40 → 24 V], [91 / 98 V], [103 / 108 V], [108 / 108 V],
-  [50 → 24 V], [100 / 100 V], [108 / 108 V], [108 / 108 V],
+  [24 → 12 V], [69 / 76 V], [82 / 103 V], [95 / 108 V],
+  [40 → 24 V], [84 / 84 V], [108 / 108 V], [108 / 108 V],
+  [50 → 24 V], [59 / 59 V], [108 / 108 V], [108 / 108 V],
   [60 → 48 V], [108 / 108 V], [108 / 108 V], [108 / 108 V],
 )
 
+*A low reading at low current proves nothing.* At 50 → 24 V and 3 A the ripple turns the inductor current negative in every period, Q201 then turns on without having to clear the body diode of Q202, and the spike is small. With a little more current this ends and the peak jumps: from 59 V to 108 V between 3 A and 6 A.
+
 + Measure buck mode from `VS_A` to GND at Q202, which is also the voltage at the HS pin of U201 (100 V maximum), and boost mode from `OUT_CAP` to `VS_B` at Q203 with a differential probe. Keep the ground lead a few millimetres long: a spring or a soldered coaxial cable, not the clip. The ringing is near 100 MHz, so a probe or oscilloscope of 200 MHz or less reads too low.
-+ Start at 24 V input and 3 A in the inductor. Raise the current first, then the voltage, in small steps.
++ Start at 24 V input and 3 A in the inductor. Raise the current first, in steps of 0.5 A or less, then go back to 3 A before each step in voltage.
 + Stop at 90 V. That leaves 10 V to the limit of the driver and the FETs.
-+ If 90 V comes too early, change R207, R208, R217 and R219 to 47 Ω (C23182, 0603, JLCPCB Basic). At 100 kHz and 15 A in the inductor the model then gives 87 / 95 V for 80 → 48 V and 89 / 99 V for 40 → 80 V.
++ If 90 V comes too early, change R207, R208, R217 and R219 to 47 Ω (C23182, 0603, JLCPCB Basic). At 100 kHz and 15 A in the inductor the model then gives 91 / 96 V for 80 → 48 V and 92 / 103 V for 40 → 80 V. That is above the 90 V of the step before, and in boost mode a very bad diode still exceeds 100 V: 47 Ω helps, but does not prove full voltage safe.
 
 = Copper widths and temperature rise <copper>
 
