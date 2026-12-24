@@ -124,8 +124,7 @@ INA241 analog *outputs*; `ISNS_*` are the Kelvin sense pairs (route them as tigh
 
 Board-wide DRC floor — applies regardless of net, on top of (not instead of) the net classes
 above. Targets JLCPCB's **standard 2-layer FR4 service** (no HDI/special-process surcharge),
-at **1oz copper, 1.0mm thickness** (v1.4, chosen for economic PCBA; the values below were set for
-v1.3's 2oz and are stricter than 1oz needs). Split across two places, both must agree:
+at **1oz copper, 1.0mm thickness** (chosen for economic PCBA). Split across two places, both must agree:
 
 - `openMPPT.kicad_dru` (Board Setup → Custom Rules): track/spacing, hole/via/annular-ring,
   silkscreen, edge clearance.
@@ -134,19 +133,16 @@ v1.3's 2oz and are stricter than 1oz needs). Split across two places, both must 
 
 | Parameter | Value | Note |
 | :--- | :--- | :--- |
-| Track width / spacing | 0.2mm | JLCPCB's published 2oz minimum is 0.16mm (6.5mil) — 0.2mm (8mil) is used instead as the practical margin recommended for 2oz copper (thicker copper etches less precisely than 1oz) |
-| Via/PTH drill | 0.3mm min | JLCPCB's absolute technical minimum is 0.15mm, but sub-~0.3mm on the standard 2-layer service tends to trigger their special-process fee — 0.3mm stays in the no-surcharge tier |
-| Via finished diameter | 0.7mm min | drill (0.3mm) + 2× annular ring (0.2mm) |
-| Annular ring (via/PTH) | 0.2mm min | JLCPCB's recommended value (vs. an 0.13mm absolute minimum) — again biased toward 2oz margin |
+| Track width / spacing | 0.2mm / 0.18mm | JLCPCB's technical limit at 1oz is 0.10mm |
+| Via/PTH drill | 0.3mm min | Smaller holes cost about USD 50 more on a 2-layer order (`ORDER.md`) |
+| Via finished diameter | 0.6mm min | drill (0.3mm) + 2× annular ring (0.15mm) |
+| Annular ring (via/PTH) | 0.15mm min | |
 | NPTH hole | 0.5mm min | |
 | Silkscreen line / text height | 0.15mm / 1.0mm min | matches JLCPCB's minimum legible silkscreen |
 | Copper-to-board-edge | 0.3-0.5mm min | JLCPCB minimum is 0.2mm; kept conservative |
 
-Sourced from JLCPCB's [PCB Capabilities page](https://jlcpcb.com/capabilities/pcb-capabilities)
-plus community-verified 2oz-specific guidance, current as of 2026-08; JLCPCB's own gerber-upload
-checker is the final word before ordering, and per-part pricing/surcharge tiers weren't verified
-precisely here (that page's exact cutoffs shift over time) — treat the "stays in the cheap tier"
-framing above as a reasonable rule of thumb, not a guarantee.
+Source: JLCPCB's [PCB Capabilities page](https://jlcpcb.com/capabilities/pcb-capabilities). JLCPCB's own
+gerber-upload checker is the final word before ordering.
 
 ## 5. Tooling
 
