@@ -11,17 +11,21 @@
    to bring that back, because every pulse costs the same loss, long or short. */
 #define PWM_REFRESH_PERIODS 64u
 #define PWM_REFRESH_PULSE_TICKS 2176u
+/* The current signal reaches the ADC pin 0.25 us late (amplifier and filter). */
+#define PWM_SENSE_DELAY_TICKS 1360u
 /* Highest V_OUT / V_IN: 12.5 V to 80 V is 6.4, plus room for losses. */
 #define PWM_RATIO_MAX 8.0f
 
 /* Reference signal of each leg, before the HRTIM adds the dead time. Both legs are aligned to the period start:
-   leg A is high from 0 to highOffA_ticks (PWM_PERIOD_TICKS = high all period),
+   leg A is high from 0 to highOffA_ticks (PWM_PERIOD_TICKS = high all period, 0 = low all period),
    leg B is high from highOnB_ticks to the end (0 = high all period).
    "High all period" means no edge. Never write these two values to an HRTIM compare register: a compare event at the period
    beats the period event (RM0440 28.3.7), so leg A would be low all period and drive full reverse current. */
 typedef struct {
     uint16_t highOffA_ticks;
     uint16_t highOnB_ticks;
+    uint16_t sample_ticks; /* ADC trigger: the inductor current is at its average here */
+    uint16_t rippleSample_ticks; /* second trigger for the current: a quarter of the ripple below the average */
 } PwmCompare_t;
 
 /* ratio = wanted V_OUT / V_IN. Too low a ratio drives current backwards into V_IN, so there is no safe default:

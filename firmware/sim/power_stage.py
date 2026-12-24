@@ -90,10 +90,32 @@ def resistor(ohm, current_A=0):
     return f"Lcable_out vout_plug load0 1u ic={current_A}\nRcable_out load0 load 5m\nRload load 0 {ohm}"
 
 
-def battery(port, voltage_V, unplugged_s=None):
-    unplug = "1" if unplugged_s is None else f"pwl(0 1 {unplugged_s} 1 {unplugged_s + 1e-6} 0)"
+def battery(port, voltage_V, unplugged_s=None, plugged_s=None):
+    """voltage_V may be a waveform. plugged_s: the BMS reconnects it."""
+    unplug = "1" if unplugged_s is None else f"pwl(0 1 {unplugged_s} 1 {unplugged_s + 1e-6} 0"
+    if plugged_s:
+        unplug += f" {plugged_s} 0 {plugged_s + 1e-6} 1"
+    unplug += ")" if unplugged_s else ""
     return (f"Vbat_{port} {port}bat 0 {voltage_V}\nRbat_{port} {port}bat {port}bat1 20m\n"
             f"Vplug_{port} {port}plug 0 {unplug}\nSplug_{port} {port}bat1 {port}_plug {port}plug 0 connect")
+
+
+def motor(port, emf_V, flywheel_F, current_A=0):
+    """A DC motor, or a BLDC motor behind its own bridge: 0.1 ohm, 100 uH and a back-EMF that follows the speed. The flywheel is
+    a capacitor: drive current speeds it up, brake current slows it down. 100 kg at 25 km/h and 48 V would be about 2 F."""
+    return (f"Lmotor {port}_plug {port}m1 100u ic={current_A}\nRmotor {port}m1 {port}emf 0.1\n"
+            f"Cmotor {port}emf 0 {flywheel_F} ic={emf_V}")
+
+
+def turned_motor(port, emf_V):
+    """The road turns the motor, whatever the converter does. emf_V may be a waveform."""
+    return f"Lmotor {port}_plug {port}m1 100u\nRmotor {port}m1 {port}emf 0.1\nVemf {port}emf 0 {emf_V}"
+
+
+def short(port, at_s):
+    """10 mohm across a port, on top of what is connected there."""
+    return (f"\nVshort {port}sh 0 pwl(0 0 {at_s} 0 {at_s + 1e-6} 1)\nLshort {port}_plug {port}s1 0.5u\n"
+            f"Rshort {port}s1 {port}s2 10m\nSshort {port}s2 0 {port}sh 0 connect")
 
 
 class _VectorInfo(C.Structure):
@@ -148,7 +170,14 @@ class PowerStage:
             row = row.contents
             if not self._columns:
                 self._columns = {row.values[i].contents.name.decode().lower(): i for i in range(row.count)}
-            now = self.sample = {name: row.values[i].contents.real for name, i in self._columns.items()}
+            now = {name: row.values[i].contents.real for name, i in self._columns.items()}
+            if self._tamper:
+                self._tamper(now)
+            index = int(now["time"] / PERIOD_s + 1e-9)
+            if index > self._sampled and now["time"] - index * PERIOD_s >= self._sample_s(index):
+                self._sampled, self.sample = index, now
+            if index > self._sampled_ripple and now["time"] - index * PERIOD_s >= self._sample_s(index, 1):
+                self._sampled_ripple, self._ripple = index, now["isense_l"]
             if self._trips and not self.trip:
                 volt = {name: getattr(self._trips, name) * VREF_V / 4096 for name, _ in self._trips._fields_}
                 hit = [name for name, active in (("currentForward", now["isense_l"] < volt["currentForward"]),
@@ -161,12 +190,20 @@ class PowerStage:
             self._error = error
         return 0
 
+    def _sample_s(self, index, which=0):
+        ticks = self._compares[index][2:] if index < len(self._compares) else ()
+        return (ticks[which] if ticks else PERIOD_TICKS / 2) / PERIOD_TICKS * PERIOD_s
+
     def _period(self, time_s):
         index = int(time_s / PERIOD_s + 1e-9)
         phase_s = max(time_s - index * PERIOD_s, 0.0)
         while len(self._compares) <= index:  # ngspice may step back, so finished periods stay known
-            self._compares.append(self._compare(len(self._compares), self.sample))
-        off_a, on_b = self._compares[index]
+            sample = self.sample and {**self.sample, "isense_l_ripple": self._ripple}
+            compare = self._compare(len(self._compares), sample)
+            if compare is None and not self.trip:
+                self.trip = ("software", time_s)
+            self._compares.append(compare or self._compares[-1])
+        off_a, on_b = self._compares[index][:2]
         rose_a = index == 0 or self._compares[index - 1][0] < PERIOD_TICKS
         return phase_s, off_a / PERIOD_TICKS * PERIOD_s, on_b / PERIOD_TICKS * PERIOD_s, rose_a
 
@@ -190,7 +227,8 @@ class PowerStage:
         """Put a simulation step on every gate edge, otherwise the edges jitter by up to one step."""
         try:
             phase, off_a, on_b, _ = self._period(time_s)
-            for edge in sorted((DEAD_TIME_s, off_a, off_a + DEAD_TIME_s, on_b, on_b + DEAD_TIME_s, PERIOD_s)):
+            for edge in sorted((DEAD_TIME_s, off_a, off_a + DEAD_TIME_s, on_b, on_b + DEAD_TIME_s, PERIOD_s,
+                                *(self._sample_s(int(time_s / PERIOD_s + 1e-9), which) for which in (0, 1)))):
                 if edge > phase + 1e-11:
                     step_s[0] = min(step_s[0], edge - phase + 1e-10)
                     break
@@ -198,11 +236,14 @@ class PowerStage:
             self._error = error
         return 0
 
-    def run(self, compare, source, load, vin_V, vout_V, periods, record_periods, il_A=0.0, trips=None):
-        """compare(period index, last sample) -> (highOffA_ticks, highOnB_ticks). The capacitors start at vin_V and vout_V.
-        Returns the last record_periods as {signal: samples}. self.trip is (comparator, time) if one of the trips fired."""
+    def run(self, compare, source, load, vin_V, vout_V, periods, record_periods, il_A=0.0, trips=None, tamper=None):
+        """compare(period index, sample of the period before) -> (highOffA_ticks, highOnB_ticks, optional: the two ADC triggers), or None = all off. The capacitors start at vin_V and vout_V.
+        Returns the last record_periods as {signal: samples}. self.trip is (comparator or "software", time) if something switched off.
+        tamper(sample) may change what the sensor pins show; ADC and comparators see the same pin."""
         self._compare, self._compares, self._messages, self._error = compare, [], [], None
-        self._trips, self._columns, self.sample, self.trip = trips, {}, None, None
+        self._tamper = tamper
+        self._trips, self._columns, self._sampled, self.sample, self.trip = trips, {}, -1, None, None
+        self._sampled_ripple, self._ripple = -1, 1.66
         stop_s = periods * PERIOD_s
         netlist = NETLIST.format(source=source, load=load, vin_V=vin_V, vout_V=vout_V, flux0=750 * math.tanh(il_A / 50),
                                  sense0=1.66 - 0.05 * il_A, vdiv_in=vin_V * 4.7 / 204.7, vdiv_out=vout_V * 4.7 / 204.7,

@@ -10,8 +10,8 @@ import subprocess
 import sys
 import unittest
 
-from power_stage import (PERIOD_TICKS, PERIOD_s, PowerStage, average, battery, peak_to_peak, resistor, supply,
-                         supply_without_sink)
+from power_stage import (PERIOD_TICKS, PERIOD_s, PowerStage, average, battery, motor, peak_to_peak, resistor, short, supply,
+                         supply_without_sink, turned_motor)
 
 FIRMWARE = pathlib.Path(__file__).resolve().parents[1]
 MIN_PULSE_TICKS = 1088
@@ -21,23 +21,50 @@ LOWEST_RATIO = MIN_PULSE_TICKS / (PERIOD_TICKS - REFRESH_PULSE_TICKS)
 
 
 class PwmCompare(C.Structure):
-    _fields_ = [("highOffA_ticks", C.c_uint16), ("highOnB_ticks", C.c_uint16)]
+    _fields_ = [("highOffA_ticks", C.c_uint16), ("highOnB_ticks", C.c_uint16), ("sample_ticks", C.c_uint16),
+                ("rippleSample_ticks", C.c_uint16)]
+
+
+class AdcSample(C.Structure):
+    _fields_ = [(name, C.c_uint16) for name in ("currentL", "currentLRipple", "currentOut", "voltageIn", "voltageOut")]
+
+
+class Sensors(C.Structure):
+    _fields_ = [(name, C.c_float) for name in ("currentL_A", "voltageIn_V", "voltageOut_V", "currentGap_A")] + [
+        ("jumps", C.c_uint8), ("flat", C.c_uint8), ("clipped", C.c_int8), ("started", C.c_bool), ("failed", C.c_bool)]
+
+
+class PortLimits(C.Structure):
+    _fields_ = [(name, C.c_float) for name in ("voltageInMin_V", "voltageInMax_V", "voltageOutMin_V", "voltageOutMax_V", "currentMax_A")]
+
+
+class CurrentLoop(C.Structure):
+    _fields_ = [("target_A", C.c_float), ("integral_V", C.c_float), ("strayPeriods", C.c_uint8)]
 
 
 class TripCodes(C.Structure):
     _fields_ = [(name, C.c_uint16) for name in ("currentForward", "currentReverse", "voltageOut", "voltageIn")]
 
 
+def compile_control(library):
+    subprocess.run([sys.executable, "-m", "ziglang", "cc", "-shared", "-fPIC", "-std=c11", "-O2", "-Wall", "-Wextra", "-Wconversion",
+                    "-Werror", "-o", str(library), *map(str, sorted((FIRMWARE / "control").glob("*.c")))], check=True)
+
+
 def build_control():
     library = FIRMWARE / "build" / ("control.dll" if sys.platform == "win32" else "control.so")
     library.parent.mkdir(exist_ok=True)
-    subprocess.run([sys.executable, "-m", "ziglang", "cc", "-shared", "-fPIC", "-std=c11", "-O2", "-Wall", "-Wextra", "-Wconversion",
-                    "-Werror", "-o", str(library), *map(str, sorted((FIRMWARE / "control").glob("*.c")))], check=True)
+    if not library.exists() or library.stat().st_mtime < max(file.stat().st_mtime for file in (FIRMWARE / "control").iterdir()):
+        compile_control(library)  # only when needed: Windows locks the library while another test run uses it
     control = C.CDLL(str(library))
     control.MODULATOR_Compute.argtypes = [C.c_float, C.c_uint32, C.POINTER(PwmCompare)]
     control.MODULATOR_Compute.restype = C.c_bool
     control.TRIPS_Compute.argtypes = [C.c_uint32, C.c_uint32]
     control.TRIPS_Compute.restype = TripCodes
+    control.CURRENT_LOOP_Step.argtypes = [C.POINTER(CurrentLoop), C.POINTER(Sensors), C.POINTER(PortLimits), C.c_float]
+    control.SENSORS_Update.argtypes = [C.POINTER(Sensors), C.POINTER(AdcSample), C.c_float]
+    control.SENSORS_Update.restype = C.c_bool
+    control.CURRENT_LOOP_Step.restype = C.c_float
     return control
 
 
@@ -50,7 +77,22 @@ def modulate(ratio, period):
     compare = PwmCompare()
     if not control.MODULATOR_Compute(ratio, period, compare):
         raise ValueError(f"ratio {ratio} refused")
-    return compare.highOffA_ticks, compare.highOnB_ticks
+    return compare.highOffA_ticks, compare.highOnB_ticks, compare.sample_ticks, compare.rippleSample_ticks
+
+
+def current_controller(limits, request, start_ratio):
+    """The firmware's own controller on raw ADC counts. request(period) -> wanted inductor current in A."""
+    loop, sensors, ratio, counts = CurrentLoop(), Sensors(), [start_ratio], lambda pin_V: min(max(round(pin_V / 3.32 * 4096), 0), 4095)
+    def compare(period, sample):
+        if not sample:
+            return modulate(start_ratio, period)
+        adc = AdcSample(counts(sample["isense_l"]), counts(sample["isense_l_ripple"]), counts(sample["isense_out"]), counts(sample["vsense_in"]), counts(sample["vsense_out"]))
+        if not control.SENSORS_Update(sensors, adc, ratio[0]):
+            return None
+        ratio[0] = control.CURRENT_LOOP_Step(loop, sensors, limits, request(period))
+        return None if ratio[0] != ratio[0] else modulate(ratio[0], period)
+    compare.loop, compare.sensors = loop, sensors
+    return compare
 
 
 class Modulator(unittest.TestCase):
@@ -58,7 +100,10 @@ class Modulator(unittest.TestCase):
         ratio = 0.01
         while ratio < 8.0:
             for period in (0, 1):
-                high_a, low_b = modulate(ratio, period)
+                high_a, low_b, *_ = modulate(ratio, period)
+                if ratio < LOWEST_RATIO / 2:  # the pulse is skipped
+                    self.assertEqual(high_a, 0)
+                    continue
                 self.assertAlmostEqual(high_a / (PERIOD_TICKS - low_b) / max(ratio, LOWEST_RATIO), 1, delta=2e-3, msg=f"ratio {ratio}")
                 for high in (high_a, PERIOD_TICKS - low_b):
                     self.assertGreaterEqual(high, MIN_PULSE_TICKS)
@@ -69,7 +114,7 @@ class Modulator(unittest.TestCase):
     def test_both_bootstraps_are_refreshed(self):
         for ratio in (0.3, 0.97, 1.0, 1.03, 3.0):
             pulses = [modulate(ratio, period) for period in range(REFRESH_PERIODS)]
-            for leg, low_ticks in (("A", [PERIOD_TICKS - high_a for high_a, _ in pulses]), ("B", [low_b for _, low_b in pulses])):
+            for leg, low_ticks in (("A", [PERIOD_TICKS - high_a for high_a, *_ in pulses]), ("B", [low_b for _, low_b, *_ in pulses])):
                 self.assertGreaterEqual(sum(low_ticks), REFRESH_PULSE_TICKS, f"leg {leg}, ratio {ratio}")
 
     def test_standing_leg_pulses_only_once_per_refresh(self):
@@ -162,7 +207,7 @@ def flipped_current_loop(start):
 def reverse_bug_of_v13(start):
     """Commit e34be04: at too much reverse current (1 A) or input voltage (62 V) the duty goes down instead of up.
     1 ms task with the gains of v1.3: 20 ticks per A and 10 ticks per V, of 3840."""
-    state = {"ratio": 0.97 * start, "sum_A": 0.0}
+    state = {"ratio": 0.95 * start, "sum_A": 0.0}
     def compare(period, sample):
         if sample:
             state["sum_A"] += sample["vil#branch"]
@@ -182,6 +227,8 @@ class TripsSurviveWrongController(unittest.TestCase):
         "79 V supply that cannot sink, 12.8 V battery": (supply_without_sink(79), battery("vout", 12.8), 79, 12.8, 80, 14.4, 0),
         "24 V battery is unplugged, 48 V battery": (battery("vin", 25.6, 5e-4), battery("vout", 51.2), 25.6, 51.2, 29, 57, 0),
         "40 V battery, 78 V load": (battery("vin", 40), resistor(8, 9.7), 40, 78, 42, 80, 19),
+        "two 48 V batteries": (battery("vin", 51.2), battery("vout", 46), 51.2, 46, 57, 57, 0),
+        "48 V battery is unplugged, motor turns": (battery("vin", 51.2, 1e-4), motor("vout", 40, 2), 51.2, 40, 57, 57, 0),
     }
 
     def run_wrong(self, setup, controller, periods, trips=True):
@@ -218,6 +265,145 @@ class TripsSurviveWrongController(unittest.TestCase):
         setup = (supply_without_sink(79), battery("vout", 12.8, 1e-4), 79, 12.8, 80, 14.4, 0)
         self.run_wrong(setup, drifting(4e-4), 1500)
         self.assertEqual(stage.trip[0], "voltageOut")
+
+
+def forward(_):
+    return 20
+
+
+def reverse(_):
+    return -20
+
+
+def broken(pin, value, from_s=6e-4):
+    """The pin shows value(true, last good) from from_s on. ADC and trip both see it."""
+    good = {}
+    def tamper(sample):
+        if sample["time"] >= from_s:
+            sample[pin] = value(sample[pin], good.setdefault(pin, sample[pin]))
+    return tamper
+
+
+class TwoWayFlow(unittest.TestCase):
+    """The current controller with something that can push back on both ports. Limits 57 V, or 29 V on a 24 V battery."""
+    PAIRS = ((51.2, 25.6), (25.6, 51.2), (51.2, 50.0))
+
+    def flow(self, source, load, vin_V, vout_V, request, periods, tamper=None, adc_glitch=None, vout_min_V=12.5, current_A=25,
+             off=False, limits=None):
+        """off: False = must keep running, True = must switch off, None = either."""
+        vin_max_V, vout_max_V = (29 if voltage_V == 25.6 else 57 for voltage_V in (vin_V, vout_V))
+        controller = current_controller(limits or PortLimits(12.5, vin_max_V, vout_min_V, vout_max_V, 20), request, vout_V / vin_V)
+        def compare(period, sample):
+            if adc_glitch and sample and period % 50 == 49:
+                sample = {**sample, adc_glitch[0]: adc_glitch[1]}
+            return controller(period, sample)
+        codes = control.TRIPS_Compute(vin_max_V * 1000, vout_max_V * 1000)
+        signals = stage.run(compare, source, load, vin_V, vout_V, periods, periods, trips=codes, tamper=tamper)
+        if off is not None:
+            self.assertEqual(stage.trip is not None, off, f"switched off by {stage.trip}")
+        self.assertLess(max(signals["in"]), vin_max_V + 3)
+        self.assertLess(max(signals["out"]), vout_max_V + 3)
+        self.assertLess(max(map(abs, signals["vil#branch"])), current_A)
+        return signals
+
+    def mean_current(self, signals, first, last):
+        window = [(time, il) for time, il in zip(signals["time"], signals["vil#branch"]) if first * PERIOD_s <= time < last * PERIOD_s]
+        return average({"time": [t for t, _ in window], "il": [il for _, il in window]}, "il")
+
+    def test_batteries_back_and_forth(self):
+        for vin_V, vout_V in self.PAIRS:
+            with self.subTest(vin_V=vin_V, vout_V=vout_V):
+                signals = self.flow(battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V,
+                                    lambda period: 15 if period // 200 % 2 == 0 else -15, 600)
+                for phase, wanted_A in enumerate((15, -15, 15)):
+                    self.assertAlmostEqual(self.mean_current(signals, 200 * phase + 160, 200 * phase + 200), wanted_A, delta=0.5)
+
+    def test_battery_voltages_cross_under_load(self):
+        for request in (forward, reverse):
+            with self.subTest(request=request.__name__):
+                self.flow(battery("vin", "pwl(0 40 5e-4 40 1.5e-3 55 2e-3 55 3e-3 40)"), battery("vout", 50), 40, 50, request, 700)
+
+    def test_either_battery_unplugged_in_either_direction(self):
+        for vin_V, vout_V in self.PAIRS[:2]:
+            for request in (forward, reverse):
+                for port in ("vin", "vout"):
+                    with self.subTest(vin_V=vin_V, request=request.__name__, unplugged=port):
+                        self.flow(battery("vin", vin_V, 1e-3 if port == "vin" else None),
+                                  battery("vout", vout_V, 1e-3 if port == "vout" else None), vin_V, vout_V, request, 500)
+
+    def test_battery_reconnects_after_the_bms_cut_it_off(self):
+        self.flow(battery("vin", 25.6), battery("vout", 51.2, 1e-3, 2.2e-3), 25.6, 51.2, forward, 600)
+        self.flow(battery("vin", 51.2, 1e-3, 2.2e-3), battery("vout", 25.6), 51.2, 25.6, reverse, 600)
+
+    def test_short_circuit_on_either_port(self):
+        for request in (forward, reverse):
+            for port in ("vin", "vout"):
+                with self.subTest(request=request.__name__, shorted=port):
+                    source, load = battery("vin", 51.2), battery("vout", 25.6)
+                    if port == "vin":
+                        source += short("vin", 1e-3)
+                    else:
+                        load += short("vout", 1e-3)
+                    self.flow(source, load, 51.2, 25.6, request, 300, current_A=30, off=True)
+
+    def test_motor_drives_and_brakes(self):
+        drive_brake = lambda period: 20 if period < 400 else -20
+        signals = self.flow(battery("vin", 51.2), motor("vout", 30, 0.02), 51.2, 30, drive_brake, 800)
+        self.assertAlmostEqual(self.mean_current(signals, 340, 400), 20, delta=0.5)
+        self.assertAlmostEqual(self.mean_current(signals, 740, 800), -20, delta=0.5)
+        self.flow(motor("vin", 30, 0.02), battery("vout", 51.2), 30, 51.2, lambda period: -drive_brake(period), 800)
+
+    def test_battery_cut_off_while_the_motor_brakes(self):
+        self.flow(battery("vin", 51.2, 1e-3), motor("vout", 45, 2), 51.2, 45, reverse, 800)
+        self.flow(motor("vin", 45, 2), battery("vout", 51.2, 1e-3), 45, 51.2, forward, 800)
+
+    def test_blocked_motor_gets_20_A(self):
+        signals = self.flow(battery("vin", 51.2), motor("vout", 0, 2), 51.2, 0.1, forward, 500, vout_min_V=0)
+        self.assertAlmostEqual(self.mean_current(signals, 400, 500), 20, delta=0.5)
+
+    def test_motor_too_fast_downhill_leaves_the_battery_alone(self):
+        """The motor port follows the motor, no firmware can stop that. The battery port must not."""
+        codes = control.TRIPS_Compute(57000, 57000)
+        controller = current_controller(PortLimits(12.5, 57, 12.5, 57, 20), reverse, 45 / 51.2)
+        signals = stage.run(controller, battery("vin", 51.2), turned_motor("vout", "pwl(0 45 5e-4 45 2.5e-3 75)"), 51.2, 45, 600, 600, trips=codes)
+        self.assertEqual(stage.trip[0], "voltageOut")
+        self.assertLess(max(signals["in"]), 53)
+
+    def test_one_bad_adc_sample_changes_nothing(self):
+        for pin in ("isense_l", "vsense_in", "vsense_out"):
+            for volt in (0, 3.3):
+                with self.subTest(pin=pin, volt=volt):
+                    self.flow(battery("vin", 25.6), battery("vout", 51.2), 25.6, 51.2, forward, 250, adc_glitch=(pin, volt))
+
+    def test_broken_sensor_switches_off(self):
+        """The trip on that pin is blind as well."""
+        faults = {"0 V": lambda now, good: 0.0, "zero current": lambda now, good: 1.66, "stuck": lambda now, good: good}
+        cases = [("isense_l", "zero current"), ("isense_l", "stuck"), ("isense_out", "zero current"), ("vsense_in", "0 V"), ("vsense_out", "0 V")]
+        for vin_V, vout_V in self.PAIRS[:2]:
+            for request in (forward, reverse):
+                for pin, fault in cases:
+                    with self.subTest(vin_V=vin_V, request=request.__name__, pin=pin, fault=fault):
+                        self.flow(battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V, request, 240,
+                                  tamper=broken(pin, faults[fault]), current_A=40, off=True)
+
+    def test_voltage_sensor_sticks_and_then_the_battery_is_pulled(self):
+        stuck = lambda now, good: good
+        self.flow(battery("vin", 25.6), battery("vout", 51.2, 1.2e-3), 25.6, 51.2, forward, 700, tamper=broken("vsense_out", stuck), off=True)
+        self.flow(battery("vin", 51.2, 1.2e-3), battery("vout", 25.6), 51.2, 25.6, reverse, 700, tamper=broken("vsense_in", stuck), off=True)
+
+    def test_current_sensor_dead_from_the_start(self):
+        self.flow(battery("vin", 51.2), battery("vout", 25.6), 51.2, 25.6, reverse, 100, tamper=broken("isense_l", lambda *_: 1.66, 0), off=True)
+
+    def test_limit_that_is_not_a_number_allows_no_current(self):
+        for name, _ in PortLimits._fields_[:4]:
+            with self.subTest(limit=name):
+                loop, sensors = CurrentLoop(), Sensors(currentL_A=0, voltageIn_V=50, voltageOut_V=25)
+                limits = PortLimits(12.5, 57, 12.5, 29, 20)
+                setattr(limits, name, math.nan)
+                for request_A in (20, -20):
+                    if (request_A > 0) == (name in ("voltageOutMax_V", "voltageInMin_V")):
+                        control.CURRENT_LOOP_Step(loop, sensors, limits, request_A)
+                        self.assertEqual(loop.target_A, 0)
 
 
 if __name__ == "__main__":
