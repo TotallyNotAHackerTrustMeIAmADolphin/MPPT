@@ -76,7 +76,7 @@ Rules that follow:
 ## Control structure
 
 - Inner loop: average inductor current. One ratio V_OUT/V_IN sets both legs through buck, buck-boost and boost (`control/modulator.c`).
-- The standing leg recharges its bootstrap only when needed: 400 ns every 64 periods, timed for the worst-case drain, and not at all near the crossover, where both legs switch anyway. It is always a real low-side pulse, because without it the bootstrap drains at reverse current in boost mode. The other leg is shortened by the same factor, so the average current does not see it.
+- The standing leg recharges its bootstrap only when needed: 400 ns every 32 periods, timed for the worst-case drain, and not at all near the crossover, where both legs switch anyway. It is always a real low-side pulse, because without it the bootstrap drains at reverse current in boost mode. The other leg is shortened by the same factor, so the average current does not see it.
 - A ratio that is not a number is refused and the outputs go off. A low default would drive current backwards.
 - Outer loops: V_OUT, I_OUT, I_IN, V_IN, temperature. Each asks for an inductor current, the most restrictive one wins, and the others follow it so that none winds up.
 - The modes only differ in their limits. Solar: current never below 0, MPPT moves the V_IN target. Bidirectional: negative limit allowed. Bench supply: CV/CC.
@@ -150,7 +150,7 @@ Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the 
 ## To decide
 
 1. FET temperature limits. Proposal until measured: reduce power from 80 °C at the NTC, off at 100 °C.
-2. Switching frequency stays 200 kHz as designed, but the spike table in the hardware document uses 100 kHz. At 100 kHz the ripple doubles and 20 A at 80 V would hit the 27 A trip.
+2. Decided 2026-12-24: the switching frequency varies from 200 kHz down to 100 kHz, as low as the peak current allows (`MODULATOR_Period`). Whether the lowest frequency really has the least loss is open: the core loss of the inductor is not specified.
 
 ## Sources
 

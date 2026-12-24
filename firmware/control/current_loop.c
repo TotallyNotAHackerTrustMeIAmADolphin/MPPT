@@ -11,7 +11,7 @@
 /* The current follows within 1 A, and the integral needs up to 3 V: more for 40 us means a wrong current or voltage sensor. */
 #define STRAY_A 4.0f
 #define STRAY_V 4.0f
-#define STRAY_PERIODS 8u
+#define STRAY_TICKS (8u * PWM_PERIOD_MIN_TICKS)
 /* 20 A to -20 A in 0.8 ms */
 #define TARGET_STEP_A 0.25f
 /* Allowed current per volt that a port is away from its limit: 1 kHz with the 1.72 mF bank, full current until 1.9 V before it.
@@ -34,8 +34,12 @@ static float allowed_A(float room_V, const PortLimits_t *limits)
     return clamp(room_V * LIMIT_A_PER_V, 0.0f, limits->currentMax_A);
 }
 
-float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const PortLimits_t *limits, float request_A)
+float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const PortLimits_t *limits, float request_A,
+                        uint16_t period_ticks)
 {
+    /* The constants above are per 5 us. A longer period delays the loop, so the crossover falls with the frequency.
+       The integral then needs no change: the gain falls as much as the time per step grows. */
+    const float periods = (float)period_ticks / (float)PWM_PERIOD_MIN_TICKS;
     const float voltageIn_V = sensors->voltageIn_V;
     const float voltageOut_V = sensors->voltageOut_V;
 
@@ -47,20 +51,20 @@ float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const Por
                                        allowed_A(voltageOut_V - limits->voltageOutMin_V, limits));
 
     /* The request moves in steps, a limit acts at once. */
-    loop->target_A = clamp(request_A, loop->target_A - TARGET_STEP_A, loop->target_A + TARGET_STEP_A);
+    loop->target_A = clamp(request_A, loop->target_A - TARGET_STEP_A * periods, loop->target_A + TARGET_STEP_A * periods);
     loop->target_A = clamp(loop->target_A, -reverseMax_A, forwardMax_A);
 
     const float error_A = loop->target_A - sensors->currentL_A;
     loop->integral_V = clamp(loop->integral_V + KI_V_PER_A * error_A, -INTEGRAL_MAX_V, INTEGRAL_MAX_V);
     const bool stray = fabsf(error_A) > STRAY_A || fabsf(loop->integral_V) > STRAY_V;
-    if (loop->strayPeriods < STRAY_PERIODS) {
-        loop->strayPeriods = stray ? (uint8_t)(loop->strayPeriods + 1u) : 0u;
+    if (loop->stray_ticks < STRAY_TICKS) {
+        loop->stray_ticks = stray ? loop->stray_ticks + period_ticks : 0u;
     }
-    if (loop->strayPeriods >= STRAY_PERIODS) {
+    if (loop->stray_ticks >= STRAY_TICKS) {
         return NAN;
     }
 
-    const float inductor_V = KP_V_PER_A * error_A + loop->integral_V;
+    const float inductor_V = KP_V_PER_A / periods * error_A + loop->integral_V;
 
     if (voltageOut_V + inductor_V <= voltageIn_V) {
         return (voltageOut_V + inductor_V) / voltageIn_V; /* buck: leg A switches */

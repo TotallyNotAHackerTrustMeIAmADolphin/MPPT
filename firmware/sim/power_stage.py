@@ -4,6 +4,7 @@ Same parts as hardware/sim/power_stage.asc, without what only matters for spikes
 ngspice runs as a library inside this process and asks for the gate signals through a callback.
 """
 import ctypes as C
+import bisect
 import ctypes.util
 import math
 import os
@@ -173,10 +174,11 @@ class PowerStage:
             now = {name: row.values[i].contents.real for name, i in self._columns.items()}
             if self._tamper:
                 self._tamper(now)
-            index = int(now["time"] / PERIOD_s + 1e-9)
-            if index > self._sampled and now["time"] - index * PERIOD_s >= self._sample_s(index):
+            index = self._index(now["time"])
+            phase_s = now["time"] - self._starts[index]
+            if index > self._sampled and phase_s >= self._sample_s(index):
                 self._sampled, self.sample = index, now
-            if index > self._sampled_ripple and now["time"] - index * PERIOD_s >= self._sample_s(index, 1):
+            if index > self._sampled_ripple and phase_s >= self._sample_s(index, 1):
                 self._sampled_ripple, self._ripple = index, now["isense_l"]
             if self._trips and not self.trip:
                 volt = {name: getattr(self._trips, name) * VREF_V / 4096 for name, _ in self._trips._fields_}
@@ -194,17 +196,24 @@ class PowerStage:
         ticks = self._compares[index][2:] if index < len(self._compares) else ()
         return (ticks[which] if ticks else PERIOD_TICKS / 2) / PERIOD_TICKS * PERIOD_s
 
+    def _ticks(self, index):
+        return self._compares[index][4] if len(self._compares[index]) > 4 else PERIOD_TICKS
+
+    def _index(self, time_s):
+        return max(bisect.bisect_right(self._starts, time_s + 1e-14) - 1, 0)
+
     def _period(self, time_s):
-        index = int(time_s / PERIOD_s + 1e-9)
-        phase_s = max(time_s - index * PERIOD_s, 0.0)
-        while len(self._compares) <= index:  # ngspice may step back, so finished periods stay known
+        while self._starts[-1] <= time_s + 1e-14:  # ngspice may step back, so finished periods stay known
             sample = self.sample and {**self.sample, "isense_l_ripple": self._ripple}
-            compare = self._compare(len(self._compares), sample)
+            compare = self._compare(int(self._starts[-1] / PERIOD_s + 1e-6), sample)
             if compare is None and not self.trip:
                 self.trip = ("software", time_s)
             self._compares.append(compare or self._compares[-1])
+            self._starts.append(self._starts[-1] + self._ticks(-1) / PERIOD_TICKS * PERIOD_s)
+        index = self._index(time_s)
+        phase_s = max(time_s - self._starts[index], 0.0)
         off_a, on_b = self._compares[index][:2]
-        rose_a = index == 0 or self._compares[index - 1][0] < PERIOD_TICKS
+        rose_a = index == 0 or self._compares[index - 1][0] < self._ticks(index - 1)
         return phase_s, off_a / PERIOD_TICKS * PERIOD_s, on_b / PERIOD_TICKS * PERIOD_s, rose_a
 
     def _on_source(self, value, time_s, name, *_):
@@ -227,8 +236,9 @@ class PowerStage:
         """Put a simulation step on every gate edge, otherwise the edges jitter by up to one step."""
         try:
             phase, off_a, on_b, _ = self._period(time_s)
-            for edge in sorted((DEAD_TIME_s, off_a, off_a + DEAD_TIME_s, on_b, on_b + DEAD_TIME_s, PERIOD_s,
-                                *(self._sample_s(int(time_s / PERIOD_s + 1e-9), which) for which in (0, 1)))):
+            index = self._index(time_s)
+            for edge in sorted((DEAD_TIME_s, off_a, off_a + DEAD_TIME_s, on_b, on_b + DEAD_TIME_s, self._starts[index + 1] - self._starts[index],
+                                *(self._sample_s(index, which) for which in (0, 1)))):
                 if edge > phase + 1e-11:
                     step_s[0] = min(step_s[0], edge - phase + 1e-10)
                     break
@@ -237,13 +247,14 @@ class PowerStage:
         return 0
 
     def run(self, compare, source, load, vin_V, vout_V, periods, record_periods, il_A=0.0, trips=None, tamper=None):
-        """compare(period index, sample of the period before) -> (highOffA_ticks, highOnB_ticks, optional: the two ADC triggers), or None = all off. The capacitors start at vin_V and vout_V.
+        """compare(time / 5 us, sample of the period before) -> (highOffA_ticks, highOnB_ticks, optional: the two ADC triggers, period), or None = all off. The capacitors start at vin_V and vout_V.
         Returns the last record_periods as {signal: samples}. self.trip is (comparator or "software", time) if something switched off.
         tamper(sample) may change what the sensor pins show; ADC and comparators see the same pin."""
         self._compare, self._compares, self._messages, self._error = compare, [], [], None
         self._tamper = tamper
         self._trips, self._columns, self._sampled, self.sample, self.trip = trips, {}, -1, None, None
         self._sampled_ripple, self._ripple = -1, 1.66
+        self._starts = [0.0]  # start of every period and the end of the last one
         stop_s = periods * PERIOD_s
         netlist = NETLIST.format(source=source, load=load, vin_V=vin_V, vout_V=vout_V, flux0=750 * math.tanh(il_A / 50),
                                  sense0=1.66 - 0.05 * il_A, vdiv_in=vin_V * 4.7 / 204.7, vdiv_out=vout_V * 4.7 / 204.7,

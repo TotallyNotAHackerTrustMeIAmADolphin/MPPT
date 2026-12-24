@@ -11,10 +11,11 @@ typedef struct {
 typedef struct {
     float target_A;
     float integral_V;
-    uint8_t strayPeriods; /* in a row; at the limit it stays there */
+    uint32_t stray_ticks; /* without a break; at the limit it stays there */
 } CurrentLoop_t;
 
 /* Once per period. request_A > 0 moves power from V_IN to V_OUT, < 0 back.
    Returns the ratio for MODULATOR_Compute, or NaN when the current does not do what the duty should make it do.
    MODULATOR_Compute refuses NaN: switch all outputs off. */
-float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const PortLimits_t *limits, float request_A);
+float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const PortLimits_t *limits, float request_A,
+                        uint16_t period_ticks);

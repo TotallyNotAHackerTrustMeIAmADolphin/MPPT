@@ -15,13 +15,13 @@ from power_stage import (PERIOD_TICKS, PERIOD_s, PowerStage, average, battery, m
 
 FIRMWARE = pathlib.Path(__file__).resolve().parents[1]
 MIN_PULSE_TICKS = 1088
-REFRESH_PERIODS = 64
+REFRESH_PERIODS = 32
 REFRESH_PULSE_TICKS = 2176
 LOWEST_RATIO = MIN_PULSE_TICKS / (PERIOD_TICKS - REFRESH_PULSE_TICKS)
 
 
 class PwmCompare(C.Structure):
-    _fields_ = [("highOffA_ticks", C.c_uint16), ("highOnB_ticks", C.c_uint16), ("sample_ticks", C.c_uint16),
+    _fields_ = [("period_ticks", C.c_uint16), ("highOffA_ticks", C.c_uint16), ("highOnB_ticks", C.c_uint16), ("sample_ticks", C.c_uint16),
                 ("rippleSample_ticks", C.c_uint16)]
 
 
@@ -39,7 +39,7 @@ class PortLimits(C.Structure):
 
 
 class CurrentLoop(C.Structure):
-    _fields_ = [("target_A", C.c_float), ("integral_V", C.c_float), ("strayPeriods", C.c_uint8)]
+    _fields_ = [("target_A", C.c_float), ("integral_V", C.c_float), ("stray_ticks", C.c_uint32)]
 
 
 class TripCodes(C.Structure):
@@ -57,12 +57,14 @@ def build_control():
     if not library.exists() or library.stat().st_mtime < max(file.stat().st_mtime for file in (FIRMWARE / "control").iterdir()):
         compile_control(library)  # only when needed: Windows locks the library while another test run uses it
     control = C.CDLL(str(library))
-    control.MODULATOR_Compute.argtypes = [C.c_float, C.c_uint32, C.POINTER(PwmCompare)]
+    control.MODULATOR_Period.argtypes = [C.c_uint16, C.c_float, C.c_float, C.c_float]
+    control.MODULATOR_Period.restype = C.c_uint16
+    control.MODULATOR_Compute.argtypes = [C.c_float, C.c_uint16, C.c_uint32, C.POINTER(PwmCompare)]
     control.MODULATOR_Compute.restype = C.c_bool
     control.TRIPS_Compute.argtypes = [C.c_uint32, C.c_uint32]
     control.TRIPS_Compute.restype = TripCodes
-    control.CURRENT_LOOP_Step.argtypes = [C.POINTER(CurrentLoop), C.POINTER(Sensors), C.POINTER(PortLimits), C.c_float]
-    control.SENSORS_Update.argtypes = [C.POINTER(Sensors), C.POINTER(AdcSample), C.c_float]
+    control.CURRENT_LOOP_Step.argtypes = [C.POINTER(CurrentLoop), C.POINTER(Sensors), C.POINTER(PortLimits), C.c_float, C.c_uint16]
+    control.SENSORS_Update.argtypes = [C.POINTER(Sensors), C.POINTER(AdcSample), C.c_float, C.c_uint16]
     control.SENSORS_Update.restype = C.c_bool
     control.CURRENT_LOOP_Step.restype = C.c_float
     return control
@@ -73,25 +75,28 @@ def setUpModule():
     control, stage = build_control(), PowerStage()
 
 
-def modulate(ratio, period):
+def modulate(ratio, period, period_ticks=PERIOD_TICKS):
     compare = PwmCompare()
-    if not control.MODULATOR_Compute(ratio, period, compare):
+    if not control.MODULATOR_Compute(ratio, period_ticks, period, compare):
         raise ValueError(f"ratio {ratio} refused")
-    return compare.highOffA_ticks, compare.highOnB_ticks, compare.sample_ticks, compare.rippleSample_ticks
+    return compare.highOffA_ticks, compare.highOnB_ticks, compare.sample_ticks, compare.rippleSample_ticks, compare.period_ticks
 
 
-def current_controller(limits, request, start_ratio):
-    """The firmware's own controller on raw ADC counts. request(period) -> wanted inductor current in A."""
+def current_controller(limits, request, start_ratio, start_ticks=PERIOD_TICKS):
+    """The firmware's own controller on raw ADC counts. request(time / 5 us) -> wanted inductor current in A."""
+    state = {"count": 0, "ticks": start_ticks}
     loop, sensors, ratio, counts = CurrentLoop(), Sensors(), [start_ratio], lambda pin_V: min(max(round(pin_V / 3.32 * 4096), 0), 4095)
-    def compare(period, sample):
+    def compare(time_5us, sample):
+        state["count"] += 1
         if not sample:
-            return modulate(start_ratio, period)
+            return modulate(start_ratio, state["count"], state["ticks"])
         adc = AdcSample(counts(sample["isense_l"]), counts(sample["isense_l_ripple"]), counts(sample["isense_out"]), counts(sample["vsense_in"]), counts(sample["vsense_out"]))
-        if not control.SENSORS_Update(sensors, adc, ratio[0]):
+        if not control.SENSORS_Update(sensors, adc, ratio[0], state["ticks"]):
             return None
-        ratio[0] = control.CURRENT_LOOP_Step(loop, sensors, limits, request(period))
-        return None if ratio[0] != ratio[0] else modulate(ratio[0], period)
-    compare.loop, compare.sensors = loop, sensors
+        ratio[0] = control.CURRENT_LOOP_Step(loop, sensors, limits, request(time_5us), state["ticks"])
+        state["ticks"] = control.MODULATOR_Period(state["ticks"], sensors.voltageIn_V, sensors.voltageOut_V, loop.target_A)
+        return None if ratio[0] != ratio[0] else modulate(ratio[0], state["count"], state["ticks"])
+    compare.loop, compare.sensors, compare.state = loop, sensors, state
     return compare
 
 
@@ -110,6 +115,32 @@ class Modulator(unittest.TestCase):
                     self.assertLessEqual(high, PERIOD_TICKS)
                     self.assertTrue(high == PERIOD_TICKS or PERIOD_TICKS - high >= MIN_PULSE_TICKS, f"ratio {ratio}: short low pulse")
             ratio *= 1.001
+
+    def test_frequency_keeps_the_peak_current(self):
+        for vin_V, vout_V in ((80, 40), (40, 80), (80, 13), (51.2, 25.6), (51.2, 50), (13, 57)):
+            for current_A in (-20, -12, 0, 5, 16, 20):
+                ticks = control.MODULATOR_Period(2 * PERIOD_TICKS, vin_V, vout_V, current_A)
+                low_V, high_V = sorted((vin_V, vout_V))
+                peak_A = abs(current_A) + low_V * (1 - low_V / high_V) * ticks / 5440 / 15 / 2
+                self.assertTrue(PERIOD_TICKS <= ticks <= 2 * PERIOD_TICKS)
+                self.assertTrue(peak_A < 22.55 or ticks == PERIOD_TICKS, f"{vin_V} V to {vout_V} V at {current_A} A")
+        self.assertEqual(control.MODULATOR_Period(2 * PERIOD_TICKS, 80, 40, 20), PERIOD_TICKS)
+        self.assertEqual(control.MODULATOR_Period(2 * PERIOD_TICKS, 80, 40, 5), 2 * PERIOD_TICKS)
+        self.assertEqual(control.MODULATOR_Period(2 * PERIOD_TICKS, math.nan, 40, 5), PERIOD_TICKS)
+
+    def test_frequency_rises_at_once_and_falls_slowly(self):
+        self.assertEqual(control.MODULATOR_Period(2 * PERIOD_TICKS, 80, 40, 20), PERIOD_TICKS)
+        self.assertLess(control.MODULATOR_Period(PERIOD_TICKS, 80, 40, 0), PERIOD_TICKS * 1.01)
+
+    def test_pulse_lengths_at_100_kHz(self):
+        for ratio in (0.03, 0.3, 0.97, 1, 1.03, 3, 8):
+            for period in (0, 1):
+                high_a, low_b, *samples, ticks = modulate(ratio, period, 2 * PERIOD_TICKS)
+                self.assertEqual(ticks, 2 * PERIOD_TICKS)
+                self.assertLess(max(samples), ticks)
+                for high in (high_a, ticks - low_b):
+                    self.assertGreaterEqual(high, MIN_PULSE_TICKS)
+                    self.assertTrue(high == ticks or ticks - high >= MIN_PULSE_TICKS)
 
     def test_both_bootstraps_are_refreshed(self):
         for ratio in (0.3, 0.97, 1.0, 1.03, 3.0):
@@ -289,10 +320,10 @@ class TwoWayFlow(unittest.TestCase):
     PAIRS = ((51.2, 25.6), (25.6, 51.2), (51.2, 50.0))
 
     def flow(self, source, load, vin_V, vout_V, request, periods, tamper=None, adc_glitch=None, vout_min_V=12.5, current_A=25,
-             off=False, limits=None):
+             off=False, start_ticks=PERIOD_TICKS):
         """off: False = must keep running, True = must switch off, None = either."""
         vin_max_V, vout_max_V = (29 if voltage_V == 25.6 else 57 if voltage_V < 57 else 80 for voltage_V in (vin_V, vout_V))
-        controller = current_controller(limits or PortLimits(12.5, vin_max_V, vout_min_V, vout_max_V, 20), request, vout_V / vin_V)
+        controller = current_controller(PortLimits(12.5, vin_max_V, vout_min_V, vout_max_V, 20), request, vout_V / vin_V, start_ticks)
         def compare(period, sample):
             if adc_glitch and sample and period % 50 == 49:
                 sample = {**sample, adc_glitch[0]: adc_glitch[1]}
@@ -355,6 +386,21 @@ class TwoWayFlow(unittest.TestCase):
                         ends[port] += short(port, 8e-4, 0.002)
                         self.flow(ends["vin"], ends["vout"], vin_V, vout_V, request, 220, current_A=30, off=True)
 
+    def test_faults_at_100_kHz(self):
+        """Light load, so the frequency has already dropped when it happens."""
+        for vin_V, vout_V in ((78, 40), (40, 78)):
+            for request_A in (8, -8):
+                for fault in ("vin", "vout", "isense_l"):
+                    with self.subTest(vin_V=vin_V, request_A=request_A, fault=fault):
+                        ends = {"vin": battery("vin", vin_V), "vout": battery("vout", vout_V)}
+                        tamper = None
+                        if fault in ends:
+                            ends[fault] += short(fault, 8e-4, 0.002)
+                        else:
+                            tamper = broken("isense_l", lambda now, good: good, 8e-4)
+                        self.flow(ends["vin"], ends["vout"], vin_V, vout_V, lambda _: request_A, 220, tamper=tamper, current_A=30, off=True,
+                                  start_ticks=2 * PERIOD_TICKS)
+
     def test_output_shorted_before_the_start_is_held_at_20_A(self):
         signals = self.flow(battery("vin", 78), resistor(0.01), 78, 0.1, forward, 300, vout_min_V=0)
         self.assertAlmostEqual(self.mean_current(signals, 200, 300), 20, delta=0.5)
@@ -415,7 +461,7 @@ class TwoWayFlow(unittest.TestCase):
                 setattr(limits, name, math.nan)
                 for request_A in (20, -20):
                     if (request_A > 0) == (name in ("voltageOutMax_V", "voltageInMin_V")):
-                        control.CURRENT_LOOP_Step(loop, sensors, limits, request_A)
+                        control.CURRENT_LOOP_Step(loop, sensors, limits, request_A, PERIOD_TICKS)
                         self.assertEqual(loop.target_A, 0)
 
 

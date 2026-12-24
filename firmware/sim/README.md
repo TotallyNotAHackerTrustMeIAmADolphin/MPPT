@@ -105,7 +105,7 @@ ADC and trip share one pin per signal, so a broken sensor blinds its own trip. W
 | Inductor current against output current and bank voltage (`sensors.c`) | offset or stuck current sensor on either side, stuck V_OUT |
 | Current does not follow, or the integral needs more than 4 V (`current_loop.c`) | stuck V_IN, dead sensor at start |
 
-Result: off in every case tried, at most 40 A in the tests. Sticking at 86 different moments: at most 26 A, except with nearly equal port voltages (see open items).
+Result: off in every case tried, at most 40 A in the tests. Sticking at 86 different moments, starting at 100 kHz: at most 26 A, except with nearly equal port voltages (see open items).
 
 ### The control loop stops
 
@@ -114,6 +114,20 @@ Stopped for 10 µs to 7 ms exactly when the battery is pulled or the current rev
 ## Do the tests notice a mistake?
 
 Each of these was broken on purpose in a copy, and tests failed every time: forward trip, reverse trip, voltage trips, ripple check, current comparison, "does not follow" check, bad-sample filter, pulse skipping, and the voltage limits swapped between the two directions.
+
+## Variable frequency
+
+`MODULATOR_Period` picks the lowest frequency between 100 and 200 kHz that keeps the peak current at 22.5 A or less. Full load with a large voltage step stays at 200 kHz; less current, or port voltages close together, brings it down.
+
+| Inductor current | 80 → 40 V | 51 → 26 V | 51 → 50 V |
+|---|---|---|---|
+| 20 A | 200 kHz | 170 kHz | 100 kHz |
+| 12 A or less | 100 kHz | 100 kHz | 100 kHz |
+
+- **What it saves:** in LTspice at 80 → 48 V and 20 A the switching leg loses 8.6 W at 200 kHz, 6.9 W at 150 kHz and 6.1 W at 125 kHz (`hardware/sim/README.md`). That is the trend, not a value for the points above; 100 kHz has not been simulated there. **The core loss of the inductor grows with the ripple and is not in any of these numbers**, its datasheet does not give it. Only a measurement shows the best frequency at light load.
+- **It rises at once and falls slowly**, 1.6 ms for the whole range. Without that, pulling a battery lowered the target, then the frequency, and the slower loop peaked at 26.5 A or switched off by mistake.
+- Gains, sensor checks and the ADC triggers follow the period. The bootstrap refresh is now once in 32 periods, so that it is still in time at 100 kHz.
+- At 100 kHz, shorts still end below 29 A. A loose plug at 20 A peaks at 27.2 A instead of 25.8 A, so there it may trip.
 
 ## Tuning
 
@@ -127,7 +141,7 @@ PI on the inductor current with feedforward from both port voltages, no D part. 
 
 ## Open
 
-1. **Sensor sticks while both port voltages are nearly equal:** up to 55 A before it switches off, because there is hardly any ripple to judge by. At 12 A requested it can also stay unnoticed for a while, with the current still inside the limits.
+1. **Sensor sticks while both port voltages are nearly equal:** 49 to 55 A before it switches off, because there is hardly any ripple to judge by. At 12 A requested it can also stay unnoticed for a while, with the current still inside the limits.
 2. **The 4 V limit of the integral is tight at 80 V:** a healthy run needs up to 3.3 V. Uncalibrated dividers that differ by 1 % could switch it off. Depends on the calibration.
 3. **Noise:** thresholds of the sensor checks need the bench, above all the ripple check.
 4. **A stopped control loop** as a permanent test, together with the watchdog.

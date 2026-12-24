@@ -1,4 +1,5 @@
 #include "sensors.h"
+#include "modulator.h"
 
 #define VREF_V 3.32f
 #define VOLT_PER_COUNT (VREF_V / 4096.0f * 204.7f / 4.7f)
@@ -32,8 +33,9 @@ static bool near(float a, float b, float distance)
     return a - b < distance && b - a < distance;
 }
 
-bool SENSORS_Update(Sensors_t *sensors, const AdcSample_t *sample, float ratio)
+bool SENSORS_Update(Sensors_t *sensors, const AdcSample_t *sample, float ratio, uint16_t period_ticks)
 {
+    const float periods = (float)period_ticks / (float)PWM_PERIOD_MIN_TICKS; /* the constants above are per 5 us */
     /* Both current signals are inverted. */
     const float currentL_A = (ZERO_CURRENT_COUNTS - (float)sample->currentL) * AMP_PER_COUNT;
     const float currentOut_A = (ZERO_CURRENT_COUNTS - (float)sample->currentOut) * AMP_PER_COUNT;
@@ -57,9 +59,10 @@ bool SENSORS_Update(Sensors_t *sensors, const AdcSample_t *sample, float ratio)
     sensors->jumps = 0;
 
     const float rising_V = ratio > 1.0f ? voltageIn_V * (1.0f - 1.0f / ratio) : (voltageIn_V - voltageOut_V) * ratio;
-    const float expected_A = rising_V * QUARTER_RIPPLE_A_PER_V;
+    const float expected_A = rising_V * QUARTER_RIPPLE_A_PER_V * periods;
     const float seen_A = ((float)sample->currentLRipple - (float)sample->currentL) * AMP_PER_COUNT;
-    if (expected_A < QUARTER_RIPPLE_MIN_A || seen_A > FLAT_BELOW * expected_A) {
+    /* The minimum grows with the period, because the ramp of the target between the two samples does as well. */
+    if (expected_A < QUARTER_RIPPLE_MIN_A * periods || seen_A > FLAT_BELOW * expected_A) {
         sensors->flat = 0;
     } else {
         sensors->flat++;
@@ -68,7 +71,7 @@ bool SENSORS_Update(Sensors_t *sensors, const AdcSample_t *sample, float ratio)
 
     /* What leg B delivers must leave through the output shunt or charge the bank. */
     const float delivered_A = ratio > 1.0f ? currentL_A / ratio : currentL_A;
-    float gap_A = delivered_A - currentOut_A - BANK_A_PER_V * (voltageOut_V - sensors->voltageOut_V);
+    float gap_A = delivered_A - currentOut_A - BANK_A_PER_V / periods * (voltageOut_V - sensors->voltageOut_V);
     /* Clipped, for example when a battery is plugged in: the true current is larger and may explain a gap of this sign. */
     if (currentOut_A > CURRENT_OUT_CLIP_A) {
         sensors->clipped = CLIPPED_PERIODS;
@@ -81,7 +84,7 @@ bool SENSORS_Update(Sensors_t *sensors, const AdcSample_t *sample, float ratio)
     if (sensors->clipped != 0) {
         sensors->clipped = (int8_t)(sensors->clipped + (sensors->clipped > 0 ? -1 : 1));
     }
-    sensors->currentGap_A += GAP_FILTER * (gap_A - sensors->currentGap_A);
+    sensors->currentGap_A += GAP_FILTER * periods * (gap_A - sensors->currentGap_A);
     sensors->failed |= !near(sensors->currentGap_A, 0.0f, GAP_MAX_A);
 
     sensors->currentL_A = currentL_A;

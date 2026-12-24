@@ -25,6 +25,6 @@ typedef struct {
     bool failed;        /* stays set */
 } Sensors_t;
 
-/* Once per period. ratio = the one that MODULATOR_Compute used last.
+/* Once per period. ratio and period_ticks = the ones that MODULATOR_Compute used last.
    Returns false when the sensors contradict each other: switch all outputs off. */
-bool SENSORS_Update(Sensors_t *sensors, const AdcSample_t *sample, float ratio);
+bool SENSORS_Update(Sensors_t *sensors, const AdcSample_t *sample, float ratio, uint16_t period_ticks);
