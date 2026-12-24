@@ -20,8 +20,8 @@ PCB settings:
   as in the Gerber". The vias in the pads of U201,
   U202 and U502 must stay covered on top
 
-Assembly: top side only. JLCPCB solders all parts, the through-hole ones too (decided 2026-12-22). Of the pin headers only the
-DEV connector J404 is fitted; J405 (fan), J406 (display), J407 (GPIO) and TH401 (temperature sensor) are soldered by hand when needed. Ask for an X-ray or check the joints of Q201-Q204 on the first boards: solder runs into the vias, and trapped gas can leave voids. In the placement preview check the rotation of every IC, diode and connector.
+Assembly: top side only. JLCPCB solders all parts, the through-hole ones too (decided 2026-12-22), and since 2026-12-24
+all headers: J404 (DEV), J405 (fan), J406 (LCD, CAN or ESP32), J407 (GPIO, I2C) and TH401 (temperature sensor). Ask for an X-ray or check the joints of Q201-Q204 on the first boards: solder runs into the vias, and trapped gas can leave voids. In the placement preview check the rotation of every IC, diode and connector.
 
 Set "Assembly remark" to Yes and enter: "D401 and D402 (C55967758): cathode band towards the outer board edge, at the closed end of the silkscreen outline.
 D401: cathode left. D402: cathode right. Seen from the top with the USB connector at the bottom."
@@ -31,7 +31,7 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 
 ## Checked
 
-- kicad-cli DRC with schematic parity (2026-12-23, routed 2-layer board): 0 errors, 0 unconnected; Boardproof `verify_board`: PASS
+- kicad-cli DRC with schematic parity (2026-12-24, with all headers and the new L502): 0 errors, 0 unconnected; Boardproof `verify_board`: PASS
 - Copper widths and calculated temperature rise: `docs/HARDWARE_v1.4.typ`, last section. `VS_A` and
   `OUT_CAP` have short necks that exceed 30 K at 20 A by the IPC-2221 formula
 
@@ -40,23 +40,25 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 - [x] L201 matches its datasheet: leads 6.0 x 0.8 mm at 12 mm pitch in 6.6 x 1.6 mm slots, body outline
       33.6 x 23 mm, 0.7 mm to C242/C250. Lead pitch tolerance is +-1 mm, so the leads may need a slight bend.
       JLCPCB's quote accepts it for assembly (33 in stock on 2026-12-22)
-- [x] 330 uF, 100 uF and L502 footprints match their datasheets; "+" is on the positive net on all 16
+- [x] 330 uF and 100 uF footprints match their datasheets, L502 has the land pattern of the LanTu datasheet; "+" is on the positive net on all 16
       capacitors. C204/C205 have 0.3 mm between cans (touching if both are at maximum diameter)
 - [x] XT60PW-M: pin pitch, tabs and polarity (pin 1 = minus) match KiCad's AMASS footprint; drill 2.9 vs 2.7 mm
 - [x] Switching loops on the routed 2-layer board: about 5 nH per leg, estimated with `sim/loop_inductance.py`. The
       ringing it causes is an open risk (`docs/HARDWARE_v1.4.typ`, section 8.3)
-- [x] Order files agree: 60 BOM lines, 166 parts, 166 placements, all on the top side (2026-12-23, after the cheaper parts
-      below). JLCPCB reads them as 2 layers, 82 x 124 mm, and matches all 60 part types. Mask at the 28 vias of Q201-Q204: open on top,
+- [x] Order files agree: 64 BOM lines, 170 parts, 170 placements, all on the top side (2026-12-24). JLCPCB reads the board
+      as 2 layers, 82 x 124 mm. Mask at the 28 vias of Q201-Q204: open on top,
       closed on the bottom
 - [x] Stock on 2026-12-22 covers 5 boards for every part. Tightest: L201 33 pcs, INA241A4IDDFR 765 pcs. JLCPCB's stock of
-      the new parts on 2026-12-23: UCC27282DRMR 989, GXDR1207-151MT 1720, LM5163DDAR 7138, HMK325C7475KN-TE 88741
+      the new parts on 2026-12-23: UCC27282DRMR 989, LM5163DDAR 7138, HMK325C7475KN-TE 88741;
+      on 2026-12-24: SDRH104R-151MT 1005, headers C2691448, C27438, C5383116 and C492401 more than 40000 each
 - [x] TVS leakage at 80 V: below 1 mA (80 mW) per diode down to -40 C, because the 1 mA breakdown point is at 86.7 V
       or more at 25 C and about 81 V at -40 C [calculated from the datasheet]
 - [x] Vias in the pads of Q201-Q204: 28 of 0.3 mm instead of 63 of 0.2 mm, because 0.2 mm holes cost about USD 50 more on
       a 2-layer board (quote check below). Same hole volume for the solder (3.2 mm3 per pad), about 0.6 K/W more
-- [x] Cheaper parts, 2026-12-23 (JLCPCB page prices of that day, 5 boards; USD 73.66 less in the quote below):
+- [x] Cheaper parts, 2026-12-23 (JLCPCB page prices of that day, 5 boards; USD 73.66 less for the order):
       - U201, U202: UCC27282DRMR (C6902719), 8-pin package without enable pin, USD 2.87 instead of 6.29 each
-      - U502: LM5163DDAR (C2873264, 0.5 A) instead of LM5164DDAR (1 A), with L502 150 uH and R506 220 kOhm
+      - U502: LM5163DDAR (C2873264, 0.5 A) instead of LM5164DDAR (1 A), with L502 150 uH and R506 220 kOhm. L502 is the smaller, ring-shielded
+        LanTu SDRH104R-151MT (C5127285) since 2026-12-24, USD 0.16 instead of 0.24
       - Ten 4.7 uF 100 V ceramics per board: Taiyo Yuden HMK325C7475KN-TE (C697607). Unlike the Murata GCJ part before, it has
         no soft termination: do not bend the board, and break it from the panel carefully
 - [x] JLCPCB check with these files, 2026-12-23: pin 1 of U201, U202 and U502 matches the board in the placement preview, without a
@@ -69,7 +71,7 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
       D301, D302, D501, Y301 and J401. U201, U202 and U301 were 90 degrees off; `fab.sh` corrects U301 in the CPL.
       U201 and U202 have another package since 2026-12-23
 - [x] Through-hole parts in the same preview: "+" of all 16 capacitors and both XT60s matches the board. `fab.sh` corrects two
-      things: the 100 uF capacitors and J404 are placed by their middle (KiCad exports pin 1), and J404 is turned by 180 degrees.
+      things: the 100 uF capacitors, J404 and J406 are placed by their middle (KiCad exports pin 1), and J404 is turned by 180 degrees.
       Without the turn its keyed side is wrong and a cable would swap 3.3 V and GND
 - [ ] D401 and D402 (TVS): JLCPCB's library has no footprint or model for C55967758, so the preview cannot show their direction.
       Enter the assembly remark above and check them in the DFM analysis JLCPCB shows 4-6 hours after ordering. Before the
@@ -104,36 +106,9 @@ After the boards arrive, not before ordering: temperature rise at 20 A and switc
 - Repeated the same day with the final files (0.3 mm holes only): USD 10.20 for 5 bare boards, via covering USD 0.
 - The help text on the page says that 0.2 mm holes with a 0.45 mm ring are free on **multi-layer** boards only.
 - Economic PCBA can be selected.
-- Prices for 5 boards with economic PCBA, 2026-12-22, without shipping:
-
-| | SMD parts only | all parts, through-hole included |
-|---|---|---|
-| Bare boards | USD 10.20 | USD 10.20 |
-| Parts | USD 193.48 | USD 252.21 |
-| Extended part fees | USD 40.17 | USD 40.17 |
-| Setup, stencil, SMT, nitrogen | USD 14.56 | USD 14.56 |
-| Hand soldering and manual assembly | - | USD 8.40 |
-| Total | USD 258.41 | USD 325.54 |
-
-- The files in `fab/` are for "all parts, through-hole included".
-- Repeated on 2026-12-23 with the files before the cheaper parts, all parts: USD 325.82 without shipping (boards 10.20, parts 252.46, extended
-  part fees 40.17, setup, stencil, SMT and nitrogen 14.59, hand soldering and manual assembly 8.40). JLCPCB prices the assembly
-  remark only after its review, so that comes on top. Old parts, no longer in the cart; not ordered.
+- 2 oz copper would exclude economic PCBA (quote page, 2026-12-17).
+- The files in `fab/` are for all parts, through-hole ones included.
 - **Current: 1.0 mm board in black, 2026-12-24, all parts: EUR 235.78** without shipping and assembly remark (boards 9.54, parts
   167.24, extended part fees 37.57, setup, stencil, SMT and nitrogen 13.58, hand soldering and manual assembly 7.86). The page showed
   the green entry at the same EUR 235.78. Saved to the JLCPCB cart with both remarks and the customs description
   "Charger - HS Code 850490"; not ordered.
-- The green 1.0 mm entry it replaced, saved earlier the same day: USD 252.09 without shipping and assembly remark (boards 10.20, parts 178.81,
-  extended part fees 40.17, setup, stencil, SMT and nitrogen 14.51, hand soldering and manual assembly 8.40). The same at 1.6 mm was
-  USD 252.16 the day before. Deleted from the cart; not ordered.
-
-## JLCPCB quote check (2026-12-17, with the old 4-layer files; get a new quote)
-
-- Detected as 4 layers, 105 x 150 mm. Bare boards, 5 pcs, 2 oz outer / 1 oz inner, epoxy filled and capped:
-  USD 112.29 plus 24.82 shipping (UPS DDP).
-- Economic PCBA is greyed out for these specs: only Standard PCBA is offered.
-- Economic PCBA availability seen on the quote page (HASL, tented vias): 2 layers 1 oz yes (bare USD 12.40),
-  4 layers 1 oz / 0.5 oz inner yes (USD 101.90), 2 layers 2 oz no.
-- 4 layers with 1 oz outer and 1 oz inner also gets Economic PCBA (bare USD 119.16). The 2-layer results were read
-  with the 4-layer gerbers loaded, so they show which specs are allowed, not a 2-layer quote.
-- Parts check and assembly price need the next page: sign-in and accepting JLCPCB's assembly terms.

@@ -7625,7 +7625,7 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
@@ -10794,7 +10794,7 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
@@ -11718,7 +11718,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "b80ed8bf-f318-54dd-b6da-e1141b748711")
 		(property "Reference" "J406"
 			(at 255.27 71.12 0)
@@ -12024,10 +12024,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
 		(in_pos_files no)
-		(dnp yes)
+		(dnp no)
 		(uuid "c8e2abe7-d48d-44dd-8c7a-f29baedde5d4")
 		(property "Reference" "J407"
 			(at 254 92.075 0)
@@ -14370,7 +14370,7 @@
 		)
 		(uuid "1397f9f5-8c90-4138-8591-824fcf7410cd")
 	)
-	(text "LCD or CAN (not fitted)"
+	(text "LCD, CAN or ESP32"
 		(exclude_from_sim no)
 		(at 210.82 33.02 0)
 		(effects
@@ -14392,7 +14392,7 @@
 		)
 		(uuid "ffacb25e-4d5b-4011-97c5-f81be296b901")
 	)
-	(text "GPIO and I2C (not fitted)"
+	(text "GPIO and I2C"
 		(exclude_from_sim no)
 		(at 233.68 87.63 0)
 		(effects

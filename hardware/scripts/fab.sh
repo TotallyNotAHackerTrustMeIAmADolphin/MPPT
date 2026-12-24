@@ -16,9 +16,11 @@ import csv, math
 # JLCPCB's models of these packages are turned against KiCad's footprints (seen in their preview, 2026-12-22).
 # J404 matters most: the wrong way round, a keyed cable would swap 3.3 V and GND
 TURN = {'U301': -90, 'J404': 180}
-# KiCad puts the origin of these footprints on pin 1, JLCPCB places by the middle: distance pin 1 to middle in mm
-MIDDLE = {'CP_Radial_D10.0mm_P5.00mm': 2.5, 'JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical': 8.75}
-# drop unplaced lines (net ties, holes, bare headers have no LCSC number in the BOM)
+# KiCad puts the origin of these footprints on pin 1, JLCPCB places by the middle: way from pin 1 to the middle in mm
+# (x right, y up, footprint not rotated)
+MIDDLE = {'CP_Radial_D10.0mm_P5.00mm': (2.5, 0), 'JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical': (8.75, 0),
+          'PinSocket_1x08_P2.54mm_Vertical': (0, -8.89)}
+# drop unplaced lines (net ties, holes, test points have no LCSC number in the BOM)
 bom = [r for r in csv.DictReader(open('hardware/fab/openMPPT_v1.4_bom.csv', encoding='utf-8')) if r['LCSC Part #'].strip()]
 # JLCPCB deselects a part whose number is on two lines, so it would not be placed
 assert len({r['LCSC Part #'] for r in bom}) == len(bom), 'an LCSC number is on two BOM lines'
@@ -32,8 +34,9 @@ assert {r['Ref'] for r in rows} == parts, 'BOM and placement list differ'
 w = csv.writer(open('hardware/fab/openMPPT_v1.4_cpl.csv', 'w', newline='', encoding='utf-8'))
 w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
 for r in rows:
-    d, a = MIDDLE.get(r['Package'], 0), math.radians(float(r['Rot']))
-    w.writerow([r['Ref'], round(float(r['PosX']) + d * math.cos(a), 4), round(float(r['PosY']) + d * math.sin(a), 4),
+    (x, y), a = MIDDLE.get(r['Package'], (0, 0)), math.radians(float(r['Rot']))
+    w.writerow([r['Ref'], round(float(r['PosX']) + x * math.cos(a) - y * math.sin(a), 4),
+                round(float(r['PosY']) + x * math.sin(a) + y * math.cos(a), 4),
                 r['Side'].capitalize(), (float(r['Rot']) + TURN.get(r['Ref'], 0)) % 360])
 PY
 rm $OUT/pos.csv

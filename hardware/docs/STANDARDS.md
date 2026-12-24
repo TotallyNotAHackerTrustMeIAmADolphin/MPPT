@@ -64,7 +64,7 @@ An ESP32 board for the radio connects there too, instead of the LCD: 5 to its RX
 | D502 / D503 | **B5819W SL**, 40 V 1 A Schottky, SOD-123, footprint PCM_JLCPCB:D_SOD-123 | Supply OR for U501: +12V (D502) or USB `VBUS` (D503) to `3V3_IN` | C8598 |
 | R401/R402 | **0402WGF5100TCE**, 510 Ω 0402 | VBUS detect divider | C25123 |
 | L201 | **HCZH-3218-150-M** | Buck-Boost Inductor, 15 µH | C53699952 |
-| L502 | **GXDR1207-151MT** | 12V Aux Buck Inductor, 150 µH | C52196369 |
+| L502 | **SDRH104R-151MT** (LanTu), footprint openMPPT:L_LanTu_SDRH104R | 12V Aux Buck Inductor, 150 µH, 1.40 A, ferrite-ring shielded, 10.3x10.5 mm | C5127285 |
 | L501 | **FXL0530-4R7-M** | 3.3V Buck Inductor, 4.7 µH, molded (shielded), 5.4x5.2 mm | C177246 |
 | C202/C203/C207/C210,C204/C205/C208/C211 | **LKML2502A331MF** | 330uF 100 V Bulk Electrolytic Cap | C443153 |
 | C501/C502 | **HMK325C7475KN-TE**, 4.7 uF 100 V X7S 1210 | U502 (LM5163) input caps | C697607 |

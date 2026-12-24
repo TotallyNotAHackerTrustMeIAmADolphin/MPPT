@@ -20,7 +20,7 @@
 #align(center)[
   #text(16pt, weight: "bold")[openMPPT v1.4: hardware design]
 
-  4-switch non-inverting buck-boost solar charge controller. State of 2026-12-23.
+  4-switch non-inverting buck-boost solar charge controller. State of 2026-12-24.
 ]
 
 This document describes the schematic in `hardware/KiCad/openMPPT.kicad_sch`. Nothing here is measured: no v1.4 board has been built. Where documents and schematic disagree, the schematic wins.
@@ -364,7 +364,7 @@ $ R(T) = 10 thin "kΩ" times e^(B (1/T - 1/(298 thin "K"))), quad V_"PB1" = V_"r
 
 == 12 V: LM5163 (U502)
 
-LM5163DDAR (C2873264), synchronous constant-on-time buck, 100 V input, 0.5 A, fed directly from `VIN`; input capacitors C501, C502 (4.7 µF 100 V) and C504 (100 nF) [NL]. Inductor L502 150 µH (GXDR1207-151MT: 300 mΩ max, I#sub[sat] 2.3 A, heating current 1.4 A [DS]), output C510, C511 (2 × 22 µF 25 V), TVS D501 (H12VH22U, 12 V working) [NL].
+LM5163DDAR (C2873264), synchronous constant-on-time buck, 100 V input, 0.5 A, fed directly from `VIN`; input capacitors C501, C502 (4.7 µF 100 V) and C504 (100 nF) [NL]. Inductor L502 150 µH (LanTu SDRH104R-151MT, drum core in a closed ferrite ring: 506 mΩ max, I#sub[sat] 1.40 A at −30 %, 1.15 A for a 40 K rise, −40 to 125 °C [DS]), output C510, C511 (2 × 22 µF 25 V), TVS D501 (H12VH22U, 12 V working) [NL].
 
 #table(
   columns: (1.3fr, 2.9fr),
@@ -375,6 +375,8 @@ LM5163DDAR (C2873264), synchronous constant-on-time buck, 100 V input, 0.5 A, fe
   [Inductor ripple at 80 V], [12.11 × (1 − 12.11/80) / (150 µH × 303 kHz) = 0.23 A p-p; 0.13 A at 24 V],
   [Current limit], [0.75 A typical peak, 0.63 A minimum [DS]. Guaranteed output at 80 V with L502 at −20 %: 0.63 − 0.28/2 = *0.49 A* [calc]],
 )
+
+*Why this inductor* [DEC, 2026-12-24]. The LM5163 switches off at 0.87 A at most, so 1.40 A leaves 60 %. At 0.5 A it loses $0.5^2 times 0.506 = 0.13 thin "W"$, 0.05 W more than the part before [calc]. That one was 12.5 × 12.5 mm with 2.3 A, a package chosen for the supply chip of v1.3 with its 4 A limit; this one is 10.3 × 10.5 mm. The LCD lines run under L502. An 8 × 8 mm type (Sunlord SWPA8040S) was rejected because it is shielded with magnetic resin only and leaks more field than a closed ring.
 
 *Load budget.* The gate drive takes about 64 mA (four FETs with 80 nC at 12 V, extrapolated from the 72 nC maximum at 10 V, at 200 kHz), the drivers themselves 8 mA at most, and the 3.3 V supply about 100 mA at 0.3 A output, 85 % efficiency assumed [calc]. About 0.3 A of the guaranteed 0.49 A remains. *Limit the fan on J405 to 0.2 A including its starting current.* In current limit +12 V sags, and the drivers keep switching down to 4.2 to 4.9 V, with FETs that are no longer fully on. The LM5163 replaced the 1 A LM5164 on 2026-12-23: same pins and package, lower price. If a stronger fan is needed, the LM5164 with 47 µH and 470 kΩ for R506 fits the same pads.
 
@@ -451,8 +453,8 @@ If D503 fails short, up to 12 V reaches the VBUS pin of the connected computer. 
   [J401], [USB-C], [data, CC (5.1 kΩ), VBUS through D503 to U501; no ESD array on D+/D−],
   [J404], [JST B8B-XH-A, upright], [1 3V3, 2 SWDIO, 3 SWCLK, 4 NRST, 5 SWO, 6 TX, 7 RX, 8 GND],
   [J405], [1×4 header], [1 GND, 2 +12 V (fan up to 0.2 A including starting current, @aux), 3 not connected, 4 fan PWM (3.3 V, no series resistor)],
-  [J406 (not fitted)], [1×8 socket, 2.54 mm], [1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 3V3, 7 BL, 8 GND],
-  [J407 (not fitted)], [1×8 header], [1 GND, 2 3V3, 3 SCL, 4 SDA, 5 to 7 GPIO1 to 3, 8 GPIO4/AIN. No I²C pull-ups on the board.],
+  [J406], [1×8 socket, 2.54 mm], [1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 3V3, 7 BL, 8 GND],
+  [J407], [1×8 header], [1 GND, 2 3V3, 3 SCL, 4 SDA, 5 to 7 GPIO1 to 3, 8 GPIO4/AIN. No I²C pull-ups on the board.],
   [TH401], [1×2 header], [1 3V3, 2 NTC],
 )
 
