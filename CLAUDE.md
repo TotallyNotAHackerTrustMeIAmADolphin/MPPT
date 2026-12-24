@@ -9,13 +9,14 @@ Guidance for Claude Code (claude.ai/code) in this repository.
 - `hardware/`: the v1.4 board (KiCad 10), order files, simulation. Layout finished, **never built or measured**.
 - `docs/`: web dashboard (GitHub Pages) and the USB protocol.
 - `scripts/mppt_tool.py`: serial monitor and command tool.
-- **No firmware.** It will be rewritten from scratch for the STM32G474. The old STM32F072 firmware and the v1.3 board are at tag `v1.3-final`, the v1.3 audit at commit `869f79f`; use them as inspiration only (`git show v1.3-final:Core/Src/controller.c`).
+- `firmware/`: new firmware for the STM32G474, started from scratch and developed against a simulated power stage. Nothing runs on a board yet. Plan: `firmware/PLAN.md`. The old STM32F072 firmware and the v1.3 board are at tag `v1.3-final`, the v1.3 audit at commit `869f79f`; use them as inspiration only (`git show v1.3-final:Core/Src/controller.c`).
 
 ## New firmware
 
 - Decisions already made (trips, dead time, bootstrap refresh, sampling, current polarity) are in the firmware section of `hardware/docs/HARDWARE_v1.4.typ`; the pin map is there and in `hardware/docs/STANDARDS.md`. Read both first.
 - Keep the USB protocol in `docs/PROTOCOL.md`, or change the dashboard and `mppt_tool.py` with it.
 - Put the unit in variable names (`voltageIn_mV`).
+- Tests: `pip install -r firmware/requirements.txt`, then `python -m unittest discover -s firmware/sim` (needs KiCad 10 for ngspice). Control code goes in `firmware/control/` without ST headers, so that it runs in the simulation.
 
 ### Safety limits (do not relax without hardware justification)
 
