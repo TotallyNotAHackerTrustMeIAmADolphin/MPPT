@@ -458,7 +458,7 @@ If D503 fails short, up to 12 V reaches the VBUS pin of the connected computer. 
   [TH401], [1×2 header], [1 3V3, 2 NTC],
 )
 
-Input, output and USB share one ground. Mind ground offsets when connecting a PC to a powered system. Test points TP301 to TP317 (without TP313) cover the supplies, ground, PWM and the four sense signals [NL]. They have a 0.7 mm plated hole so that a probe tip centres itself or a wire can be soldered in. TP306, TP314 and TP315 are flat pads, because tracks run on the other side of the board; TP314 is on the bottom. TP309 (PWM_AH) has no label on the board for lack of room: it is the hole between R203 and TP310, left of U301.
+Input, output and USB share one ground. Mind ground offsets when connecting a PC to a powered system. Test points TP301 to TP317 (without TP313) cover the supplies, ground, PWM and the four sense signals [NL]. They have a 0.7 mm plated hole so that a probe tip centres itself or a wire can be soldered in. TP314 and TP315 are flat pads, because tracks run on the other side of the board; TP314 is on the bottom. A design rule keeps 0.5 mm between a test point and pads of other nets. TP309 (PWM_AH) has no label on the board for lack of room: it is the hole between R203 and TP310, left of U301.
 
 === LCD / CAN header J406
 
