@@ -26,7 +26,7 @@ Part names are older than the board: Q1 = Q201, Q2 = Q202, **Q4 = Q203, Q3 = Q20
 | Gate | 10 Ω with an SS210 across it, 100 kΩ gate to source |
 | Inductor | 15 µH · sech²(I / 50 A), so −30 % at 30 A as in the datasheet; 2.2 mΩ; no core loss |
 | Capacitors per side | 4 × 330 µF (47 mΩ, 15 nH), 4 × 100 µF polymer (35 mΩ, 8 nH), ceramics 5.3 µF effective. ESL and ceramic value are assumed |
-| Current sensing | 0.5 mΩ, ideal 100 V/V around 1.66 V; bandwidth and output filter as one 245 Ω / 1 nF pole. The inductor signal is inverted, as on the board |
+| Current sensing | 0.5 mΩ, ideal 100 V/V around 1.66 V; bandwidth and output filter as one 245 Ω / 1 nF pole. Both signals are inverted, as on the board |
 | Hot loop | 5 nH and 1 mΩ per leg, estimated from the pad positions with `loop_inductance.py` |
 | Body diode | storage time 8.5 ns, so 170 nC at 20 A, assumed: between 90 nC (typical) and 180 nC (maximum) of the datasheet test |
 
