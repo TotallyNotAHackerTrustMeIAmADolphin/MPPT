@@ -1,6 +1,6 @@
 # Firmware plan: model first
 
-State 2026-12-24: step 0 is done. Of step 1 the trips and the wrong controllers are done, the rest of the failure catalogue is not. Everything after that is a proposal. Nothing on the board is measured. Findings and decisions are logged in [issue 42](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues/42).
+State 2026-12-24: step 0 is done. Of step 1 the trips and wrong controllers are done, and from step 2 the current loop with its sensor checks for power flow in both directions. The voltage limits are proportional only, and state machine, MPPT and calibration do not exist yet. **The model, every failure case and the results are in [sim/README.md](sim/README.md).** Nothing on the board is measured. Findings and decisions are logged in [issue 42](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues/42).
 Fixed decisions (trips, dead time, sampling, pins) are in the firmware section of `hardware/docs/HARDWARE_v1.4.typ` and are not repeated here.
 
 ## The idea
@@ -26,37 +26,7 @@ firmware/
 
 ## The model
 
-ngspice solves the power stage with ideal switches. It runs as a library inside the test program and calls the controller through callbacks, so no solver has to be written. KiCad 10 already installs it (`ngspice.dll`, ngspice-46).
-
-Run the tests with `pip install -r firmware/requirements.txt` and `python -m unittest discover -s firmware/sim` (45 s). The very first C build takes about 2 min.
-
-Against the four LTspice points, open loop, 2 s per point (LTspice: 75 to 81 s):
-
-| | Inductor current | Ripple | V_OUT |
-|---|---|---|---|
-| 80 → 48 V | 20.06 A (19.99) | 8.00 A (7.80) | 48.10 V (47.97) |
-| 24 → 48 V | 20.57 A (20.51) | 5.11 A (5.06) | 47.81 V (47.75) |
-| 80 → 13 V | 21.17 A (20.52) | 4.87 A (4.54) | 13.50 V (13.41) |
-| 40 → 80 V | 20.48 A (20.33) | 8.43 A (8.41) | 79.65 V (79.58) |
-
-LTspice in brackets. The 3 % at 80 → 13 V are probably the gate delays, which the ideal switches leave out.
-
-Tried before with a throwaway buck stage, 80 to 48 V, and a crude current and voltage loop:
-
-| | Result |
-|---|---|
-| Closed loop with a load drop from 20 A to 2 A | works, one controller call per 5 µs period |
-| Run time | 0.13 s per simulated ms, so about 2 min per second |
-| Ripple, open loop | 7.7 A (LTspice 7.8 A) |
-| Simulation steps not forced onto the switching edges | about 0.8 A of false noise on the sampled current; 0.02 A with forced steps |
-
-| Part | In the model |
-|---|---|
-| Power stage | 4 FETs with dead time and body diodes, inductor with saturation, both capacitor banks with ESR, cables |
-| Sources and loads | battery, PV panel, resistor, constant power, e-bike motor; each can be connected, pulled or shorted while running |
-| Sensing | 0.25 µs current path, 46 µs voltage dividers, offset, clipping, 12 bits, VREF error |
-| Trips | 4 comparators with offset and delay, latched HRTIM fault |
-| Timing | compare values take effect one period later, minimum pulse, bootstrap refresh |
+ngspice solves the power stage, called from Python; see [sim/README.md](sim/README.md).
 
 ### What `hardware/sim/power_stage.asc` does
 
@@ -94,14 +64,7 @@ Read in RM0440 Rev 9 on 2026-12-24, all to be confirmed on the Nucleo:
 
 Earlier boards died because safety logic was wrong, among them one from overvoltage in reverse mode (commit `e34be04`): the reverse current and input voltage limits lowered the duty when they had to raise it, and the 1 ms software check was the only protection. Unit tests that share the wrong assumption cannot find this; a power stage in the loop can.
 
-Replay of that bug with the v1.3 gains on the v1.4 power stage (60 V supply that cannot take current back, 48 V battery on the output, input limit 62 V). The model has no FET breakdown and no TVS:
-
-| Case | V_IN peak | Lowest inductor current |
-|---|---|---|
-| No trips | 267 V within 25 ms, so the board is dead long before | -248 A |
-| Trips from `control/trips.c` | 64.2 V, voltage trip after 3.3 ms | -11.8 A |
-
-The trips alone also stop a stuck duty (lowest, 1, highest), random duty and a current loop with a flipped sign, each in four set-ups of supplies and batteries: at most 29.6 A, and no port more than 0.2 V above its trip. With an inductor 20 % too small and trips 0.9 A late the peak is 31.2 A. Not covered yet: a sensor that fails, because then its trip is blind too.
+The replay of that bug and all wrong controllers are in [sim/README.md](sim/README.md): the trips alone stop them.
 
 Rules that follow:
 
@@ -124,13 +87,13 @@ Rules that follow:
 Rough prototype and hand calculation, not yet validated against LTspice:
 
 1. **The overvoltage trip is blind when the V_OUT divider fails.** ADC and comparator COMP2 share pin PA7. With a dead divider and the battery pulled, a 14 V output rises to about 80 V in under 11 ms (buck from 80 V). In boost it can pass 100 V. V_IN (PB13) and I_L (one amplifier, U203) have the same weakness.
-   → Check the four sensors against each other: V_OUT ≈ V_IN × duty ratio, and I_OUT against I_L.
+   → Done in `control/sensors.c` and `control/current_loop.c`: the four sensors are checked against each other.
 2. **A fixed 85 to 88 V trip does not protect a 12 V battery system.** With a frozen duty and the battery pulled, 14.4 V peaks at 17 V; nothing trips.
    → Decided 2026-12-24: the V_OUT and V_IN trips follow the user's limits, limit + 2 V, never above 86 V.
 3. **A frozen CPU is caught by the current trip, not by the watchdog.** Between two batteries, 1 V more at the input reaches 27 A in about 90 µs.
    → Trips must work before the outputs are enabled for the first time, and are tested at every start.
 4. **80 V into a load below about 80 mΩ cannot be held at 20 A** with a 100 ns minimum pulse: the current climbs until it trips. That covers a short and a dead battery.
-   → Skip pulses.
+   → Done in `control/modulator.c`: whole pulses are skipped.
 5. **Little room between full load and trip.** 40 → 80 V with an inductor 20 % low peaks at about 25.5 A. With VREF and comparator tolerance the trip can come at 26.1 A.
    → The current loop may overshoot by about 0.6 A at most, or the current limit has to fall at that point.
 6. **Sampling in the middle of the on-time reads 0.6 to 0.8 A wrong**, because the signal arrives 0.25 µs late.

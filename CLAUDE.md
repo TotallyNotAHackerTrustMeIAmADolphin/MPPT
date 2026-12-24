@@ -9,7 +9,7 @@ Guidance for Claude Code (claude.ai/code) in this repository.
 - `hardware/`: the v1.4 board (KiCad 10), order files, simulation. Layout finished, **never built or measured**.
 - `docs/`: web dashboard (GitHub Pages) and the USB protocol.
 - `scripts/mppt_tool.py`: serial monitor and command tool.
-- `firmware/`: new firmware for the STM32G474, started from scratch and developed against a simulated power stage. Nothing runs on a board yet. Plan: `firmware/PLAN.md`. The old STM32F072 firmware and the v1.3 board are at tag `v1.3-final`, the v1.3 audit at commit `869f79f`; use them as inspiration only (`git show v1.3-final:Core/Src/controller.c`).
+- `firmware/`: new firmware for the STM32G474, started from scratch and developed against a simulated power stage. Nothing runs on a board yet. Plan: `firmware/PLAN.md`; model, failure cases and results: `firmware/sim/README.md` (update it with every new case). The old STM32F072 firmware and the v1.3 board are at tag `v1.3-final`, the v1.3 audit at commit `869f79f`; use them as inspiration only (`git show v1.3-final:Core/Src/controller.c`).
 
 ## New firmware
 

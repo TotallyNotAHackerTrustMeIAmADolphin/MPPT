@@ -1,0 +1,114 @@
+# Simulated power stage: method, failure cases, results
+
+The C code from `firmware/control/` runs unchanged against a model of the v1.4 power stage (software in the loop, SIL). ngspice solves the circuit and calls the code once per 5 µs period with raw ADC counts; the code answers with timer compare values. Why it is done this way and what comes next is in [PLAN.md](../PLAN.md).
+
+**Everything here is simulation. Nothing has been measured on a board or run on the chip.** State: 2026-12-24.
+
+## Run it
+
+```
+pip install -r firmware/requirements.txt
+python -m unittest discover -s firmware/sim
+```
+
+Needs ngspice: on Windows it comes with KiCad 10, on Ubuntu `libngspice0`. About 2 min one after the other; groups can run in parallel with `-k <name>`. The very first C build takes about 2 min more. GitHub runs the tests on every push to `firmware/`.
+
+## The model
+
+| Part | In the model |
+|---|---|
+| Power stage | 4 FETs with dead time and body diodes, inductor with saturation, both capacitor banks with ESR |
+| Connected to a port | supply, supply that cannot take current back, resistor, battery (pulled, reconnected, changing voltage), motor with flywheel, motor turned by the road, short circuit |
+| Sensing | 0.25 µs current path, 46 µs voltage dividers, clipping, 12 bits; any pin can be made to fail |
+| Trips | 4 comparators with 61 ns total delay, latched |
+| Timing | compare values take effect one period later, shortest pulse, bootstrap refresh, two ADC triggers |
+
+**Not in the model:** switching noise on the sensors, voltage spikes, heat, FET breakdown, the TVS, amplifier offset and VREF error, wrong register settings. So it cannot show a false trip caused by noise.
+
+Against the four LTspice points, open loop, 2 s per point (LTspice: 75 to 81 s):
+
+| | Inductor current | Ripple | V_OUT |
+|---|---|---|---|
+| 80 → 48 V | 20.06 A (19.99) | 8.00 A (7.80) | 48.10 V (47.97) |
+| 24 → 48 V | 20.57 A (20.51) | 5.11 A (5.06) | 47.81 V (47.75) |
+| 80 → 13 V | 21.17 A (20.52) | 4.87 A (4.54) | 13.50 V (13.41) |
+| 40 → 80 V | 20.48 A (20.33) | 8.43 A (8.41) | 79.65 V (79.58) |
+
+LTspice in brackets. The 3 % at 80 → 13 V are probably the gate delays, which the ideal switches leave out.
+
+## Failure cases
+
+"Off" means that all four FETs are switched off. Limits in the tests: 57 V on a 48 V battery, 29 V on a 24 V battery, trips 2 V above. The controller aims at 20 A.
+
+### The controller is wrong, only the trips are left
+
+The bug that killed an earlier board (v1.3, commit `e34be04`: at too much reverse current or input voltage the duty goes down instead of up), with a 60 V supply that cannot take current back, a 48 V battery on the output and an input limit of 62 V:
+
+| | V_IN peak | Lowest inductor current |
+|---|---|---|
+| No trips | passes 80 V after 5.3 ms and 100 V after 6.3 ms, 284 V in the end (no breakdown in the model) | -248 A |
+| With trips | 64.1 V, off after 1.6 ms | -14.6 A |
+
+Duty stuck at the lowest ratio, at 1 or at the highest, random duty, and a current loop with a flipped sign, each in six set-ups of supplies, batteries and a motor: at most 29.6 A, no port reaches its voltage trip.
+
+### Batteries on both sides
+
+| Case | Result |
+|---|---|
+| Power back and forth, 48/24, 24/48 and 48/48 V | follows the request within 0.5 A, no trip |
+| Battery voltages cross under load, 40 to 55 V against 50 V | no trip |
+| Either battery pulled, in either direction | the port stops at its limit, no trip |
+| BMS cuts off and reconnects 1.2 ms later; loose plug | keeps running |
+| Both pulled at once; both full; weak batteries with 150 mΩ | inside the limits, no trip |
+| Short circuit on either port | off, below 30 A |
+| Battery plugged into a running board, 14 V apart, reverse flow | off, 28 A |
+
+### Battery and motor
+
+| Case | Result |
+|---|---|
+| Drive, brake, drive; motor on either port | follows the request within 0.5 A, no trip |
+| Battery cut off while the motor brakes | battery port stops at its limit, braking ends |
+| Full battery | no braking current. **The converter cannot brake then, the mechanical brake has to** |
+| Blocked motor | held at 20 A by skipping pulses. Before: 27 A and off |
+| Wheel locks within 1 ms | off, below 30 A |
+| Downhill, the road turns the motor to 75 V | off. The battery port is safe, **but the motor port follows the motor. Above 80 V only a brake resistor or a disconnect helps, not firmware** |
+
+### A sensor is wrong
+
+ADC and trip share one pin per signal, so a broken sensor blinds its own trip. Without the checks a stuck inductor current sensor meant 250 A and nothing switched off.
+
+| Check | Finds |
+|---|---|
+| Change larger than the hardware can do (`sensors.c`) | ignores one bad ADC value, off after three in a row |
+| Ripple missing in the second current sample (`sensors.c`) | stuck inductor current sensor |
+| Inductor current against output current and bank voltage (`sensors.c`) | offset or stuck current sensor on either side, stuck V_OUT |
+| Current does not follow, or the integral needs more than 4 V (`current_loop.c`) | stuck V_IN, dead sensor at start |
+
+Result: off in every case tried, at most 40 A in the tests. Sticking at 86 different moments: at most 26 A, except with nearly equal port voltages (see open items).
+
+### The control loop stops
+
+Stopped for 10 µs to 7 ms exactly when the battery is pulled or the current reverses: the ports stay within limit + 2.2 V; the longest stop is ended by the voltage trip. Tried by hand with an earlier version of the code, not yet a permanent test.
+
+## Do the tests notice a mistake?
+
+Each of these was broken on purpose in a copy, and tests failed every time: forward trip, reverse trip, voltage trips, ripple check, current comparison, "does not follow" check, bad-sample filter, pulse skipping, and the voltage limits swapped between the two directions.
+
+## Tuning
+
+PI on the inductor current with feedforward from both port voltages, no D part. Each limit of a port reduces the allowed current. Tried with the inductor 20 % too small and too large:
+
+| Gain | Tried | Chosen | Why |
+|---|---|---|---|
+| Current, P | 0.4 to 1.6 V/A | 0.8 (10 kHz) | an input step of 7 V moves the current by 1.8 A. 1.6 halves that, but the model has no noise: raise it on the bench only |
+| Current, I | 0.0125 to 0.1 V/A per period | 0.025 | little difference |
+| Voltage limit | 5.4 to 43 A/V | 10.8 | full current until 1.9 V before the limit instead of 3.7 V; pulling a battery overshoots no more |
+
+## Open
+
+1. **Sensor sticks while both port voltages are nearly equal:** up to 55 A before it switches off, because there is hardly any ripple to judge by. At 12 A requested it can also stay unnoticed for a while, with the current still inside the limits.
+2. **The 4 V limit of the integral is tight at 80 V:** a healthy run needs up to 3.3 V. Uncalibrated dividers that differ by 1 % could switch it off. Depends on the calibration.
+3. **Noise:** thresholds of the sensor checks need the bench, above all the ripple check.
+4. **A stopped control loop** as a permanent test, together with the watchdog.
+5. **Voltage limits** need an integral part to reach their value exactly.
