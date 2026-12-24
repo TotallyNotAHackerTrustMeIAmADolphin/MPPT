@@ -2,7 +2,7 @@
 #include "modulator.h"
 
 #define VREF_V 3.32f
-#define VOLT_PER_COUNT (VREF_V / 4096.0f * 204.7f / 4.7f)
+#define VOLT_PER_COUNT (VREF_V / 4096.0f * 204.7f / 4.7f / (float)VOLTAGE_OVERSAMPLING)
 #define AMP_PER_COUNT (VREF_V / 4096.0f / 0.05f) /* both amplifiers: 50 mV/A */
 #define ZERO_CURRENT_COUNTS 2048.0f
 

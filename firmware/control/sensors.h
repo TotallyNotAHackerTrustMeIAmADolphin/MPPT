@@ -2,7 +2,11 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* Raw 12-bit ADC values, taken once per period at PwmCompare_t.sample_ticks, currentLRipple at rippleSample_ticks. */
+#define VOLTAGE_OVERSAMPLING 8u
+
+/* Raw ADC values. Currents: one 12-bit conversion each, at PwmCompare_t.sample_ticks, currentLRipple at rippleSample_ticks.
+   Voltages: sum of VOLTAGE_OVERSAMPLING conversions, added up by the ADC. One count of V_OUT more or less between two periods
+   looks like 12 A into the bank, so single conversions let 4 mV of noise switch off a healthy converter. */
 typedef struct {
     uint16_t currentL;
     uint16_t currentLRipple;

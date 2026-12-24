@@ -23,7 +23,7 @@ Needs ngspice: on Windows it comes with KiCad 10, on Ubuntu `libngspice0`. About
 | Trips | 4 comparators with 61 ns total delay, latched |
 | Timing | compare values take effect one period later, shortest pulse, bootstrap refresh, two ADC triggers |
 
-**Not in the model:** switching noise on the sensors, voltage spikes, heat, FET breakdown, the TVS, amplifier offset and VREF error, wrong register settings. So it cannot show a false trip caused by noise.
+**Not in the model:** switching noise on the sensors, voltage spikes, heat, FET breakdown, the TVS, amplifier offset and VREF error, wrong register settings. Random noise can be added to every ADC conversion, but not to the trips. So it cannot show a false trip caused by switching noise.
 
 Against the four LTspice points, open loop, 2 s per point (LTspice: 75 to 81 s):
 
@@ -107,6 +107,8 @@ ADC and trip share one pin per signal, so a broken sensor blinds its own trip. W
 
 Result: off in every case tried, at most 40 A in the tests. Sticking at 86 different moments, starting at 100 kHz: at most 26 A, except with nearly equal port voltages (see open items).
 
+**Noise:** with a single conversion per voltage, 5 counts rms (4 mV at the pin) switched off a healthy converter, because one count of V_OUT between two periods looks like 12 A into the capacitor bank. With the sum of 8 conversions it runs with up to 15 counts and fails at 20. A stuck current sensor is still found with 5 to 15 counts. The noise in the model is random; noise in step with the switching is not averaged away.
+
 ### The control loop stops
 
 Stopped for 10 µs to 7 ms exactly when the battery is pulled or the current reverses: the ports stay within limit + 1.2 V. After a stop of 10 or 100 µs it keeps running. After 1 ms or more with the battery pulled, the sensor checks switch off as soon as the loop runs again. Tried by hand, not yet a permanent test.
@@ -143,7 +145,7 @@ PI on the inductor current with feedforward from both port voltages, no D part. 
 
 1. **Sensor sticks while both port voltages are nearly equal:** 49 to 55 A before it switches off, because there is hardly any ripple to judge by. At 12 A requested it can also stay unnoticed for a while, with the current still inside the limits.
 2. **The 4 V limit of the integral is tight at 80 V:** a healthy run needs up to 3.3 V. Uncalibrated dividers that differ by 1 % could switch it off. Depends on the calibration.
-3. **Noise:** thresholds of the sensor checks need the bench, above all the ripple check.
+3. **Noise:** up to 15 counts rms of random noise are fine. The real noise, and above all the part in step with the switching, needs the bench.
 4. **A stopped control loop** as a permanent test, together with the watchdog.
 5. **Shorted high side in the leg that stands still** is not noticed while running, see short circuits. The start test finds it at the next start.
 6. **The start test for shorted FETs** is tried in the model but not written in C yet.

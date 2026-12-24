@@ -82,15 +82,18 @@ def modulate(ratio, period, period_ticks=PERIOD_TICKS):
     return compare.highOffA_ticks, compare.highOnB_ticks, compare.sample_ticks, compare.rippleSample_ticks, compare.period_ticks
 
 
-def current_controller(limits, request, start_ratio, start_ticks=PERIOD_TICKS):
-    """The firmware's own controller on raw ADC counts. request(time / 5 us) -> wanted inductor current in A."""
+def current_controller(limits, request, start_ratio, start_ticks=PERIOD_TICKS, noise_counts=0):
+    """The firmware's own controller on raw ADC counts. request(time / 5 us) -> wanted inductor current in A.
+    noise_counts: rms, new for every conversion."""
     state = {"count": 0, "ticks": start_ticks}
-    loop, sensors, ratio, counts = CurrentLoop(), Sensors(), [start_ratio], lambda pin_V: min(max(round(pin_V / 3.32 * 4096), 0), 4095)
+    loop, sensors, ratio, noise = CurrentLoop(), Sensors(), [start_ratio], random.Random(1)
+    def counts(pin_V, conversions=1):
+        return sum(min(max(round(pin_V / 3.32 * 4096 + noise.gauss(0, noise_counts)), 0), 4095) for _ in range(conversions))
     def compare(time_5us, sample):
         state["count"] += 1
         if not sample:
             return modulate(start_ratio, state["count"], state["ticks"])
-        adc = AdcSample(counts(sample["isense_l"]), counts(sample["isense_l_ripple"]), counts(sample["isense_out"]), counts(sample["vsense_in"]), counts(sample["vsense_out"]))
+        adc = AdcSample(counts(sample["isense_l"]), counts(sample["isense_l_ripple"]), counts(sample["isense_out"]), counts(sample["vsense_in"], 8), counts(sample["vsense_out"], 8))
         if not control.SENSORS_Update(sensors, adc, ratio[0], state["ticks"]):
             return None
         ratio[0] = control.CURRENT_LOOP_Step(loop, sensors, limits, request(time_5us), state["ticks"])
@@ -320,10 +323,10 @@ class TwoWayFlow(unittest.TestCase):
     PAIRS = ((51.2, 25.6), (25.6, 51.2), (51.2, 50.0))
 
     def flow(self, source, load, vin_V, vout_V, request, periods, tamper=None, adc_glitch=None, vout_min_V=12.5, current_A=25,
-             off=False, start_ticks=PERIOD_TICKS):
+             off=False, start_ticks=PERIOD_TICKS, noise_counts=0):
         """off: False = must keep running, True = must switch off, None = either."""
         vin_max_V, vout_max_V = (29 if voltage_V == 25.6 else 57 if voltage_V < 57 else 80 for voltage_V in (vin_V, vout_V))
-        controller = current_controller(PortLimits(12.5, vin_max_V, vout_min_V, vout_max_V, 20), request, vout_V / vin_V, start_ticks)
+        controller = current_controller(PortLimits(12.5, vin_max_V, vout_min_V, vout_max_V, 20), request, vout_V / vin_V, start_ticks, noise_counts)
         def compare(period, sample):
             if adc_glitch and sample and period % 50 == 49:
                 sample = {**sample, adc_glitch[0]: adc_glitch[1]}
@@ -385,6 +388,15 @@ class TwoWayFlow(unittest.TestCase):
                         ends = {"vin": battery("vin", vin_V), "vout": battery("vout", vout_V)}
                         ends[port] += short(port, 8e-4, 0.002)
                         self.flow(ends["vin"], ends["vout"], vin_V, vout_V, request, 220, current_A=30, off=True)
+
+    def test_noise_does_not_switch_off_and_hides_no_fault(self):
+        """5 counts rms are 4 mV at the pin. With a single conversion per voltage this switched off."""
+        for vin_V, vout_V in ((78, 40), (25.6, 51.2)):
+            for stuck in (False, True):
+                with self.subTest(vin_V=vin_V, stuck=stuck):
+                    tamper = broken("isense_l", lambda now, good: good, 8e-4) if stuck else None
+                    self.flow(battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V, lambda _: 20, 220, tamper=tamper, current_A=30,
+                              off=stuck, noise_counts=5)
 
     def test_faults_at_100_kHz(self):
         """Light load, so the frequency has already dropped when it happens."""
