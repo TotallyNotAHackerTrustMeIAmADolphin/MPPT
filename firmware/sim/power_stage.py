@@ -119,6 +119,17 @@ def short(port, at_s, ohm=0.01):
             f"Rshort {port}s1 {port}s2 {ohm}\nSshort {port}s2 0 {port}sh 0 connect")
 
 
+def shorted_fet(nodes):
+    """nodes: "in vsa" = Q201, "vsa 0" = Q202, "out vsb" = Q203, "vsb 0" = Q204."""
+    return f"\nVfailed failed 0 1\nSfailed {nodes} failed 0 fet"
+
+
+def single_pulse(gate, length_s=2e-6):
+    """A period in which only one FET conducts ("ha", "la", "hb", "lb"), or none. The current is sampled at the end of the pulse."""
+    start, end = PERIOD_TICKS // 5, PERIOD_TICKS // 5 + round(length_s / PERIOD_s * PERIOD_TICKS)
+    return start, end, end + 1360, end + 1360, PERIOD_TICKS, gate
+
+
 class _VectorInfo(C.Structure):
     _fields_ = [("name", C.c_char_p), ("type", C.c_int), ("flags", C.c_short),
                 ("real", C.POINTER(C.c_double)), ("complex", C.c_void_p), ("length", C.c_int)]
@@ -221,10 +232,13 @@ class PowerStage:
         try:
             phase, off_a, on_b, rose_a = self._period(time_s)
             gate = name.decode().lower()[-2:]
+            single = self._compares[self._index(time_s)][5:]
             on = {"ha": (DEAD_TIME_s if rose_a else 0.0) <= phase < off_a,
                   "la": phase >= off_a + DEAD_TIME_s,
                   "hb": phase >= on_b + DEAD_TIME_s or on_b == 0,
                   "lb": DEAD_TIME_s <= phase < on_b}[gate]
+            if single:
+                on = gate == single[0] and off_a <= phase < on_b
             value[0] = float(on)
             if self.trip:  # latched, all four off, 20 ns ramp
                 value[0] *= max(0.0, min(1.0, 1 - (time_s - self.trip[1] - TRIP_DELAY_s) / 20e-9))
@@ -247,7 +261,7 @@ class PowerStage:
         return 0
 
     def run(self, compare, source, load, vin_V, vout_V, periods, record_periods, il_A=0.0, trips=None, tamper=None):
-        """compare(time / 5 us, sample of the period before) -> (highOffA_ticks, highOnB_ticks, optional: the two ADC triggers, period), or None = all off. The capacitors start at vin_V and vout_V.
+        """compare(time / 5 us, sample of the period before) -> (highOffA_ticks, highOnB_ticks, optional: the two ADC triggers, period), a single_pulse(), or None = all off. The capacitors start at vin_V and vout_V.
         Returns the last record_periods as {signal: samples}. self.trip is (comparator or "software", time) if something switched off.
         tamper(sample) may change what the sensor pins show; ADC and comparators see the same pin."""
         self._compare, self._compares, self._messages, self._error = compare, [], [], None

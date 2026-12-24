@@ -10,8 +10,8 @@ import subprocess
 import sys
 import unittest
 
-from power_stage import (PERIOD_TICKS, PERIOD_s, PowerStage, average, battery, motor, resistor, ripple, short, supply,
-                         supply_without_sink, turned_motor)
+from power_stage import (PERIOD_TICKS, PERIOD_s, PowerStage, average, battery, motor, resistor, ripple, short, shorted_fet,
+                         single_pulse, supply, supply_without_sink, turned_motor)
 
 FIRMWARE = pathlib.Path(__file__).resolve().parents[1]
 MIN_PULSE_TICKS = 1088
@@ -42,6 +42,18 @@ class CurrentLoop(C.Structure):
     _fields_ = [("target_A", C.c_float), ("integral_V", C.c_float), ("stray_ticks", C.c_uint32)]
 
 
+class Duty(C.Structure):
+    _fields_ = [("ratio", C.c_float), ("period_ticks", C.c_uint16)]
+
+
+class Converter(C.Structure):
+    _fields_ = [("sensors", Sensors), ("loop", CurrentLoop), ("sampled", Duty), ("running", Duty), ("periodIndex", C.c_uint32)]
+
+
+class StartTest(C.Structure):
+    _fields_ = [("pulses", C.c_uint), ("rests", C.c_uint), ("fet", C.c_int), ("voltageIn_V", C.c_float), ("voltageOut_V", C.c_float)]
+
+
 class TripCodes(C.Structure):
     _fields_ = [(name, C.c_uint16) for name in ("currentForward", "currentReverse", "voltageOut", "voltageIn")]
 
@@ -64,6 +76,11 @@ def build_control():
     control.TRIPS_Compute.argtypes = [C.c_uint32, C.c_uint32]
     control.TRIPS_Compute.restype = TripCodes
     control.CURRENT_LOOP_Step.argtypes = [C.POINTER(CurrentLoop), C.POINTER(Sensors), C.POINTER(PortLimits), C.c_float, C.c_uint16]
+    control.CONVERTER_Start.argtypes = [C.POINTER(Converter), C.c_float, C.c_uint16, C.POINTER(PwmCompare)]
+    control.CONVERTER_Start.restype = C.c_bool
+    control.CONVERTER_Step.argtypes = [C.POINTER(Converter), C.POINTER(AdcSample), C.POINTER(PortLimits), C.c_float, C.POINTER(PwmCompare)]
+    control.CONVERTER_Step.restype = C.c_bool
+    control.START_TEST_Step.argtypes = [C.POINTER(StartTest)] + 4 * [C.c_float] + [C.POINTER(C.c_int)]
     control.SENSORS_Update.argtypes = [C.POINTER(Sensors), C.POINTER(AdcSample), C.c_float, C.c_uint16]
     control.SENSORS_Update.restype = C.c_bool
     control.CURRENT_LOOP_Step.restype = C.c_float
@@ -75,37 +92,33 @@ def setUpModule():
     control, stage = build_control(), PowerStage()
 
 
+def as_tuple(compare):
+    return compare.highOffA_ticks, compare.highOnB_ticks, compare.sample_ticks, compare.rippleSample_ticks, compare.period_ticks
+
+
 def modulate(ratio, period, period_ticks=PERIOD_TICKS):
     compare = PwmCompare()
     if not control.MODULATOR_Compute(ratio, period_ticks, period, compare):
         raise ValueError(f"ratio {ratio} refused")
-    return compare.highOffA_ticks, compare.highOnB_ticks, compare.sample_ticks, compare.rippleSample_ticks, compare.period_ticks
+    return as_tuple(compare)
 
 
 def current_controller(limits, request, start_ratio, start_ticks=PERIOD_TICKS, noise_counts=0):
     """The firmware's own controller on raw ADC counts. request(time / 5 us) -> wanted inductor current in A.
-    The calculation takes up to a period, so a result counts from the period after the next one.
+    What a step returns starts one period later, because calculating takes that long.
     noise_counts: rms, new for every conversion."""
-    state = {"count": 0, "ticks": start_ticks}
-    loop, sensors, noise = CurrentLoop(), Sensors(), random.Random(1)
-    running = [(start_ratio, start_ticks)] * 2   # what the sampled period used, what the period that starts now uses
+    converter, compare, noise = Converter(), PwmCompare(), random.Random(1)
+    if not control.CONVERTER_Start(converter, start_ratio, start_ticks, compare):
+        raise ValueError(f"start at ratio {start_ratio} refused")
     def counts(pin_V, conversions=1):
         return sum(min(max(round(pin_V / 3.32 * 4096 + noise.gauss(0, noise_counts)), 0), 4095) for _ in range(conversions))
-    def compare(time_5us, sample):
-        state["count"] += 1
+    def step(time_5us, sample):
+        waiting = as_tuple(compare)
         if not sample:
-            return modulate(start_ratio, state["count"], start_ticks)
+            return waiting
         adc = AdcSample(counts(sample["isense_l"]), counts(sample["isense_l_ripple"]), counts(sample["isense_out"]), counts(sample["vsense_in"], 8), counts(sample["vsense_out"], 8))
-        if not control.SENSORS_Update(sensors, adc, *running[0]):
-            return None
-        ratio = control.CURRENT_LOOP_Step(loop, sensors, limits, request(time_5us), running[1][1])
-        if ratio != ratio:
-            return None
-        state["ticks"] = control.MODULATOR_Period(running[1][1], sensors.voltageIn_V, sensors.voltageOut_V, loop.target_A)
-        running[0], running[1] = running[1], (ratio, state["ticks"])
-        return modulate(running[0][0], state["count"], running[0][1])
-    compare.loop, compare.sensors, compare.state = loop, sensors, state
-    return compare
+        return waiting if control.CONVERTER_Step(converter, adc, limits, request(time_5us), compare) else None
+    return step
 
 
 class Modulator(unittest.TestCase):
@@ -304,6 +317,58 @@ class TripsSurviveWrongController(unittest.TestCase):
         setup = (supply_without_sink(79), battery("vout", 12.8, 1e-4), 79, 12.8, 80, 14.4, 0)
         self.run_wrong(setup, drifting(4e-4), 1500)
         self.assertEqual(stage.trip[0], "voltageOut")
+
+
+class ShortedFetBeforeTheStart(unittest.TestCase):
+    """control/start_test.c switches on one FET at a time and looks at the inductor current."""
+    GATES = ("ha", "la", "hb", "lb", None)
+    SLOT_PERIODS = 4
+    RUNNING, PASSED, FAILED = range(3)
+    HEALTHY = "\n* healthy"
+
+    def result(self, vin_V, vout_V, failed=HEALTHY):
+        """-> result and the pulses given. A battery on each port, or an empty output."""
+        test, fet, state = StartTest(), C.c_int(4), {"result": self.RUNNING, "pulse_A": 0.0}
+        pulses = []
+        def compare(period, sample):
+            phase = period % self.SLOT_PERIODS
+            current_A = (1.66 - sample["isense_l"]) / 0.05 if sample else 0.0
+            if phase == 1:
+                state["pulse_A"] = current_A
+            if phase == 0 and period and state["result"] == self.RUNNING:
+                state["result"] = control.START_TEST_Step(test, state["pulse_A"], current_A, sample["in"], sample["out"], fet)
+                if state["result"] == self.RUNNING and self.GATES[fet.value]:
+                    pulses.append(self.GATES[fet.value])
+                    return single_pulse(pulses[-1])
+            return single_pulse(None)
+        load = battery("vout", vout_V) if vout_V > 1 else resistor(100)
+        stage.run(compare, battery("vin", vin_V), load + failed, vin_V, vout_V, 90, 90)
+        return state["result"], pulses
+
+    def test_healthy_board_passes(self):
+        for vin_V, vout_V in ((51.2, 25.6), (25.6, 51.2), (51.2, 50), (50, 51.2), (78, 13), (13, 78), (78, 0.1), (13, 0.1)):
+            with self.subTest(vin_V=vin_V, vout_V=vout_V):
+                result, pulses = self.result(vin_V, vout_V)
+                self.assertEqual(result, self.PASSED)
+                self.assertEqual(sorted(pulses), ["ha", "hb", "la", "lb"])
+
+    def test_every_shorted_fet_is_found(self):
+        fets = {"Q201": "in vsa", "Q202": "vsa 0", "Q203": "out vsb", "Q204": "vsb 0"}
+        for vin_V, vout_V in ((51.2, 25.6), (25.6, 51.2), (51.2, 50), (78, 13), (13, 78)):
+            for name, nodes in fets.items():
+                with self.subTest(vin_V=vin_V, vout_V=vout_V, shorted=name):
+                    self.assertEqual(self.result(vin_V, vout_V, shorted_fet(nodes))[0], self.FAILED)
+
+    def test_shorted_high_side_is_found_without_shorting_a_bank(self):
+        """The low side of the same leg must not be switched on. Nearly equal voltages leave it open which leg is safe."""
+        for vin_V, vout_V in ((51.2, 25.6), (25.6, 51.2)):
+            for nodes, low_side in (("in vsa", "la"), ("out vsb", "lb")):
+                with self.subTest(vin_V=vin_V, shorted=nodes):
+                    self.assertNotIn(low_side, self.result(vin_V, vout_V, shorted_fet(nodes))[1])
+
+    def test_not_a_number_fails(self):
+        self.assertEqual(control.START_TEST_Step(StartTest(), math.nan, 0, 50, 25, C.c_int()), self.FAILED)
+        self.assertEqual(control.START_TEST_Step(StartTest(), 0, math.nan, 50, 25, C.c_int()), self.FAILED)
 
 
 def forward(_):
