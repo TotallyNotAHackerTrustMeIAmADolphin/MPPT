@@ -6,7 +6,7 @@
 
 Up to 80 V and 20 A by design · 4-switch buck-boost · KiCad board and a browser dashboard
 
-[Live dashboard](https://totallynotahackertrustmeiamadolphin.github.io/MPPT/) · [Design document](hardware/docs/HARDWARE_v1.4.pdf) · [Order a board](hardware/ORDER.md) · [USB protocol](docs/PROTOCOL.md)
+[Live dashboard](https://totallynotahackertrustmeiamadolphin.github.io/MPPT/) · [Schematic](hardware/docs/SCHEMATIC_v1.4.pdf) · [Design document](hardware/docs/HARDWARE_v1.4.pdf) · [Order a board](hardware/ORDER.md) · [USB protocol](docs/PROTOCOL.md)
 
 <img src="images/openmppt_v1.4_render.png" width="760" alt="3D render of the openMPPT v1.4 board: XT60 connector and fuse holder on each side, capacitor banks behind them, the large power inductor at the top and the microcontroller in the middle">
 
