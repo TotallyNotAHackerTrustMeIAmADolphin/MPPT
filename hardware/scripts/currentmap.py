@@ -20,7 +20,7 @@ PATHS = [('J402.2', 'F401.3+4', 'VIN_PORT'), ('F401.1+2', 'Q201.5+6+7+8', 'VIN')
          ('L201.2', 'Q204.5+6+7+8', 'VS_B low side'), ('Q203.5+6+7+8', 'R216.1', 'OUT_CAP'), ('R216.2', 'F402.1+2', 'VOUT'),
          ('F402.3+4', 'J403.2', 'VOUT_PORT'), ('J402.1', 'Q202.1+2+3', 'GND in'), ('J403.1', 'Q204.1+2+3', 'GND out'),
          ('J403.1', 'J402.1', 'GND through')]
-b = pcbnew.LoadBoard(sys.argv[1]); out = sys.argv[2] if len(sys.argv) > 2 else None
+print(sys.argv[1]); b = pcbnew.LoadBoard(sys.argv[1]); out = sys.argv[2] if len(sys.argv) > 2 else None
 M = pcbnew.ToMM; fps = {f.GetReference(): f for f in b.GetFootprints()}
 bb = b.GetBoardEdgesBoundingBox(); X0, Y0 = M(bb.GetLeft()), M(bb.GetTop())
 NX, NY = int(M(bb.GetWidth()) / G) + 1, int(M(bb.GetHeight()) / G) + 1

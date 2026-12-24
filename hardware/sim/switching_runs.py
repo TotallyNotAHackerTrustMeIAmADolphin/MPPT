@@ -14,7 +14,7 @@ RUNS = [{**BASE, **d} for d in [
  dict(Csn=4.7e-9), dict(Csn=4.7e-9, Ron=10), dict(Ron=10, f=125e3)]]                      # RC snubber on the empty pads R223 (1 R) and C258
 KEYS = list(BASE)
 def tab(k): return f"{k}=table(run," + ",".join(f"{i+1},{p[k]:.6g}" for i, p in enumerate(RUNS)) + ")"
-SETUP = [";runs: see RUNS in switching_runs.py; run 1 is the board, every other run changes one or two values",
+SETUP = [";runs: see RUNS in switching_runs.py; run 1 is the board before 2026-12-22, every other run changes one or two values",
  f"!.step param run 1 {len(RUNS)} 1",
  "!.param " + " ".join(tab(k) for k in KEYS),
  "!.param Rsrc=1.3 Rsnk=0.85 Vin=80 Vo=48 Io=20 IL0=20 Iin0=12.6 RA=1 RB=1 tB=1 wB=480n",
@@ -30,7 +30,7 @@ MEAS = ["!.meas TRAN " + m for m in [
 if __name__ == "__main__":
     import run_all
     m = run_all.meas("switching")
-    print("| run | change against the board | P_Q1 W | P_Q2 W | snubber W | leg A W | driver W | IL A | Q1 peak A | VS_A max V | ns above 100 V |\n" + "|---" * 11 + "|")
+    print("| run | change against run 1 | P_Q1 W | P_Q2 W | snubber W | leg A W | driver W | IL A | Q1 peak A | VS_A max V | ns above 100 V |\n" + "|---" * 11 + "|")
     for i, (p, g) in enumerate(zip(RUNS, m), 1):
         d = ", ".join(f"{k} {p[k]:.3g}" for k in KEYS if p[k] != BASE[k]) or "none"
         print(f"| {i} | {d} | {g['p_q1']:.2f} | {g['p_q2']:.2f} | {g['p_sn']:.2f} | {g['p_q1'] + g['p_q2'] + g['p_sn']:.2f} | {g['p_drv']:.2f} | {g['il_avg']:.1f} | {g['iq1_max']:.0f} | {g['vdsq2_max']:.0f} | {g['above'] * 1e9:.0f} |")

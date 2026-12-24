@@ -8,11 +8,11 @@ def buck(dt, w, phase, Vo=48, Vin=80, Io=20):   # Vin -> Vo, 20 A, leg A switche
     dA = (vsa + Vin * dt / Tp + 0.7 * (1 + dt / Tp)) / (Vin + 0.7)  # Q1 conducts dA*Tp-dt, Q2 body diode during dt
     tB = (Tp - w) if phase == "end" else (dA * Tp - w - 200e-9)
     return dict(dt=dt, Vin=Vin, Vo=Vo, Io=Io, IL0=Io + 0.1, Iin0=Io * Vo / Vin * 1.03, tA=dA * Tp, wA=(1 - dA) * Tp, RA=1, tB=tB, wB=w, RB=R)
-def boost(dt, w, bmode, Vin=24, Vo=48):  # 10 A out at Vo = 2 Vin, leg B switches, leg A fixed high with a notch every R periods
-    vsa = (Vin - 0.32) * (1 - (w + dt) / (R * Tp)) - 20.7 * 0.0135
+def boost(dt, w, bmode, Vin=24, Vo=48, Io=10, IL=20.7):  # 10 A out at Vo = 2 Vin, leg B switches, leg A fixed high with a notch every R periods
+    vsa = (Vin - 0.32) * (1 - (w + dt) / (R * Tp)) - IL * 0.0135
     dB = vsa / (Vo + 0.06) - dt / Tp                            # VS_B high while Q3 off (Q4 or its diode)
     tB, wB = (dB * Tp, (1 - dB) * Tp) if bmode == 1 else (0.0, (1 - dB) * Tp)
-    return dict(dt=dt, Vin=Vin, Vo=Vo, Io=10, IL0=20.7, Iin0=20.5, tA=Tp - w, wA=w, RA=R, tB=tB, wB=wB, RB=1)
+    return dict(dt=dt, Vin=Vin, Vo=Vo, Io=Io, IL0=IL, Iin0=IL - 0.2, tA=Tp - w, wA=w, RA=R, tB=tB, wB=wB, RB=1)
 RUNS = [  # (label, params)
  ("buck, notch 600 ns at period end (IL near minimum)", buck(80e-9, 600e-9, "end")),
  ("buck, notch 180 ns at period end", buck(80e-9, 180e-9, "end")),

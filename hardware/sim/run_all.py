@@ -1,5 +1,5 @@
 """Runs the LTspice analyses of power_stage.asc, one process per step, one after another, into build/.
-python run_all.py [main refresh switching diode bulk]   (default: all, about 30 min)
+python run_all.py [main refresh switching diode bulk]   (default: all, about 15 min)
 One at a time on purpose: LTspice uses every thread, and four runs side by side take 15 times as long each."""
 import os, re, subprocess, sys, time
 import main_runs, refresh_runs, switching_runs
