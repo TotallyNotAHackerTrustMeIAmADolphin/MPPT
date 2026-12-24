@@ -136,7 +136,8 @@ above. Targets JLCPCB's **standard 2-layer FR4 service** (no HDI/special-process
 at **1oz copper, 1.0mm thickness** (chosen for economic PCBA). Split across two places, both must agree:
 
 - `openMPPT.kicad_dru` (Board Setup → Custom Rules): track/spacing, hole/via/annular-ring,
-  silkscreen, edge clearance.
+  silkscreen, edge clearance. One rule of our own: a test point keeps 0.5 mm to pads of other nets, so that a slipping probe
+  does not short them.
 - `openMPPT.kicad_pro` → `board.design_settings.rules` (Board Setup → Design Rules →
   Constraints): the same floors, as the simple global minimums KiCad checks first.
 

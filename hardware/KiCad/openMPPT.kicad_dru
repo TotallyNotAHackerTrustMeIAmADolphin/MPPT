@@ -106,3 +106,14 @@
 	(condition "A.isPlated() && B.Type == 'track' && A.Net != B.Net")
 	(constraint hole_clearance (min 0.33mm))
 )
+
+# =============================================================================
+# Test points
+# =============================================================================
+# A probe tip slips easily, so a test point keeps more distance to pads of other nets than production needs.
+
+(rule "Test point to pad of another net"
+	(layer outer)
+	(condition "A.Type == 'pad' && B.Type == 'pad' && A.Reference == 'TP*' && A.Net != B.Net")
+	(constraint clearance (min 0.5mm))
+)

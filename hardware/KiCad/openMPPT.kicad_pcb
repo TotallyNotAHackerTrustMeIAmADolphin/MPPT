@@ -5440,7 +5440,7 @@
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R207"
-			(at -1.043804 4.10911 0)
+			(at -0.75 1.75 90)
 			(layer "F.SilkS")
 			(uuid "0e22208b-da8e-4c99-bdde-38ddb1deb4fb")
 			(effects
@@ -31316,11 +31316,11 @@
 	(footprint "TestPoint:TestPoint_Pad_D1.5mm"
 		(layer "F.Cu")
 		(uuid "60e43467-e422-469f-b112-5d0d6e01b855")
-		(at 95.5 73.3)
+		(at 99.2 77.4)
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP306"
-			(at 0.004325 3.495715 90)
+			(at 1.75 1.95 0)
 			(layer "F.SilkS")
 			(uuid "780941ab-f34a-4533-854e-d7f2b5a2cb67")
 			(effects
