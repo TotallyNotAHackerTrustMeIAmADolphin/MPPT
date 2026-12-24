@@ -147,17 +147,33 @@ All tests also run with random tolerances: inductor ±20 %, capacitors, cables, 
 
 Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the one the first bench test needs. LCD, CAN and ESP32 come after step 4.
 
-## Toolchain (proposal, 2026-12-24)
+## Toolchain (2026-12-24: PlatformIO decided, CubeMX proposed)
 
 | Question | Choice | Why |
 |---|---|---|
 | Build and upload | PlatformIO | v1.3 already used it, with its own board file and USB upload. `ststm32` 20.1.0 (2026-11-30) contains STM32CubeG4 1.6.3, the newest one, and a board file for the Nucleo-G474RE. Pin the versions, the default compiler is GCC 7 |
-| CubeMX | as a calculator only | clock tree, pin conflicts, a second opinion on the timer registers. Its output does not go into the build, so nothing overwrites reviewed safety settings. Use version 6: CubeMX2 and HAL2 do not support the G4 |
+| Setting up the hardware | CubeMX 6 generates it, the `.ioc` and the generated code are committed | clocks, pins, HRTIM, ADC, DAC and comparators have hundreds of settings, and hand-written set-up misses some: PlatformIO left the floating point unit off and only the compiled code showed it. CubeMX2 and HAL2 do not support the G4 |
+| Checking the set-up | our own code reads the safety settings back from the registers before every enable | CubeMX makes valid settings, it cannot know that ours are the right ones: trip levels, polarity, fault routing, dead time, outputs off by default. A click in CubeMX can also change them later. One wrong value = outputs stay off |
 | Start-up, clocks, flash, USB | HAL and ST's USB library | slow parts, well tested, in the same package |
-| HRTIM, ADC, DAC, comparators, control interrupt | LL and registers | ST's own `HRTIM_Buck_Boost` example also uses only LL in the interrupt. One user measured about 4 µs in `HAL_HRTIM_IRQHandler`; our whole period is 5 µs |
+| Control interrupt | LL and registers, no HAL | ST's own `HRTIM_Buck_Boost` example does the same: HAL for the set-up, only LL in the interrupt. One user measured about 4 µs in `HAL_HRTIM_IRQHandler`; our whole period is 5 µs |
 | Zephyr | no | OwnTech uses it on the same chip, but had to write its own HRTIM driver. We have one fast interrupt and a slow loop |
 
-**Run time is the first thing to measure on the Nucleo.** One period at 200 kHz is 850 cycles. The control code compiled for the Cortex-M4F has about 500 instructions and 14 divisions or square roots (14 cycles each), so roughly 700 cycles if every line ran, plus interrupt entry and ADC reading. That is an estimate from the compiler output, not a measurement. Run it from CCM RAM. If it needs more than about 70 % of the period, run the loop only every second period at 200 kHz: at 100 kHz it already works with 10 µs in the simulation, but this case has to be simulated first.
+**Run time is the first thing to measure on the Nucleo.** One period at 200 kHz is 850 cycles. The control code compiled with GCC 14 has 582 instructions, 14 of them divisions or square roots (14 cycles each), so 750 to 850 cycles if every line ran, plus interrupt entry and ADC reading. Not every line runs in one step. That is an estimate from the compiled code, not a measurement; `target/main.c` measures it. Run it from CCM RAM. If it needs more than about 70 % of the period, run the loop only every second period at 200 kHz: at 100 kHz it already works with 10 µs in the simulation, but this case has to be simulated first.
+
+## Sampling, oversampling, DMA
+
+| Signal | How | Why |
+|---|---|---|
+| I_L, I_OUT, second I_L for the ripple check | ADC1, injected, one conversion each, triggered by HRTIM | the moment matters: averaging over a switching edge gives a wrong current |
+| V_OUT, V_IN | ADC2 and ADC3, injected, sum of 8 made by the ADC (`JOVSE`, no shift) | the dividers filter with 46 µs, so 8 values within 2.8 µs cost nothing. 16 would take 5.6 µs, longer than a period |
+| Temperatures | read by the slow loop, triggered by HRTIM at a free moment | slow, the CPU has time |
+
+ADC clock 42.5 MHz (170 / 4); 52 MHz is the limit when all ADCs run (DS12288, table 66). One conversion is 15 clocks.
+
+- **No DMA in the control loop.** The ADC offers it for regular conversions only, and we need the injected ones for the exact moment. It would save five register reads. The interrupt at the end of the current conversion also guarantees fresh values, a DMA buffer can be old without anyone noticing. The compare values are few and go into HRTIM's preload registers, so they change together at the period boundary.
+- **DMA later, only if needed:** UART to the ESP32 or a fast recording for the dashboard.
+- **From the errata (ES0430 Rev 10):** an injected conversion that interrupts a regular one can convert channel 0 and return zero, so no regular conversion runs freely beside the injected ones. The first conversion after more than 1 ms of pause can be wrong: discard it, this concerns the temperatures. Switching channels disturbs the other ADCs by a few counts.
+- **Oversampling does not help against switching noise,** which comes at the same moment in every period. Against that only the sampling moment helps, to be found on the bench.
 
 ## Measuring the inductor
 

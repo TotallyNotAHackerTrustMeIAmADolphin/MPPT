@@ -17,6 +17,7 @@ Guidance for Claude Code (claude.ai/code) in this repository.
 - Keep the USB protocol in `docs/PROTOCOL.md`, or change the dashboard and `mppt_tool.py` with it.
 - Put the unit in variable names (`voltageIn_mV`).
 - Tests: `pip install -r firmware/requirements.txt`, then `python -m unittest discover -s firmware/sim` (needs KiCad 10 for ngspice). Control code goes in `firmware/control/` without ST headers, so that it runs in the simulation.
+- Target build: `pio run -d firmware` (PlatformIO, on Windows in `~/.platformio/penv/Scripts/`). `firmware/target/` holds everything that needs ST headers; so far it only measures the run time of the control code on a Nucleo.
 
 ### Safety limits (do not relax without hardware justification)
 
