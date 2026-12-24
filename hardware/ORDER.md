@@ -11,6 +11,8 @@ Files in `fab/` (regenerate with `sh hardware/scripts/fab.sh`):
 PCB settings:
 
 - 2 layers, 124 x 82 mm, **1.0 mm** (JLCPCB preselects 1.6 mm), 1 oz copper (chosen for JLCPCB's economic PCBA)
+- **Black** solder mask, lead-free HASL. Black costs the same as green and keeps economic PCBA. It needs 0.13 mm between
+  pads at 1 oz (green 0.10 mm); the smallest gap between two pins here is 0.20 mm (U301, J401)
 - All vias 0.3 mm drill / 0.6 mm, the free option "0.3mm/(0.4/0.45mm)"; smallest track 0.2 mm, smallest gap 0.18 mm
 - Via covering: **tented** (the default, free), no filling or capping. Exception, on purpose: the 28 vias in the pad of each
   of Q201-Q204 are open on top and covered on the bottom. In the Gerber viewer check that the top mask is open and the
@@ -59,8 +61,8 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
         no soft termination: do not bend the board, and break it from the panel carefully
 - [x] JLCPCB check with these files, 2026-12-23: pin 1 of U201, U202 and U502 matches the board in the placement preview, without a
       rotation correction for the drivers. DFM of the bare board: the same red groups with the same counts as before
-- [ ] Replace the JLCPCB cart entry: the one saved 2026-12-24 at 1.0 mm has the files from before F401 moved 2 mm and the copper
-      cutouts at the screw holes became round
+- [x] JLCPCB cart entry replaced on 2026-12-24 with the current files (F401 moved 2 mm, round copper cutouts at the screw
+      holes), now in black. All 60 part lines are matched, and F401 sits on its pads in the placement preview
 - [x] Every LCSC number stands on one BOM line only. JLCPCB deselects parts that are on two lines: C1525, C437430 and C52923
       (24 capacitors per board) would have been left out. `fab.sh` now groups by LCSC number and stops if one repeats
 - [x] Rotation in JLCPCB's placement preview, 2026-12-22: pin 1 or cathode matches the board for all ICs, Q201-Q204, D201-D204,
@@ -117,9 +119,13 @@ After the boards arrive, not before ordering: temperature rise at 20 A and switc
 - Repeated on 2026-12-23 with the files before the cheaper parts, all parts: USD 325.82 without shipping (boards 10.20, parts 252.46, extended
   part fees 40.17, setup, stencil, SMT and nitrogen 14.59, hand soldering and manual assembly 8.40). JLCPCB prices the assembly
   remark only after its review, so that comes on top. Old parts, no longer in the cart; not ordered.
-- **Current: 1.0 mm board, 2026-12-24, all parts: USD 252.09** without shipping and assembly remark (boards 10.20, parts 178.81,
+- **Current: 1.0 mm board in black, 2026-12-24, all parts: EUR 235.78** without shipping and assembly remark (boards 9.54, parts
+  167.24, extended part fees 37.57, setup, stencil, SMT and nitrogen 13.58, hand soldering and manual assembly 7.86). The page showed
+  the green entry at the same EUR 235.78. Saved to the JLCPCB cart with both remarks and the customs description
+  "Charger - HS Code 850490"; not ordered.
+- The green 1.0 mm entry it replaced, saved earlier the same day: USD 252.09 without shipping and assembly remark (boards 10.20, parts 178.81,
   extended part fees 40.17, setup, stencil, SMT and nitrogen 14.51, hand soldering and manual assembly 8.40). The same at 1.6 mm was
-  USD 252.16 the day before. Saved to the JLCPCB cart with both remarks and the customs description "Charger - HS Code 850490"; not ordered.
+  USD 252.16 the day before. Deleted from the cart; not ordered.
 
 ## JLCPCB quote check (2026-12-17, with the old 4-layer files; get a new quote)
 
