@@ -24,7 +24,8 @@ The KiCad files win if this table disagrees with them. The full pin map is in `H
 | PA7 | ADC2_IN4, COMP2 | Vout sense, OV trip | 200k/4.7k (R212/R213) |
 | PB13 | ADC3_IN5, COMP5 | Vin sense, OV trip | 200k/4.7k (R202/R203) |
 | PC0 | ADC12_IN6 | NTC connector (NTC_TEMP) | |
-| PB1 (25) | ADC1_IN12 / ADC3_IN1 | On-board FET NTC (NTC_FET) | 10k NTC to GND, 10k to +3V3A |
+| PB1 (25) | ADC1_IN12 / ADC3_IN1 | On-board FET NTC of leg A (NTC_FET) | 10k NTC to GND, 10k to +3V3A |
+| PC4 (22) | ADC2_IN5 | On-board FET NTC of leg B (NTC_FET_B) | same circuit |
 | PA11 / PA12 | USB DM / DP | USB CDC, DFU | |
 | PC13 | GPIO | VBUS detect | R401/R402 510R/510R from the net `VBUS` (low, so that D503 leakage cannot lift an unplugged VBUS) |
 | PA13 / PA14 / PB3 | SWDIO / SWCLK / SWO | Dev header pins 2, 3, 5 (100R) | R407 pull-up, R408 pull-down |
@@ -75,7 +76,7 @@ Standard resistors and capacitors that are not listed here are in the parts list
 | F401/F402 | **XF-509P** ATO blade-fuse holder, footprint openMPPT:XF-509P, symbol openMPPT:Fuse_XF-509P (pads 1+2 = one blade clip, 3+4 = the other, confirmed against the XFCN drawing rev A1; holder 50 A) | In series with J402+ / J403+; 30 A fuse bought separately | C41371872 |
 | C240/C246/C247/C254, C242/C250/C251/C256 | 217EC0028, 100 uF 100 V polymer, D401 P5 | 4 per side beside the electrolytics | C42371899 |
 | C241/C248/C249/C255, C243/C252/C253/C257 | HMK325C7475KN-TE, 4.7 uF 100 V X7S 1210 | 4 per side, place at the hot loops | C697607 |
-| TH201 / R206 / C214 | NCP18XH103F03RB 10k NTC, 10k 0603 to +3V3A, 100 nF | FET temperature, net NTC_FET on PB1 (ADC1_IN12); place beside Q201-Q204 | C13564 / C25804 / C1525 |
+| TH201 / R206 / C214, TH202 / R227 / C262 | NCP18XH103F03RB 10k NTC, 10k 0603 to +3V3A, 100 nF | FET temperature, one per leg: TH201 beside Q202, net NTC_FET on PB1 (ADC1_IN12); TH202 beside Q204, net NTC_FET_B on PC4 (ADC2_IN5) | C13564 / C25804 / C1525 |
 | D501 | **H12VH22U** | +12V aux rail TVS | C20615799 |
 | C219/C237 | 1 uF 50 V 0603 | Bootstrap caps (diode inside UCC27282) | C15849 |
 | C209/C235 | 22 uF 25 V 0805 | Gate-driver VDD caps | C45783 |
@@ -159,7 +160,9 @@ gerber-upload checker is the final word before ordering.
 - **KiCad 10 CLI:** `C:\Program Files\KiCad\10.0\bin\kicad-cli.exe` for ERC, DRC, netlist and order files.
 - **Schematic and board edits:** through Boardproof, not by editing the KiCad files as text. Boardproof bugs and wishes go to its own issue tracker.
 - **Libraries:** everything the board uses is in `hardware/KiCad/libraries/` or ships with KiCad.
-- **`hardware/scripts/`:** `fab.sh` (order files), `powercheck.py` (narrowest copper), `currentmap.py` (where the current crowds), `stock.py` (JLCPCB stock of the parts list).
+- **`hardware/scripts/`:** `fab.sh` (order files), `powercheck.py` (narrowest copper), `currentmap.py` (where the current crowds), `stock.py` (JLCPCB stock of the parts list), `render.py` (3D picture for the README).
+  Render and measure only the board in `hardware/KiCad/`: in a copy without `libraries/` KiCad does not find the 3D
+  models and parts sit in the wrong place. `render.py` stops if a model file is missing.
 
 ## 6. Checks before a hardware PR
 

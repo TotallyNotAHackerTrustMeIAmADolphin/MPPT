@@ -6303,10 +6303,6 @@
 		(uuid "27613927-d3d6-409c-802c-7d24a974b0cc")
 	)
 	(no_connect
-		(at 82.55 82.55)
-		(uuid "4f103fc0-e91b-45b8-9407-98d93f2910a3")
-	)
-	(no_connect
 		(at 118.11 59.69)
 		(uuid "51ef588e-0e4a-49c4-ac94-0e834d1a099d")
 	)
@@ -14953,5 +14949,27 @@
 	(no_connect
 		(at 118.11 123.19)
 		(uuid "85231d63-6205-43e8-95a4-d8f4d5d1b7e1")
+	)
+	(wire
+		(pts
+			(xy 82.55 82.55) (xy 80.01 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3ead3310-f876-5285-9656-4d1f94bc50f3")
+	)
+	(hierarchical_label "NTC_FET_B"
+		(shape bidirectional)
+		(at 80.01 82.55 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "cb91cfac-18f4-5e75-b513-340e2af1fffd")
 	)
 )

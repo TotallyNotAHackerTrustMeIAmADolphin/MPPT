@@ -45,7 +45,7 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 - [x] XT60PW-M: pin pitch, tabs and polarity (pin 1 = minus) match KiCad's AMASS footprint; drill 2.9 vs 2.7 mm
 - [x] Switching loops on the routed 2-layer board: about 5 nH per leg, estimated with `sim/loop_inductance.py`. The
       ringing it causes is an open risk (`docs/HARDWARE_v1.4.typ`, section 8.3)
-- [x] Order files agree: 64 BOM lines, 170 parts, 170 placements, all on the top side (2026-12-24). JLCPCB reads the board
+- [x] Order files agree: 64 BOM lines, 173 parts, 173 placements, all on the top side (2026-12-24). JLCPCB reads the board
       as 2 layers, 82 x 124 mm. Mask at the 28 vias of Q201-Q204: open on top,
       closed on the bottom
 - [x] Stock on 2026-12-22 covers 5 boards for every part. Tightest: L201 33 pcs, INA241A4IDDFR 765 pcs. JLCPCB's stock of

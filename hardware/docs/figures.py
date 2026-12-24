@@ -93,7 +93,7 @@ T = np.linspace(-20, 125, 300); rt = 10e3 * np.exp(3380 * (1 / (T + 273.15) - 1 
 print("== NTC")
 for t_ in (25, 60, 85, 100):
     r_ = 10e3 * np.exp(3380 * (1 / (t_ + 273.15) - 1 / 298.15)); u = 3.32 * r_ / (r_ + 10e3); say(f"{t_} C", f"{r_/1e3:.2f} kOhm, {u:.2f} V"); ax.plot(t_, u, "o", color=C[1], ms=6, mec="white"); ax.annotate(f"{u:.2f} V", (t_, u), xytext=(6, 4), textcoords="offset points", fontsize=9)
-ax.set(xlabel="temperature of TH201 (°C)", ylabel="voltage at PB1 (V)", ylim=(0, 3.4), xlim=(-20, 125)); save(fig, "ntc")
+ax.set(xlabel="temperature of TH201 or TH202 (°C)", ylabel="voltage at the pin (V)", ylim=(0, 3.4), xlim=(-20, 125)); save(fig, "ntc")
 
 v = np.linspace(12.5, 80, 300); fig, ax = plt.subplots(figsize=(6.6, 2.4)); ax.plot(v, fbr(v) * 1e3, color=C[0]); ax.axhline(12, color=GREY, lw=.8, ls=(0, (4, 3))); ax.text(80, 13, "TI minimum, 12 mV", ha="right", color=GREY, fontsize=9); ax.axhline(20, color=GREY, lw=.8, ls=(0, (4, 3))); ax.text(80, 21, "TI typical, 20 mV", ha="right", color=GREY, fontsize=9)
 ax.set(xlabel="input voltage (V)", ylabel="ripple at FB (mV)", ylim=(0, 50), xlim=(12, 80)); save(fig, "fb_ripple")
@@ -111,7 +111,7 @@ RAW = [read_raw(f"build/main_{k}.raw")[0] for k in range(1, 5)]; Tp = refresh_ru
 low = lambda c: {k.lower(): v for k, v in c.items()}
 RAW = [(t, low(c)) for t, c in RAW]
 # copper of each path at 20 A (currentmap.py), mOhm: which current it carries depends on the mode
-RCU = dict(VIN_PORT=.21, VIN=1.89, VS_A_hi=.52, VS_A_lo=.26, VS_L=.05, VS_B_hi=.42, VS_B_lo=.25, OUT_CAP=1.69, VOUT=.16, VOUT_PORT=.31, GND_in=1.52, GND_out=1.78, GND_thru=1.96)
+RCU = dict(VIN_PORT=.21, VIN=1.89, VS_A_hi=.52, VS_A_lo=.26, VS_L=.05, VS_B_hi=.42, VS_B_lo=.25, OUT_CAP=1.70, VOUT=.16, VOUT_PORT=.31, GND_in=1.51, GND_out=1.89, GND_thru=1.97)
 RFUSE = 2e-3   # assumed, as in the simulation
 LOSS = []
 for (lab, p), m in zip(main_runs.RUNS, M):

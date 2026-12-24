@@ -353,11 +353,11 @@ ADC and DAC accuracy follow VREF+, which is the buck rail (±2 % reference plus 
 
 == Temperature
 
-- *FET NTC:* TH201 (NCP18XH103F03RB, 10 kΩ) to GND with R206 10 kΩ to +3V3A and 100 nF, on PB1. It must sit beside Q201 to Q204 [NL, STD]. With $B = 3380 thin "K"$ (25/50 °C, distributor data for this part) the voltage at PB1 is
+- *FET NTC:* one per leg, because the legs are about 41 mm apart and which FET is hottest depends on the mode: TH201 beside Q202 on PB1 (`NTC_FET`), TH202 beside Q204 on PC4 (`NTC_FET_B`), each about 5 mm from the centre of its FET. Each is an NCP18XH103F03RB (10 kΩ) to GND with 10 kΩ to +3V3A (R206, R227) and 100 nF [NL, STD]. The firmware must read both and act on the hotter one. With $B = 3380 thin "K"$ (25/50 °C, distributor data for this part) the voltage at the pin is
 
-$ R(T) = 10 thin "kΩ" times e^(B (1/T - 1/(298 thin "K"))), quad V_"PB1" = V_"ref" R(T) / (R(T) + 10 thin "kΩ") $ <eq-ntc>
+$ R(T) = 10 thin "kΩ" times e^(B (1/T - 1/(298 thin "K"))), quad V_"NTC" = V_"ref" R(T) / (R(T) + 10 thin "kΩ") $ <eq-ntc>
 
-  #plot("ntc", [Voltage of the FET temperature sensor, @eq-ntc [calc]. Hot means low; an open sensor reads cold.], width: 80%, placement: none)
+  #plot("ntc", [Voltage of the FET temperature sensors, @eq-ntc [calc]. Hot means low; an open sensor reads cold.], width: 80%, placement: none)
 - *External NTC:* TH401 header between +3V3 and PC0, with R415 100 kΩ to GND and 100 nF [NL]. The sensor value is not specified; with a 10 kΩ NTC the reading at 25 °C is 3.02 V [calc], poorly centred. A 100 kΩ NTC would match R415.
 
 = Supplies <aux>
@@ -428,7 +428,8 @@ If D503 fails short, up to 12 V reaches the VBUS pin of the connected computer. 
   [PA0 (12)], [I_OUT_SENSE], [ADC12_IN1 (inverted signal)],
   [PA7 (21)], [V_OUT_SENSE], [ADC2_IN4, COMP2],
   [PB13 (35)], [V_IN_SENSE], [ADC3_IN5, COMP5],
-  [PB1 (25), PC0 (8)], [NTC_FET, NTC_TEMP], [ADC1_IN12 or ADC3_IN1, ADC12_IN6],
+  [PB1 (25), PC4 (22)], [NTC_FET, NTC_FET_B], [ADC1_IN12 or ADC3_IN1, ADC2_IN5],
+  [PC0 (8)], [NTC_TEMP], [ADC12_IN6],
   [PA11 (45), PA12 (46)], [USB_DM, USB_DP], [USB CDC and DFU; HSI48 with CRS, independent of the crystal],
   [PC13 (2)], [VBUS_SENSE], [510 Ω / 510 Ω from VBUS],
   [PA13 (49), PA14 (50), PB3 (56)], [SWDIO, SWCLK, SWO], [J404 through 100 Ω],
@@ -763,9 +764,9 @@ Two layers, 1 oz copper (35 µm), 1.0 mm (1.6 mm until 2026-12-24; the thinner b
   [`VS_L`], [R209 to L201], [7.5], [8.0], [14 K],
   [`VS_B`], [L201 to Q203], [5.75], [5.75], [22 K],
   [`OUT_CAP`], [Q203 to R216], [8.25], [0], [39 K],
-  [`VOUT`], [R216 to F402], [8.5], [7.0], [14 K],
+  [`VOUT`], [R216 to F402], [8.25], [7.0], [14 K],
   [`VOUT_PORT`], [F402 to J403], [10.25], [0], [27 K],
-  [`GND`], [J402 to Q202], [0], [16.75], [12 K],
+  [`GND`], [J402 to Q202], [0], [17.25], [11 K],
   [`GND`], [J403 to Q204], [0], [10.25], [27 K],
   [`GND`], [J403 to J402], [1.5], [10.25], [22 K],
 )
@@ -796,8 +797,8 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   [`VOUT`], [R216 to F402], [0.16], [0.06],
   [`VOUT_PORT`], [F402 to J403], [0.31], [0.12],
   [`GND`], [J402 to Q202], [1.51], [0.60],
-  [`GND`], [J403 to Q204], [1.78], [0.71],
-  [`GND`], [J403 to J402], [1.96], [0.78],
+  [`GND`], [J403 to Q204], [1.89], [0.75],
+  [`GND`], [J403 to J402], [1.97], [0.79],
 )
 
 #figure(
@@ -805,7 +806,7 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   caption: [Current density in the power copper at 20 A, both layers; each point shows the highest value of all paths. Dark spots are bottlenecks. Calculated with `currentmap.py`, not measured.],
 )
 
-The tightest spots left are at the drain of Q203 and beside the fuse F401 (both as dense as in a 4.5 mm wide track) and at the drain of Q201 (5.2 mm). They are only a few millimetres long.
+The tightest spots left are in the ground on the bottom below Q204 (as dense as in a 4.3 mm wide track), where the traces of TH202 and of the gate of Q204 cross it, at the drain of Q203 and beside the fuse F401 (both 4.5 mm) and at the drain of Q201 (5.2 mm). They are only a few millimetres long.
 
 `VIN` and `OUT_CAP` also run on the bottom, between the rows of the electrolytic capacitors and beside the drains of Q201 and Q203, joined to the top by vias [NL]. This takes copper from the ground, so `GND` rises while `VIN` and `OUT_CAP` fall. Together the copper loss drops from 1.97 to 1.88 W (80 → 48 V, 20 A) and from 1.77 to 1.68 W (24 → 48 V, 10 A) [calc]. Supply and return share the same two layers, so more copper for one is less for the other.
 
