@@ -264,6 +264,8 @@ One refresh costs about 16 µJ in buck mode and 7 to 9 µJ in boost mode [SIM]. 
 
 *Every refresh needs a real low-side pulse.* With forward current in boost mode, switching Q201 off is enough, because the body diode of Q202 pulls `VS_A` to ground. With reverse current the body diode of Q201 conducts instead, `VS_A` stays at V_IN and nothing is charged. Simulated with 48 V pushing current back into 24 V, starting from 8 V on the bootstrap capacitor: without a low-side pulse it falls by 0.06 V per refresh, with 120 ns it rises by 0.06 to 0.09 V [SIM]. From full charge the driver would reach its undervoltage limit after about 8 ms [calc], and Q201 would then carry the whole current in its body diode. The pulse costs at most 1 µJ more, 0.01 W [SIM].
 
+*Rarer and longer is better.* Every refresh costs about the same, however long it is, so the firmware uses 400 ns once in 64 periods instead of 200 ns once in 16 [DEC, 2026-12-24]. In buck mode the loss falls from 0.20 W to 0.05 W. With the highest supply current of the driver (0.4 mA) the capacitor settles between 9.6 and 10.2 V, starting from below and from above [SIM]. The formulas and the plot above show the older 16 periods. Close to V_IN = V_OUT both legs switch in every period and no refresh is needed.
+
 *Gate resistor:* 10 Ω for turn-on since 2026-12-22 (C22859, JLCPCB Basic), 2.2 Ω before. The reason is in @switching.
 
 == Port protection: fuses and TVS
@@ -540,7 +542,7 @@ The pins, comparators, thresholds and fault inputs in this table are checked aga
 - *Fault source:* after reset the fault inputs listen to pins, active low (`FLTxSRC` = 00), and PB11 is then the input of FLT4. Select the comparators (`FLTxSRC` = 01), read it back and only then lock.
 - *Other faults into HRTIM:* clock failure (CSS), supply dip (PVD), flash ECC error, SRAM parity error and CPU lockup can stop the PWM without the CPU (RM0440, table 85). All but the clock failure must first be connected in `SYSCFG_CFGR2`. The watchdog is not on that list: it cannot stop the HRTIM, it only resets the MCU.
 - *Dead time:* about 80 ns, set separately for rising and falling edges. Check it with the double-pulse test.
-- *Bootstrap refresh:* in buck and boost mode one leg stands still with its high side on. Refresh it about once in 16 periods, not in every one (about 3 W less loss in buck mode). Buck: low-side pulse at the end of the period, at least dead time + 100 ns wide. Boost: the same low-side pulse. Switching only the high side off is *not* enough, because with reverse current it charges nothing [SIM].
+- *Bootstrap refresh:* in buck and boost mode one leg stands still with its high side on. Refresh it once in 64 periods with a low-side pulse of 400 ns (including the 80 ns dead time), where the inductor current is lowest: 0.05 W instead of 3 W for a refresh in every period [SIM]. Boost: the same low-side pulse. Switching only the high side off is *not* enough, because with reverse current it charges nothing [SIM].
 - *Sampling:* trigger the ADC from HRTIM in the middle of the on-time, so that one sample is the average inductor current.
 - *Input current* is not measured; derive it from inductor current and duty.
 - *Start-up:* set the duty to match the two port voltages before closing the loop, or current flows backwards at once.
