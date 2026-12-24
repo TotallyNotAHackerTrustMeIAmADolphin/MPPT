@@ -295,7 +295,9 @@ The TVS working voltage is 2 V below the 80 V limit, so leakage at 80 V is not s
 
 *Overshoot:* in all four simulated operating points one FET reaches its breakdown voltage, about 108 V in the model, at every turn-on of the control FET (@switching). In buck mode it is Q202, so the switch node itself goes to 108 V while the HS pin of the driver is rated 100 V. In boost mode it is Q203. The driver also limits the slope of HS to 50 V/ns [DS UCC27282]; the simulation gives 41 V/ns with 10 Ω and 62 V/ns with the worst diode. The size of the overshoot depends on the body diode and the stray inductance, which only a double-pulse test can show.
 
-*No voltage limit is proven safe.* Without a snubber the model reaches 108 V even at 40 V in, 24 V out and 20 A. Limiting the first board to 60 V lowers the loss and the energy in the ringing, not the peak. The pads for four RC snubbers, one across each FET, are on the board but not fitted [NL]; what they can do is in @snubber.
+*No voltage limit is proven safe.* Without a snubber the model reaches 108 V even at 40 V in, 24 V out and 20 A. Limiting the first board to 60 V lowers the loss and the energy in the ringing, not the peak; the first measurement therefore starts at 24 V and 3 A (@spike). The pads for four RC snubbers, one across each FET, are on the board but not fitted [NL]; what they can do is in @snubber.
+
+*The board keeps 10 Ω and the spike is measured* [DEC, 2026-12-24]. If it is too high, the four gate resistors are changed to 47 Ω (@spike).
 
 = Sensing
 
@@ -551,7 +553,7 @@ The power stage is simulated in LTspice, from plug to plug. Files, run instructi
   [L201], [@eq-sat, 2.2 mΩ], [no core loss],
   [Capacitors], [4 electrolytics, 4 polymers, 5.3 µF ceramics per side], [ESL and ceramic value assumed],
   [Shunts, amplifiers], [0.5 mΩ, 100 V/V, 1.1 MHz, 100 Ω and 1 nF], [ideal: no disturbance from the switching edges],
-  [Hot loop], [5 nH per leg, nearly no resistance], [*estimated* from the pad positions (`loop_inductance.py`), strong influence],
+  [Hot loop], [5 nH per leg, nearly no resistance], [*estimated* from the pad positions (`loop_inductance.py`), strong influence. A field calculation on the filled copper of leg A gave about 8 nH (2026-12-24), so the real spikes may be higher than in the runs with 5 nH],
   [Body diode], [stores $8.5 thin "ns" times I$, 170 nC at 20 A], [*assumed*: between the 90 nC typical and 180 nC maximum of the datasheet],
   [Copper, output fuse], [not in the circuit], [loss added afterwards from the resistances in @copper],
 )
@@ -695,7 +697,7 @@ The new firmware comes first: without it no comparator trip exists, so no powere
 - Before the first power-up: resistance from VIN to GND and from OUT_CAP to GND, to find a shorted capacitor.
 - Aux supply: start-up and stability from 12 to 80 V, FB ripple and jitter below 16 V, rail voltage under gate-drive and fan load, temperature of L502, U201 and U202.
 - USB supply: start of the 3.3 V rail from a 4.75 V and a 5.0 V port, VBUS with the cable unplugged on a warm board, and changeover when +12 V comes and goes.
-- Double-pulse test: V#sub[DS] and HS overshoot, body-diode recovery.
+- Double-pulse test: V#sub[DS] and HS overshoot, body-diode recovery (@spike).
 - Gate drive: dead time, gate resistor value, bootstrap refresh interval, HB voltage in single-leg modes.
 - Inductor: temperature at 20 A and 200 kHz, saturation near the trip level.
 - Capacitor ripple current and temperature; polymer capacitors run closest to their rating in simulation.
@@ -705,9 +707,27 @@ The new firmware comes first: without it no comparator trip exists, so no powere
 - Efficiency, against the loss budget in @simulation. It leaves out core loss, the aux supply and the temperature rise of the FETs.
 - USB DFU: the ROM bootloader runs USB from HSI48 with clock recovery, so no crystal is needed (AN2606 Rev 71, table 118); try it on the first board.
 
+== Measuring the spike <spike>
+
+Highest V#sub[DS] of Q202 with the fitted 10 Ω, 8 nH loop, 100 kHz, no snubber [SIM, 2026-12-24]. The model breaks down at 108 V, so 108 V means "at least". The second figure is for a very bad, hot body diode.
+
+#table(
+  columns: (1.6fr, 1fr, 1fr, 1fr),
+  table.header[Buck, input → output][3 A][6 A][10 A],
+  [24 → 12 V], [67 / 81 V], [74 / 106 V], [80 / 108 V],
+  [40 → 24 V], [91 / 98 V], [103 / 108 V], [108 / 108 V],
+  [50 → 24 V], [100 / 100 V], [108 / 108 V], [108 / 108 V],
+  [60 → 48 V], [108 / 108 V], [108 / 108 V], [108 / 108 V],
+)
+
++ Measure buck mode from `VS_A` to GND at Q202, which is also the voltage at the HS pin of U201 (100 V maximum), and boost mode from `OUT_CAP` to `VS_B` at Q203 with a differential probe. Keep the ground lead a few millimetres long: a spring or a soldered coaxial cable, not the clip. The ringing is near 100 MHz, so a probe or oscilloscope of 200 MHz or less reads too low.
++ Start at 24 V input and 3 A in the inductor. Raise the current first, then the voltage, in small steps.
++ Stop at 90 V. That leaves 10 V to the limit of the driver and the FETs.
++ If 90 V comes too early, change R207, R208, R217 and R219 to 47 Ω (C23182, 0603, JLCPCB Basic). At 100 kHz and 15 A in the inductor the model then gives 87 / 95 V for 80 → 48 V and 89 / 99 V for 40 → 80 V.
+
 = Copper widths and temperature rise <copper>
 
-Two layers, 1 oz copper (35 µm), 1.6 mm. Widths are the narrowest cut through the filled copper of the routed board, both layers, measured with `hardware/scripts/powercheck.py`.
+Two layers, 1 oz copper (35 µm), 1.0 mm (1.6 mm until 2026-12-24; the thinner board costs the same and passes the heat of the FETs to the heatsink more easily). Widths are the narrowest cut through the filled copper of the routed board, both layers, measured with `hardware/scripts/powercheck.py`.
 
 #table(
   columns: (1fr, 1.3fr, 0.8fr, 0.8fr, 1.1fr),
@@ -735,7 +755,7 @@ $ I = 0.048 thin Delta T^0.44 A^0.725 quad arrow.l.r.double quad Delta T = (I / 
 
 The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K requirement by this formula; they reach it at 19.1 A and 17.9 A. The narrowest cut of `OUT_CAP` is the edge of the shunt pad itself; before it, a strip on the bottom along the board edge helps the top copper, joined to it by 34 vias. R216 stands upright right above F402, so `VOUT` is only a few millimetres long. C256 is turned round against its neighbours, so its plus pin feeds R216 directly. Whether both stay below 30 K has to be measured at 20 A.
 
-`hardware/scripts/currentmap.py` solves the current flow in both layers together (vias and plated holes included) and lists the spots with the highest density. Copper resistance at 85 °C and 20 A through each path [calc]:
+`hardware/scripts/currentmap.py` solves the current flow in both layers together (vias and plated holes included) and lists the spots with the highest density. Copper resistance at 85 °C and 20 A through each path, calculated for 1.6 mm; at 1.0 mm each path is up to 0.06 mΩ lower [calc]:
 
 #table(
   columns: (1fr, 1.3fr, 1fr, 1fr),
