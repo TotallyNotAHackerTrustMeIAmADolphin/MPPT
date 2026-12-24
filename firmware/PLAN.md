@@ -147,14 +147,15 @@ All tests also run with random tolerances: inductor ±20 %, capacitors, cables, 
 
 Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the one the first bench test needs. LCD, CAN and ESP32 come after step 4.
 
-## Toolchain (2026-12-24: PlatformIO decided, CubeMX proposed)
+## Toolchain (2026-12-24: PlatformIO and CubeMX decided)
 
 | Question | Choice | Why |
 |---|---|---|
 | Build and upload | PlatformIO | v1.3 already used it, with its own board file and USB upload. `ststm32` 20.1.0 (2026-11-30) contains STM32CubeG4 1.6.3, the newest one, and a board file for the Nucleo-G474RE. Pin the versions, the default compiler is GCC 7 |
 | Setting up the hardware | CubeMX 6 generates it, the `.ioc` and the generated code are committed | clocks, pins, HRTIM, ADC, DAC and comparators have hundreds of settings, and hand-written set-up misses some: PlatformIO left the floating point unit off and only the compiled code showed it. CubeMX2 and HAL2 do not support the G4 |
 | Checking the set-up | our own code reads the safety settings back from the registers before every enable | CubeMX makes valid settings, it cannot know that ours are the right ones: trip levels, polarity, fault routing, dead time, outputs off by default. A click in CubeMX can also change them later. One wrong value = outputs stay off |
-| Start-up, clocks, flash, USB | HAL and ST's USB library | slow parts, well tested, in the same package |
+| Start-up, clocks, flash | HAL | slow parts, well tested; BSD licence |
+| USB | TinyUSB (MIT) | supports the G4. ST's own USB library is under SLA0048, which forbids putting it under open-source terms, and this repository is GPL-3. Leave USB out of the CubeMX code generation |
 | Control interrupt | LL and registers, no HAL | ST's own `HRTIM_Buck_Boost` example does the same: HAL for the set-up, only LL in the interrupt. One user measured about 4 µs in `HAL_HRTIM_IRQHandler`; our whole period is 5 µs |
 | Zephyr | no | OwnTech uses it on the same chip, but had to write its own HRTIM driver. We have one fast interrupt and a slow loop |
 
