@@ -84,21 +84,26 @@ def modulate(ratio, period, period_ticks=PERIOD_TICKS):
 
 def current_controller(limits, request, start_ratio, start_ticks=PERIOD_TICKS, noise_counts=0):
     """The firmware's own controller on raw ADC counts. request(time / 5 us) -> wanted inductor current in A.
+    The calculation takes up to a period, so a result counts from the period after the next one.
     noise_counts: rms, new for every conversion."""
     state = {"count": 0, "ticks": start_ticks}
-    loop, sensors, ratio, noise = CurrentLoop(), Sensors(), [start_ratio], random.Random(1)
+    loop, sensors, noise = CurrentLoop(), Sensors(), random.Random(1)
+    running = [(start_ratio, start_ticks)] * 2   # what the sampled period used, what the period that starts now uses
     def counts(pin_V, conversions=1):
         return sum(min(max(round(pin_V / 3.32 * 4096 + noise.gauss(0, noise_counts)), 0), 4095) for _ in range(conversions))
     def compare(time_5us, sample):
         state["count"] += 1
         if not sample:
-            return modulate(start_ratio, state["count"], state["ticks"])
+            return modulate(start_ratio, state["count"], start_ticks)
         adc = AdcSample(counts(sample["isense_l"]), counts(sample["isense_l_ripple"]), counts(sample["isense_out"]), counts(sample["vsense_in"], 8), counts(sample["vsense_out"], 8))
-        if not control.SENSORS_Update(sensors, adc, ratio[0], state["ticks"]):
+        if not control.SENSORS_Update(sensors, adc, *running[0]):
             return None
-        ratio[0] = control.CURRENT_LOOP_Step(loop, sensors, limits, request(time_5us), state["ticks"])
-        state["ticks"] = control.MODULATOR_Period(state["ticks"], sensors.voltageIn_V, sensors.voltageOut_V, loop.target_A)
-        return None if ratio[0] != ratio[0] else modulate(ratio[0], state["count"], state["ticks"])
+        ratio = control.CURRENT_LOOP_Step(loop, sensors, limits, request(time_5us), running[1][1])
+        if ratio != ratio:
+            return None
+        state["ticks"] = control.MODULATOR_Period(running[1][1], sensors.voltageIn_V, sensors.voltageOut_V, loop.target_A)
+        running[0], running[1] = running[1], (ratio, state["ticks"])
+        return modulate(running[0][0], state["count"], running[0][1])
     compare.loop, compare.sensors, compare.state = loop, sensors, state
     return compare
 

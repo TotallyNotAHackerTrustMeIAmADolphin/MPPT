@@ -21,7 +21,7 @@ Needs ngspice: on Windows it comes with KiCad 10, on Ubuntu `libngspice0`. About
 | Connected to a port | supply, supply that cannot take current back, resistor, battery (pulled, reconnected, changing voltage), motor with flywheel, motor turned by the road, short circuit |
 | Sensing | 0.25 µs current path, 46 µs voltage dividers, clipping, 12 bits; any pin can be made to fail |
 | Trips | 4 comparators with 61 ns total delay, latched |
-| Timing | compare values take effect one period later, shortest pulse, bootstrap refresh, two ADC triggers |
+| Timing | one period to calculate: a sample acts two periods later, shortest pulse, bootstrap refresh, two ADC triggers |
 
 **Not in the model:** switching noise on the sensors, voltage spikes, heat, FET breakdown, the TVS, amplifier offset and VREF error, wrong register settings. Random noise can be added to every ADC conversion, but not to the trips. So it cannot show a false trip caused by switching noise.
 
