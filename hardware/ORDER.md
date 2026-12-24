@@ -63,7 +63,9 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
         no soft termination: do not bend the board, and break it from the panel carefully
 - [x] JLCPCB check with these files, 2026-12-23: pin 1 of U201, U202 and U502 matches the board in the placement preview, without a
       rotation correction for the drivers. DFM of the bare board: the same red groups with the same counts as before
-- [x] JLCPCB cart entry replaced on 2026-12-24 with the current files (F401 moved 2 mm, round copper cutouts at the screw
+- [ ] Replace the JLCPCB cart entry: it still has the files without J405, J406, J407 and TH401 and with the old L502. In the
+      placement preview check these five parts
+- [x] JLCPCB cart entry of 2026-12-24, before the headers and the new L502 (F401 moved 2 mm, round copper cutouts at the screw
       holes), now in black. All 60 part lines are matched, and F401 sits on its pads in the placement preview
 - [x] Every LCSC number stands on one BOM line only. JLCPCB deselects parts that are on two lines: C1525, C437430 and C52923
       (24 capacitors per board) would have been left out. `fab.sh` now groups by LCSC number and stops if one repeats
@@ -108,7 +110,7 @@ After the boards arrive, not before ordering: temperature rise at 20 A and switc
 - Economic PCBA can be selected.
 - 2 oz copper would exclude economic PCBA (quote page, 2026-12-17).
 - The files in `fab/` are for all parts, through-hole ones included.
-- **Current: 1.0 mm board in black, 2026-12-24, all parts: EUR 235.78** without shipping and assembly remark (boards 9.54, parts
+- **In the cart (files before the headers and the new L502): 1.0 mm board in black, 2026-12-24: EUR 235.78** without shipping and assembly remark (boards 9.54, parts
   167.24, extended part fees 37.57, setup, stencil, SMT and nitrogen 13.58, hand soldering and manual assembly 7.86). The page showed
   the green entry at the same EUR 235.78. Saved to the JLCPCB cart with both remarks and the customs description
   "Charger - HS Code 850490"; not ordered.
