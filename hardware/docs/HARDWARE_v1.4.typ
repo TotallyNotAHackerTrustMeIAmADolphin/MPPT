@@ -626,7 +626,7 @@ with 0.5 nF at 80 V; the simulated waveform rings at 95 MHz. Almost nothing damp
 #table(
   columns: (2.4fr, 1fr, 1fr, 1fr, 1fr),
   table.header[Turn-on resistor [SIM], buck 80 → 48 V, 20 A][2.2 Ω][4.7 Ω][*10 Ω*][22 Ω],
-  [Loss of leg A], [10.5 W], [9.3 W], [*8.6 W*], [9.8 W],
+  [Loss of leg A], [10.6 W], [9.3 W], [*8.6 W*], [9.8 W],
   [Q201 / Q202], [3.9 / 6.7 W], [4.9 / 4.5 W], [6.2 / 2.4 W], [8.3 / 1.5 W],
   [Peak current in Q201], [73 A], [66 A], [56 A], [45 A],
   [Slope of the switch node], [58 V/ns], [52 V/ns], [41 V/ns], [29 V/ns],

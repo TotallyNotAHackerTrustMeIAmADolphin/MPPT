@@ -4,8 +4,8 @@
 This directory contains the KiCad electronic design files for the openMPPT controller.
 
 ## Core Mandates
-- **Safety First**: High-power traces (VIN, VOUT, GND, VS_A, VS_B) must carry 20 A continuous at ≤ 30 K temperature rise (IPC-2152). Size them for the copper weight set in the board stackup. 3.5 mm in 1 oz copper is **not** enough (about 160 K at 20 A). v1.4 uses 1 oz.
-- **Component Selection**: Prioritize the **PCM-JLCPCB** library for preferred parts whenever possible.
+- **Safety First**: High-power traces (VIN, VOUT, GND, VS_A, VS_B) must carry 20 A continuous at ≤ 30 K temperature rise (calculated with the IPC-2221 formula). Size them for the copper weight set in the board stackup. 3.5 mm in 1 oz copper is **not** enough (about 160 K at 20 A). v1.4 uses 1 oz.
+- **Component Selection**: JLCPCB Basic parts first, then Preferred. Extended only when nothing else fits.
 - **Persistent Memory (Hardware Universe)**: Every new component mapping or pinout MUST be persisted into the **Hardware Universe** section immediately.
 - **Mandatory Audits**: No changes shall be merged into `main` without a clean DRC/ERC report.
 
@@ -45,6 +45,9 @@ J406 (1x8 socket, order matched against a photo of the owner's red Nokia 5110 mo
 An ESP32 board for the radio connects there too, instead of the LCD: 5 to its RX, 1 to its TX, 6 3V3, 8 GND (`HARDWARE_v1.4.typ`, "ESP32 on J406").
 
 ## 2. Components
+
+Standard resistors and capacitors that are not listed here are in the parts list, `fab/openMPPT_v1.4_bom.csv`.
+
 | Ref | Part Number | Function | LCSC # |
 | :--- | :--- | :--- | :--- |
 | Q201-Q204 | **BSC040N10NS5** (100 V), footprint openMPPT:PG-TDSON-8_5x6_ThermalVias_0.3mm (one solder area, 28 vias 0.3 mm, open on top, solder mask on the bottom: still insulate the heatsink; see ORDER.md) | Power MOSFETs, symbol openMPPT:BSC040N10NS5_TDSON8 (1-3 S, 4 G, 5-8 D, pins 6-8 hidden on 5) | C534334 |
@@ -59,7 +62,7 @@ An ESP32 board for the radio connects there too, instead of the LCD: 5 to its RX
 | U502 | **LM5163DDAR** (SO-8 PowerPAD, same pins as LM5164) | 12V aux buck, 100 V 0.5 A sync COT, EN/UVLO divider straight from VIN; footprint openMPPT:SO-8-1EP_LM5164_CoveredVias | C2873264 |
 | R505 | 100k 0603 | U502 RON, 300 kHz at 12 V | C25803 |
 | R506/C512/C513 | 220k 0805 / 3.3nF 0603 / 100pF C0G 0603 | U502 Type-3 ripple injection RA/CA/CB | C17556 / C1613 / C14858 |
-| R503/R504 | 330k / 47k 0603 | U502 EN/UVLO: on 12.0 V, off 11.2 V | C23137 / (unchanged) |
+| R503/R504 | 330k / 47k 0603 | U502 EN/UVLO: on 12.0 V, off 11.2 V | C23137 / C25819 |
 | U501 | **SY8120B1ABC** | 3.3V Logic Buck, input net `3V3_IN` | C88474 |
 | D502 / D503 | **B5819W SL**, 40 V 1 A Schottky, SOD-123, footprint PCM_JLCPCB:D_SOD-123 | Supply OR for U501: +12V (D502) or USB `VBUS` (D503) to `3V3_IN` | C8598 |
 | R401/R402 | **0402WGF5100TCE**, 510 Ω 0402 | VBUS detect divider | C25123 |
@@ -81,6 +84,8 @@ An ESP32 board for the radio connects there too, instead of the LCD: 5 to its RX
 | J407 | **2541WV-08P** | 8-pin Header (GPIO/I2C) | C5383116 |
 | J406 | 1x8 2.54 mm female header, footprint PinSocket_1x08_P2.54mm_Vertical | LCD / CAN module socket | C27438 |
 | R223 / C258 (Q202), R224 / C259 (Q204), R225 / C260 (Q201), R226 / C261 (Q203) | not fitted (1206 / 0805 pads, bottom side, hand-soldered) | One RC snubber across each FET, placed around the heatsink areas (one heatsink per leg, not one across both). Buck rings at Q202, boost at Q203. Values from the bench. In the simulation 4.7 nF with 2 Ω shortens the time above 100 V but does not remove the first peak, because the pads have 4 to 8 nH; the resistor takes 5 W at 80 V, more than a 1206 can | — |
+| SW401/SW402 | TS-1088-AR02016, 4 mm | Reset and BOOT0 buttons | C720477 |
+| D301/D302 | KT-0603R, red 0603 | Power and status LED | C2286 |
 | J404 | **B8B-XH-A** (upright) | Dev header (SWD, SWO, UART) | C157972 |
 | R409-R414, R421 | 100R 0603 | Series resistors on J404 and in the backlight line of J406 | C22775 |
 | FB301 | GZ1608D601TF, 600R@100MHz 0603 | VDDA/VREF+ filter | C1002 |
@@ -99,15 +104,15 @@ a pattern pick up the right width automatically.
 
 | Class | Track Width | Clearance | Pattern(s) | Nets covered |
 | :--- | :--- | :--- | :--- | :--- |
-| `Power_20A` | 3.5mm | 0.18mm (zones set their own, wider gap) | `VIN`, `VOUT`, `OUT_CAP`, `VS_*` (incl. `VS_L`) | Input/output current path traces — the actual 20A-carrying nets, plus the shunts R209/R216 in series with L201 and the output |
+| `Power_20A` | 3.5mm | 0.18mm (zones set their own, wider gap) | `VIN`, `VOUT`, `*VIN_PORT`, `*VOUT_PORT`, `*OUT_CAP`, `*VS_*` (incl. `VS_L`) | Input/output current path traces — the actual 20A-carrying nets, plus the shunts R209/R216 in series with L201 and the output |
 | `AuxSupply` | 0.6mm | 0.18mm | `+3V3`, `+12V` | Logic and gate-driver supply rails — meaningful current but nowhere near 20A |
 | `GateDrive` | 0.5mm | 0.18mm | `*/HO_?`, `*/LO_?`, `*/BOOT_?`, `*(U20?-HO)`, `*(U20?-LO)` | Gate and bootstrap tracks |
 | `SwitchNode` | 0.8mm | 0.18mm | `*/AUX_SW`, `*/3V3_SW` | Switch nodes of the two auxiliary regulators |
 | `BuckBoot` | 0.3mm | 0.18mm | `*/AUX_BST`, `*/3V3_BST` | Their bootstrap nodes |
-| `Default` | 0.2mm | 0.18mm | everything else, **including `GND`** | Signal/control, plus GND — a poured zone doesn't care about netclass `track_width` (that only governs hand-drawn trace segments; zone fill width is set by the zone's own "minimum thickness"), so forcing GND to 3.5mm would only have added friction on incidental GND stub traces. Isolation is unaffected: DRC clearance between two nets uses the larger of the two netclasses' clearance, so the GND pour still gets pushed 0.5mm off `VIN`/`VOUT`/etc. via *their* clearance regardless of what class GND itself is in. |
+| `Default` | 0.2mm | 0.18mm | everything else, **including `GND`** | Signal/control, plus GND — a poured zone doesn't care about netclass `track_width` (that only governs hand-drawn trace segments; zone fill width is set by the zone's own "minimum thickness"), so forcing GND to 3.5mm would only have added friction on incidental GND stub traces. The gap comes from the zones: 0.4mm around the power zones, 0.25mm around the GND zones; where two zones meet, the larger one counts. |
 
 **Deliberately excluded from `Power_20A` despite the naming**: `I_L_SENSE`/`I_OUT_SENSE` are the
-INA241 analog *outputs*; `ISNS_*` are the Kelvin sense pairs (route them as tight pairs, not as power) (mA-level signal to the MCU ADC).
+INA241 analog *outputs* (mA-level signals to the MCU ADC); `ISNS_*` are the Kelvin sense pairs (route them as tight pairs, not as power).
 
 **Open items, not yet resolved**:
 - `Power_20A`'s 3.5mm track width is only a floor for stub tracks. The current runs in zones, whose narrowest
@@ -115,7 +120,7 @@ INA241 analog *outputs*; `ISNS_*` are the Kelvin sense pairs (route them as tigh
   `OUT_CAP` have short necks above 30 K by the IPC-2221 formula: measure them at 20 A.
   `hardware/scripts/currentmap.py` shows where the current crowds (both layers together); run it after every
   change to the power copper, next to `powercheck.py` (narrowest width).
-- The 0.5mm clearance of the power zones is a rough IPC-2221-style external/uncoated margin for 80V, not
+- The 0.4mm clearance of the power zones is a rough IPC-2221-style external/uncoated margin for 80V, not
   derived from a documented calculation — sanity-check it before relying on it, ideally with the
   actual creepage table (altitude/coating/pollution-degree assumptions all matter and aren't
   pinned down anywhere yet).
