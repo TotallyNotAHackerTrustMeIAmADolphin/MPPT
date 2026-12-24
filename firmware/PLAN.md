@@ -1,6 +1,6 @@
 # Firmware plan: model first
 
-State 2026-12-24: step 0 is done on the PC, everything else is a proposal. Nothing on the board is measured. Findings and decisions are logged in [issue 42](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues/42).
+State 2026-12-24: step 0 is done. Of step 1 the trips and the wrong controllers are done, the rest of the failure catalogue is not. Everything after that is a proposal. Nothing on the board is measured. Findings and decisions are logged in [issue 42](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues/42).
 Fixed decisions (trips, dead time, sampling, pins) are in the firmware section of `hardware/docs/HARDWARE_v1.4.typ` and are not repeated here.
 
 ## The idea
@@ -28,7 +28,7 @@ firmware/
 
 ngspice solves the power stage with ideal switches. It runs as a library inside the test program and calls the controller through callbacks, so no solver has to be written. KiCad 10 already installs it (`ngspice.dll`, ngspice-46).
 
-Run the tests with `pip install -r firmware/requirements.txt` and `python -m unittest discover -s firmware/sim` (18 s). The very first C build takes about 2 min.
+Run the tests with `pip install -r firmware/requirements.txt` and `python -m unittest discover -s firmware/sim` (45 s). The very first C build takes about 2 min.
 
 Against the four LTspice points, open loop, 2 s per point (LTspice: 75 to 81 s):
 
@@ -94,14 +94,14 @@ Read in RM0440 Rev 9 on 2026-12-24, all to be confirmed on the Nucleo:
 
 Earlier boards died because safety logic was wrong, among them one from overvoltage in reverse mode (commit `e34be04`): the reverse current and input voltage limits lowered the duty when they had to raise it, and the 1 ms software check was the only protection. Unit tests that share the wrong assumption cannot find this; a power stage in the loop can.
 
-Replay of that bug with the v1.3 gains on the v1.4 power stage (60 V supply that cannot take current back, 48 V battery on the output, input limit 62 V), rough ngspice model without FET breakdown and TVS:
+Replay of that bug with the v1.3 gains on the v1.4 power stage (60 V supply that cannot take current back, 48 V battery on the output, input limit 62 V). The model has no FET breakdown and no TVS:
 
 | Case | V_IN peak | Lowest inductor current |
 |---|---|---|
-| Wrong sign, no trips | above 100 V, about 1 ms after passing 80 V | runs away |
-| Right sign, no trips | 62 V | -9 A |
-| Wrong sign, planned fixed trips (27 A, 86 V) | 76 V, current trip | -27.5 A |
-| Wrong sign, V_IN trip at limit + 2 V | 64 V, voltage trip | -9 A |
+| No trips | 267 V within 25 ms, so the board is dead long before | -248 A |
+| Trips from `control/trips.c` | 64.2 V, voltage trip after 3.3 ms | -11.8 A |
+
+The trips alone also stop a stuck duty (lowest, 1, highest), random duty and a current loop with a flipped sign, each in four set-ups of supplies and batteries: at most 29.6 A, and no port more than 0.2 V above its trip. With an inductor 20 % too small and trips 0.9 A late the peak is 31.2 A. Not covered yet: a sensor that fails, because then its trip is blind too.
 
 Rules that follow:
 

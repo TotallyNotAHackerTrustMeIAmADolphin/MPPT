@@ -5,17 +5,18 @@ ngspice runs as a library inside this process and asks for the gate signals thro
 """
 import ctypes as C
 import ctypes.util
+import math
 import os
 import sys
 
 PERIOD_TICKS = 27200  # must match control/modulator.h, tests check it
 PERIOD_s = 5e-6
 DEAD_TIME_s = 80e-9
+TRIP_DELAY_s = 61e-9  # comparator and HRTIM 31 ns, driver 30 ns, both the maximum
+VREF_V = 3.32
 
 NETLIST = """openMPPT v1.4 power stage
-Vin src 0 {vin_V}
-Rsrc src src1 15m
-Lcable_in src1 vin_plug 1u ic={iin0_A}
+{source}
 Rfuse_in vin_plug in 2m
 Cin_bulk in a1 1320u ic={vin_V}
 Rin_bulk a1 0 11.75m
@@ -51,22 +52,48 @@ Rout_poly b2 0 8.75m
 Cout_bulk out b1 1320u ic={vout_V}
 Rout_bulk b1 0 11.75m
 Rshunt_out out vout_plug 0.5m
-Lcable_out vout_plug load0 1u ic={iout_A}
-Rcable_out load0 load 5m
-Rload load 0 {rload_ohm}
-* both current signals are inverted, 50 mV/A around 1.66 V
-Bsense_l s1 0 V = 1.66 - 0.05 * I(Vil)
+{load}
+* both current signals are inverted, 50 mV/A around 1.66 V, and clip at the output swing of the INA241
+Bsense_l s1 0 V = max(0.02, min(3.12, 1.66 - 0.05 * I(Vil)))
 Rsense_l s1 isense_l 245
 Csense_l isense_l 0 1n ic={sense0}
-Bsense_out s2 0 V = 1.66 - 100 * V(out, vout_plug)
+Bsense_out s2 0 V = max(0.02, min(3.12, 1.66 - 100 * V(out, vout_plug)))
 Rsense_out s2 isense_out 245
 Csense_out isense_out 0 1n ic=1.66
+Rdiv_in1 in vsense_in 200k
+Rdiv_in2 vsense_in 0 4.7k
+Cdiv_in vsense_in 0 10n ic={vdiv_in}
+Rdiv_out1 out vsense_out 200k
+Rdiv_out2 vsense_out 0 4.7k
+Cdiv_out vsense_out 0 10n ic={vdiv_out}
 .model fet sw(ron=4m roff=1meg vt=0.5 vh=0.1)
+.model connect sw(ron=1m roff=1meg vt=0.5 vh=0.1)
+.model oneway d(is=1n n=1 rs=1m)
 .model body d(is=40.6p n=1.12 rs=1m cjo=3n vj=2.5 m=0.5)
 .options method=gear reltol=1e-3 abstol=1u vntol=100u itl4=50
-.save time i(vil) v(in) v(out) v(vin_plug) v(vout_plug) v(isense_l) v(isense_out)
+.save time i(vil) v(in) v(out) v(vin_plug) v(vout_plug) v(isense_l) v(isense_out) v(vsense_in) v(vsense_out)
 .tran 50n {stop_s} {start_s} 100n uic
 .end"""
+
+
+# What can be connected to a port. The cables are left out where something is unplugged while current flows.
+def supply(voltage_V, current_A=0):
+    return f"Vin src 0 {voltage_V}\nRsrc src src1 15m\nLcable_in src1 vin_plug 1u ic={current_A}"
+
+
+def supply_without_sink(voltage_V):
+    """A lab supply or panel: it cannot take current back."""
+    return f"Vin src 0 {voltage_V + 0.7}\nDsrc src src1 oneway\nRsrc src1 vin_plug 15m"
+
+
+def resistor(ohm, current_A=0):
+    return f"Lcable_out vout_plug load0 1u ic={current_A}\nRcable_out load0 load 5m\nRload load 0 {ohm}"
+
+
+def battery(port, voltage_V, unplugged_s=None):
+    unplug = "1" if unplugged_s is None else f"pwl(0 1 {unplugged_s} 1 {unplugged_s + 1e-6} 0)"
+    return (f"Vbat_{port} {port}bat 0 {voltage_V}\nRbat_{port} {port}bat {port}bat1 20m\n"
+            f"Vplug_{port} {port}plug 0 {unplug}\nSplug_{port} {port}bat1 {port}_plug {port}plug 0 connect")
 
 
 class _VectorInfo(C.Structure):
@@ -74,6 +101,16 @@ class _VectorInfo(C.Structure):
                 ("real", C.POINTER(C.c_double)), ("complex", C.c_void_p), ("length", C.c_int)]
 
 
+class _Value(C.Structure):
+    _fields_ = [("name", C.c_char_p), ("real", C.c_double), ("imaginary", C.c_double), ("is_scale", C.c_bool), ("is_complex", C.c_bool)]
+
+
+class _Values(C.Structure):
+    _fields_ = [("count", C.c_int), ("index", C.c_int), ("values", C.POINTER(C.POINTER(_Value)))]
+
+
+_DATA = C.CFUNCTYPE(C.c_int, C.POINTER(_Values), C.c_int, C.c_int, C.c_void_p)
+_INIT = C.CFUNCTYPE(C.c_int, C.c_void_p, C.c_int, C.c_void_p)
 _TEXT = C.CFUNCTYPE(C.c_int, C.c_char_p, C.c_int, C.c_void_p)
 _EXIT = C.CFUNCTYPE(C.c_int, C.c_int, C.c_bool, C.c_bool, C.c_int, C.c_void_p)
 _SOURCE = C.CFUNCTYPE(C.c_int, C.POINTER(C.c_double), C.c_double, C.c_char_p, C.c_int, C.c_void_p)
@@ -95,20 +132,40 @@ class PowerStage:
         self._spice = _load_ngspice()
         self._spice.ngGet_Vec_Info.restype = C.POINTER(_VectorInfo)
         self._messages, self._error = [], None
-        self._callbacks = (_TEXT(self._on_text), _TEXT(lambda *_: 0), _EXIT(lambda *_: 0), _SOURCE(self._on_source), _SYNC(self._on_sync))
-        text, status, leave, source, sync = self._callbacks
-        self._spice.ngSpice_Init(text, status, leave, None, None, None, None)
+        self._callbacks = (_TEXT(self._on_text), _TEXT(lambda *_: 0), _EXIT(lambda *_: 0), _SOURCE(self._on_source), _SYNC(self._on_sync),
+                           _DATA(self._on_data), _INIT(lambda *_: 0))
+        text, status, leave, source, sync, data, init = self._callbacks
+        self._spice.ngSpice_Init(text, status, leave, data, init, None, None)  # without init, data is never called
         self._spice.ngSpice_Init_Sync(source, None, sync, None, None)
 
     def _on_text(self, line, *_):
         self._messages.append(line.decode("latin-1"))
         return 0
 
+    def _on_data(self, row, *_):
+        """Every finished step: the comparators look at the pins, and the ADC values for the controller are kept."""
+        try:
+            row = row.contents
+            if not self._columns:
+                self._columns = {row.values[i].contents.name.decode().lower(): i for i in range(row.count)}
+            now = self.sample = {name: row.values[i].contents.real for name, i in self._columns.items()}
+            if self._trips and not self.trip:
+                volt = {name: getattr(self._trips, name) * VREF_V / 4096 for name, _ in self._trips._fields_}
+                hit = [name for name, active in (("currentForward", now["isense_l"] < volt["currentForward"]),
+                                                 ("currentReverse", now["isense_l"] > volt["currentReverse"]),
+                                                 ("voltageOut", now["vsense_out"] > volt["voltageOut"]),
+                                                 ("voltageIn", now["vsense_in"] > volt["voltageIn"])) if active]
+                if hit:
+                    self.trip = (hit[0], now["time"])
+        except Exception as error:
+            self._error = error
+        return 0
+
     def _period(self, time_s):
         index = int(time_s / PERIOD_s + 1e-9)
         phase_s = max(time_s - index * PERIOD_s, 0.0)
         while len(self._compares) <= index:  # ngspice may step back, so finished periods stay known
-            self._compares.append(self._compare(len(self._compares)))
+            self._compares.append(self._compare(len(self._compares), self.sample))
         off_a, on_b = self._compares[index]
         rose_a = index == 0 or self._compares[index - 1][0] < PERIOD_TICKS
         return phase_s, off_a / PERIOD_TICKS * PERIOD_s, on_b / PERIOD_TICKS * PERIOD_s, rose_a
@@ -123,6 +180,8 @@ class PowerStage:
                   "hb": phase >= on_b + DEAD_TIME_s or on_b == 0,
                   "lb": DEAD_TIME_s <= phase < on_b}[gate]
             value[0] = float(on)
+            if self.trip:  # latched, all four off, 20 ns ramp
+                value[0] *= max(0.0, min(1.0, 1 - (time_s - self.trip[1] - TRIP_DELAY_s) / 20e-9))
         except Exception as error:  # an exception cannot pass through ngspice
             self._error, value[0] = error, 0.0
         return 0
@@ -139,15 +198,15 @@ class PowerStage:
             self._error = error
         return 0
 
-    def run(self, compare, vin_V, vout_V, rload_ohm, il_A, iin_A, periods, record_periods):
-        """compare(period index) -> (highOffA_ticks, highOnB_ticks). Starts at the given voltages and currents.
-        Returns the last record_periods as {signal: samples}."""
-        from math import tanh
+    def run(self, compare, source, load, vin_V, vout_V, periods, record_periods, il_A=0.0, trips=None):
+        """compare(period index, last sample) -> (highOffA_ticks, highOnB_ticks). The capacitors start at vin_V and vout_V.
+        Returns the last record_periods as {signal: samples}. self.trip is (comparator, time) if one of the trips fired."""
         self._compare, self._compares, self._messages, self._error = compare, [], [], None
+        self._trips, self._columns, self.sample, self.trip = trips, {}, None, None
         stop_s = periods * PERIOD_s
-        netlist = NETLIST.format(vin_V=vin_V, vout_V=vout_V, rload_ohm=rload_ohm, iin0_A=iin_A, iout_A=vout_V / rload_ohm,
-                                 flux0=750 * tanh(il_A / 50), sense0=1.66 - 0.05 * il_A, stop_s=stop_s,
-                                 start_s=stop_s - record_periods * PERIOD_s)
+        netlist = NETLIST.format(source=source, load=load, vin_V=vin_V, vout_V=vout_V, flux0=750 * math.tanh(il_A / 50),
+                                 sense0=1.66 - 0.05 * il_A, vdiv_in=vin_V * 4.7 / 204.7, vdiv_out=vout_V * 4.7 / 204.7,
+                                 stop_s=stop_s, start_s=stop_s - record_periods * PERIOD_s)
         lines = [line.encode() for line in netlist.splitlines()]
         self._spice.ngSpice_Command(b"destroy all")
         self._spice.ngSpice_Circ((C.c_char_p * (len(lines) + 1))(*lines, None))
