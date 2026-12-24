@@ -161,6 +161,16 @@ Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the 
 
 **Run time is the first thing to measure on the Nucleo.** One period at 200 kHz is 850 cycles. The control code compiled with GCC 14 has 582 instructions, 14 of them divisions or square roots (14 cycles each), so 750 to 850 cycles if every line ran, plus interrupt entry and ADC reading. Not every line runs in one step. That is an estimate from the compiled code, not a measurement; `target/main.c` measures it. Run it from CCM RAM. If it needs more than about 70 % of the period, run the loop only every second period at 200 kHz: at 100 kHz it already works with 10 µs in the simulation, but this case has to be simulated first.
 
+## CubeMX project
+
+`cubemx/board.ioc` is the set-up of the v1.4 board, `cubemx/Inc` and `cubemx/Src` are generated from it (CubeMX 6.19.0, package G4 1.6.3). Do not edit them outside the `USER CODE` sections. After a change in the `.ioc`: "Generate Code", or in CubeMX's script mode `generate code <this folder>`.
+
+- **Clock from the internal oscillator** (HSI, 170 MHz), so a dead crystal cannot stop the converter. The crystal is only for CAN.
+- **Every edge comes from a compare unit, none from the period event.** Leg A: on at compare 4, off at compare 1. Leg B: off at compare 4, on at compare 1. A compare value beyond the period means "no edge", so standing still and skipping a pulse work without touching the output settings. The shortest compare value is 0x60 (18 ns): add it to all values of `PwmCompare_t`. After start-up no edge can happen.
+- **ADC triggers from timer A:** compare 2 = I_L and I_OUT, compare 3 = second I_L (regular conversion), period = voltages.
+- **Not in it yet:** USB, CAN, LCD, ESP32, I2C, watchdog. Comparators, DACs and timers are set up but not started, the fault settings not locked.
+- The control interrupt `ADC1_2_IRQHandler` is ours to write, CubeMX only enables it.
+
 ## Sampling, oversampling, DMA
 
 | Signal | How | Why |
