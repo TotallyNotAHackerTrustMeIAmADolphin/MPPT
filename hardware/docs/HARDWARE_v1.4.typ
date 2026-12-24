@@ -732,7 +732,7 @@ Two layers, 1 oz copper (35 µm), 1.0 mm (1.6 mm until 2026-12-24; the thinner b
 #table(
   columns: (1fr, 1.3fr, 0.8fr, 0.8fr, 1.1fr),
   table.header[Net][Path][Top, mm][Bottom, mm][Rise at 20 A [calc]],
-  [`VIN_PORT`], [J402 to F401], [5.75], [5.75], [22 K],
+  [`VIN_PORT`], [J402 to F401], [5.0], [5.0], [28 K],
   [`VIN`], [F401 to Q201], [11.25], [0], [23 K],
   [`VS_A`], [Q201 to R209], [4.5], [4.5], [33 K],
   [`VS_L`], [R209 to L201], [7.5], [8.0], [14 K],
@@ -755,24 +755,24 @@ $ I = 0.048 thin Delta T^0.44 A^0.725 quad arrow.l.r.double quad Delta T = (I / 
 
 The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K requirement by this formula; they reach it at 19.1 A and 17.9 A. The narrowest cut of `OUT_CAP` is the edge of the shunt pad itself; before it, a strip on the bottom along the board edge helps the top copper, joined to it by 34 vias. R216 stands upright right above F402, so `VOUT` is only a few millimetres long. C256 is turned round against its neighbours, so its plus pin feeds R216 directly. Whether both stay below 30 K has to be measured at 20 A.
 
-`hardware/scripts/currentmap.py` solves the current flow in both layers together (vias and plated holes included) and lists the spots with the highest density. Copper resistance at 85 °C and 20 A through each path, calculated for 1.6 mm; at 1.0 mm each path is up to 0.06 mΩ lower [calc]:
+`hardware/scripts/currentmap.py` solves the current flow in both layers together (vias and plated holes included) and lists the spots with the highest density. Copper resistance at 85 °C and 20 A through each path, calculated for the 1.0 mm board [calc]:
 
 #table(
   columns: (1fr, 1.3fr, 1fr, 1fr),
   table.header[Net][Path][Resistance, mΩ][Loss at 20 A, W],
-  [`VIN_PORT`], [J402 to F401], [0.27], [0.11],
-  [`VIN`], [F401 to Q201], [2.13], [0.85],
-  [`VS_A`], [Q201 to R209], [0.54], [0.22],
-  [`VS_A`], [Q202 to R209], [0.27], [0.11],
+  [`VIN_PORT`], [J402 to F401], [0.21], [0.08],
+  [`VIN`], [F401 to Q201], [2.16], [0.87],
+  [`VS_A`], [Q201 to R209], [0.52], [0.21],
+  [`VS_A`], [Q202 to R209], [0.26], [0.10],
   [`VS_L`], [R209 to L201], [0.05], [0.02],
-  [`VS_B`], [L201 to Q203], [0.43], [0.17],
+  [`VS_B`], [L201 to Q203], [0.42], [0.17],
   [`VS_B`], [L201 to Q204], [0.25], [0.10],
-  [`OUT_CAP`], [Q203 to R216], [1.96], [0.78],
-  [`VOUT`], [R216 to F402], [0.16], [0.06],
+  [`OUT_CAP`], [Q203 to R216], [1.95], [0.78],
+  [`VOUT`], [R216 to F402], [0.15], [0.06],
   [`VOUT_PORT`], [F402 to J403], [0.31], [0.12],
-  [`GND`], [J402 to Q202], [1.38], [0.55],
-  [`GND`], [J403 to Q204], [1.73], [0.69],
-  [`GND`], [J403 to J402], [1.86], [0.74],
+  [`GND`], [J402 to Q202], [1.34], [0.54],
+  [`GND`], [J403 to Q204], [1.67], [0.67],
+  [`GND`], [J403 to J402], [1.84], [0.74],
 )
 
 #figure(
@@ -780,6 +780,6 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   caption: [Current density in the power copper at 20 A, both layers; each point shows the highest value of all paths. Dark spots are bottlenecks. Calculated with `currentmap.py`, not measured.],
 )
 
-The tightest spots left are at the drain of Q203 (as dense as in a 3.7 mm wide track), beside the fuse F401 (4.4 mm) and at the drain of Q201 (4.6 mm). They are only a few millimetres long.
+The tightest spots left are at the drain of Q203 (as dense as in a 3.7 mm wide track), beside the fuse F401 (4.5 mm) and at the drain of Q201 (4.6 mm). They are only a few millimetres long.
 
 Each FET loses its heat through 28 vias of 0.3 mm in its pad and 23 to 27 vias of 0.3 mm beside it into the bottom copper. Nothing here has been measured.

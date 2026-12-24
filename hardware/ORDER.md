@@ -59,8 +59,8 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
         no soft termination: do not bend the board, and break it from the panel carefully
 - [x] JLCPCB check with these files, 2026-12-23: pin 1 of U201, U202 and U502 matches the board in the placement preview, without a
       rotation correction for the drivers. DFM of the bare board: the same red groups with the same counts as before
-- [x] The JLCPCB cart holds the quote for these files, saved 2026-12-24 at 1.0 mm; the older entries are deleted. If anything in
-      `fab/` changes, replace it again
+- [ ] Replace the JLCPCB cart entry: the one saved 2026-12-24 at 1.0 mm has the files from before F401 moved 2 mm and the copper
+      cutouts at the screw holes became round
 - [x] Every LCSC number stands on one BOM line only. JLCPCB deselects parts that are on two lines: C1525, C437430 and C52923
       (24 capacitors per board) would have been left out. `fab.sh` now groups by LCSC number and stops if one repeats
 - [x] Rotation in JLCPCB's placement preview, 2026-12-22: pin 1 or cathode matches the board for all ICs, Q201-Q204, D201-D204,

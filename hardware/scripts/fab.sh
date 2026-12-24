@@ -37,3 +37,6 @@ for r in rows:
                 r['Side'].capitalize(), (float(r['Rot']) + TURN.get(r['Ref'], 0)) % 360])
 PY
 rm $OUT/pos.csv
+# schematic as PDF for reading without KiCad; the empty config keeps the sheet labels in English
+CFG=$(mktemp -d); mkdir "$CFG/10.0"; echo '{"system":{"language":"English"}}' > "$CFG/10.0/kicad_common.json"
+KICAD_CONFIG_HOME="$CFG" "$K" sch export pdf -o hardware/docs/SCHEMATIC_v1.4.pdf $SCH; rm -r "$CFG"
