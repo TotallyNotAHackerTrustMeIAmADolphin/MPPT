@@ -285,13 +285,13 @@ def broken(pin, value, from_s=6e-4):
 
 
 class TwoWayFlow(unittest.TestCase):
-    """The current controller with something that can push back on both ports. Limits 57 V, or 29 V on a 24 V battery."""
+    """The current controller with something that can push back on both ports. Limits 57 V, 29 V on a 24 V battery, 80 V above 57 V."""
     PAIRS = ((51.2, 25.6), (25.6, 51.2), (51.2, 50.0))
 
     def flow(self, source, load, vin_V, vout_V, request, periods, tamper=None, adc_glitch=None, vout_min_V=12.5, current_A=25,
              off=False, limits=None):
         """off: False = must keep running, True = must switch off, None = either."""
-        vin_max_V, vout_max_V = (29 if voltage_V == 25.6 else 57 for voltage_V in (vin_V, vout_V))
+        vin_max_V, vout_max_V = (29 if voltage_V == 25.6 else 57 if voltage_V < 57 else 80 for voltage_V in (vin_V, vout_V))
         controller = current_controller(limits or PortLimits(12.5, vin_max_V, vout_min_V, vout_max_V, 20), request, vout_V / vin_V)
         def compare(period, sample):
             if adc_glitch and sample and period % 50 == 49:
@@ -345,6 +345,19 @@ class TwoWayFlow(unittest.TestCase):
                     else:
                         load += short("vout", 1e-3)
                     self.flow(source, load, 51.2, 25.6, request, 300, current_A=30, off=True)
+
+    def test_dead_short_at_78_V(self):
+        for vin_V, vout_V in ((78, 40), (40, 78), (78, 75)):
+            for request in (forward, reverse):
+                for port in ("vin", "vout"):
+                    with self.subTest(vin_V=vin_V, vout_V=vout_V, request=request.__name__, shorted=port):
+                        ends = {"vin": battery("vin", vin_V), "vout": battery("vout", vout_V)}
+                        ends[port] += short(port, 8e-4, 0.002)
+                        self.flow(ends["vin"], ends["vout"], vin_V, vout_V, request, 220, current_A=30, off=True)
+
+    def test_output_shorted_before_the_start_is_held_at_20_A(self):
+        signals = self.flow(battery("vin", 78), resistor(0.01), 78, 0.1, forward, 300, vout_min_V=0)
+        self.assertAlmostEqual(self.mean_current(signals, 200, 300), 20, delta=0.5)
 
     def test_motor_drives_and_brakes(self):
         drive_brake = lambda period: 20 if period < 400 else -20

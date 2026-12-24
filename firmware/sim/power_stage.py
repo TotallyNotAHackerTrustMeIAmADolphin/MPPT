@@ -29,15 +29,15 @@ Vha ha 0 dc 0 external
 Vla la 0 dc 0 external
 Vhb hb 0 dc 0 external
 Vlb lb 0 dc 0 external
-* leg A: Q201 high, Q202 low. leg B: Q204 high, Q203 low
+* leg A: Q201 high, Q202 low. leg B: Q203 high, Q204 low
 S1 in vsa ha 0 fet
 S2 vsa 0 la 0 fet
-S4 out vsb hb 0 fet
-S3 vsb 0 lb 0 fet
+S3 out vsb hb 0 fet
+S4 vsb 0 lb 0 fet
 D1 vsa in body
 D2 0 vsa body
-D4 vsb out body
-D3 0 vsb body
+D3 vsb out body
+D4 0 vsb body
 * inductor with saturation: V(flux) in uVs, flux = 750 uVs * tanh(I / 50 A)
 Vil vsa l1 0
 Rshunt_l l1 l2 2.7m
@@ -112,10 +112,10 @@ def turned_motor(port, emf_V):
     return f"Lmotor {port}_plug {port}m1 100u\nRmotor {port}m1 {port}emf 0.1\nVemf {port}emf 0 {emf_V}"
 
 
-def short(port, at_s):
-    """10 mohm across a port, on top of what is connected there."""
+def short(port, at_s, ohm=0.01):
+    """Across a port, on top of what is connected there."""
     return (f"\nVshort {port}sh 0 pwl(0 0 {at_s} 0 {at_s + 1e-6} 1)\nLshort {port}_plug {port}s1 0.5u\n"
-            f"Rshort {port}s1 {port}s2 10m\nSshort {port}s2 0 {port}sh 0 connect")
+            f"Rshort {port}s1 {port}s2 {ohm}\nSshort {port}s2 0 {port}sh 0 connect")
 
 
 class _VectorInfo(C.Structure):

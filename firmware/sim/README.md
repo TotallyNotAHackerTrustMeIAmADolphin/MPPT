@@ -60,8 +60,28 @@ Duty stuck at the lowest ratio, at 1 or at the highest, random duty, and a curre
 | Either battery pulled, in either direction | the port stops at its limit, no trip |
 | BMS cuts off and reconnects 1.2 ms later; loose plug | keeps running |
 | Both pulled at once; both full; weak batteries with 150 mΩ | inside the limits, no trip |
-| Short circuit on either port | off, below 30 A |
 | Battery plugged into a running board, 14 V apart, reverse flow | off, 28 A |
+
+### Short circuits
+
+| Case | Result |
+|---|---|
+| Dead short (2 mΩ) on either port, up to 78 V, power flowing in or out of it | off, inductor below 30 A |
+| 100 mΩ across a battery | off, or keeps running inside the limits if the battery holds the voltage |
+| Short that comes and goes every 0.3 ms | off at the first one |
+| Output shorted before the start, up to 78 V in | held at 20 A |
+
+The firmware protects the inductor and the FETs. It cannot stop the capacitor bank or the battery at the shorted port from emptying into the short: those currents do not pass a FET. For the battery that is the job of its fuse.
+
+A FET that fails shorted while running (tried by hand, not a permanent test):
+
+| FET | Result |
+|---|---|
+| Q202 or Q204, a low side | off within 30 µs, then no current. In that time the other FET of the leg shorts the bank, which the inductor sensor does not see, so it probably dies too |
+| Q201 with V_IN above V_OUT, or Q203 with V_OUT above V_IN | **all gates off does not help:** the current runs through the body diode of the other leg. Only the fuse ends it |
+| Q201 in boost, or Q203 in buck | **not noticed:** that FET stands on anyway, but every bootstrap refresh now shorts the bank for 400 ns |
+
+Found before the start instead: one FET at a time for 2 µs. Every shorted FET shows as inductor current that should not be there, at most 11 A in the test if the current is zero with all FETs off. Exception: with an empty output, Q203 and Q204 look the same as healthy.
 
 ### Battery and motor
 
@@ -111,4 +131,6 @@ PI on the inductor current with feedforward from both port voltages, no D part. 
 2. **The 4 V limit of the integral is tight at 80 V:** a healthy run needs up to 3.3 V. Uncalibrated dividers that differ by 1 % could switch it off. Depends on the calibration.
 3. **Noise:** thresholds of the sensor checks need the bench, above all the ripple check.
 4. **A stopped control loop** as a permanent test, together with the watchdog.
-5. **Voltage limits** need an integral part to reach their value exactly.
+5. **Shorted high side in the leg that stands still** is not noticed while running, see short circuits. The start test finds it at the next start.
+6. **The start test for shorted FETs** is tried in the model but not written in C yet.
+7. **Voltage limits** need an integral part to reach their value exactly.

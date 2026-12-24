@@ -80,7 +80,7 @@ Rules that follow:
 - A ratio that is not a number is refused and the outputs go off. A low default would drive current backwards.
 - Outer loops: V_OUT, I_OUT, I_IN, V_IN, temperature. Each asks for an inductor current, the most restrictive one wins, and the others follow it so that none winds up.
 - The modes only differ in their limits. Solar: current never below 0, MPPT moves the V_IN target. Bidirectional: negative limit allowed. Bench supply: CV/CC.
-- Start: both low sides on for about 10 µs with no current in the inductor, which charges both bootstraps. Then duty matched to both port voltages, current target 0, ramp.
+- Start: **one FET at a time for 2 µs** (Q204, Q202, Q201, Q203), checking the inductor current after each. This finds a shorted FET while the inductor still limits the current, and charges both bootstraps. Never both low sides first: with a shorted high side that shorts the capacitor bank. Then duty matched to both port voltages, current target 0, ramp.
 
 ## What the first numbers show
 
@@ -128,12 +128,12 @@ Each line becomes a test. It runs against a naive controller first and has to fa
 | M5 | A trip does not work | found by the self-test, start refused |
 | M6 | Controller is wrong: flipped sign, stuck or random duty | trips alone keep the board inside its limits |
 | P1 | FET stays off, bootstrap lost | detected, off |
-| P2 | FET shorted | alarm; see below |
+| P2 | FET shorted | found before switching starts, start refused; while running see below |
 | P3 | Heat rises, fan dead | power reduced, then off |
 
 All tests also run with random tolerances: inductor ±20 %, capacitors, cables, offsets, VREF.
 
-**P2 cannot be solved in firmware.** If Q201 is shorted and V_IN is above V_OUT, current flows through the body diode of Q203 with every gate off. The same holds for Q203 in the other direction. A battery needs its own disconnect (BMS).
+**P2 while running cannot be solved in firmware.** If Q201 is shorted and V_IN is above V_OUT, current flows through the body diode of Q203 with every gate off. The same holds for Q203 in the other direction. A battery needs its own disconnect (BMS).
 
 ## Steps
 
