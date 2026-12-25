@@ -834,6 +834,10 @@ class TwoWayFlow(unittest.TestCase):
     def test_current_sensor_dead_from_the_start(self):
         self.flow(battery("vin", 51.2), battery("vout", 25.6), 51.2, 25.6, reverse, 100, tamper=broken("isense_l", lambda *_: 1.66, 0), off=True)
 
+    def test_current_sensor_reads_8_A_low_from_the_start(self):
+        self.flow(battery("vin", 25.6), battery("vout", 51.2), 25.6, 51.2, reverse, 200, tamper=broken("isense_l", lambda now, _: now - 0.4, 0),
+                  current_A=10, off=True)
+
     def test_port_settles_exactly_at_its_limit(self):
         """The noise matters: with an integral that only noise can push down, it was 1 V too low."""
         for name, source, sink, vin_V, vout_V, request, port, limit_V in (
