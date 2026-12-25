@@ -35,6 +35,51 @@ static bool near(float a, float b, float distance)
     return fabsf(a - b) < distance;
 }
 
+/* One bad sample is ignored and the last good values stay, several in a row are a fault. */
+static bool jumped(Sensors_t *sensors, float currentL_A, float voltageIn_V, float voltageOut_V)
+{
+    if (near(currentL_A, sensors->currentL_A, CURRENT_JUMP_A) && near(voltageIn_V, sensors->voltageIn_V, VOLTAGE_JUMP_V) &&
+        near(voltageOut_V, sensors->voltageOut_V, VOLTAGE_JUMP_V)) {
+        sensors->jumps = 0;
+        return false;
+    }
+    sensors->jumps++;
+    sensors->failed |= sensors->jumps >= JUMPS_MAX;
+    return true;
+}
+
+static void checkRipple(Sensors_t *sensors, float rising_V, float seen_A, float periods)
+{
+    const float expected_A = rising_V * QUARTER_RIPPLE_A_PER_V * periods;
+    const float missing_A2 = sensors->missing_A2 + expected_A * (RIPPLE_NEEDED * expected_A - seen_A);
+    sensors->missing_A2 = rising_V < RISING_MIN_V || missing_A2 < 0.0f ? 0.0f : missing_A2;
+    sensors->failed |= sensors->missing_A2 > MISSING_MAX_A2;
+}
+
+/* What leg B delivers must leave through the output shunt or charge the bank. interval: since the last step, in 5 us */
+static void checkBalance(Sensors_t *sensors, float delivered_A, float currentOut_A, float voltageOut_V, float interval)
+{
+    float missingCharge = interval * (delivered_A - currentOut_A) - BANK_A_PER_V * (voltageOut_V - sensors->voltageOut_V); /* A x 5 us */
+
+    /* Clipped, for example when a battery is plugged in: the true current is larger and may explain a gap of this sign. */
+    if (currentOut_A > CURRENT_OUT_CLIP_A) {
+        sensors->clipped = CLIPPED_PERIODS;
+    } else if (currentOut_A < -CURRENT_OUT_CLIP_A) {
+        sensors->clipped = -CLIPPED_PERIODS;
+    }
+    if (sensors->clipped > 0) {
+        sensors->clipped--;
+        missingCharge = missingCharge > 0.0f ? 0.0f : missingCharge;
+    } else if (sensors->clipped < 0) {
+        sensors->clipped++;
+        missingCharge = missingCharge < 0.0f ? 0.0f : missingCharge;
+    }
+
+    sensors->currentGap_A += GAP_FILTER * (missingCharge - interval * sensors->currentGap_A);
+    sensors->steadyGap_A += STEADY_GAP_FILTER * (sensors->currentGap_A - sensors->steadyGap_A);
+    sensors->failed |= fabsf(sensors->steadyGap_A) > GAP_MAX_A;
+}
+
 bool SENSORS_Update(Sensors_t *sensors, const Calibration_t *calibration, const AdcSample_t *sample, float ratio,
                     uint16_t period_ticks)
 {
@@ -52,43 +97,16 @@ bool SENSORS_Update(Sensors_t *sensors, const Calibration_t *calibration, const 
         sensors->voltageIn_V = voltageIn_V;
         sensors->voltageOut_V = voltageOut_V;
     }
-
-    /* One bad sample is ignored and the last good values stay, several in a row are a fault. */
-    if (!near(currentL_A, sensors->currentL_A, CURRENT_JUMP_A) || !near(voltageIn_V, sensors->voltageIn_V, VOLTAGE_JUMP_V) ||
-        !near(voltageOut_V, sensors->voltageOut_V, VOLTAGE_JUMP_V)) {
-        sensors->jumps++;
-        sensors->failed |= sensors->jumps >= JUMPS_MAX;
+    if (jumped(sensors, currentL_A, voltageIn_V, voltageOut_V)) {
         return !sensors->failed;
     }
-    sensors->jumps = 0;
 
     /* The part of the inductor current that leg B delivers. */
     const float delivered = ratio > 1.0f ? 1.0f / ratio : 1.0f;
     const float rising_V = ratio > 1.0f ? voltageIn_V * (1.0f - delivered) : (voltageIn_V - voltageOut_V) * ratio;
-    const float expected_A = rising_V * QUARTER_RIPPLE_A_PER_V * periods;
-    const float seen_A = (float)(sample->currentL - sample->currentLRipple) * calibration->currentL.perCount;
-    const float missing_A2 = sensors->missing_A2 + expected_A * (RIPPLE_NEEDED * expected_A - seen_A);
-    sensors->missing_A2 = rising_V < RISING_MIN_V || missing_A2 < 0.0f ? 0.0f : missing_A2;
-
-    /* It must leave through the output shunt or charge the bank. */
-    const float left_A = currentL_A * delivered - currentOut_A;
-    float missingCharge = interval * left_A - BANK_A_PER_V * (voltageOut_V - sensors->voltageOut_V); /* in A x 5 us */
-    /* Clipped, for example when a battery is plugged in: the true current is larger and may explain a gap of this sign. */
-    if (currentOut_A > CURRENT_OUT_CLIP_A) {
-        sensors->clipped = CLIPPED_PERIODS;
-    } else if (currentOut_A < -CURRENT_OUT_CLIP_A) {
-        sensors->clipped = -CLIPPED_PERIODS;
-    }
-    if (sensors->clipped > 0) {
-        sensors->clipped--;
-        missingCharge = missingCharge > 0.0f ? 0.0f : missingCharge;
-    } else if (sensors->clipped < 0) {
-        sensors->clipped++;
-        missingCharge = missingCharge < 0.0f ? 0.0f : missingCharge;
-    }
-    sensors->currentGap_A += GAP_FILTER * (missingCharge - interval * sensors->currentGap_A);
-    sensors->steadyGap_A += STEADY_GAP_FILTER * (sensors->currentGap_A - sensors->steadyGap_A);
-    sensors->failed |= sensors->missing_A2 > MISSING_MAX_A2 || fabsf(sensors->steadyGap_A) > GAP_MAX_A;
+    const float ripple_A = (float)(sample->currentL - sample->currentLRipple) * calibration->currentL.perCount;
+    checkRipple(sensors, rising_V, ripple_A, periods);
+    checkBalance(sensors, currentL_A * delivered, currentOut_A, voltageOut_V, interval);
 
     sensors->currentL_A = currentL_A;
     sensors->currentOut_A = currentOut_A;

@@ -10,14 +10,15 @@ static uint16_t longestPeriod(float voltageIn_V, float voltageOut_V, float curre
 {
     const float low_V = voltageIn_V < voltageOut_V ? voltageIn_V : voltageOut_V;
     const float high_V = voltageIn_V < voltageOut_V ? voltageOut_V : voltageIn_V;
-    const float rippleVolt_V = low_V * (1.0f - low_V / high_V);
-    const float allowed_VTicks = 2.0f * (PEAK_MAX_A - fabsf(current_A)) * INDUCTANCE_uH * TICKS_PER_us;
+    /* ripple x inductance / period = low x (1 - low / high). Both sides times high, so that only few cases need a division. */
+    const float perTick = low_V * (high_V - low_V);
+    const float allowed = 2.0f * (PEAK_MAX_A - fabsf(current_A)) * INDUCTANCE_uH * TICKS_PER_us * high_V;
     /* Written so that NaN gives the shortest period. */
-    if (rippleVolt_V * (float)PWM_PERIOD_MAX_TICKS <= allowed_VTicks) {
+    if (perTick * (float)PWM_PERIOD_MAX_TICKS <= allowed) {
         return PWM_PERIOD_MAX_TICKS;
     }
-    if (rippleVolt_V * (float)PWM_PERIOD_MIN_TICKS < allowed_VTicks) {
-        return (uint16_t)(allowed_VTicks / rippleVolt_V);
+    if (perTick * (float)PWM_PERIOD_MIN_TICKS < allowed) {
+        return (uint16_t)(allowed / perTick);
     }
     return PWM_PERIOD_MIN_TICKS;
 }
