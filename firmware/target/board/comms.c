@@ -71,7 +71,7 @@ static const char *stateName(const AppReading_t *reading)
     const float roomOut_V = app.limits.voltageOutMax_V - reading->voltageOut_V;
     const float roomIn_V = reading->voltageIn_V - app.limits.voltageInMin_V;
     /* A current below the request is not always a voltage limit: it may still be rising. */
-    if (reading->target_A >= app.request_A || fminf(roomOut_V, roomIn_V) > LIMIT_ACTS_V) {
+    if (reading->target_A >= reading->wanted_A || fminf(roomOut_V, roomIn_V) > LIMIT_ACTS_V) {
         return "CC";
     }
     return roomOut_V < roomIn_V ? "CV" : "BROWNOUT";
@@ -99,8 +99,6 @@ static void sendTelemetry(void)
     }
 }
 
-/* The inductor current is never below the current of either port. So with the output limit as inductor current neither port
-   gets more. shortcut: in boost the output gets less than it may, V_IN / V_OUT of it. Convert when that matters. */
 static float request_A(void)
 {
     return (float)requested.currentOutMax_mA * A_PER_mA;

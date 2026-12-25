@@ -43,7 +43,7 @@ typedef struct {
     float voltageIn_V, voltageOut_V;
     float currentL_A, currentOut_A;
     float ratio;    /* V_OUT / V_IN that the FETs are set to, 0 = not running */
-    float target_A; /* of the inductor current, after all limits */
+    float wanted_A, target_A; /* inductor current, before and after the port voltages limit it */
 } AppReading_t;
 
 /* After CubeMX's set-up. Measures from here on, all FETs stay off. */

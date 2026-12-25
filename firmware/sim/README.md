@@ -195,7 +195,7 @@ Over the 305 faults and changes of load, old and new loop: the same ones switch 
 
 - **What nonsense can do:** the worst calibration that still passes moves a current trip from 27 to 29.2 A, just inside what the amplifiers are sure to reach. Voltages: 6.5 % at most, 80 V would be 85 V, and the trip stays at 86 V or below as an uncalibrated board reads it.
 - **Refused:** a supply that was not turned up between the points, a wrong digit, millivolts for volts, swapped points, 1 V added to both, an output that is not connected, no current, a sensor that reads backwards, points too close together.
-- **The ADC does not see the mean of a current.** It takes the inductor current about 0.1 µs off the middle of its ripple and the output current at the lowest point of its own ripple, together 0.2 A at 48 → 23 V into a battery. Two points cancel that in the gain, it stays in the zero. So calibrate with about 30 V at the input and an electronic load, where the ripple is small.
+- **The output current needs a cable at the output.** The ADC takes it at the lowest point of its ripple. With a battery directly at the connector, as in most of these tests, it reads 0.2 A low at 48 → 23 V and 1 to 2 A low when stepping up. A cable of 0.3 µH, about 30 cm, smooths the ripple and the error is below 0.05 A. The regulation does not use this value.
 - **Exactness:** without noise the ADC reads whole steps of 35 mV. With 15 and 24 V that can be 0.3 V at 80 V. A higher second point is better.
 
 ## Open

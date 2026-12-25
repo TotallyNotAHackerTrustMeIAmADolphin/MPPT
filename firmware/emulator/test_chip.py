@@ -180,7 +180,7 @@ class ClosedLoop(unittest.TestCase):
                     self.assertTrue(chip.start(LIMITS, request_A))
                     signals = closed_loop(chip, battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V, 400)
                     self.assertEqual((chip.state, chip.last_stop), ("running", "none"))
-                    self.assertAlmostEqual(average(signals, "vil#branch"), request_A, delta=0.6)
+                    self.assertAlmostEqual((1.66 - average(signals, "isense_out")) / 0.05, request_A, delta=0.4)
 
     def test_starts_into_an_empty_output(self):
         chip = Chip()

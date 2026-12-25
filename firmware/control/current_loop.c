@@ -56,9 +56,14 @@ float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const Por
     const float voltageIn_V = sensors->voltageIn_V;
     const float voltageOut_V = sensors->voltageOut_V;
 
+    /* Leg B passes the inductor current on to V_OUT for only V_IN / V_OUT of the time when it steps up. Without a sensible ratio
+       the request stays as it is. */
+    const float inductorPerOutput = clamp(voltageOut_V / voltageIn_V, 1.0f, PWM_RATIO_MAX);
+    loop->wanted_A = clamp(request_A * inductorPerOutput, -limits->currentMax_A, limits->currentMax_A);
+
     /* The request moves in steps, a limit acts at once. */
-    const float wanted_A = clamp(request_A, loop->target_A - TARGET_STEP_A * periods, loop->target_A + TARGET_STEP_A * periods);
-    const float requested_A = fabsf(request_A);
+    const float wanted_A = clamp(loop->wanted_A, loop->target_A - TARGET_STEP_A * periods, loop->target_A + TARGET_STEP_A * periods);
+    const float requested_A = fabsf(loop->wanted_A);
     const float present_A = fabsf(loop->target_A); /* still more than requested while it falls */
     const float most_A = clamp(requested_A > present_A ? requested_A : present_A, 0.0f, limits->currentMax_A);
     if ((wanted_A < 0.0f) != (loop->target_A < 0.0f)) {

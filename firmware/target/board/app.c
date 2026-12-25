@@ -428,6 +428,7 @@ AppReading_t APP_Read(void)
     const AdcSample_t sample = lastSample;
     const bool running = app.state == APP_RUNNING;
     const float ratio = converter.running.ratio;
+    const float wanted_A = converter.loop.wanted_A;
     const float target_A = converter.loop.target_A;
     __enable_irq();
 
@@ -438,6 +439,7 @@ AppReading_t APP_Read(void)
         .currentL_A = measured.currentL_A,
         .currentOut_A = measured.currentOut_A,
         .ratio = running ? ratio : 0.0f,
+        .wanted_A = running ? wanted_A : 0.0f,
         .target_A = running ? target_A : 0.0f,
     };
 }

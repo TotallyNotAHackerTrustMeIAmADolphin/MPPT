@@ -464,6 +464,13 @@ class WhileCurrentFlows(unittest.TestCase):
         self.assertAlmostEqual(sent["Aout_mA"], 8000, delta=600)
         self.assertAlmostEqual(sent["Ain_mA"], 3900, delta=400)
 
+    def test_output_current_when_stepping_up(self):
+        """The voltage limit is close, but the current is what limits."""
+        signals = self.talk({5: "SET_V_MAX:24000", 7: "SET_I_MAX:5000", 10: "START"}, 1200, source=battery("vin", 16), vin_V=16)
+        self.assertAlmostEqual(average(signals, "vil#branch"), 5 * 23.1 / 15.8, delta=0.4)
+        self.assertAlmostEqual((1.66 - average(signals, "isense_out")) / 0.05, 5, delta=0.15)
+        self.assertEqual(self.states()[-1], ("CC", "NONE"))
+
     def test_stop_and_start_again(self):
         self.talk({5: "START", 400: "STOP", 500: "START"}, 900)
         self.assertEqual(self.answers, ["ACK:START_OK", "ACK:STOP_OK", "ACK:START_OK"])
@@ -477,7 +484,8 @@ class WhileCurrentFlows(unittest.TestCase):
 
     def test_calibrate_the_current(self):
         """The dashboard's way: start, 1 A, 8 A, each with what a multimeter at the output shows, save, start again. It shows the
-        mean. The ADC catches the output current at the lowest point of its ripple, here 0.2 A lower."""
+        mean. The ADC catches the output current at the lowest point of its ripple, here 0.2 A lower because no cable
+        smooths it."""
         errors = {"currentL": 1.045, "currentOut": 0.965}
         def flowing(milliampere):
             signals = self.talk({5: f"SET_I_MAX:{milliampere}", 10: "START"}, 1200, sensor_errors=errors)

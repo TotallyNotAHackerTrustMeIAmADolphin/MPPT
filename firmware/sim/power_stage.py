@@ -273,7 +273,7 @@ class PowerStage:
 
     def run(self, compare, source, load, vin_V, vout_V, periods, record_periods, il_A=0.0, trips=None, tamper=None):
         """compare(time / 5 us, sample of the period before) -> (highOffA_ticks, highOnB_ticks, optional: the two ADC triggers, period), a single_pulse(), or None = all off. The capacitors start at vin_V and vout_V.
-        Returns the last record_periods as {signal: samples}. self.trip is (comparator or "software", time) if something switched off.
+        Returns the last record_periods as {signal: samples}. Before them there are no samples and no trips: record everything when a controller runs. self.trip is (comparator or "software", time) if something switched off.
         tamper(sample) may change what the sensor pins show; ADC and comparators see the same pin."""
         self._compare, self._compares, self._messages, self._error = compare, [], [], None
         self._tamper = tamper

@@ -41,7 +41,7 @@ anything but printable ASCII answers `NACK:LINE_UNREADABLE`.
 | `CMD:GET_LIMITS` | send the limits |
 | `CMD:START` | test the FETs, then run. `ACK` means that the test has begun, its result comes with the telemetry. Only mode 2 so far |
 | `CMD:STOP` | all FETs off |
-| `CMD:SET_V_MAX:<mV>`, `CMD:SET_I_MAX:<mA>` | output voltage and current limit. `SET_I_MAX` is the only setting that also works while the converter runs |
+| `CMD:SET_V_MAX:<mV>`, `CMD:SET_I_MAX:<mA>` | output voltage and current limit. When it steps up, the input carries more than the output, but never more than 20 A. `SET_I_MAX` is the only setting that also works while the converter runs |
 | `CMD:SET_V_MIN:<mV>`, `CMD:SET_VIN_MAX:<mV>` | lower and upper input voltage limit |
 | `CMD:SET_I_MIN:<mA>`, `CMD:SET_I_IN_MIN:<mA>` | reverse current limit at the output and the input (negative) |
 | `CMD:SET_MODE:<n>` | 0 solar, 1 bidirectional, 2 bench supply |

@@ -51,7 +51,7 @@ class PortLimits(C.Structure):
 
 
 class CurrentLoop(C.Structure):
-    _fields_ = [("target_A", C.c_float), ("integral_V", C.c_float), ("limitIntegral_A", C.c_float), ("strayed", C.c_uint32)]
+    _fields_ = [("wanted_A", C.c_float), ("target_A", C.c_float), ("integral_V", C.c_float), ("limitIntegral_A", C.c_float), ("strayed", C.c_uint32)]
 
 
 class Duty(C.Structure):
@@ -142,7 +142,7 @@ def modulate(ratio, period, period_ticks=PERIOD_TICKS):
 
 
 def current_controller(limits, request, start_ratio, start_ticks=PERIOD_TICKS, noise_counts=0, late_counter=False):
-    """The firmware's own controller on raw ADC counts. request(time / 5 us) -> wanted inductor current in A.
+    """The firmware's own controller on raw ADC counts. request(time / 5 us) -> wanted current at V_OUT in A.
     What a step returns starts when the running values have run for all their periods, because calculating takes that long.
     noise_counts: rms, new for every conversion. late_counter: a new number of periods counts one step later than the other new
     values; the manual does not say."""
@@ -599,10 +599,30 @@ class TwoWayFlow(unittest.TestCase):
     def test_batteries_back_and_forth(self):
         for vin_V, vout_V in self.PAIRS:
             with self.subTest(vin_V=vin_V, vout_V=vout_V):
+                output_A = 15 / max(vout_V / vin_V, 1)  # 15 A in the inductor, a little more as the port voltages move
                 signals = self.flow(battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V,
-                                    lambda period: 15 if period // 200 % 2 == 0 else -15, 600)
+                                    lambda period: output_A if period // 200 % 2 == 0 else -output_A, 600)
                 for phase, wanted_A in enumerate((15, -15, 15)):
-                    self.assertAlmostEqual(self.mean_current(signals, 200 * phase + 160, 200 * phase + 200), wanted_A, delta=0.5)
+                    self.assertAlmostEqual(self.mean_current(signals, 200 * phase + 160, 200 * phase + 200), wanted_A, delta=0.8)
+
+    def test_output_gets_the_requested_current(self):
+        """Also when it steps up and the inductor carries more. Never more than 20 A there."""
+        for vin_V, vout_V, request_A, output_A in ((51.2, 25.6, 9, 9), (25.6, 51.2, 9, 9), (25.6, 51.2, -5, -5), (40, 78, 5, 5), (25.6, 51.2, 20, 9.7)):
+            with self.subTest(vin_V=vin_V, vout_V=vout_V, request_A=request_A):
+                signals = self.flow(battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V, lambda _: request_A, 800)
+                late = [(time, (1.66 - pin_V) / 0.05) for time, pin_V in zip(signals["time"], signals["isense_out"]) if time > 600 * PERIOD_s]
+                self.assertAlmostEqual(average({"time": [t for t, _ in late], "A": [a for _, a in late]}, "A"), output_A, delta=0.15)
+                self.assertLess(abs(self.mean_current(signals, 600, 800)), 20.3)
+
+    def test_nonsense_voltages_ask_for_no_more_than_the_limit(self):
+        for voltage_in_V, voltage_out_V in ((0, 0), (0, 25), (-1, 25), (50, 0), (math.nan, 25), (50, math.nan)):
+            for request_A in (0, 5, -5):
+                with self.subTest(voltage_in_V=voltage_in_V, voltage_out_V=voltage_out_V, request_A=request_A):
+                    loop, sensors = CurrentLoop(), Sensors(voltageIn_V=voltage_in_V, voltageOut_V=voltage_out_V)
+                    control.CURRENT_LOOP_Step(loop, sensors, PortLimits(12.5, 57, 12.5, 57, 20), request_A, PERIOD_TICKS)
+                    self.assertLessEqual(abs(request_A), abs(loop.wanted_A))
+                    self.assertLessEqual(abs(loop.wanted_A), 20)
+                    self.assertGreaterEqual(loop.wanted_A * request_A, 0)
 
     def test_battery_voltages_cross_under_load(self):
         for request in (forward, reverse):
@@ -771,7 +791,8 @@ class TwoWayFlow(unittest.TestCase):
                 ("output, 18 A", battery("vin", 51.2), switched_load("vout", 1.7), 51.2, 28, forward, "out", 29),
                 ("output, boost", battery("vin", 25.6), switched_load("vout", 20), 25.6, 56, forward, "out", 57),
                 ("input, reverse", switched_load("vin", 15), battery("vout", 25.6), 56, 25.6, reverse, "in", 57),
-                ("weak source", weak_supply(18, 0.5), battery("vout", 25.6), 18, 25.6, forward, "in", 12.5)):
+                ("weak source", weak_supply(18, 0.5), battery("vout", 25.6), 18, 25.6, forward, "in", 12.5),
+                ("weak source, boost to 51 V", weak_supply(18, 0.5), battery("vout", 51.2), 18, 51.2, lambda _: 4, "in", 12.5)):
             with self.subTest(name):
                 limits = PortLimits(12.5, 57, 12.5, 29 if vout_V < 30 else 57, 20)
                 signals = stage.run(current_controller(limits, request, vout_V / vin_V, noise_counts=3), source, sink, vin_V, vout_V, 1600, 1600)
