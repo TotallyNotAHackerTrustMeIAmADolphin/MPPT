@@ -23,7 +23,7 @@ Part names are older than the board: Q1 = Q201, Q2 = Q202, **Q4 = Q203, Q3 = Q20
 |---|---|
 | FETs | `QSW`, a VDMOS fitted to Infineon's LTspice models (`fet=1` BSC040N10NS5, `fet=2` ISC030N10NM6): R_DS(on), transfer curve, Miller plateau and gate charge within about 10 %, breakdown at 105 to 107 V. Infineon's own subcircuits stall LTspice 26.1.1 as soon as a second FET hard-commutates |
 | Driver UCC27282 | switches with 1.3 Ω source, 0.85 Ω sink; 12 V; internal bootstrap diode; no propagation delay |
-| Gate | 10 Ω with an SS210 across it, 100 kΩ gate to source |
+| Gate | 10 Ω with an SS210 across it, 100 kΩ gate to source. The board now has a B5819W SL there; not re-simulated |
 | Inductor | 15 µH · sech²(I / 50 A), so −30 % at 30 A as in the datasheet; 2.2 mΩ; no core loss |
 | Capacitors per side | 4 × 330 µF (47 mΩ, 15 nH), 4 × 100 µF polymer (35 mΩ, 8 nH), ceramics 5.3 µF effective. ESL and ceramic value are assumed |
 | Current sensing | 0.5 mΩ, ideal 100 V/V around 1.66 V; bandwidth and output filter as one 245 Ω / 1 nF pole. Both signals are inverted, as on the board |
