@@ -342,7 +342,7 @@ Both dividers are 200 kΩ (0805) over 4.7 kΩ (0603) with 10 nF at the ADC pin: 
   [ADC full scale], [3.32 V / 0.02296 = 144.6 V],
   [Resolution], [144.6 V / 4096 = 35.3 mV per LSB],
   [Pin voltage at 80 V], [1.84 V],
-  [Planned overvoltage trip, 85 to 88 V [DEC]], [1.95 to 2.02 V at the pin],
+  [Overvoltage trip, 82 V at a limit of 80 V, never above 86 V [DEC]], [1.88 V and 1.97 V at the pin],
   [Filter], [R = 200k ∥ 4.7k = 4.59 kΩ, τ = 46 µs, corner 3.5 kHz],
   [Divider loss at 80 V], [31 mW],
 )
@@ -497,18 +497,21 @@ The pin functions come from KiCad's symbol of the G474, the connections from the
 #table(
   columns: (1.5fr, 1.6fr, 2.3fr),
   table.header[Quantity][Limit][Mechanism and status],
-  [V_IN, V_OUT], [80 V], [Firmware [FW]],
-  [V_IN minimum], [12.5 V], [Firmware [FW]; aux supply off below 11.2 V [calc]],
-  [I_IN, I_OUT], [20 A], [Firmware [FW]; I_IN must now be derived],
-  [Backflow margin], [500 mA], [Firmware [FW]],
-  [Temperature], [85 °C (MCU sensor in [FW])], [Firmware; FET NTC threshold not yet defined],
-  [Overcurrent trip], [about ±27 A inductor current], [COMP + DAC into HRTIM fault, planned [DEC]],
-  [Overvoltage trip], [85 to 88 V], [Same, planned [DEC]; 46 µs input filter],
+  [V_IN, V_OUT], [80 V, or lower as set by the user], [Firmware],
+  [V_IN minimum], [12.5 V], [Firmware; aux supply off below 11.2 V [calc]],
+  [I_IN, I_OUT], [20 A], [Firmware; I_IN is derived from inductor current and duty],
+  [Reverse current], [0 A in the solar modes, up to −20 A as set by the user in two-way mode], [Firmware],
+  [Temperature, MCU], [85 °C, less current from 75 °C], [Firmware],
+  [Temperature, FET NTCs], [100 °C, less current from 80 °C], [Firmware; a guess until measured [DEC]],
+  [Overcurrent trip], [about ±27 A inductor current], [COMP + DAC into HRTIM fault [DEC]],
+  [Overvoltage trip], [user's limit + 2 V, never above 86 V], [Same [DEC]; 46 µs input filter],
   [Shoot-through], [both inputs high: both FETs off], [Driver interlock (hardware)],
   [MCU in reset], [all FETs off], [Pull-downs on the four PWM lines (hardware)],
   [Port overcurrent], [30 A fuse], [Blade fuse],
   [Port surge, reversal], [TVS 78 V stand-off], [See @margin],
 )
+
+The firmware limits and the trips are those of the new firmware (`firmware/`). They are tested in the simulation only, not on a board.
 
 The current trip must act before the inductor saturates or the FETs fail. At a short circuit with 80 V across the inductor the current rises at
 
@@ -529,8 +532,8 @@ The firmware will be written from scratch. The old STM32F072 code is only a refe
   table.header[Trip (stops all four FETs in hardware)][Pin, comparator][Threshold from][HRTIM fault],
   [Inductor current forward, about +27 A (signal *low*)], [PA1, COMP1], [DAC3_CH1], [FLT4],
   [Inductor current reverse, about −27 A (signal *high*)], [PB11, COMP6], [DAC4_CH2], [FLT3],
-  [V_OUT, 85 to 88 V], [PA7, COMP2], [DAC3_CH2], [FLT1],
-  [V_IN, 85 to 88 V], [PB13, COMP5], [DAC4_CH1], [FLT6],
+  [V_OUT, user's limit + 2 V, at most 86 V], [PA7, COMP2], [DAC3_CH2], [FLT1],
+  [V_IN, user's limit + 2 V, at most 86 V], [PB13, COMP5], [DAC4_CH1], [FLT6],
 )
 
 The pins, comparators, thresholds and fault inputs in this table are checked against RM0440 Rev 9 (tables 84, 199 and 200). None of it is tested.
