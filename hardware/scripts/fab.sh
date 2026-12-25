@@ -41,5 +41,8 @@ for r in rows:
 PY
 rm $OUT/pos.csv
 # schematic as PDF for reading without KiCad; the empty config keeps the sheet labels in English
-CFG=$(mktemp -d); mkdir "$CFG/10.0"; echo '{"system":{"language":"English"}}' > "$CFG/10.0/kicad_common.json"
+CFG=$(mktemp -d); mkdir "$CFG/10.0"
+# kicad-cli crashes on Windows without the library tables in its config
+cp "${APPDATA:-$HOME/.config}/kicad/10.0/"*-lib-table "$CFG/10.0/" 2>/dev/null || true
+echo '{"system":{"language":"English"}}' > "$CFG/10.0/kicad_common.json"
 KICAD_CONFIG_HOME="$CFG" "$K" sch export pdf -o hardware/docs/SCHEMATIC_v1.4.pdf $SCH; rm -r "$CFG"
