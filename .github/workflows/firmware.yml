@@ -15,7 +15,7 @@ jobs:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y libngspice0
       - run: pip install -r firmware/requirements.txt
-      - run: python -m unittest discover -s firmware/sim -v
+      - run: python firmware/run_tests.py firmware/sim
   target:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -32,4 +32,4 @@ jobs:
       - run: pio run -d firmware
       - run: sudo apt-get update && sudo apt-get install -y libngspice0
       - run: pip install -r firmware/requirements.txt
-      - run: python -m unittest discover -s firmware/emulator -v
+      - run: python firmware/run_tests.py firmware/emulator
