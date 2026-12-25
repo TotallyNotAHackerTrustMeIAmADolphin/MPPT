@@ -8,17 +8,18 @@
 #define PAGES 2u
 
 /* Another number whenever Stored_t changes. */
-#define LAYOUT 2u
+#define LAYOUT 3u
 
 typedef struct {
     uint32_t layout;
     uint32_t sequence; /* the higher one is newer */
     Stored_t stored;
+    uint32_t unused; /* the flash takes 64 bits at a time */
     uint32_t checksum;
 } Entry_t;
 
 #define ENTRY_WORDS (sizeof(Entry_t) / sizeof(uint32_t))
-_Static_assert(sizeof(Entry_t) % sizeof(uint64_t) == 0u, "the flash takes 64 bits at a time");
+_Static_assert(sizeof(Entry_t) % sizeof(uint64_t) == 0u, "add or remove the unused word");
 
 typedef enum { PAGE_BLANK, PAGE_VALID, PAGE_BROKEN } PageState_t;
 

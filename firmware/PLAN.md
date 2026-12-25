@@ -89,7 +89,7 @@ Rules that follow:
 
 ### Before every start
 
-Only `CMD:START` starts the converter ([PROTOCOL.md](../docs/PROTOCOL.md)). The v1.3 firmware switched on by itself.
+`CMD:START` starts the converter ([PROTOCOL.md](../docs/PROTOCOL.md)). The v1.3 firmware switched on by itself. Here that is a stored setting, off by default, so that a bench supply stays off. It acts once after the supply came up and not after a watchdog reset, because a fault that causes one would start again and again.
 
 `APP_Start` in `target/board/app.c`, about 11 ms. Any failure leaves the outputs off and `app.lastStop` says why. A trip never restarts by itself.
 
@@ -178,7 +178,7 @@ Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the 
 | Start-up, clocks, flash | HAL | slow parts, well tested; BSD licence |
 | Stored settings | the first two pages of flash bank 2, `target/board/storage.c` | the program runs in bank 1 and feeds the watchdog while a page is erased (24 ms). New settings go into the free page and are checked before the old page is erased, so the supply may fail at any moment. If they become unreadable, the converter does not start until they are saved again: the defaults allow 24 V, too much for a 12 V battery |
 | Calibration | a straight line per sensor through two points, `control/calibration.c` | it also moves the trips, because comparators and ADC share the pins and the reference: a reading that was corrected and a trip that was not would drift apart. Refused when a reading would change by more than 6 % or its zero by more than 0.4 V or 0.4 A; the parts are off by at most 5.6 % (3.3 V rail 3.6 %, divider 2 %). The highest voltage trip never rises above 86 V as an uncalibrated board reads it |
-| Size of the program | 64 KB at most, 56 used | the STM32G474RB has two banks of 64 KB with a gap between them: bank 2 starts at 0x08040000 like in the larger chips (RM0440 table 7, and OpenOCD's flash driver). The build stops above 64 KB. The rest of bank 2 is free, but needs a linker script of our own |
+| Size of the program | 64 KB at most, 57 used | the STM32G474RB has two banks of 64 KB with a gap between them: bank 2 starts at 0x08040000 like in the larger chips (RM0440 table 7, and OpenOCD's flash driver). The build stops above 64 KB. The rest of bank 2 is free, but needs a linker script of our own |
 | USB | TinyUSB (MIT) | supports the G4. ST's own USB library is under SLA0048, which forbids putting it under open-source terms, and this repository is GPL-3. USB is left out of CubeMX and set up in `target/board/serial.c`. Its 48 MHz come from the internal HSI48, which follows the beat of the PC, so no crystal is needed. Its interrupt has a lower priority than the control interrupt |
 | Control interrupt | LL and registers, no HAL | ST's own `HRTIM_Buck_Boost` example does the same: HAL for the set-up, only LL in the interrupt. One user measured about 4 µs in `HAL_HRTIM_IRQHandler`; our whole period is 5 µs |
 | Zephyr | no | OwnTech uses it on the same chip, but had to write its own HRTIM driver. We have one fast interrupt and a slow loop |
@@ -242,8 +242,8 @@ The curve from 2 replaces the formula in `sim/power_stage.py` and `hardware/sim/
 1. FET temperature limits. In the firmware until measured: less current from 80 °C at the NTC, off at 100 °C; the chip from 75 °C, off at 85 °C (`control/temperature.c`).
 2. Decided 2026-12-24: the switching frequency varies from 200 kHz down to 100 kHz, as low as the peak current allows (`MODULATOR_Period`), without 121 to 167 kHz since the control step takes two periods. Whether the lowest frequency really has the least loss is open: the core loss of the inductor is not specified.
 
-3. Should the board start by itself, for example at sunrise? Solar charging needs that, and MPPT brings it up. Then also: how often may it try again after a trip?
-4. In the bidirectional mode, who decides the direction of the power?
+3. Decided 2026-12-25: starting by itself is a stored setting, off by default. Open: may it try again after a trip or a refused start? Until then it does not. The board is supplied from V_IN, so sunrise is a power-up, but a panel that is still too weak at the first try stays off for the day.
+4. Decided 2026-12-25: each side has a lowest and highest voltage and a lowest and highest current, which covers CC/CV of a battery on either side. A negative lowest current lets the power flow back. The voltages decide the direction, and the limit that allows the least wins.
 5. A USB ID of our own from [pid.codes](https://pid.codes) (free for open hardware). The firmware uses their number for private tests, which must not be shipped.
 
 ## Sources

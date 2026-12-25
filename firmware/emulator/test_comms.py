@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
 import chip as chip_module
-from chip import COMMON, FLASH_CR, FLASH_OPTR, FLASH_SR, GPIOA, ISR, Chip, PowerLost, SettingsFlash
+from chip import COMMON, FLASH_CR, FLASH_OPTR, FLASH_SR, GPIOA, ISR, POWER_UP, SOFTWARE, WATCHDOG, Chip, PowerLost, SettingsFlash
 from mppt_tool import MPPTTool
 from test_chip import average, battery, closed_loop
 
@@ -72,7 +72,7 @@ class Comms(unittest.TestCase):
         self.assertEqual(self.send("SET_V_MIN:NaN"), "NACK:SET_V_MIN_INVALID")
         self.assertEqual(self.send("SET_MODE:3"), "NACK:SET_MODE_INVALID")
         self.assertEqual(json.loads(self.send("GET_LIMITS")), {"type": "limits", "mode": 2, "Vmax": 14400, "Vmin": 14000, "VinMax": 80000,
-                                                                "Imax": 20000, "Imin": -500, "IinMin": -500})
+                                                                "Imax": 20000, "Imin": -500, "IinMin": -500, "Autostart": 0})
 
     def test_unknown_and_unreadable(self):
         self.assertEqual(self.send("CAL_START"), "NACK:CAL_START_UNKNOWN")
@@ -115,9 +115,9 @@ class WithFlash(unittest.TestCase):
     def setUp(self):
         self.flash = SettingsFlash()
 
-    def switch_on(self):
+    def switch_on(self, reset=POWER_UP):
         self.flash.power_fails_at, self.flash.first_word = None, None
-        chip = Chip(flash=self.flash)
+        chip = Chip(flash=self.flash, reset=reset)
         chip.pins_V["voltageOut"] = 12 * 4.7 / 204.7
         chip.main_loop()
         return chip
@@ -139,7 +139,7 @@ class WithFlash(unittest.TestCase):
 
 
 class StoredSettings(WithFlash):
-    OPERATIONS = 11  # erase, nine double words, erase the old page
+    OPERATIONS = 12  # erase, ten double words, erase the old page
 
     def test_survive_a_reset(self):
         for settings in (self.OLD, self.NEW, self.OLD):
@@ -220,9 +220,9 @@ class StoredSettings(WithFlash):
         """Complete and undamaged, but the numbers may mean something else there."""
         self.save(self.switch_on(), self.OLD)
         *addresses, checksum = sorted(self.flash.words)
-        for layout, answer in ((2, "ACK:START_OK"), (3, "NACK:START_SETTINGS_LOST")):
+        for layout, answer in ((3, "ACK:START_OK"), (4, "NACK:START_SETTINGS_LOST")):
             self.flash.words[addresses[0]] = layout
-            self.flash.words[checksum] = zlib.crc32(struct.pack("<17I", *(self.flash.words[address] for address in addresses)))
+            self.flash.words[checksum] = zlib.crc32(struct.pack("<19I", *(self.flash.words[address] for address in addresses)))
             self.assertEqual(self.send(self.switch_on(), "START"), answer)
 
     def test_saving_again_repairs_them(self):
@@ -269,6 +269,93 @@ class StoredSettings(WithFlash):
         with self.assertRaisesRegex(RuntimeError, "stuck in NMI_Handler"):
             chip.call("NMI_Handler")
         self.assertEqual(chip.get(GPIOA) >> 16 & 0xF, 0b0101)  # PA8 and PA9 are plain outputs
+
+
+class Autostart(WithFlash):
+    """A round of the main loop takes 100 ms, the input has to be right for 1 s."""
+
+    def setUp(self):
+        super().setUp()
+        self.save(self.switch_on(), {"SET_AUTOSTART": 1})
+
+    def started_after(self, chip, rounds=30):
+        """Rounds until it starts, None = not at all."""
+        for count in range(rounds):
+            if chip.state != "off":
+                return count
+            chip.main_loop()
+        return None
+
+    def test_starts_once_the_input_is_steady(self):
+        chip = self.switch_on()
+        self.assertIn('"state":"WAITING"', chip.from_chip)
+        self.assertIn(self.started_after(chip), range(7, 11))
+        self.assertIn("ACK:START_OK", chip.from_chip)
+
+    def test_never_without_the_setting(self):
+        self.assertEqual(json.loads(self.send(Chip(), "GET_LIMITS"))["Autostart"], 0)
+        chip = self.switch_on()
+        self.assertEqual(self.save(chip, {"SET_AUTOSTART": 0}), "ACK:LIMITS_SAVE_OK")
+        for board in (chip, self.switch_on(), Chip()):
+            self.assertIsNone(self.started_after(board))
+
+    def test_only_after_the_supply_came_up(self):
+        """A fault that ends in a watchdog reset would otherwise start again and again."""
+        for reset in (WATCHDOG, SOFTWARE):
+            self.assertIsNone(self.started_after(self.switch_on(reset)))
+
+    def test_reset_flags_do_not_stay_for_the_next_reset(self):
+        self.assertEqual(self.switch_on().get(0x40021094) >> 24, 0)
+
+    def test_waits_for_the_input(self):
+        """USB alone powers the chip, or the plug bounces."""
+        chip = self.switch_on()
+        for volt in (0, 13.9, 81):
+            chip.pins_V["voltageIn"] = volt * 4.7 / 204.7
+            self.assertIsNone(self.started_after(chip))
+        for _ in range(5):  # 0.5 s there, 0.1 s gone
+            chip.pins_V["voltageIn"] = 48 * 4.7 / 204.7
+            self.assertIsNone(self.started_after(chip, 5))
+            chip.pins_V["voltageIn"] = 0
+            self.assertIsNone(self.started_after(chip, 1))
+        chip.pins_V["voltageIn"] = 48 * 4.7 / 204.7
+        self.assertIn(self.started_after(chip), range(9, 13))
+
+    def test_stays_off_after_a_stop_or_a_fault(self):
+        chip = self.switch_on()
+        self.started_after(chip)
+        chip.from_chip = ""
+        self.assertEqual(self.send(chip, "STOP"), "ACK:STOP_OK")
+        self.assertIsNone(self.started_after(chip))
+        chip = self.switch_on()
+        self.started_after(chip)
+        chip.pins_V["voltageOut"] = 60 * 4.7 / 204.7  # far above the limit
+        chip._update_faults()
+        chip.main_loop()
+        self.assertEqual(chip.state, "off")
+        chip.pins_V["voltageOut"] = 12 * 4.7 / 204.7
+        self.assertIsNone(self.started_after(chip))
+
+    def test_any_command_but_the_question_for_the_limits_cancels_it(self):
+        for command in ("STOP", "SET_V_MAX:20000", "CAL_ENTER", "LIMITS_SAVE", "RESET_FAULT"):
+            chip = self.switch_on()
+            self.send(chip, command)
+            self.assertIsNone(self.started_after(chip), command)
+        chip = self.switch_on()
+        self.send(chip, "GET_LIMITS")
+        self.assertIsNotNone(self.started_after(chip))
+
+    def test_not_with_lost_settings(self):
+        self.flash.words[min(self.flash.words)] ^= 1 << 5
+        self.assertIsNone(self.started_after(self.switch_on()))
+
+    def test_refused_start_is_not_tried_again(self):
+        chip = self.switch_on()
+        chip.temperatures_C["fetA"] = 400.0  # filtered, so it takes a while to show
+        self.assertIsNone(self.started_after(chip))
+        self.assertEqual(chip.from_chip.count("NACK:START_OVERTEMPERATURE"), 1)
+        chip.temperatures_C["fetA"] = 25.0
+        self.assertIsNone(self.started_after(chip))
 
 
 class Calibration(WithFlash):

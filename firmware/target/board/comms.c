@@ -11,6 +11,8 @@
 #define TELEMETRY_ms 100u
 /* A port voltage reduces the current only when it is this close to its limit, see current_loop.c. */
 #define LIMIT_ACTS_V 2.0f
+/* A plug that is just going in bounces, and a supply that the start pulls down again must not do so many times a second. */
+#define INPUT_STEADY_ms 1000u
 #define V_PER_mV 0.001f
 #define A_PER_mA 0.001f
 /* Near 1 both legs switch and the two currents are not exactly the same. */
@@ -20,6 +22,9 @@ static Settings_t requested;
 static Stored_t stored;
 /* The defaults may be too high for the battery that the lost ones were for. */
 static bool settingsLost;
+
+/* It will start without a command as soon as there is an input voltage. */
+static bool startIsDue;
 
 static enum { NOT_CALIBRATING, CALIBRATING_VOLTAGE, CALIBRATING_CURRENT } calibrating;
 static CalibrationPoint_t points[POINT_COUNT];
@@ -64,6 +69,9 @@ static const char *stateName(const AppReading_t *reading)
     case APP_RUNNING:
         break;
     case APP_OFF:
+        if (startIsDue) {
+            return "WAITING";
+        }
         return app.lastStop == APP_STOP_NONE || app.lastStop == APP_STOP_REQUESTED ? "IDLE" : "FAULT";
     default:
         return "STARTING";
@@ -250,6 +258,9 @@ static void execute(const char *line)
     const Command_t command = PROTOCOL_Parse(line);
     const char *refused = NULL;
 
+    if (command.id != COMMAND_GET_LIMITS) {
+        startIsDue = false; /* somebody is working on the board */
+    }
     switch (command.id) {
     case COMMAND_SET:
         set(&command);
@@ -301,7 +312,22 @@ void COMMS_Init(void)
     stored = (Stored_t){PROTOCOL_DEFAULTS, CALIBRATION_NOMINAL};
     settingsLost = STORAGE_Load(&stored) == STORAGE_BROKEN || !APP_SetCalibration(&stored.calibration);
     requested = stored.settings;
+    /* Not after a reset by the watchdog or a debugger: a fault that causes one would start again and again. */
+    startIsDue = requested.startsAlone != 0 && __HAL_RCC_GET_FLAG(RCC_FLAG_BORRST);
+    __HAL_RCC_CLEAR_RESET_FLAGS();
     SERIAL_Init();
+}
+
+static void startWhenInputIsSteady(void)
+{
+    static uint32_t outsideAt_ms;
+    const int32_t voltageIn_mV = (int32_t)(APP_Read().voltageIn_V * 1000.0f);
+
+    if (voltageIn_mV <= requested.voltageInMin_mV || voltageIn_mV >= requested.voltageInMax_mV) {
+        outsideAt_ms = HAL_GetTick();
+    } else if (HAL_GetTick() - outsideAt_ms >= INPUT_STEADY_ms) {
+        execute("CMD:START");
+    }
 }
 
 void COMMS_Poll(void)
@@ -321,6 +347,9 @@ void COMMS_Poll(void)
         }
         line = (Line_t){0};
         break; /* one command per round, the main loop has other things to do */
+    }
+    if (startIsDue) {
+        startWhenInputIsSteady();
     }
     if (HAL_GetTick() - sentAt_ms >= TELEMETRY_ms) {
         sentAt_ms = HAL_GetTick();

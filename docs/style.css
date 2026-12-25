@@ -173,6 +173,7 @@ input[type="number"] {
 }
 
 .state-idle { background-color: #666 !important; }
+.state-waiting,
 .state-starting,
 .state-sweeping { background-color: var(--accent-color) !important; }
 .state-mppt { background-color: var(--primary-color) !important; }

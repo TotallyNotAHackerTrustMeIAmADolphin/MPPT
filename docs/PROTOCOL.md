@@ -5,20 +5,20 @@ What the web dashboard (`app.js`), `scripts/mppt_tool.py` and the firmware (`fir
 
 USB CDC (virtual COM port), one message per line. The baud rate does not matter.
 
-**The board never starts by itself.** Every start needs `CMD:START`, also after a fault or a reset. After a reset the
-limits are the last ones stored with `LIMITS_SAVE`. Unplugging the PC does not stop the converter.
+**The board starts by itself only if `SET_AUTOSTART:1` is stored**, once after power-up. Otherwise every start needs `CMD:START`,
+also after a fault or a reset. After a reset the limits are the last ones stored with `LIMITS_SAVE`. Unplugging the PC does not stop the converter.
 
 ## From the board
 
 | `type` | When | Fields |
 |---|---|---|
 | `telemetry` | every 100 ms | `Vin_mV`, `Vout_mV`, `Ain_mA`, `Aout_mA`, `Win_mW`, `Wout_mW`, `duty_x100` (0.01 %), `mppt_step`, `eff` (%), `temp_C`, `state`, `fault_reason` |
-| `limits` | reply to `CMD:GET_LIMITS` | `mode`, `Vmax`, `Vmin`, `VinMax`, `Imax`, `Imin`, `IinMin` (mV, mA) |
+| `limits` | reply to `CMD:GET_LIMITS` | `mode`, `Vmax`, `Vmin`, `VinMax`, `Imax`, `Imin`, `IinMin` (mV, mA), `Autostart` |
 | `cal_raw` | with telemetry, while calibrating | `Vin_raw`, `Vout_raw`, `Ain_raw`, `Aout_raw` (ADC counts) |
 
 - `Ain_mA`, `Win_mW` and `eff` are calculated from the inductor current, there is no sensor at the input. `eff` is 0 below 5 W.
 - `duty_x100`: V_OUT / V_IN that the FETs are set to, above 100 % in boost, 0 = off. `mppt_step` is 0 until there is MPPT
-- `state`: `IDLE`, `STARTING` (test of the FETs), `FAULT`, or the limit in control: `CV`, `CC`, `BROWNOUT` (input too low).
+- `state`: `IDLE`, `WAITING` (will start by itself when the input voltage is right), `STARTING` (test of the FETs), `FAULT`, or the limit in control: `CV`, `CC`, `BROWNOUT` (input too low).
   For the modes that are not built yet: `SWEEPING`, `MPPT` (no limit), `REV_V` (input at its upper limit in reverse flow),
   `REV_I_IN`, `REV_I_OUT` (reverse current limits)
 - `fault_reason`: `NONE`, `INPUT_OVERVOLTAGE`, `OUTPUT_OVERVOLTAGE`, `OUTPUT_OVERCURRENT`,
@@ -32,7 +32,7 @@ limits are the last ones stored with `LIMITS_SAVE`. Unplugging the PC does not s
 Commands take whole numbers in mV or mA. The answer is `ACK:<name>_OK`. The `SET_` commands add the value the board really set
 after a colon: a number beyond what the board can do becomes the nearest possible one.
 
-A refused command changes nothing and answers `NACK:<name>_<reason>`: `UNKNOWN`, `INVALID` (no whole number, or no such mode),
+A refused command changes nothing and answers `NACK:<name>_<reason>`: `UNKNOWN`, `INVALID` (no whole number, or no such choice),
 `RUNNING` (stop first), `MODE_NOT_BUILT`, or for `START` a `fault_reason`. A line that is longer than 63 characters or holds
 anything but printable ASCII answers `NACK:LINE_UNREADABLE`.
 
@@ -45,6 +45,7 @@ anything but printable ASCII answers `NACK:LINE_UNREADABLE`.
 | `CMD:SET_V_MIN:<mV>`, `CMD:SET_VIN_MAX:<mV>` | lower and upper input voltage limit |
 | `CMD:SET_I_MIN:<mA>`, `CMD:SET_I_IN_MIN:<mA>` | reverse current limit at the output and the input (negative) |
 | `CMD:SET_MODE:<n>` | 0 solar, 1 bidirectional, 2 bench supply |
+| `CMD:SET_AUTOSTART:<n>` | 0 off (default), 1 on. Counts from the next power-up, after `LIMITS_SAVE`: the board starts when the input voltage has been within its limits for 1 s, and sends the answer of `START`. It tries once, not after a reset by the watchdog or the debugger. Any command except `GET_LIMITS` cancels it until the next power-up |
 | `CMD:LIMITS_SAVE` | store the mode and all limits, so that they survive a reset; switches the output off first. If stored ones become unreadable, `START` answers `NACK:START_SETTINGS_LOST` until they are saved again |
 | `CMD:RESET_FAULT` | leave the fault state. Does not start anything |
 | `CMD:CAL_ENTER`, `CMD:CAL_EXIT` | start and end calibration. Both switch the output off and `CAL_ENTER` forgets all points |

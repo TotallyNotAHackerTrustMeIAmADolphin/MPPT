@@ -39,6 +39,7 @@ REPETITION = 1 << 4
 ADC_READY, EOC, JEOC, JEOS = 1 << 0, 1 << 2, 1 << 5, 1 << 6
 
 # Registers that do not start at 0
+POWER_UP, WATCHDOG, SOFTWARE = 1 << 27 | 1 << 26, 1 << 29 | 1 << 26, 1 << 28 | 1 << 26  # RCC_CSR after a reset, bit 26 comes with each
 AFTER_RESET = {GPIOA: 0xABFFFFFF, GPIOB: 0xFFFFFEBF, GPIOC: 0xFFFFFFFF, GPIOA + 0x0C: 0x64000000, GPIOB + 0x0C: 0x100, IWDG + 8: 0xFFF,
                FLASH_CR: 1 << 31, FLASH_OPTR: 1 << 22,
                **{adc + 0x0C: 1 << 31 for adc in (ADC1, ADC2, ADC3, ADC5)}, **{timer + PERIOD: 0xFFDF for timer in (TIMER_A, TIMER_E)}}
@@ -101,10 +102,10 @@ class SettingsFlash:
 class Chip:
     """pins_V: what the sensor pins show. Change it and call measure() and period()."""
 
-    def __init__(self, ignore_write=lambda address, value: False, flash=None):
+    def __init__(self, ignore_write=lambda address, value: False, flash=None, reset=POWER_UP):
         """ignore_write(address, value) -> True: this write to a peripheral does not arrive."""
         self.flash, self._flash_keys, self._stacked, self._nmi = flash or SettingsFlash(), [], None, False
-        self.registers, self.pins_V = dict(AFTER_RESET), {"currentL": 1.66, "currentOut": 1.66, "voltageIn": 1.18, "voltageOut": 0.59}
+        self.registers, self.pins_V = {**AFTER_RESET, RCC + 0x94: reset}, {"currentL": 1.66, "currentOut": 1.66, "voltageIn": 1.18, "voltageOut": 0.59}
         self.sensor_errors = {}  # pin -> gain: what the tolerances of the parts do to it
         self.temperatures_C = {"fetA": 25.0, "fetB": 25.0, "mcu": 30.0}
         self.late_counter = False  # a new repetition counts one interrupt later, the manual does not say
@@ -384,6 +385,8 @@ class Chip:
             error = 1 << 7 if not self.get(FLASH_CR) & 1 or self.get(FLASH_SR) else self.flash.write(address, value)
             self.registers[FLASH_SR] = self.get(FLASH_SR) | error
             return
+        if address == RCC + 0x94 and value >> 23 & 1:
+            value &= 0x7FFFFF  # the reset flags are cleared
         if address == FLASH_CR:
             self._command_flash(value)
             return

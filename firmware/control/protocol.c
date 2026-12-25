@@ -33,6 +33,7 @@ static const SettingCommand_t settingCommands[] = {
     {"SET_I_MAX", offsetof(Settings_t, currentOutMax_mA), 0, 20000},
     {"SET_I_MIN", offsetof(Settings_t, currentOutMin_mA), -20000, 0},
     {"SET_I_IN_MIN", offsetof(Settings_t, currentInMin_mA), -20000, 0},
+    {"SET_AUTOSTART", offsetof(Settings_t, startsAlone), 0, 1},
 };
 
 static const struct {
@@ -123,8 +124,9 @@ Command_t PROTOCOL_Parse(const char *line)
         }
         const bool isNumber = value != NULL && parseNumber(value, &command.value);
         const int32_t possible = clamp(command.value, known->min, known->max);
-        /* The nearest limit is what was meant, the nearest mode is not. */
-        const bool valid = isNumber && (known->setting != offsetof(Settings_t, mode) || possible == command.value);
+        /* The nearest limit is what was meant, the nearest choice is not. */
+        const bool isChoice = known->setting == offsetof(Settings_t, mode) || known->setting == offsetof(Settings_t, startsAlone);
+        const bool valid = isNumber && (!isChoice || possible == command.value);
         command.id = valid ? COMMAND_SET : COMMAND_INVALID;
         command.setting = known->setting;
         command.value = possible;
@@ -170,9 +172,10 @@ int PROTOCOL_WriteLimits(char *text, size_t size, const Settings_t *settings)
 {
     return snprintf(text, size,
                     "{\"type\":\"limits\",\"mode\":%" PRId32 ",\"Vmax\":%" PRId32 ",\"Vmin\":%" PRId32 ",\"VinMax\":%" PRId32
-                    ",\"Imax\":%" PRId32 ",\"Imin\":%" PRId32 ",\"IinMin\":%" PRId32 "}\n",
+                    ",\"Imax\":%" PRId32 ",\"Imin\":%" PRId32 ",\"IinMin\":%" PRId32 ",\"Autostart\":%" PRId32 "}\n",
                     settings->mode, settings->voltageOutMax_mV, settings->voltageInMin_mV, settings->voltageInMax_mV,
-                    settings->currentOutMax_mA, settings->currentOutMin_mA, settings->currentInMin_mA);
+                    settings->currentOutMax_mA, settings->currentOutMin_mA, settings->currentInMin_mA,
+                    settings->startsAlone);
 }
 
 int PROTOCOL_WriteRaw(char *text, size_t size, const MeanSample_t *counts)

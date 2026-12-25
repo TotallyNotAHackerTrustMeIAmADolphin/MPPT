@@ -8,7 +8,7 @@
 </head>
 <body>
     <header>
-        <h1>MPPT Controller Dashboard <span style="font-size: 0.4em; vertical-align: middle; opacity: 0.6;">v1.10</span></h1>
+        <h1>MPPT Controller Dashboard <span style="font-size: 0.4em; vertical-align: middle; opacity: 0.6;">v1.11</span></h1>
         <div style="display: flex; align-items: center;">
             <button id="connectBtn">Connect to Device</button>
             <span id="status" class="disconnected" style="margin-left: 10px;">Disconnected</span>
@@ -94,6 +94,13 @@
                     <label>Max Reverse Current - Input side (A): <span class="info-icon" title="Maximum reverse current allowed as measured at the Input terminal (protects the source/battery being backfed).">ⓘ</span></label>
                     <input type="number" step="0.01" id="limit_IinMin" value="0.50">
                     <button type="button" onclick="sendLimit('SET_I_IN_MIN', 'limit_IinMin')">Update</button>
+                </div>
+                <div class="form-group">
+                    <label>Automatic Start: <span class="info-icon" title="On: the output switches on by itself once after power-up, when the input voltage has been right for 1 second. Takes effect after saving, at the next power-up. Keep it off for a bench supply.">ⓘ</span></label>
+                    <select id="limit_autostart" onchange="sendLimit('SET_AUTOSTART', 'limit_autostart')">
+                        <option value="0">Off (only with the Start button)</option>
+                        <option value="1">On after power-up</option>
+                    </select>
                 </div>
                 <button type="button" id="saveLimitsBtn" class="primary">Save limits (switches the output off)</button>
             </form>

@@ -24,6 +24,7 @@ typedef struct {
     int32_t voltageInMin_mV, voltageInMax_mV;
     int32_t currentOutMax_mA;
     int32_t currentOutMin_mA, currentInMin_mA; /* reverse, negative */
+    int32_t startsAlone; /* 1 = once after the supply came up */
 } Settings_t;
 
 extern const Settings_t PROTOCOL_DEFAULTS;
@@ -31,7 +32,7 @@ extern const Settings_t PROTOCOL_DEFAULTS;
 typedef enum {
     COMMAND_UNKNOWN,
     COMMAND_SET, /* setting, value */
-    COMMAND_INVALID, /* no whole number behind it, a mode that does not exist, or a calibration point that the board cannot measure */
+    COMMAND_INVALID, /* no whole number behind it, a choice that does not exist, or a calibration point that the board cannot measure */
     COMMAND_GET_LIMITS,
     COMMAND_START,
     COMMAND_STOP,
