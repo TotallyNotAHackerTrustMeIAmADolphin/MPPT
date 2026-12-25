@@ -1,0 +1,35 @@
+name: firmware
+on:
+  push:
+    paths: ["firmware/**", "scripts/**", ".github/workflows/firmware.yml"]
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y libngspice0
+      - run: pip install -r firmware/requirements.txt
+      - run: python firmware/run_tests.py firmware/sim
+  target:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ hashFiles('firmware/platformio.ini') }}
+      - run: pip install platformio==6.2.0
+      - run: pio run -d firmware
+      - run: sudo apt-get update && sudo apt-get install -y libngspice0
+      - run: pip install -r firmware/requirements.txt
+      - run: python firmware/run_tests.py firmware/emulator
