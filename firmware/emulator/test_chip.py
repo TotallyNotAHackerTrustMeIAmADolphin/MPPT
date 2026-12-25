@@ -9,7 +9,7 @@ import power_stage
 from power_stage import PERIOD_s, average, battery, resistor, shorted_fet
 
 import chip as chip_module
-from chip import (CMP1, CMP2, CMP3, CMP4, COMMON, COMP1, COMP2, COMP5, COMP6, CR2, DAC3, EOC, ADC1, FAULTS, FLTINR3, FLTINR4, GPIOA, ODISR, PERIOD,
+from chip import (CMP1, CMP2, CMP3, CMP4, COMMON, COMP1, COMP2, COMP5, COMP6, CR2, DAC3, EOC, ADC1, FAULTS, FLTINR3, FLTINR4, GPIOA, IWDG, ODISR, PERIOD,
                   TIMER_A, TIMER_E, TIMISR, REPETITION, Chip)
 
 NO_EDGE, FIRST_EDGE, DEAD_TICKS = 0xFFDF, 0xC0, 435  # control/edges.h and .c
@@ -268,6 +268,23 @@ class Running(unittest.TestCase):
         after_20_ms()
         self.next_interrupt()
         self.assertEqual((self.chip.last_stop, self.chip.outputs), ("main loop", set()))
+
+    def test_only_the_control_interrupt_feeds_the_watchdog(self):
+        """Otherwise the gates keep switching with the last values when the interrupt stops coming."""
+        keys = []
+        def record(address, value):
+            if address == IWDG:
+                keys.append(value)
+            return False
+        self.chip = Chip(record)
+        self.assertEqual(keys.count(0xCCCC), 1)  # started
+        self.assertTrue(self.chip.start(LIMITS, 8.0))
+        keys.clear()
+        for _ in range(3):
+            self.chip.call("APP_Poll")
+        self.assertEqual(keys, [])
+        self.next_interrupt()
+        self.assertEqual(keys, [0xAAAA])
 
     def test_legs_that_lose_their_phase_switch_off(self):
         self.chip.legs_in_phase = False

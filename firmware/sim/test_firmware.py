@@ -16,6 +16,7 @@ from power_stage import (DEAD_TIME_s, PERIOD_TICKS, PERIOD_s, PowerStage, averag
 FIRMWARE = pathlib.Path(__file__).resolve().parents[1]
 MIN_PULSE_TICKS = 1088
 REFRESH_PERIODS = 32
+WATCHDOG_PERIODS = 220  # 1.1 ms: 32 kHz / 4 / 8 with the slowest clock
 STEP_MIN_TICKS, STEP_MAX_TICKS = 44800, 65280  # 8.2 us to calculate, and 12 us before the current follows too slowly
 REFRESH_PULSE_TICKS = 2176
 LOWEST_RATIO = MIN_PULSE_TICKS / (PERIOD_TICKS - REFRESH_PULSE_TICKS)
@@ -557,14 +558,20 @@ class TwoWayFlow(unittest.TestCase):
     PAIRS = ((51.2, 25.6), (25.6, 51.2), (51.2, 50.0))
 
     def flow(self, source, load, vin_V, vout_V, request, periods, tamper=None, adc_glitch=None, vout_min_V=12.5, current_A=25,
-             off=False, start_ticks=PERIOD_TICKS, noise_counts=0, late_counter=False):
-        """off: False = must keep running, True = must switch off, None = either."""
+             off=False, start_ticks=PERIOD_TICKS, noise_counts=0, late_counter=False, stopped=range(0)):
+        """off: False = must keep running, True = must switch off, None = either.
+        stopped: in these periods the control loop does not run. The timers repeat the last values until the watchdog resets the chip."""
         vin_max_V, vout_max_V = (29 if voltage_V == 25.6 else 57 if voltage_V < 57 else 80 for voltage_V in (vin_V, vout_V))
         controller = current_controller(PortLimits(12.5, vin_max_V, vout_min_V, vout_max_V, 20), request, vout_V / vin_V, start_ticks, noise_counts, late_counter)
+        last = None
         def compare(period, sample):
+            nonlocal last
+            if period in stopped:
+                return last if period - stopped.start < WATCHDOG_PERIODS else None
             if adc_glitch and sample and period % 50 == 49:
                 sample = {**sample, adc_glitch[0]: adc_glitch[1]}
-            return controller(period, sample)
+            last = controller(period, sample)
+            return last
         codes = control.TRIPS_Compute(vin_max_V * 1000, vout_max_V * 1000)
         signals = stage.run(compare, source, load, vin_V, vout_V, periods, periods, trips=codes, tamper=tamper)
         if off is not None:
@@ -610,6 +617,24 @@ class TwoWayFlow(unittest.TestCase):
         def two_percent_high(sample):
             sample["vsense_in"] *= 1.02
         self.flow(battery("vin", 51.2), battery("vout", 50), 51.2, 50, forward, 400, tamper=two_percent_high)
+
+    def test_control_loop_stops_when_the_battery_is_pulled(self):
+        for vin_V, vout_V in self.PAIRS[:2]:
+            for request, port in ((forward, "vout"), (reverse, "vin")):
+                for periods, off in ((2, False), (20, False), (1000, True)):
+                    with self.subTest(vin_V=vin_V, unplugged=port, stopped_us=5 * periods):
+                        self.flow(battery("vin", vin_V, 1e-3 if port == "vin" else None),
+                                  battery("vout", vout_V, 1e-3 if port == "vout" else None), vin_V, vout_V, request, 600,
+                                  off=off, stopped=range(200, 200 + periods))
+
+    def test_control_loop_stops_and_a_battery_voltage_rises(self):
+        """1 V more between two batteries drives the current up without end. The trip has to come before the watchdog."""
+        for rising, port in (("pwl(0 51.2 1e-3 51.2 1.01e-3 52.2)", "vin"), ("pwl(0 50 1e-3 50 1.01e-3 51)", "vout")):
+            with self.subTest(rising=port):
+                request = forward if port == "vin" else reverse
+                self.flow(battery("vin", rising if port == "vin" else 51.2), battery("vout", rising if port == "vout" else 50), 51.2, 50,
+                          request, 400, off=True, current_A=30, stopped=range(200, 400))
+                self.assertIn(stage.trip[0], ("currentForward", "currentReverse"))
 
     def test_bootstraps_are_refreshed_in_time(self):
         """In buck and boost, at 200 and at 100 kHz: no high side stays on for more than 330 us."""

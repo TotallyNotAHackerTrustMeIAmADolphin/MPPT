@@ -139,7 +139,15 @@ The hotter one of both NTCs counts. 80 and 100 °C are guesses until the differe
 
 ### The control loop stops
 
-Stopped for 10 µs to 7 ms exactly when the battery is pulled or the current reverses: the ports stay within limit + 2.1 V or trip there. After a stop of 10 or 100 µs it keeps running. After 1 ms or more with the battery pulled, the sensor checks switch off as soon as the loop runs again. Tried by hand, not yet a permanent test. On the chip the watchdog resets after about 1 ms without the control interrupt.
+While the control loop stands still, the timers repeat the last values. The watchdog resets the chip after about 1.1 ms, and only the control interrupt feeds it.
+
+| Stopped exactly when | Result |
+|---|---|
+| the battery that is being charged is pulled, 10 or 100 µs | keeps running, the port stops at its limit |
+| the same, for good | the watchdog switches off, the port is still below its limit |
+| one of two batteries with nearly equal voltages rises by 1 V, for good | the current trip switches off after 70 to 150 µs at 27 to 28 A, long before the watchdog |
+
+Without a watchdog, stops of up to 7 ms were also tried by hand: the ports stay within limit + 2.1 V or trip there.
 
 ## Do the tests notice a mistake?
 
@@ -181,7 +189,6 @@ PI on the inductor current with feedforward from both port voltages, no D part. 
 1. **Sensor sticks while both port voltages are nearly equal:** up to 58 A before it switches off, because there is hardly any ripple to judge by. At 12 A requested it can also stay unnoticed for a while, with the current still inside the limits.
 2. **The 4 V limit of the integral is tight at 80 V:** a healthy run needs up to 3.3 V. Dividers that differ by 3 % were fine at five voltage pairs up to 78 V, at 4 % it switches off with nearly equal voltages. Uncalibrated 1 % resistors can reach 2 %.
 3. **Noise:** up to 25 counts rms of random noise are fine, 8 while a battery is pulled. The real noise, and above all the part in step with the switching, needs the bench.
-4. **A stopped control loop** as a permanent test, together with the watchdog.
-5. **Shorted high side in the leg that stands still** is not noticed while running, see short circuits. The start test finds it at the next start. An output that never reaches 10 V is not tested again, so there a shorted Q203 or Q204 stays unnoticed.
-6. **Voltage limits** need an integral part to reach their value exactly.
-7. **A port voltage that jumps by 7 V within 100 µs switches a healthy converter off** at 20 A in 19 of 30 cases (20 with a step every period), always below 30 A. Within 300 µs it is 1 of 30 (0). Worst with nearly equal port voltages. For that jump 140 A must flow into the capacitor bank, so a stiff battery or a loose plug can do it, a load cannot.
+4. **Shorted high side in the leg that stands still** is not noticed while running, see short circuits. The start test finds it at the next start. An output that never reaches 10 V is not tested again, so there a shorted Q203 or Q204 stays unnoticed.
+5. **Voltage limits** need an integral part to reach their value exactly.
+6. **A port voltage that jumps by 7 V within 100 µs switches a healthy converter off** at 20 A in 19 of 30 cases (20 with a step every period), always below 30 A. Within 300 µs it is 1 of 30 (0). Worst with nearly equal port voltages. For that jump 140 A must flow into the capacitor bank, so a stiff battery or a loose plug can do it, a load cannot.
