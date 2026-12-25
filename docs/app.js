@@ -192,7 +192,7 @@ async function disconnect() {
         for (const id of ['Vin_mV', 'Vout_mV']) document.getElementById(id).textContent = '– V';
         for (const id of ['Ain_mA', 'Aout_mA']) document.getElementById(id).textContent = '– A';
         for (const id of ['Win_mW', 'Wout_mW']) document.getElementById(id).textContent = '– W';
-        for (const id of ['countedIn', 'countedOut']) document.getElementById(id).textContent = '';
+        for (const id of ['energyIn', 'energyOut', 'chargeIn', 'chargeOut']) document.getElementById(id).textContent = '';
         ranges.forEach(range => range.querySelector('i').removeAttribute('style'));
 
         // Start waiting for reconnect
@@ -262,8 +262,8 @@ function updateTelemetryUI(data) {
     }
     document.getElementById('eff').textContent = data.eff ? data.eff + ' %' : '–';
     document.getElementById('temp_C').textContent = data.temp_C + ' °C';
-    showCounted('countedIn', data.Qin_mAh, data.Ein_mWh);
-    showCounted('countedOut', data.Qout_mAh, data.Eout_mWh);
+    showCounted('In', data.Qin_mAh, data.Ein_mWh);
+    showCounted('Out', data.Qout_mAh, data.Eout_mWh);
     showConverter(data.duty_x100 / 100, data.Aout_mA);
 
     for (const range of ranges) {
@@ -275,9 +275,11 @@ function updateTelemetryUI(data) {
     showState(data.fault_reason);
 }
 
-/* What went from the input to the output since the last reset, less what came back */
-function showCounted(id, charge_mAh, energy_mWh) {
-    document.getElementById(id).textContent = `${(charge_mAh / 1000).toFixed(2)} Ah, ${(energy_mWh / 1000).toFixed(1)} Wh`;
+/* What went from the input to the output since the last reset, less what came back. Energy compares the two sides, charge tells
+   how full a battery is: it gives back nearly all Ah, but not all Wh. */
+function showCounted(port, charge_mAh, energy_mWh) {
+    document.getElementById('energy' + port).textContent = (energy_mWh / 1000).toFixed(1) + ' Wh';
+    document.getElementById('charge' + port).textContent = (charge_mAh / 1000).toFixed(2) + ' Ah';
 }
 
 function showConverter(ratio_percent, currentOut_mA) {

@@ -8,7 +8,7 @@
 </head>
 <body>
     <header>
-        <h1>openMPPT <small>v1.15</small></h1>
+        <h1>openMPPT <small>v1.16</small></h1>
         <div id="state" role="status">Not connected</div>
         <div class="buttons">
             <button id="resetFaultBtn" hidden>Clear fault</button>
@@ -26,7 +26,8 @@
                 <b id="Vin_mV">– V</b>
                 <b id="Ain_mA">– A</b>
                 <span id="Win_mW">– W</span>
-                <p class="quiet" id="countedIn"></p>
+                <span id="energyIn"></span>
+                <p class="quiet" id="chargeIn"></p>
             </div>
             <figure>
                 <svg id="drawing" viewBox="0 0 640 236" role="img" aria-label="The converter: leg A at the input, the inductor in the middle, leg B at the output">
@@ -41,14 +42,15 @@
                     <g class="flow"><path d="M136 20l18 10l-18 10z"/><path d="M311 80l18 10l-18 10z"/><path d="M486 20l18 10l-18 10z"/></g>
                 </svg>
                 <figcaption><span id="step">Off</span><br><span class="quiet">Efficiency <span id="eff">–</span>, hottest sensor <span id="temp_C">–</span></span></figcaption>
-                <button id="resetCounterBtn" hidden>Count Ah from zero</button>
+                <button id="resetCounterBtn" hidden>Count from zero</button>
             </figure>
             <div class="port">
                 <h2>Output</h2>
                 <b id="Vout_mV">– V</b>
                 <b id="Aout_mA">– A</b>
                 <span id="Wout_mW">– W</span>
-                <p class="quiet" id="countedOut"></p>
+                <span id="energyOut"></span>
+                <p class="quiet" id="chargeOut"></p>
             </div>
         </section>
 
