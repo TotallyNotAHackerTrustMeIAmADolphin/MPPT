@@ -24,6 +24,7 @@ const wizardContainer = document.getElementById('wizard-container');
 
 // Limits buttons
 const saveLimitsBtn = document.getElementById('saveLimitsBtn');
+const resetCounterBtn = document.getElementById('resetCounterBtn');
 
 const settings = [...document.querySelectorAll('[data-set]')];
 const ranges = [...document.querySelectorAll('.range')];
@@ -137,7 +138,7 @@ async function connect(existingPort = null) {
         inputStream = decoder.readable;
 
         reader = inputStream.getReader();
-        startBtn.hidden = stopBtn.hidden = false;
+        startBtn.hidden = stopBtn.hidden = resetCounterBtn.hidden = false;
         
         // Robust fetch: Retry every 2s until success
         if (syncInterval) clearInterval(syncInterval);
@@ -183,7 +184,7 @@ async function disconnect() {
             port = null;
         }
 
-        startBtn.hidden = stopBtn.hidden = resetFaultBtn.hidden = true;
+        startBtn.hidden = stopBtn.hidden = resetFaultBtn.hidden = resetCounterBtn.hidden = true;
         connectBtn.textContent = 'Connect';
         synced = false;
         state = null;
@@ -191,6 +192,7 @@ async function disconnect() {
         for (const id of ['Vin_mV', 'Vout_mV']) document.getElementById(id).textContent = '– V';
         for (const id of ['Ain_mA', 'Aout_mA']) document.getElementById(id).textContent = '– A';
         for (const id of ['Win_mW', 'Wout_mW']) document.getElementById(id).textContent = '– W';
+        for (const id of ['countedIn', 'countedOut']) document.getElementById(id).textContent = '';
         ranges.forEach(range => range.querySelector('i').removeAttribute('style'));
 
         // Start waiting for reconnect
@@ -260,6 +262,8 @@ function updateTelemetryUI(data) {
     }
     document.getElementById('eff').textContent = data.eff ? data.eff + ' %' : '–';
     document.getElementById('temp_C').textContent = data.temp_C + ' °C';
+    showCounted('countedIn', data.Qin_mAh, data.Ein_mWh);
+    showCounted('countedOut', data.Qout_mAh, data.Eout_mWh);
     showConverter(data.duty_x100 / 100, data.Aout_mA);
 
     for (const range of ranges) {
@@ -269,6 +273,11 @@ function updateTelemetryUI(data) {
     }
     state = data.state;
     showState(data.fault_reason);
+}
+
+/* What went from the input to the output since the last reset, less what came back */
+function showCounted(id, charge_mAh, energy_mWh) {
+    document.getElementById(id).textContent = `${(charge_mAh / 1000).toFixed(2)} Ah, ${(energy_mWh / 1000).toFixed(1)} Wh`;
 }
 
 function showConverter(ratio_percent, currentOut_mA) {
@@ -466,6 +475,7 @@ window.wizRecord = async (point) => {
 window.wizFinish = () => sendCommand('CMD:CAL_SAVE');
 
 saveLimitsBtn.addEventListener('click', () => sendCommand('CMD:LIMITS_SAVE'));
+resetCounterBtn.addEventListener('click', () => sendCommand('CMD:COUNTER_RESET'));
 startBtn.addEventListener('click', () => sendCommand('CMD:START'));
 stopBtn.addEventListener('click', () => sendCommand('CMD:STOP'));
 resetFaultBtn.addEventListener('click', () => sendCommand('CMD:RESET_FAULT'));

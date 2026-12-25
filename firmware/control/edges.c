@@ -4,7 +4,6 @@
 #define START_TICKS 0xC0u
 #define TICKS_PER_us 5440.0f
 /* The HRTIM delays every switch-on by this. */
-#define DEAD_TIME_TICKS 435u
 /* Where an idle leg goes into its rest state. */
 #define PARK_TICKS (PWM_PERIOD_MIN_TICKS / 2u)
 /* Time for the two conversions of the first trigger. */
@@ -66,7 +65,7 @@ static TimerEdges_t singleFet(Fet_t fet, uint16_t on_ticks, uint16_t off_ticks)
 
 TimerEdges_t EDGES_Pulse(const StartPulse_t *pulse)
 {
-    const uint32_t length_ticks = (uint32_t)(pulse->length_us * TICKS_PER_us) + DEAD_TIME_TICKS;
+    const uint32_t length_ticks = (uint32_t)(pulse->length_us * TICKS_PER_us) + PWM_DEAD_TIME_TICKS;
     return singleFet(pulse->fet, START_TICKS, delayed(length_ticks));
 }
 

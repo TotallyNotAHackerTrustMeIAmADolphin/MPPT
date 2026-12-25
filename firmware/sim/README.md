@@ -207,6 +207,15 @@ Over the 305 faults and changes of load, old and new loop: the same ones switch 
 | Input battery full while the motor brakes | the energy has nowhere to go: off by the trip, the battery stays below its limit + 0.4 V |
 | Input battery unplugged while the motor brakes | input below 59.5 V with a limit of 57 V |
 
+## Counting charge and energy
+
+`control/counter.c` counts Ah and Wh at both ports, forwards less backwards. There is no sensor at the input, and the one at the output reads up to 2 A low without a cable, so both currents come from the inductor current and the time for which each high side conducts. In `test_counter.py` ten operating points between 78 → 13 V and 13 → 40 V, in both directions, agree with the true currents within 1 % + 30 mA.
+
+- **The dead time matters.** For 80 ns at each edge a body diode decides where the current goes. Without that the input was 3 % off at 78 → 13 V and the output 3 % at 13 → 40 V.
+- **The zero of the sensor is measured while the converter is off:** the body diodes of the two high sides block in both directions, so no current flows. 50 mA would add up to 1.2 Ah a day. What the zero drifts while it runs, with the temperature, stays in.
+- **Not a fuel gauge:** only what goes through the converter counts, not a load that is connected to the battery directly. The tolerance of the current sensor comes on top, see Calibration.
+- It starts from zero after every reset, on purpose. So nothing has to be written to the flash all the time.
+
 ## Calibration
 
 `test_calibration.py` takes 300 boards with random errors within the tolerances (rail, dividers, shunts, zero), calibrates them with 15 and 24 V and with 1 and 5 A, and checks 80 V, 20 A and all trips against the true values. The emulator does the same through the USB commands on a board that is off by 3.5 to 5 %, with current flowing: 8 A set, 8.0 A in the inductor.

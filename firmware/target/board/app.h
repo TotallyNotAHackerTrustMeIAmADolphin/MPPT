@@ -42,6 +42,7 @@ typedef struct {
     float voltageIn_V, voltageOut_V;
     float currentL_A, currentOut_A;
     float ratio; /* V_OUT / V_IN that the FETs are set to, 0 = not running */
+    uint16_t period_ticks;
     Limit_t limit; /* in control while it runs */
 } AppReading_t;
 

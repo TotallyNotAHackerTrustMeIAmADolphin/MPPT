@@ -26,7 +26,9 @@ static bool startIsDue;
 static enum { NOT_CALIBRATING, CALIBRATING_VOLTAGE, CALIBRATING_CURRENT } calibrating;
 static CalibrationPoint_t points[POINT_COUNT];
 
-static char text[320];
+static Counter_t counter;
+
+static char text[400];
 
 static const char *const stopNames[] = {
     [APP_STOP_NONE] = "NONE",
@@ -87,18 +89,42 @@ static const char *stateName(const AppReading_t *reading)
     return limitNames[reading->limit];
 }
 
+static PortCurrents_t portCurrents(const AppReading_t *reading)
+{
+    return COUNTER_PortCurrents(reading->currentL_A - counter.zero_A, reading->ratio, reading->period_ticks);
+}
+
+static void count(void)
+{
+    static uint32_t countedAt_ms;
+    const uint32_t now_ms = HAL_GetTick();
+    const uint32_t elapsed_ms = now_ms - countedAt_ms;
+    if (elapsed_ms == 0u) {
+        return;
+    }
+    countedAt_ms = now_ms;
+
+    const AppReading_t reading = APP_Read();
+    if (app.state == APP_OFF) {
+        COUNTER_Rest(&counter, reading.currentL_A, elapsed_ms);
+    } else {
+        COUNTER_Add(&counter, portCurrents(&reading), reading.voltageIn_V, reading.voltageOut_V, elapsed_ms);
+    }
+}
+
 static void sendTelemetry(void)
 {
     const AppReading_t reading = APP_Read();
     const Telemetry_t telemetry = {
         .voltageIn_V = reading.voltageIn_V,
         .voltageOut_V = reading.voltageOut_V,
-        .currentL_A = reading.currentL_A,
+        .currentIn_A = portCurrents(&reading).in_A,
         .currentOut_A = reading.currentOut_A,
         .ratio = reading.ratio,
         .temperature_C = app.temperatures.mcu_C,
         .state = stateName(&reading),
         .fault = faultName(),
+        .counter = &counter,
     };
     PROTOCOL_WriteTelemetry(text, sizeof text, &telemetry);
     SERIAL_Write(text);
@@ -284,6 +310,9 @@ static void execute(const char *line)
     case COMMAND_RESET_FAULT:
         APP_ClearFault();
         break;
+    case COMMAND_COUNTER_RESET:
+        COUNTER_Reset(&counter);
+        break;
     case COMMAND_LIMITS_SAVE:
         refused = saveLimits();
         break;
@@ -341,6 +370,7 @@ void COMMS_Poll(void)
     static Line_t line;
     static uint32_t sentAt_ms;
 
+    count();
     SERIAL_Poll();
     for (int character = SERIAL_Read(); character >= 0; character = SERIAL_Read()) {
         if (!PROTOCOL_Receive(&line, (char)character)) {

@@ -5,9 +5,10 @@ import random
 import unittest
 
 import test_firmware
+from test_counter import Counter
 
 (UNKNOWN, SET, INVALID, GET_LIMITS, START, STOP, RESET_FAULT, LIMITS_SAVE, CAL_ENTER, CAL_EXIT, CAL_MODE_V, CAL_MODE_I, CAL_POINT,
- CAL_SAVE) = range(14)
+ CAL_SAVE, COUNTER_RESET) = range(15)
 SETTINGS = ("mode", "Vmax", "Vmin", "VinMax", "Imax", "Imin", "IinMin", "Autostart", "VoutMin", "IinMax")
 
 
@@ -24,8 +25,8 @@ class Command(C.Structure):
 
 
 class Telemetry(C.Structure):
-    _fields_ = [(name, C.c_float) for name in ("voltageIn_V", "voltageOut_V", "currentL_A", "currentOut_A", "ratio", "temperature_C")] + [
-        ("state", C.c_char_p), ("fault", C.c_char_p)]
+    _fields_ = [(name, C.c_float) for name in ("voltageIn_V", "voltageOut_V", "currentIn_A", "currentOut_A", "ratio", "temperature_C")] + [
+        ("state", C.c_char_p), ("fault", C.c_char_p), ("counter", C.POINTER(Counter))]
 
 
 def setUpModule():
@@ -85,8 +86,8 @@ class Commands(unittest.TestCase):
             self.assertEqual(parse(text)[0], UNKNOWN, text)
 
     def test_calibration(self):
-        names = ("LIMITS_SAVE", "CAL_ENTER", "CAL_EXIT", "CAL_MODE_V", "CAL_MODE_I", "CAL_SAVE")
-        self.assertEqual([parse(f"CMD:{name}")[0] for name in names], [LIMITS_SAVE, CAL_ENTER, CAL_EXIT, CAL_MODE_V, CAL_MODE_I, CAL_SAVE])
+        names = ("LIMITS_SAVE", "CAL_ENTER", "CAL_EXIT", "CAL_MODE_V", "CAL_MODE_I", "CAL_SAVE", "COUNTER_RESET")
+        self.assertEqual([parse(f"CMD:{name}")[0] for name in names], [LIMITS_SAVE, CAL_ENTER, CAL_EXIT, CAL_MODE_V, CAL_MODE_I, CAL_SAVE, COUNTER_RESET])
         for point, (name, most) in enumerate((("CAL_V_LOW", 80000), ("CAL_V_HIGH", 80000), ("CAL_I_LOW", 20000), ("CAL_I_HIGH", 20000))):
             command = control.PROTOCOL_Parse(f"CMD:{name}:{most}".encode())
             self.assertEqual((command.id, command.point, command.value), (CAL_POINT, point, most))
@@ -104,27 +105,30 @@ class Commands(unittest.TestCase):
 
 
 class Messages(unittest.TestCase):
-    def telemetry(self, *values):
-        text = C.create_string_buffer(320)
-        length = control.PROTOCOL_WriteTelemetry(text, C.c_size_t(320), C.byref(Telemetry(*values, b"CC", b"NONE")))
+    def telemetry(self, *values, state=b"CC", fault=b"NONE", counter=Counter()):
+        text = C.create_string_buffer(400)
+        length = control.PROTOCOL_WriteTelemetry(text, C.c_size_t(400), C.byref(Telemetry(*values, state, fault, C.pointer(counter))))
         self.assertEqual((length, text.value[-1:]), (len(text.value), b"\n"))
         return json.loads(text.value)
 
     def test_buck(self):
-        sent = self.telemetry(48, 24, 10, 9.8, 0.5, 40.4)
+        sent = self.telemetry(48, 24, 5, 9.8, 0.5, 40.4, counter=Counter(0, 3599999999, -7200000000, 3600000 * 1500, -1))
         self.assertEqual(sent, {"type": "telemetry", "Vin_mV": 48000, "Vout_mV": 24000, "Ain_mA": 5000, "Aout_mA": 9800, "Win_mW": 240000,
-                                "Wout_mW": 235200, "duty_x100": 5000, "mppt_step": 0, "eff": 98, "temp_C": 40, "state": "CC", "fault_reason": "NONE"})
+                                "Wout_mW": 235200, "duty_x100": 5000, "mppt_step": 0, "eff": 98, "temp_C": 40, "state": "CC", "fault_reason": "NONE", "Qin_mAh": 0,
+                                "Qout_mAh": -2, "Ein_mWh": 1500, "Eout_mWh": 0})
 
     def test_boost(self):
         sent = self.telemetry(24, 48, 10, 4.8, 2, 40)
         self.assertEqual((sent["Ain_mA"], sent["duty_x100"], sent["eff"]), (10000, 20000, 96))
 
     def test_off(self):
-        sent = self.telemetry(24, 0, -0.02, 0.01, 0, -20)
+        sent = self.telemetry(24, 0, 0, 0.01, 0, -20)
         self.assertEqual((sent["Ain_mA"], sent["eff"], sent["temp_C"]), (0, 0, -20))
 
     def test_longest_message_fits(self):
-        self.telemetry(-80.123, -80.123, -32.123, -32.123, 8, -101)
+        most = -2 ** 31
+        self.telemetry(-80.123, -80.123, -32.123, -32.123, 8, -101, state=b"REV_BROWNOUT", fault=b"OUTPUT_OVERVOLTAGE",
+                       counter=Counter(0, most * 3600000000, most * 3600000000, most * 3600000, most * 3600000))
 
     def test_limits(self):
         text = C.create_string_buffer(320)

@@ -430,7 +430,7 @@ AppReading_t APP_Read(void)
     __disable_irq();
     const AdcSample_t sample = lastSample;
     const bool running = app.state == APP_RUNNING;
-    const float ratio = converter.running.ratio;
+    const Duty_t duty = converter.running;
     const Limit_t limit = converter.loop.limit;
     __enable_irq();
 
@@ -440,7 +440,8 @@ AppReading_t APP_Read(void)
         .voltageOut_V = measured.voltageOut_V,
         .currentL_A = measured.currentL_A,
         .currentOut_A = measured.currentOut_A,
-        .ratio = running ? ratio : 0.0f,
+        .ratio = running ? duty.ratio : 0.0f,
+        .period_ticks = duty.period_ticks,
         .limit = limit,
     };
 }

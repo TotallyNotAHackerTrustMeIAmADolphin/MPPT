@@ -107,6 +107,7 @@ class Chip:
         self.flash, self._flash_keys, self._stacked, self._nmi = flash or SettingsFlash(), [], None, False
         self.registers, self.pins_V = {**AFTER_RESET, RCC + 0x94: reset}, {"currentL": 1.66, "currentOut": 1.66, "voltageIn": 1.18, "voltageOut": 0.59}
         self.sensor_errors = {}  # pin -> gain: what the tolerances of the parts do to it
+        self.sensor_zeros_V = {}  # pin -> shift
         self.temperatures_C = {"fetA": 25.0, "fetB": 25.0, "mcu": 30.0}
         self.late_counter = False  # a new repetition counts one interrupt later, the manual does not say
         self._periods_left = self._last_repetition = 0
@@ -445,7 +446,7 @@ class Chip:
     def _seen_V(self, pin):
         """The pin with the errors of the parts. The current signals are inverted around the middle."""
         middle_V = 1.66 if "current" in pin else 0.0
-        return middle_V + (self.pins_V[pin] - middle_V) * self.sensor_errors.get(pin.replace("Ripple", "L"), 1.0)
+        return middle_V + (self.pins_V[pin] - middle_V) * self.sensor_errors.get(pin.replace("Ripple", "L"), 1.0) + self.sensor_zeros_V.get(pin.replace("Ripple", "L"), 0.0)
 
     def _pin_V(self, pin):
         if pin == "voltageOut" and self.get(GPIOA) >> 14 & 3 == 0 and self.get(GPIOA + 0x0C) >> 14 & 3 == 1:

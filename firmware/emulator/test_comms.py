@@ -56,9 +56,17 @@ class Comms(unittest.TestCase):
 
     def test_nothing_starts_without_the_command(self):
         for command in ("GET_LIMITS", "RESET_FAULT", "SET_MODE:2", "SET_I_MAX:5000", "CAL_ENTER", "CAL_MODE_V", "CAL_V_LOW:15000", "CAL_MODE_I", "CAL_I_LOW:0",
-                        "CAL_SAVE", "CAL_EXIT", "LIMITS_SAVE", "STOP", "START:1"):
+                        "CAL_SAVE", "CAL_EXIT", "LIMITS_SAVE", "COUNTER_RESET", "STOP", "START:1"):
             self.send(command)
             self.assertEqual((self.chip.state, self.chip.outputs), ("off", set()), command)
+
+    def test_learns_the_zero_of_the_sensor_while_it_is_off(self):
+        self.chip.pins_V["currentL"] -= 0.1 * 0.05  # 0.1 A
+        for _ in range(20):
+            self.chip.main_loop()
+        zero_A, = struct.unpack("<f", self.chip._cpu.mem_read(self.chip.symbols["counter"], 4))
+        self.assertAlmostEqual(zero_A, 0.1, delta=0.01)
+        self.assertEqual((self.telemetry()["Ain_mA"], self.telemetry()["Qin_mAh"]), (0, 0))
 
     def test_measures_while_it_is_off(self):
         sent = self.telemetry()
@@ -601,6 +609,29 @@ class WhileCurrentFlows(unittest.TestCase):
         self.assertEqual(backwards[-1]["state"], "REV_I_IN")
         self.assertAlmostEqual((1.66 - average(signals, "isense_out")) / 0.05, 4, delta=0.3)
         self.assertEqual(self.states()[-1], ("CC", "NONE"))
+
+    def test_counts_the_charge_until_it_is_reset(self):
+        """The inductor sensor shows 0.3 A too much, so 8.3 A are asked for. The counter knows its zero from before the start."""
+        clock_ms = {}
+        def note_the_time(chip, period):
+            chip.sensor_zeros_V = {"currentL": -0.3 * 0.05}
+            clock_ms[period], = struct.unpack("<I", chip._cpu.mem_read(chip.symbols["uwTick"], 4))
+        self.talk({5: "SET_V_MAX:29000", 6: "SET_I_MAX:8300", 60: "START", 800: "COUNTER_RESET", 1000: "STOP"}, 1100, before=note_the_time)
+        self.assertIn("ACK:COUNTER_RESET_OK", self.answers)
+        names = ("Qin_mAh", "Qout_mAh", "Ein_mWh", "Eout_mWh")
+        def counted(first, last):
+            """Per hour."""
+            chosen = [period for period in self.telemetry if first < period < last]
+            start, end = (self.telemetry[chosen[i]] for i in (0, -1))
+            hours = (clock_ms[chosen[-1]] - clock_ms[chosen[0]]) / 3.6e6
+            return hours, [(end[name] - start[name]) / hours for name in names]
+        for first, last in ((500, 790), (810, 990)):
+            hours, got = counted(first, last)
+            for name, value, expected in zip(names, got, (3900, 8000, 187000, 185000)):
+                self.assertAlmostEqual(value, expected, delta=0.015 * expected + 1.1 / hours, msg=name)  # whole mAh and mWh
+        self.assertEqual(counted(1010, 1100)[1], [0, 0, 0, 0])
+        before, after = (max(sent["Eout_mWh"] for period, sent in self.telemetry.items() if first < period < first + 60) for first in (730, 810))
+        self.assertGreater(before, 2 * after)
 
     def test_stop_and_start_again(self):
         self.talk({5: "START", 400: "STOP", 500: "START"}, 900)

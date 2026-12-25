@@ -13,6 +13,7 @@
 #define PWM_ONCE_MIN_TICKS (1500u * 32u)
 /* Shortest time a leg's reference signal is high or low: 200 ns. With 80 ns dead time, 120 ns of real gate pulse are left. */
 #define PWM_MIN_PULSE_TICKS 1088u
+#define PWM_DEAD_TIME_TICKS 435u
 /* The leg that stands still recharges its bootstrap only when it has to. The voltage cannot be measured, so this is timed
    for the worst case: 0.52 mA drain 1 uF by 0.17 V in 320 us. The pulse is longer than PWM_MIN_PULSE_TICKS (400 ns)
    to bring that back, because every pulse costs the same loss, long or short. */

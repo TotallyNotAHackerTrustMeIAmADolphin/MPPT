@@ -74,6 +74,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 max(16px, 3vw) 40px; }
 .port b + b { color: var(--wire); }
 .port span { font-size: 20px; }
 figure { margin: 0; text-align: center; }
+figure button { margin-top: 12px; }
 svg { display: block; width: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .wires { stroke: var(--wire); stroke-width: 2.5; }
 .dots { fill: var(--wire); }

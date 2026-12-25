@@ -12,11 +12,13 @@ also after a fault or a reset. After a reset the limits are the last ones stored
 
 | `type` | When | Fields |
 |---|---|---|
-| `telemetry` | every 100 ms | `Vin_mV`, `Vout_mV`, `Ain_mA`, `Aout_mA`, `Win_mW`, `Wout_mW`, `duty_x100` (0.01 %), `mppt_step`, `eff` (%), `temp_C`, `state`, `fault_reason` |
+| `telemetry` | every 100 ms | `Vin_mV`, `Vout_mV`, `Ain_mA`, `Aout_mA`, `Win_mW`, `Wout_mW`, `duty_x100` (0.01 %), `mppt_step`, `eff` (%), `temp_C`, `state`, `fault_reason`, `Qin_mAh`, `Qout_mAh`, `Ein_mWh`, `Eout_mWh` |
 | `limits` | reply to `CMD:GET_LIMITS` | `mode`, `Vmax`, `Vmin`, `VinMax`, `Imax`, `Imin`, `IinMin` (mV, mA), `Autostart`, `VoutMin`, `IinMax` |
 | `cal_raw` | with telemetry, while calibrating | `Vin_raw`, `Vout_raw`, `Ain_raw`, `Aout_raw` (ADC counts) |
 
 - `Ain_mA`, `Win_mW` and `eff` are calculated from the inductor current, there is no sensor at the input. `eff` is 0 below 5 W.
+- `Qin_mAh`, `Qout_mAh`, `Ein_mWh`, `Eout_mWh`: charge and energy that went through each port since the board was switched on or `COUNTER_RESET`,
+  less what came back. Only counted while the converter runs. What a battery takes from or gives to anything else is not in there
 - `duty_x100`: V_OUT / V_IN that the FETs are set to, above 100 % in boost, 0 = off. `mppt_step` is 0 until there is MPPT
 - `state`: `IDLE`, `WAITING` (will start by itself when the input voltage is right), `STARTING` (test of the FETs), `FAULT`, or the limit in control: `CV` (output at its upper limit, also
   while the power flows back to keep it there), `CC` and `CC_IN` (highest current at the output and the input), `BROWNOUT` (input too low).
@@ -51,6 +53,7 @@ anything but printable ASCII answers `NACK:LINE_UNREADABLE`.
 | `CMD:SET_AUTOSTART:<n>` | 0 off (default), 1 on. Counts from the next power-up, after `LIMITS_SAVE`: the board starts when the input voltage has been within its limits for 1 s, and sends the answer of `START`. It tries once, not after a reset by the watchdog or the debugger. Any command except `GET_LIMITS` cancels it until the next power-up |
 | `CMD:LIMITS_SAVE` | store the mode and all limits, so that they survive a reset; switches the output off first. Writes only when something has changed. If stored ones become unreadable, `START` answers `NACK:START_SETTINGS_LOST` until they are saved again |
 | `CMD:RESET_FAULT` | leave the fault state. Does not start anything |
+| `CMD:COUNTER_RESET` | count charge and energy from zero. Also works while the converter runs |
 | `CMD:CAL_ENTER`, `CMD:CAL_EXIT` | start and end calibration. Both switch the output off and `CAL_ENTER` forgets all points |
 | `CMD:CAL_MODE_V` | voltage: connect input and output to the same supply. `START` answers `NACK:START_CALIBRATING` |
 | `CMD:CAL_MODE_I` | current: `START` works, and the output voltage must be well below the input voltage, so that the inductor and the output carry the same current |

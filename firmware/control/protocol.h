@@ -1,5 +1,6 @@
 #pragma once
 #include "calibration.h"
+#include "counter.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -46,6 +47,7 @@ typedef enum {
     COMMAND_CAL_MODE_I,
     COMMAND_CAL_POINT, /* point, value */
     COMMAND_CAL_SAVE,
+    COMMAND_COUNTER_RESET,
 } CommandId_t;
 
 typedef struct {
@@ -62,11 +64,12 @@ int32_t *PROTOCOL_Setting(Settings_t *settings, const Command_t *command);
 
 typedef struct {
     float voltageIn_V, voltageOut_V;
-    float currentL_A, currentOut_A;
+    float currentIn_A, currentOut_A;
     float ratio; /* V_OUT / V_IN that the FETs are set to, 0 = off */
     float temperature_C;
     const char *state;
     const char *fault;
+    const Counter_t *counter;
 } Telemetry_t;
 
 /* Each writes one line with its end and return its length. */

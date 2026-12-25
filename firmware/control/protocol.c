@@ -53,6 +53,7 @@ static const struct {
     {"CAL_MODE_V", COMMAND_CAL_MODE_V},
     {"CAL_MODE_I", COMMAND_CAL_MODE_I},
     {"CAL_SAVE", COMMAND_CAL_SAVE},
+    {"COUNTER_RESET", COMMAND_COUNTER_RESET},
 };
 
 static const struct {
@@ -149,6 +150,9 @@ int32_t *PROTOCOL_Setting(Settings_t *settings, const Command_t *command)
     return (int32_t *)(void *)((char *)settings + command->setting);
 }
 
+#define nC_PER_mAh 3600000000LL
+#define uJ_PER_mWh 3600000LL
+
 static int32_t milli(float value)
 {
     return (int32_t)(value * 1000.0f + (value < 0.0f ? -0.5f : 0.5f));
@@ -156,19 +160,21 @@ static int32_t milli(float value)
 
 int PROTOCOL_WriteTelemetry(char *text, size_t size, const Telemetry_t *telemetry)
 {
-    /* No sensor for the input current. In boost it is the inductor current, in buck the share of the time that Q201 is on. */
-    const float currentIn_A = telemetry->currentL_A * (telemetry->ratio < 1.0f ? telemetry->ratio : 1.0f);
-    const float powerIn_W = telemetry->voltageIn_V * currentIn_A;
+    const Counter_t *counter = telemetry->counter;
+    const float powerIn_W = telemetry->voltageIn_V * telemetry->currentIn_A;
     const float powerOut_W = telemetry->voltageOut_V * telemetry->currentOut_A;
     const float efficiency = powerIn_W > EFFICIENCY_FROM_W ? 100.0f * powerOut_W / powerIn_W : 0.0f;
 
     return snprintf(text, size,
                     "{\"type\":\"telemetry\",\"Vin_mV\":%" PRId32 ",\"Vout_mV\":%" PRId32 ",\"Ain_mA\":%" PRId32
                     ",\"Aout_mA\":%" PRId32 ",\"Win_mW\":%" PRId32 ",\"Wout_mW\":%" PRId32 ",\"duty_x100\":%" PRId32
-                    ",\"mppt_step\":0,\"eff\":%d,\"temp_C\":%d,\"state\":\"%s\",\"fault_reason\":\"%s\"}\n",
-                    milli(telemetry->voltageIn_V), milli(telemetry->voltageOut_V), milli(currentIn_A),
+                    ",\"mppt_step\":0,\"eff\":%d,\"temp_C\":%d,\"state\":\"%s\",\"fault_reason\":\"%s\""
+                    ",\"Qin_mAh\":%" PRId32 ",\"Qout_mAh\":%" PRId32 ",\"Ein_mWh\":%" PRId32 ",\"Eout_mWh\":%" PRId32 "}\n",
+                    milli(telemetry->voltageIn_V), milli(telemetry->voltageOut_V), milli(telemetry->currentIn_A),
                     milli(telemetry->currentOut_A), milli(powerIn_W), milli(powerOut_W), (int32_t)(telemetry->ratio * 10000.0f),
-                    (int)efficiency, (int)telemetry->temperature_C, telemetry->state, telemetry->fault);
+                    (int)efficiency, (int)telemetry->temperature_C, telemetry->state, telemetry->fault,
+                    (int32_t)(counter->chargeIn_nC / nC_PER_mAh), (int32_t)(counter->chargeOut_nC / nC_PER_mAh),
+                    (int32_t)(counter->energyIn_uJ / uJ_PER_mWh), (int32_t)(counter->energyOut_uJ / uJ_PER_mWh));
 }
 
 int PROTOCOL_WriteLimits(char *text, size_t size, const Settings_t *settings)
