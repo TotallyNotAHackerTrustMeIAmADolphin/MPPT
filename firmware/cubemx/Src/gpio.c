@@ -58,6 +58,24 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(VBUS_SENSE_GPIO_Port, &GPIO_InitStruct);
 
+  /*Configure GPIO pins : GPIO5_AIN_Pin GPIO4_AIN_Pin GPIO2_Pin GPIO3_Pin */
+  GPIO_InitStruct.Pin = GPIO5_AIN_Pin|GPIO4_AIN_Pin|GPIO2_Pin|GPIO3_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : GPIO6_AIN_Pin GPIO1_Pin I2C_SDA_Pin */
+  GPIO_InitStruct.Pin = GPIO6_AIN_Pin|GPIO1_Pin|I2C_SDA_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : I2C_SCL_Pin */
+  GPIO_InitStruct.Pin = I2C_SCL_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(I2C_SCL_GPIO_Port, &GPIO_InitStruct);
+
   /*Configure GPIO pin : LED_STATUS_Pin */
   GPIO_InitStruct.Pin = LED_STATUS_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;

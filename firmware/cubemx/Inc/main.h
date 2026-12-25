@@ -61,6 +61,12 @@ void Error_Handler(void);
 #define VBUS_SENSE_GPIO_Port GPIOC
 #define NTC_TEMP_Pin GPIO_PIN_0
 #define NTC_TEMP_GPIO_Port GPIOC
+#define GPIO5_AIN_Pin GPIO_PIN_1
+#define GPIO5_AIN_GPIO_Port GPIOC
+#define GPIO4_AIN_Pin GPIO_PIN_2
+#define GPIO4_AIN_GPIO_Port GPIOC
+#define GPIO2_Pin GPIO_PIN_3
+#define GPIO2_GPIO_Port GPIOC
 #define I_OUT_SENSE_Pin GPIO_PIN_0
 #define I_OUT_SENSE_GPIO_Port GPIOA
 #define I_L_SENSE_Pin GPIO_PIN_1
@@ -79,8 +85,12 @@ void Error_Handler(void);
 #define I_L_SENSE_REVERSE_GPIO_Port GPIOB
 #define V_IN_SENSE_Pin GPIO_PIN_13
 #define V_IN_SENSE_GPIO_Port GPIOB
+#define GPIO6_AIN_Pin GPIO_PIN_15
+#define GPIO6_AIN_GPIO_Port GPIOB
 #define FAN_PWM_Pin GPIO_PIN_6
 #define FAN_PWM_GPIO_Port GPIOC
+#define GPIO3_Pin GPIO_PIN_7
+#define GPIO3_GPIO_Port GPIOC
 #define PWM_BH_Pin GPIO_PIN_8
 #define PWM_BH_GPIO_Port GPIOC
 #define PWM_BL_Pin GPIO_PIN_9
@@ -93,10 +103,16 @@ void Error_Handler(void);
 #define SWDIO_GPIO_Port GPIOA
 #define SWCLK_Pin GPIO_PIN_14
 #define SWCLK_GPIO_Port GPIOA
+#define I2C_SCL_Pin GPIO_PIN_15
+#define I2C_SCL_GPIO_Port GPIOA
 #define LED_STATUS_Pin GPIO_PIN_12
 #define LED_STATUS_GPIO_Port GPIOC
 #define SWO_Pin GPIO_PIN_3
 #define SWO_GPIO_Port GPIOB
+#define GPIO1_Pin GPIO_PIN_4
+#define GPIO1_GPIO_Port GPIOB
+#define I2C_SDA_Pin GPIO_PIN_9
+#define I2C_SDA_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 
