@@ -167,11 +167,8 @@ float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const Por
     /* The constants above are for one step per 5 us. More time between two steps delays the loop, so the crossover falls with
        it. The integral then needs no change: the gain falls about as much as the time per step grows. */
     const float periods = MODULATOR_Periods(MODULATOR_Interval(period_ticks));
-    const float frequency = 1.0f / MODULATOR_Periods(period_ticks); /* 1 = 200 kHz */
     /* From the sample to the middle of the time that its result runs: 2 periods, or 3.5 when each duty runs twice. */
-    const float gain_V_per_A = KP_V_PER_A * frequency * (MODULATOR_Repeats(period_ticks) == 1u ? 1.0f : 2.0f / 3.5f);
-    const float voltageIn_V = sensors->voltageIn_V;
-    const float voltageOut_V = sensors->voltageOut_V;
+    const float gain_V_per_A = MODULATOR_Repeats(period_ticks) == 1u ? KP_V_PER_A : KP_V_PER_A * 2.0f / 3.5f;
 
     updateTarget(loop, sensors, limits, periods);
 
@@ -181,11 +178,14 @@ float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const Por
         return NAN;
     }
 
-    const float inductor_V = gain_V_per_A * error_A + loop->integral_V;
-
-    if (voltageOut_V + inductor_V <= voltageIn_V) {
-        return (voltageOut_V + inductor_V) / voltageIn_V; /* buck: leg A switches */
+    /* The gain falls with the length of the period. All voltages times that length, so that one division is enough. */
+    const float length = MODULATOR_Periods(period_ticks); /* 1 = 200 kHz */
+    const float in = sensors->voltageIn_V * length;
+    const float out = sensors->voltageOut_V * length;
+    const float inductor = gain_V_per_A * error_A + loop->integral_V * length;
+    if (out + inductor <= in) {
+        return (out + inductor) / in; /* buck: leg A switches */
     }
-    const float switched_V = voltageIn_V - inductor_V; /* boost: leg B switches */
-    return switched_V * PWM_RATIO_MAX > voltageOut_V ? voltageOut_V / switched_V : PWM_RATIO_MAX;
+    const float switched = in - inductor; /* boost: leg B switches */
+    return switched * PWM_RATIO_MAX > out ? out / switched : PWM_RATIO_MAX;
 }

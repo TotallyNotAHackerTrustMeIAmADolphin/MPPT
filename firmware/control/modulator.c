@@ -64,10 +64,12 @@ bool MODULATOR_Compute(float ratio, float current_A, uint16_t period_ticks, bool
     float switching = 1.0f - fabsf(difference);
 
     /* A blocked motor or a short needs less voltage than the shortest pulse gives (3.4 V at 80 V in): skip whole pulses. */
-    const bool skip = switching * longestPulse_ticks < (float)PWM_MIN_PULSE_TICKS / 2.0f && buck;
-    const float least = buck ? (float)PWM_MIN_PULSE_TICKS / longestPulse_ticks : 1.0f / PWM_RATIO_MAX;
-    if (switching < least) {
-        switching = least;
+    const float pulse_ticks = switching * longestPulse_ticks;
+    const bool skip = buck && pulse_ticks < (float)PWM_MIN_PULSE_TICKS / 2.0f;
+    if (buck && pulse_ticks < (float)PWM_MIN_PULSE_TICKS) {
+        switching = (float)PWM_MIN_PULSE_TICKS / longestPulse_ticks;
+    } else if (!buck && switching < 1.0f / PWM_RATIO_MAX) {
+        switching = 1.0f / PWM_RATIO_MAX;
     }
 
     /* Elsewhere the standing leg drops below 1 only for a refresh. Scaling both legs by the same factor keeps the ratio, so the

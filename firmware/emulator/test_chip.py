@@ -345,7 +345,7 @@ class Running(unittest.TestCase):
 
     def test_interrupt_is_short_enough(self):
         """An estimate (chip.py), the true run time needs a real chip."""
-        for vin_V, vout_V, request_A in ((51.2, 25.6, 8), (51.2, 25.6, 1), (51.2, 25.6, -1), (25.6, 51.2, -1)):  # 200 kHz and down to 100 kHz
+        for vin_V, vout_V, request_A in ((51.2, 25.6, 8), (51.2, 25.6, 1), (51.2, 25.6, -1), (25.6, 51.2, -1), (40, 78, -3)):  # 200 kHz and down to 100 kHz
             with self.subTest(vin_V=vin_V, request_A=request_A):
                 chip = Chip()
                 chip.start(LIMITS, request_A)
