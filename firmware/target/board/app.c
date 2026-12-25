@@ -38,7 +38,7 @@ enum { START_COME_TO_REST, START_ENABLE, START_FIRST_PERIOD };
 /* 32 kHz / 4 / 8 = 1 ms */
 #define WATCHDOG_RELOAD 7u
 
-/* About 1 ms in the main loop. */
+/* About 1 ms in the main loop, several while the converter runs. */
 #define MEAN_SAMPLES 64u
 
 /* About 0.5 us. The second current sample can end just after the period. */
@@ -51,6 +51,10 @@ static TripCodes_t codes;
 static Converter_t converter;
 static StartTest_t startTest;
 static AdcSample_t lastSample;
+typedef struct {
+    uint32_t currentL, currentOut, voltageIn, voltageOut, count;
+} Sums_t;
+static Sums_t calibrationSums, readingSums;
 static MeanSample_t mean;
 static uint32_t phase; /* within a slot of the test, or of the way into operation */
 static StartPulse_t pulse;
@@ -116,13 +120,27 @@ static void beginFetTest(void)
     phase = SLOT_COME_TO_REST; /* a first slot without a pulse */
 }
 
-static bool voltagesFit(const Sensors_t *measured)
+typedef struct {
+    float currentL_A, currentOut_A, voltageIn_V, voltageOut_V;
+} Measured_t;
+
+static Measured_t convert(const MeanSample_t *counts)
+{
+    return (Measured_t){
+        .currentL_A = CALIBRATION_Value(&calibration.currentL, counts->currentL),
+        .currentOut_A = CALIBRATION_Value(&calibration.currentOut, counts->currentOut),
+        .voltageIn_V = CALIBRATION_Value(&calibration.voltageIn, counts->voltageIn),
+        .voltageOut_V = CALIBRATION_Value(&calibration.voltageOut, counts->voltageOut),
+    };
+}
+
+static bool voltagesFit(const Measured_t *measured)
 {
     return measured->voltageIn_V >= app.limits.voltageInMin_V && measured->voltageIn_V <= app.limits.voltageInMax_V &&
            measured->voltageOut_V <= app.limits.voltageOutMax_V;
 }
 
-static void testFets(const Sensors_t *measured)
+static void testFets(const Measured_t *measured)
 {
     TimerEdges_t edges = EDGES_Idle(pulse.fet);
 
@@ -164,7 +182,7 @@ static void testFets(const Sensors_t *measured)
     writeOrStop(&edges);
 }
 
-static void startConverter(const Sensors_t *measured)
+static void startConverter(const Measured_t *measured)
 {
     if (phase == START_FIRST_PERIOD) {
         app.state = APP_RUNNING;
@@ -206,14 +224,6 @@ static void control(const AdcSample_t *sample)
     writeOrStop(&edges);
 }
 
-/* What the ADCs see while the converter is off. */
-static Sensors_t measure(const AdcSample_t *sample)
-{
-    Sensors_t sensors = {0};
-    SENSORS_Update(&sensors, &calibration, sample, 0.0f, PWM_PERIOD_MIN_TICKS);
-    return sensors;
-}
-
 /* At the start of a period, when all samples of the last one are there. What it calculates starts with the next interrupt, one
    or two periods later (TimerEdges_t.repetition). */
 void HRTIM1_TIMA_IRQHandler(void)
@@ -240,7 +250,8 @@ void HRTIM1_TIMA_IRQHandler(void)
     } else if (app.state == APP_RUNNING) {
         control(&sample);
     } else {
-        const Sensors_t measured = measure(&sample);
+        const MeanSample_t counts = {sample.currentL, sample.currentOut, sample.voltageIn, sample.voltageOut};
+        const Measured_t measured = convert(&counts);
         (app.state == APP_TESTING_FETS ? testFets : startConverter)(&measured);
     }
 }
@@ -413,40 +424,55 @@ void APP_ClearFault(void)
     }
 }
 
-static void updateMean(void)
+static void add(Sums_t *sums, const AdcSample_t *sample)
 {
-    static uint32_t sums[4], count;
+    sums->currentL += sample->currentL;
+    sums->currentOut += sample->currentOut;
+    sums->voltageIn += sample->voltageIn;
+    sums->voltageOut += sample->voltageOut;
+    sums->count++;
+}
+
+static MeanSample_t takeMean(Sums_t *sums)
+{
+    const float share = 1.0f / (float)sums->count;
+    const MeanSample_t result = {
+        .currentL = (float)sums->currentL * share,
+        .currentOut = (float)sums->currentOut * share,
+        .voltageIn = (float)sums->voltageIn * share,
+        .voltageOut = (float)sums->voltageOut * share,
+    };
+    *sums = (Sums_t){0};
+    return result;
+}
+
+/* Here and not in the interrupt, which has no time left for it. The main loop sees a part of the samples, about 8 per ms. */
+static void collectSample(void)
+{
     __disable_irq();
     const AdcSample_t sample = lastSample;
     __enable_irq();
 
-    sums[0] += sample.currentL;
-    sums[1] += sample.currentOut;
-    sums[2] += sample.voltageIn;
-    sums[3] += sample.voltageOut;
-    if (++count < MEAN_SAMPLES) {
-        return;
+    add(&readingSums, &sample);
+    add(&calibrationSums, &sample);
+    if (calibrationSums.count >= MEAN_SAMPLES) {
+        mean = takeMean(&calibrationSums);
     }
-    mean = (MeanSample_t){
-        .currentL = (float)sums[0] / (float)MEAN_SAMPLES,
-        .currentOut = (float)sums[1] / (float)MEAN_SAMPLES,
-        .voltageIn = (float)sums[2] / (float)MEAN_SAMPLES,
-        .voltageOut = (float)sums[3] / (float)MEAN_SAMPLES,
-    };
-    memset(sums, 0, sizeof sums);
-    count = 0u;
 }
 
 AppReading_t APP_Read(void)
 {
+    static MeanSample_t counts;
+    if (readingSums.count > 0u) {
+        counts = takeMean(&readingSums);
+    }
+    const Measured_t measured = convert(&counts);
     __disable_irq();
-    const AdcSample_t sample = lastSample;
     const bool running = app.state == APP_RUNNING;
     const Duty_t duty = converter.running;
     const Limit_t limit = converter.loop.limit;
     __enable_irq();
 
-    const Sensors_t measured = measure(&sample);
     return (AppReading_t){
         .voltageIn_V = measured.voltageIn_V,
         .voltageOut_V = measured.voltageOut_V,
@@ -461,7 +487,7 @@ AppReading_t APP_Read(void)
 void APP_Poll(void)
 {
     interruptsWithoutMainLoop = 0u;
-    updateMean();
+    collectSample();
     const float share = temperatureShare();
     if (app.state == APP_OFF) {
         return;

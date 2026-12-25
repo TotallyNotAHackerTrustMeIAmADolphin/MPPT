@@ -68,7 +68,8 @@ void APP_HoldInput(float voltage_V);
 /* Forgets why it stopped. Does not start anything. */
 void APP_ClearFault(void);
 
-/* The last measurement, also while it is off. */
+/* The mean of the measurements since the last call, or that one again when there is no new one. Also while it is off.
+   ratio and limit are the last ones. */
 AppReading_t APP_Read(void);
 
 /* From the main loop, at least every 20 ms: temperatures, and the registers while the converter runs. */

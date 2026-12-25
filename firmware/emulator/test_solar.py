@@ -3,7 +3,9 @@
 Averaged over a period: the ratio that the firmware sets moves the inductor current, and the currents charge and empty the banks.
 test_chip.py and test_tracker.py have the switching. Without it a second of sun takes half a minute instead of an hour.
 """
+import ctypes as C
 import json
+import random
 import sys
 import unittest
 from pathlib import Path
@@ -23,8 +25,9 @@ MODES = {"sweep": 0, "no sweep": 3, "classic": 4}
 
 
 class Board:
-    def __init__(self, mode, light=1000, battery_V=51.2, reads_V=1.0):
-        """reads_V: what its V_OUT sensor shows of the true value, for boards that do not agree."""
+    def __init__(self, mode, light=1000, battery_V=51.2, reads_V=1.0, noise_counts=0):
+        """reads_V: what its V_OUT sensor shows of the true value, for boards that do not agree. noise_counts: rms per conversion"""
+        self.noise_V, self.random = noise_counts * 3.32 / 4096, random.Random(1)
         self.panel, self.reads_V = SolarPanel(), reads_V
         self.panel.shine(light)
         self.voltageIn_V, self.voltageOut_V, self.current_A, self.currentOut_A = self.panel.open_V, battery_V, 0.0, 0.0
@@ -44,22 +47,31 @@ class Board:
         self.chip.time_passes_when_read = self.chip.state != "running"  # the start waits, after it the time is the one of the panel
         self.chip.temperature_is_due()
         self.chip._tick(ticks=time_ms)
+        self.poll()
+
+    def poll(self):
         self.chip.call("APP_Poll")
         self.chip.call("COMMS_Poll")
+
+    def duty(self):
+        return Duty.from_buffer_copy(self.chip._cpu.mem_read(self.ratios, C.sizeof(Duty)))
 
     def sense(self):
         delivered = min(self.voltageIn_V / self.voltageOut_V, 1)
         rising_V = self.voltageIn_V * (1 - delivered) or (self.voltageIn_V - self.voltageOut_V) * self.voltageOut_V / self.voltageIn_V
-        quarterRipple_A = rising_V * 5 / 15 / 4
+        quarterRipple_A = rising_V * self.duty().period_ticks / TICKS_PER_s / INDUCTOR_H / 4
         self.chip.pins_V.update(currentL=1.66 - 0.05 * self.current_A, currentRipple=1.66 - 0.05 * (self.current_A - quarterRipple_A),
                                 currentOut=1.66 - 0.05 * self.currentOut_A,
                                 voltageIn=self.voltageIn_V * 4.7 / 204.7, voltageOut=self.voltageOut_V * self.reads_V * 4.7 / 204.7)
+        for pin in self.chip.pins_V if self.noise_V else ():
+            conversions = 8 if pin.startswith("voltage") else 1
+            self.chip.pins_V[pin] += self.random.gauss(0, self.noise_V / conversions ** 0.5)
 
     def period(self):
         self.sense()
         self.chip.measure()
         running = self.chip.state == "running"
-        duty = Duty.from_buffer_copy(self.chip._cpu.mem_read(self.ratios, 8))
+        duty = self.duty()
         self.chip.period()
         period_s, input_A, output_A = 5e-6, 0.0, 0.0
         if running:
@@ -88,19 +100,20 @@ class Battery:
         for board in boards if start else ():
             board.send("START")
 
-    def run(self, duration_ms):
-        """Returns the part of the possible energy that each panel gave, in %."""
+    def run(self, duration_ms, rounds=1):
+        """Returns the part of the possible energy that each panel gave, in %. rounds of the main loop per ms: 8 or so on a real chip"""
         for board in self.boards:
             board.gave_J = 0.0
         for _ in range(duration_ms):
-            self.now_s += 1e-3
-            for board in self.boards:
-                board.main_loop()
-            while (board := min(self.boards, key=lambda board: board.time_s)).time_s < self.now_s:
-                self.share()
-                board.period()
-                self.highest_V = max(self.highest_V, board.voltageOut_V)
-                self.lowest_A = min(self.lowest_A, board.currentOut_A)
+            for part in range(rounds):
+                self.now_s += 1e-3 / rounds
+                for board in self.boards:
+                    board.poll() if part else board.main_loop()
+                while (board := min(self.boards, key=lambda board: board.time_s)).time_s < self.now_s:
+                    self.share()
+                    board.period()
+                    self.highest_V = max(self.highest_V, board.voltageOut_V)
+                    self.lowest_A = min(self.lowest_A, board.currentOut_A)
         return [100 * board.gave_J / (board.panel.best_W * duration_ms * 1e-3) for board in self.boards]
 
     def share(self):
@@ -122,6 +135,13 @@ class OneBoard(unittest.TestCase):
                 sent = board.telemetry()
                 self.assertEqual((board.chip.state, sent["state"]), ("running", "MPPT"))
                 self.assertGreater(abs(sent["mppt_step"]), 200)
+
+
+    def test_noise(self):
+        """10 counts rms are 0.16 A and 0.12 V, at 200 W/m2 the panel gives 2.4 A. It was 73 % when the tracker got single samples."""
+        battery = Battery(Board(MODES["no sweep"], light=200, noise_counts=10))
+        battery.run(60, rounds=8)
+        self.assertGreater(battery.run(40, rounds=8)[0], 97)
 
 
 class Night(unittest.TestCase):

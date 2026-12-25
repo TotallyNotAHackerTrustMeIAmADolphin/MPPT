@@ -119,13 +119,19 @@ ADC and trip share one pin per signal, so a broken sensor blinds its own trip. W
 | Ripple missing in the second current sample (`sensors.c`) | stuck inductor current sensor |
 | Inductor current against output current and bank voltage (`sensors.c`) | offset or stuck current sensor on either side, stuck V_OUT |
 | Current does not follow, or the integral needs more than 4 V (`current_loop.c`) | stuck V_IN, dead sensor at start |
-| The loop keeps pushing and the measured current stays within 0.45 A (`current_loop.c`) | inductor current sensor stuck at nearly equal port voltages |
+| The loop keeps pushing and the measured current does not answer (`current_loop.c`) | inductor current sensor stuck at nearly equal port voltages |
 
 Result: off in every case tried, at most 40 A in the tests. Sticking at 50 different moments and voltage pairs: at most 26 A, except with nearly equal port voltages (up to 42 A, see open items).
 
 **A false alarm of the last check:** it switched off a healthy converter when the solar tracking raised the V_IN limit at once, because for two steps the current cannot follow. Now one step counts 4 A at most, and the limit climbs by 0.5 V per ms. That leaves 12 of the 22 A, and 2 of the 4 steps of the check above it.
 
-**Noise:** with a single conversion per voltage, 5 counts rms (4 mV at the pin) switched off a healthy converter, because one count of V_OUT between two periods looks like 12 A into the capacitor bank. With the sum of 8 conversions it runs with up to 25 counts and fails at 30, or with 8 counts while a battery is pulled. A stuck current sensor is still found with 5 to 30 counts. The noise in the model is random; noise in step with the switching is not averaged away.
+**Noise:** 10 counts rms (8 mV at the pin, 0.16 A) must not switch off a healthy converter. An earlier version of this page said that 25 counts were fine, after a test of 2.5 ms. Over 2000 s the checks of the sensors switched off every 1 to 2 minutes at 10 counts, and 60 times a second when a current sensor was 3 A off. So they no longer judge by single samples:
+
+- One count of V_OUT between two periods looks like 12 A into the capacitor bank. The ADC sums up 8 conversions, and the gap between the currents is low-passed twice.
+- Missing ripple adds up as evidence, weighted by the ripple that should be there, instead of counting 4 samples in a row.
+- The longer the loop has pushed without an answer, the larger the answer must be. Before, noise passed as one: 62 A with both ports at 78 V and a stuck sensor, now 36 A.
+
+Now there is no false alarm in 2000 s at 10 counts, for five pairs of voltages and offsets. At 15 counts there is one every few seconds. The noise in the model is random; noise in step with the switching is not averaged away.
 
 ### Heat
 
@@ -212,19 +218,26 @@ Over the 305 faults and changes of load, old and new loop: the same ones switch 
 
 ## Solar tracking
 
-`control/tracker.c` moves the lower limit of V_IN, nothing else: the current loop holds the panel there and every other limit still counts. It decides 250 times a second. Three modes to choose from: three samples per decision with sweeps (the default), the same without sweeps, and classic perturb and observe. `solar_panel.py` is a panel of three groups of cells with bypass diodes, 50 V and 500 W unless noted.
+`control/tracker.c` moves the lower limit of V_IN, nothing else: the current loop holds the panel there and every other limit still counts. It decides 250 times a second. Three modes to choose from: three samples per decision with sweeps (the default), the same without sweeps, and classic perturb and observe. `solar_panel.py` is a panel of three groups of cells with bypass diodes, 50 V and 516 W unless noted. Its diode and its resistance are the medians of the 17411 monocrystalline panels in [NREL's list](https://github.com/NREL/SAM/blob/develop/deploy/libraries/CEC%20Modules.csv). It has no temperature and no capacitance, all its groups are alike, and it was never compared with a measured panel.
 
 **Speed matters more than the method.** With 100 ms per decision the ramps of EN 50530 gave 63 to 99 % of the possible energy, with 4 ms 99.6 to 99.9 % even for the classic one. All three methods are within 0.4 % of each other then. (Steps of 1 % without sweeps, averaged converter.)
 
 | Averaged converter, `test_tracker.py` | With sweeps | Without |
 |---|---|---|
-| Constant light, 1000 / 300 / 100 W/m² | 99.5 / 99.2 / 98.7 % | 98.9 to 99.8 % |
-| Ramps of EN 50530 | 98.5 to 99.6 % | |
-| Parked, one of three groups in the shade | 99.5 % | 34 % |
-| Three rides under trees, new shade many times a second | 93 / 94 / 95 % | 95 / 94 / 93 % |
+| Constant light, 1000 / 300 / 100 W/m² | 99.6 / 99.3 / 98.9 % | 99.8 / 99.6 / 99.2 % |
+| Ramps of EN 50530, and one ten times as steep | 99.1 to 99.6 %, 98.3 % | 99.7 to 99.8 % |
+| Parked, one of three groups in the shade | 99.6 % | 34 % |
+| Three rides under trees, new shade every 0.2 / 0.6 / 3 s | 92 / 94 / 98 % | 95 / 96 / 96 % |
+
+**Noise:** the tracker gets the mean of all samples that the main loop has seen since the last call, about 8 per ms by a count of the instructions. With single samples and 10 counts rms, a fifth to a quarter of the power was lost at 200 W/m².
+
+| 10 counts rms, finished firmware, no sweeps | Single samples | Mean |
+|---|---|---|
+| 1000 W/m² | 98 % | 99.8 % |
+| 200 W/m² | 73 to 81 % | 99.4 % |
 
 - **A sweep takes about 80 ms** and costs as much as 25 ms without power. One at the start, every 10 s, and when the power has halved or doubled, at most one per second. More often cost more than it found: moving shade shakes the steps loose by itself.
-- **Not found:** with two of three groups in the shade the best point of a single 42 V panel is at 11 V, below the 12.5 V that the board needs. 63 % is left.
+- **Not found:** with two of three groups in the shade the best point of a single 42 V panel is at 11 V, below the 12.5 V that the board needs. 68 % is left.
 - **Night:** less than 2 W on average for 10 s switches off, and it tries again every minute. The 2 W are a guess until the losses are measured.
 - With every switching edge (`OnThePowerStage`), 12 ms around the start, the rise, the fall and the return of a sweep: no trip.
 
@@ -259,8 +272,8 @@ The finished firmware on the emulated chip, with the converter averaged over a p
 
 ## Open
 
-1. **Inductor current sensor sticks while both port voltages are nearly equal:** up to 42 A before it switches off, because there is hardly any ripple to judge by (180 random cases, all noticed; 72 A before the loop looked for an answer). The threshold is 22 A summed over the steps, healthy converters reach 15 A at the start into a short at 78 V. The output sensor does not help to find it sooner: while a battery is plugged in, a healthy converter shows the same difference between the two sensors.
+1. **Inductor current sensor sticks while both port voltages are nearly equal:** up to 42 A before it switches off, because there is hardly any ripple to judge by (180 random cases, all noticed; 72 A before the loop looked for an answer). The threshold is 22 A summed over the steps, healthy converters reach 10 A at the start into a short at 78 V. The output sensor does not help to find it sooner: while a battery is plugged in, a healthy converter shows the same difference between the two sensors.
 2. **The 4 V limit of the integral is tight at 80 V:** a healthy run needs up to 3.3 V. Dividers that differ by 3 % were fine at five voltage pairs up to 78 V, at 4 % it switches off with nearly equal voltages. Uncalibrated 1 % resistors can reach 2 %, and more with both dividers at opposite ends (4 %). Calibrated ones agree within 0.5 %, see Calibration.
-3. **Noise:** up to 25 counts rms of random noise are fine, 8 while a battery is pulled. The real noise, and above all the part in step with the switching, needs the bench.
+3. **Noise:** 10 counts rms of random noise are fine, 15 are not. The real noise, and above all the part in step with the switching, needs the bench. Measure it before the first run with power.
 4. **Shorted high side in the leg that stands still** is not noticed while running, see short circuits. The start test finds it at the next start. An output that never reaches 10 V is not tested again, so there a shorted Q203 or Q204 stays unnoticed.
 5. **A port voltage that jumps by 7 V within 100 µs switches a healthy converter off** at 20 A in 19 of 30 cases (20 with a step every period), always below 30 A. Within 300 µs it is 1 of 30 (0). Worst with nearly equal port voltages. For that jump 140 A must flow into the capacitor bank, so a stiff battery or a loose plug can do it, a load cannot.
