@@ -33,8 +33,9 @@ static void setCodes(const TripCodes_t *codes)
 
 bool COMPARATORS_HasCodes(const TripCodes_t *codes)
 {
-    return DAC3->DHR12R1 == codes->currentForward && DAC4->DHR12R2 == codes->currentReverse &&
-           DAC3->DHR12R2 == codes->voltageOut && DAC4->DHR12R1 == codes->voltageIn;
+    /* What the DACs put out, not what was written to them. */
+    return DAC3->DOR1 == codes->currentForward && DAC4->DOR2 == codes->currentReverse && DAC3->DOR2 == codes->voltageOut &&
+           DAC4->DOR1 == codes->voltageIn;
 }
 
 uint32_t COMPARATORS_Trips(void)
@@ -56,7 +57,8 @@ void COMPARATORS_Init(const TripCodes_t *codes)
     HRTIM1_COMMON->FLTINR4 = 0u;
     HAL_HRTIM_FaultModeCtl(&hhrtim1, ALL_FAULT_INPUTS, HRTIM_FAULTMODECTL_ENABLED);
 
-    /* A crash of the CPU, a parity error and a flash error also switch the outputs off. */
+    /* A crash of the CPU and a flash error also switch the outputs off. A parity error of the SRAM too, but only if the option
+       bit SRAM_PE turns the check on, and chips are delivered without it. */
     SYSCFG->CFGR2 |= SYSCFG_CFGR2_CLL | SYSCFG_CFGR2_SPL | SYSCFG_CFGR2_ECCL;
 
     setCodes(codes);

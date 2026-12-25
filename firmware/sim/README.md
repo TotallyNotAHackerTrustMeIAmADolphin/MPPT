@@ -13,7 +13,7 @@ python -m unittest discover -s firmware/sim
 
 Needs ngspice: on Windows it comes with KiCad 10, on Ubuntu `libngspice0`. About 2 min one after the other; groups can run in parallel with `-k <name>`. The very first C build takes about 2 min more. GitHub runs the tests on every push to `firmware/`.
 
-The same power stage also runs with the finished firmware: `firmware/emulator/` executes `firmware.elf` on an emulated Cortex-M4 with the comparators, fault inputs, outputs, locks and ADC flags of the manual. That tests the register settings, the start sequence and the interrupt, but no timing, and only as we read the manual.
+The same power stage also runs with the finished firmware: `firmware/emulator/` executes `firmware.elf` on an emulated Cortex-M4 with the comparators, fault inputs, outputs, locks, preload registers and ADC flags of the manual. That tests the register settings, the start sequence and the interrupt, but no timing, and only as we read the manual.
 
 ```
 pio run -d firmware -e board
@@ -89,7 +89,14 @@ A FET that fails shorted while running (tried by hand, not a permanent test):
 | Q201 with V_IN above V_OUT, or Q203 with V_OUT above V_IN | **all gates off does not help:** the current runs through the body diode of the other leg. Only the fuse ends it |
 | Q201 in boost, or Q203 in buck | **not noticed:** that FET stands on anyway, but every bootstrap refresh now shorts the bank for 400 ns |
 
-Found before the start instead (`start_test.c`): one FET at a time for 2 µs, and every shorted FET shows as inductor current that should not be there. The order depends on the voltages: no current with all FETs off proves that the high side at the higher voltage is healthy, so the low side of that leg is safe to switch on and tests the other high side. A fixed order can short a capacitor bank through a shorted high side; with nearly equal voltages that is still possible for the 2 µs. With an empty output a shorted Q204 looks healthy.
+Found before the start instead (`start_test.c`): one FET at a time is switched on for 40 Vµs (0.5 µs at 80 V, 3.1 µs at 13 V), and a shorted FET shows as inductor current that should not be there, or that does not die away.
+
+- **The order depends on the voltages.** No current with all FETs off proves that the high side at the clearly higher voltage is healthy, so the low side of that leg is safe and tests the other high side.
+- **Nearly equal voltages (2.5 V) reverse the order.** A shorted high side charges an unconnected port to one diode drop below the other one. Then no current flows and the short looks healthy, although the first pulse would short a bank.
+- **The bootstraps get about 20 µs** with both low sides on, after both high sides have passed. The short pulses would not charge them.
+- **With less than 10 V at the output the test comes again** as soon as there are 10 V. At 0 V a shorted Q203 or Q204 looks healthy.
+
+**One short of a capacitor bank cannot be avoided in some cases:** for one pulse, if a low side is shorted (without a high side there is no current that could show it), or if a high side is shorted between two sources with nearly equal voltages. The healthy FET of that leg then carries the short. Whether it survives 0.5 µs at 80 V is not known, the model has no FET that saturates. A FET that never switches on is not found at all.
 
 ### Battery and motor
 
@@ -156,5 +163,5 @@ PI on the inductor current with feedforward from both port voltages, no D part. 
 2. **The 4 V limit of the integral is tight at 80 V:** a healthy run needs up to 3.3 V. Uncalibrated dividers that differ by 1 % could switch it off. Depends on the calibration.
 3. **Noise:** up to 15 counts rms of random noise are fine. The real noise, and above all the part in step with the switching, needs the bench.
 4. **A stopped control loop** as a permanent test, together with the watchdog.
-5. **Shorted high side in the leg that stands still** is not noticed while running, see short circuits. The start test finds it at the next start.
+5. **Shorted high side in the leg that stands still** is not noticed while running, see short circuits. The start test finds it at the next start. An output that never reaches 10 V is not tested again, so there a shorted Q203 or Q204 stays unnoticed.
 6. **Voltage limits** need an integral part to reach their value exactly.

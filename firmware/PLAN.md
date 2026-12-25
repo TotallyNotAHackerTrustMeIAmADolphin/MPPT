@@ -55,6 +55,8 @@ Read in RM0440 Rev 9 on 2026-12-24, all to be confirmed on the Nucleo:
 
 - **Trip direction:** the comparator's polarity bit and blanking do not reach the HRTIM. Direction is set in the fault input: FLT4P = 0 (forward current, the signal goes low), FLT1P, FLT3P and FLT6P = 1.
 - **Blanking:** CubeMX switches the blanking of every configured fault input on and has no setting for it. V_OUT's trip would be deaf from the start of every period to timer A compare 3, the other three depend on timers that do not run. `COMPARATORS_Init` clears it; the bits only take a value while the fault input is off.
+- **Leg B's period:** CubeMX writes it after switching the preload on, so timer E would start with the longest period and run about 2 µs out of step with leg A for good. `OUTPUTS_StartTimers` forces an update first, and every interrupt compares the two counters.
+- **Switching an output on** connects the pin to the running signal at once, in the middle of a period. So the outputs go on one period before the first edge.
 - **Fault source:** after reset the fault inputs listen to pins. Select the comparators (`FLTxSRC` = 01) and read it back before locking.
 - **"Always on" is not a compare value:** a compare event at the period beats the period event, so leg A would be off all period. The target code has to remove the edge instead.
 - **Dead time:** a low pulse shorter than the dead time is dropped, one just above it becomes arbitrarily short. The modulator therefore never makes a pulse below 200 ns.
@@ -83,18 +85,21 @@ Rules that follow:
 - A ratio that is not a number is refused and the outputs go off. A low default would drive current backwards.
 - Outer loops: V_OUT, I_OUT, I_IN, V_IN, temperature. Each asks for an inductor current, the most restrictive one wins, and the others follow it so that none winds up.
 - The modes only differ in their limits. Solar: current never below 0, MPPT moves the V_IN target. Bidirectional: negative limit allowed. Bench supply: CV/CC.
-- Start, see "Before every start" below: **one FET at a time for 2 µs**, in an order that depends on the voltages, checking the inductor current after each. This finds a shorted FET while the inductor still limits the current, and charges both bootstraps. Then duty matched to both port voltages at 200 kHz, current target 0, ramp.
+- Start, see "Before every start" below: **one FET at a time for 40 Vµs**, in an order that depends on the voltages, checking the inductor current after each. Then both low sides conduct for the rest of a period, so that all outputs are on before the first edge, and the duty starts matched to both port voltages at 200 kHz, current target 0, ramp.
 
 ### Before every start
 
 `APP_Start` in `target/board/app.c`, about 11 ms. Any failure leaves the outputs off and `app.lastStop` says why. A trip never restarts by itself.
 
 1. **Every trip is provoked once:** its DAC threshold moves across the voltage on the pin. The HRTIM must report this trip and no other, and must refuse to switch an output on. No FET conducts, even if the trip is dead. With an empty output the pull-up of the pin lifts V_OUT's signal for this test.
-2. **48 registers are compared** with `target/board/registers.c`, a table written independently of CubeMX. While the converter runs, the main loop repeats this.
+2. **79 registers are compared** with `target/board/registers.c`, a table written independently of CubeMX. While the converter runs, the main loop repeats this.
 3. **Fault inputs, comparators and dead time are locked** until the next reset. The locks are not set in CubeMX: its code would set them before the fault input is on.
-4. The test for shorted FETs, then the first period.
+4. **V_IN and V_OUT must be inside the limits**, and the limits inside those of the board.
+5. The test for shorted FETs ([sim/README.md](sim/README.md)), then the first period. If the output had less than 10 V, the converter stops once at 10 V and tests again.
 
-Switching off works two ways: the HRTIM disables its outputs, and after a crash the four pins are also taken away from it and driven low. A CPU lock-up, a memory error or a stop in the debugger disables the outputs without any code.
+While it runs, every interrupt checks that both legs are in phase, that all samples came and that it finished in time. The main loop must call `APP_Poll` at least every 20 ms.
+
+Switching off works two ways: the HRTIM disables its outputs, and after a crash the four pins are also taken away from it and driven low. A CPU lock-up, a flash error or a stop in the debugger disables the outputs without any code. A parity error of the SRAM does so only after the option bit `SRAM_PE` has been programmed; chips come without it.
 
 ## What the first numbers show
 
@@ -173,7 +178,7 @@ Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the 
 | Control interrupt | LL and registers, no HAL | ST's own `HRTIM_Buck_Boost` example does the same: HAL for the set-up, only LL in the interrupt. One user measured about 4 µs in `HAL_HRTIM_IRQHandler`; our whole period is 5 µs |
 | Zephyr | no | OwnTech uses it on the same chip, but had to write its own HRTIM driver. We have one fast interrupt and a slow loop |
 
-**Run time is the first thing to measure on the Nucleo.** One period at 200 kHz is 850 cycles. The control code compiled with GCC 14 has 582 instructions, 14 of them divisions or square roots (14 cycles each), so 750 to 850 cycles if every line ran, plus interrupt entry and ADC reading. Not every line runs in one step. That is an estimate from the compiled code, not a measurement; `target/nucleo/main.c` measures it. The complete control interrupt takes up to 543 instructions in the emulator. Run it from CCM RAM. If it needs more than about 70 % of the period, run the loop only every second period at 200 kHz: at 100 kHz it already works with 10 µs in the simulation, but this case has to be simulated first.
+**Run time is the first thing to measure on the Nucleo.** One period at 200 kHz is 850 cycles. The control code compiled with GCC 14 has 582 instructions, 14 of them divisions or square roots (14 cycles each), so 750 to 850 cycles if every line ran, plus interrupt entry and ADC reading. Not every line runs in one step. That is an estimate from the compiled code, not a measurement; `target/nucleo/main.c` measures it. The complete control interrupt takes up to 567 instructions in the emulator. Run it from CCM RAM. If it needs more than about 70 % of the period, run the loop only every second period at 200 kHz: at 100 kHz it already works with 10 µs in the simulation, but this case has to be simulated first.
 
 ## CubeMX project
 
@@ -216,10 +221,12 @@ The curve from 2 replaces the formula in `sim/power_stage.py` and `hardware/sim/
 1. Run time of the control interrupt.
 2. The trip test itself: does each trip fire at the right voltage (see the COMP6 report above), and does the comparator see the pin while its pull-up is on?
 3. Output off within the calculated time, dead time, first and last pulse, all with the oscilloscope.
-4. The first edge of a period, 35 ns after its start, in both legs and right after a change of the values.
-5. Stopping in the debugger switches the outputs off.
+4. Both counters (`CNTxR`) in step right after the start and after changes of the period.
+5. Voltage of the bootstraps before the first pulse of a high side.
+6. The first edge of a period, 35 ns after its start, in both legs and right after a change of the values.
+7. Stopping in the debugger switches the outputs off.
 
-**Missing before power on the ports:** temperature limits (85 °C MCU, FETs), and the 12 V supply is not monitored.
+**Missing before power on the ports:** temperature limits (85 °C MCU, FETs), and the 12 V supply is not monitored. A high side that never switches on stays unnoticed: its body diode carries the current, about 18 W at 20 A, which only a temperature limit would catch.
 
 ## To decide
 

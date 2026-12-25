@@ -3,6 +3,26 @@
 
 #define ALL_OUTPUTS (HRTIM_OENR_TA1OEN | HRTIM_OENR_TA2OEN | HRTIM_OENR_TE1OEN | HRTIM_OENR_TE2OEN)
 
+/* The two counters are read a few cycles apart, 32 ticks each. */
+#define PHASE_TOLERANCE_TICKS 1088u
+
+void OUTPUTS_StartTimers(void)
+{
+    const TimerEdges_t idle = EDGES_Idle(FET_NONE);
+    OUTPUTS_Write(&idle);
+    /* CubeMX leaves the period of leg B in the preload register. Without this update its timer starts with the longest period
+       and never gets into step with leg A. */
+    HRTIM1_COMMON->CR2 = HRTIM_CR2_TASWU | HRTIM_CR2_TESWU;
+    HAL_HRTIM_WaveformCountStart(&hhrtim1, HRTIM_TIMERID_TIMER_A | HRTIM_TIMERID_TIMER_E);
+}
+
+bool OUTPUTS_InPhase(void)
+{
+    const uint32_t legA_ticks = HRTIM1_TIMA->CNTxR;
+    const uint32_t legB_ticks = HRTIM1_TIME->CNTxR;
+    return legB_ticks - legA_ticks < PHASE_TOLERANCE_TICKS; /* unsigned: also wrong when leg B is behind */
+}
+
 bool OUTPUTS_Write(const TimerEdges_t *edges)
 {
     /* All values take effect together: no transfer while they are being written. */
@@ -24,11 +44,11 @@ void OUTPUTS_EnableAll(void)
     HRTIM1_COMMON->OENR = ALL_OUTPUTS;
 }
 
-void OUTPUTS_EnableOnly(Fet_t fet)
+void OUTPUTS_Enable(Fet_t fet)
 {
     static const uint32_t output[] = {
         [FET_HIGH_A] = HRTIM_OENR_TA1OEN, [FET_LOW_A] = HRTIM_OENR_TA2OEN, [FET_HIGH_B] = HRTIM_OENR_TE1OEN,
-        [FET_LOW_B] = HRTIM_OENR_TE2OEN,  [FET_NONE] = 0u,
+        [FET_LOW_B] = HRTIM_OENR_TE2OEN,  [FET_BOTH_LOW] = ALL_OUTPUTS,    [FET_NONE] = 0u,
     };
     HRTIM1_COMMON->OENR = output[fet];
 }

@@ -8,9 +8,23 @@
 
 #define mV_PER_V 1000.0f
 
-/* A slot of the start test in periods of 5 us: the pulse comes in the third one, after one idle period that brings the
-   references to rest. The slot then goes on for longer than START_TEST_SLOT_us, so that the current can die. */
-enum { SLOT_DECIDE, SLOT_PULSE_IS_NEXT, SLOT_PULSE, SLOT_AFTER_PULSE, SLOT_PERIODS = 7 };
+/* A slot of the start test, in periods of 5 us. What one period writes happens in the next one: the legs come to rest, the
+   output goes on while they rest, then comes the pulse. The last four periods let the current die, START_TEST_REST_us. */
+enum { SLOT_DECIDE, SLOT_COME_TO_REST, SLOT_ENABLE, SLOT_PULSE, SLOT_AFTER_PULSE, SLOT_LAST = 7, SLOT_PERIODS };
+
+/* The same way into operation: both low sides conduct for the rest of the period in which the outputs go on. */
+enum { START_COME_TO_REST, START_ENABLE, START_FIRST_PERIOD };
+
+/* Below this the test of the FETs misses some shorts. An output that was lower at the start is tested again when it gets here. */
+#define TEST_NEEDS_V 10.0f
+
+/* The design limits of the board. */
+#define VOLTAGE_IN_MIN_V 12.5f
+#define VOLTAGE_MAX_V 80.0f
+#define CURRENT_MAX_A 20.0f
+
+/* 20 ms. Without the main loop nobody checks the registers. */
+#define MAIN_LOOP_PATIENCE_PERIODS 4000u
 
 /* 32 kHz / 4 / 8 = 1 ms */
 #define WATCHDOG_RELOAD 7u
@@ -23,11 +37,11 @@ App_t app;
 static TripCodes_t codes;
 static Converter_t converter;
 static StartTest_t startTest;
-static struct {
-    uint32_t phase;
-    Fet_t fet;
-    float pulse_A;
-} slot;
+static uint32_t phase; /* within a slot of the test, or of the way into operation */
+static StartPulse_t pulse;
+static float pulse_A;
+static bool testAgain; /* the FETs, as soon as the output has enough voltage */
+static volatile uint32_t periodsWithoutMainLoop;
 
 static void stop(AppStop_t reason)
 {
@@ -63,45 +77,77 @@ static void writeOrStop(const TimerEdges_t *edges)
     }
 }
 
-static void startConverter(const Sensors_t *measured)
+static void beginFetTest(void)
 {
-    /* An empty output reads 0 V, but a ratio of 0 is refused. */
-    const float voltageOut_V = fmaxf(measured->voltageOut_V, 0.1f);
-    PwmCompare_t compare;
-    if (!CONVERTER_Start(&converter, voltageOut_V / measured->voltageIn_V, PWM_PERIOD_MIN_TICKS, &compare)) {
-        stop(APP_STOP_VOLTAGE);
-        return;
-    }
-    const TimerEdges_t edges = EDGES_Run(&compare);
-    app.state = APP_STARTING;
-    writeOrStop(&edges);
+    startTest = (StartTest_t){0};
+    pulse = (StartPulse_t){FET_NONE, 0.0f};
+    pulse_A = 0.0f;
+    phase = SLOT_COME_TO_REST; /* a first slot without a pulse */
+}
+
+static bool voltagesFit(const Sensors_t *measured)
+{
+    return measured->voltageIn_V >= app.limits.voltageInMin_V && measured->voltageIn_V <= app.limits.voltageInMax_V &&
+           measured->voltageOut_V <= app.limits.voltageOutMax_V;
 }
 
 static void testFets(const Sensors_t *measured)
 {
-    TimerEdges_t edges = EDGES_Idle(slot.fet);
+    TimerEdges_t edges = EDGES_Idle(pulse.fet);
 
-    if (slot.phase == SLOT_DECIDE) {
-        const StartTestResult_t result = START_TEST_Step(&startTest, slot.pulse_A, measured->currentL_A, measured->voltageIn_V,
-                                                         measured->voltageOut_V, &slot.fet);
+    if (phase == SLOT_DECIDE) {
+        if (!voltagesFit(measured)) {
+            stop(APP_STOP_VOLTAGE);
+            return;
+        }
+        const StartTestResult_t result = START_TEST_Step(&startTest, pulse_A, measured->currentL_A, measured->voltageIn_V,
+                                                         measured->voltageOut_V, &pulse);
         if (result == START_TEST_FAILED) {
             stop(APP_STOP_SHORTED_FET);
             return;
         }
+        edges = EDGES_Idle(pulse.fet);
         if (result == START_TEST_PASSED) {
-            startConverter(measured);
+            testAgain = testAgain && measured->voltageOut_V < TEST_NEEDS_V;
+            app.state = APP_STARTING;
+            phase = START_COME_TO_REST;
+            writeOrStop(&edges);
             return;
         }
-        edges = EDGES_Idle(slot.fet);
-    } else if (slot.phase == SLOT_PULSE_IS_NEXT) {
-        edges = EDGES_Pulse(slot.fet);
-    } else if (slot.phase == SLOT_PULSE) {
-        OUTPUTS_EnableOnly(slot.fet);
-    } else if (slot.phase == SLOT_AFTER_PULSE) {
-        OUTPUTS_Disable();
-        slot.pulse_A = measured->currentL_A;
+    } else if (phase == SLOT_ENABLE) {
+        OUTPUTS_Enable(pulse.fet);
+        edges = EDGES_Pulse(&pulse);
+    } else if (phase == SLOT_AFTER_PULSE) {
+        pulse_A = measured->currentL_A;
+        if (pulse.fet != FET_BOTH_LOW) {
+            OUTPUTS_Disable();
+        }
+    } else if (phase == SLOT_LAST) {
+        OUTPUTS_Disable(); /* the bootstraps had about 20 us */
     }
-    slot.phase = (slot.phase + 1u) % SLOT_PERIODS;
+    phase = (phase + 1u) % SLOT_PERIODS;
+    writeOrStop(&edges);
+}
+
+static void startConverter(const Sensors_t *measured)
+{
+    if (phase == START_FIRST_PERIOD) {
+        app.state = APP_RUNNING;
+        return;
+    }
+    TimerEdges_t edges = EDGES_Idle(FET_BOTH_LOW);
+    if (phase == START_ENABLE) {
+        /* An empty output reads 0 V, but a ratio of 0 is refused. */
+        const float voltageOut_V = fmaxf(measured->voltageOut_V, 0.1f);
+        PwmCompare_t compare;
+        if (!CONVERTER_Start(&converter, voltageOut_V / measured->voltageIn_V, PWM_PERIOD_MIN_TICKS, &compare)) {
+            stop(APP_STOP_VOLTAGE);
+            return;
+        }
+        OUTPUTS_EnableAll();
+        edges = EDGES_Run(&compare);
+    }
+    phase++;
     writeOrStop(&edges);
 }
 
@@ -110,6 +156,13 @@ static void control(const AdcSample_t *sample)
     PwmCompare_t compare;
     if (!CONVERTER_Step(&converter, sample, &app.limits, app.request_A, &compare)) {
         stop(APP_STOP_CONTROL);
+        return;
+    }
+    if (testAgain && converter.sensors.voltageOut_V > TEST_NEEDS_V) {
+        testAgain = false;
+        OUTPUTS_Disable();
+        beginFetTest();
+        app.state = APP_TESTING_FETS;
         return;
     }
     const TimerEdges_t edges = EDGES_Run(&compare);
@@ -135,18 +188,20 @@ void HRTIM1_TIMA_IRQHandler(void)
     if (app.state == APP_OFF) {
         return;
     }
-    if (!complete) {
+    periodsWithoutMainLoop++;
+    if (!OUTPUTS_InPhase()) {
+        stop(APP_STOP_OUT_OF_PHASE);
+    } else if (!complete) {
         stop(APP_STOP_NO_SAMPLE);
+    } else if (periodsWithoutMainLoop > MAIN_LOOP_PATIENCE_PERIODS) {
+        stop(APP_STOP_MAIN_LOOP);
     } else if (COMPARATORS_Trips() != 0u || (app.state == APP_RUNNING && !OUTPUTS_AllEnabled())) {
         stop(APP_STOP_TRIP);
-    } else if (app.state == APP_TESTING_FETS) {
-        const Sensors_t measured = measure(&sample);
-        testFets(&measured);
-    } else if (app.state == APP_STARTING) {
-        OUTPUTS_EnableAll();
-        app.state = APP_RUNNING;
-    } else {
+    } else if (app.state == APP_RUNNING) {
         control(&sample);
+    } else {
+        const Sensors_t measured = measure(&sample);
+        (app.state == APP_TESTING_FETS ? testFets : startConverter)(&measured);
     }
 }
 
@@ -182,8 +237,8 @@ void APP_Init(void)
     }
 
     __HAL_HRTIM_TIMER_ENABLE_IT(&hhrtim1, HRTIM_TIMERINDEX_TIMER_A, HRTIM_TIM_IT_REP);
-    HAL_HRTIM_WaveformCountStart(&hhrtim1, HRTIM_TIMERID_TIMER_A | HRTIM_TIMERID_TIMER_E);
-    startWatchdog();
+    startWatchdog(); /* before the interrupt: feeding it in between would lock its registers again */
+    OUTPUTS_StartTimers();
 }
 
 static bool refuse(AppStop_t reason)
@@ -202,10 +257,22 @@ static AppStop_t settingsFault(void)
     return COMPARATORS_HasCodes(&codes) ? APP_STOP_NONE : APP_STOP_TRIP_CODES;
 }
 
+/* Written so that NaN is refused. */
+static bool allowed(const PortLimits_t *limits, float request_A)
+{
+    return limits->voltageInMin_V >= VOLTAGE_IN_MIN_V && limits->voltageInMin_V < limits->voltageInMax_V &&
+           limits->voltageInMax_V <= VOLTAGE_MAX_V && limits->voltageOutMin_V >= 0.0f &&
+           limits->voltageOutMin_V < limits->voltageOutMax_V && limits->voltageOutMax_V <= VOLTAGE_MAX_V &&
+           limits->currentMax_A > 0.0f && limits->currentMax_A <= CURRENT_MAX_A && isfinite(request_A);
+}
+
 bool APP_Start(const PortLimits_t *limits, float request_A)
 {
     if (app.state != APP_OFF) {
         return false;
+    }
+    if (!allowed(limits, request_A)) {
+        return refuse(APP_STOP_LIMITS);
     }
     codes = TRIPS_Compute((uint32_t)(limits->voltageInMax_V * mV_PER_V),
                           (uint32_t)(limits->voltageOutMax_V * mV_PER_V));
@@ -229,10 +296,10 @@ bool APP_Start(const PortLimits_t *limits, float request_A)
     app.request_A = request_A;
     app.lastStop = APP_STOP_NONE;
     app.trips = 0u;
-    startTest = (StartTest_t){0};
-    slot.phase = SLOT_DECIDE + 1u;
-    slot.fet = FET_NONE;
-    slot.pulse_A = 0.0f;
+    beginFetTest();
+    testAgain = true;
+    periodsWithoutMainLoop = 0u;
+    __DMB();
     app.state = APP_TESTING_FETS; /* last: from here on the interrupt takes over */
     return true;
 }
@@ -248,6 +315,7 @@ void APP_Stop(void)
 
 void APP_Poll(void)
 {
+    periodsWithoutMainLoop = 0u;
     if (app.state == APP_OFF) {
         return;
     }

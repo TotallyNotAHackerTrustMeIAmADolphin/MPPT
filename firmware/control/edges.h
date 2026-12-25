@@ -16,7 +16,9 @@ typedef struct {
 
 TimerEdges_t EDGES_Run(const PwmCompare_t *compare);
 
-/* For the start test, where at most the output of this one FET is on. Idle keeps the FET off from the end of the pulse
-   window on, so it takes one idle period before the output may be switched on. FET_NONE: both references low. */
-TimerEdges_t EDGES_Pulse(Fet_t fet);
+/* For the start test. The pulse begins with the period. An output takes over the running signal at once when it is switched on
+   (RM0440 28.3.13), and the interrupt needs some time to get there: so switch it on in an idle period, never during the pulse.
+   Idle brings the legs into the state in which this FET is off, by the end of the first idle period. FET_NONE and
+   FET_BOTH_LOW: both references low, so with all outputs on both low sides conduct. */
+TimerEdges_t EDGES_Pulse(const StartPulse_t *pulse);
 TimerEdges_t EDGES_Idle(Fet_t fet);

@@ -124,9 +124,9 @@ def shorted_fet(nodes):
     return f"\nVfailed failed 0 1\nSfailed {nodes} failed 0 fet"
 
 
-def single_pulse(gate, length_s=2e-6):
+def single_pulse(gate, length_s=0.0):
     """A period in which only one FET conducts ("ha", "la", "hb", "lb"), or none. The current is sampled at the end of the pulse."""
-    start, end = PERIOD_TICKS // 5, PERIOD_TICKS // 5 + round(length_s / PERIOD_s * PERIOD_TICKS)
+    start, end = PERIOD_TICKS // 20, PERIOD_TICKS // 20 + round(length_s / PERIOD_s * PERIOD_TICKS)
     return start, end, end + 1360, end + 1360, PERIOD_TICKS, gate
 
 

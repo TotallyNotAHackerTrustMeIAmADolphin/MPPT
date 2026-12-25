@@ -10,7 +10,7 @@ import subprocess
 import sys
 import unittest
 
-from power_stage import (PERIOD_TICKS, PERIOD_s, PowerStage, average, battery, motor, resistor, ripple, short, shorted_fet,
+from power_stage import (DEAD_TIME_s, PERIOD_TICKS, PERIOD_s, PowerStage, average, battery, motor, resistor, ripple, short, shorted_fet,
                          single_pulse, supply, supply_without_sink, turned_motor)
 
 FIRMWARE = pathlib.Path(__file__).resolve().parents[1]
@@ -50,8 +50,12 @@ class Converter(C.Structure):
     _fields_ = [("sensors", Sensors), ("loop", CurrentLoop), ("sampled", Duty), ("running", Duty), ("periodIndex", C.c_uint32)]
 
 
+class StartPulse(C.Structure):
+    _fields_ = [("fet", C.c_int), ("length_us", C.c_float)]
+
+
 class StartTest(C.Structure):
-    _fields_ = [("pulses", C.c_uint), ("rests", C.c_uint), ("fet", C.c_int), ("voltageIn_V", C.c_float), ("voltageOut_V", C.c_float)]
+    _fields_ = [("pulses", C.c_uint), ("rests", C.c_uint), ("last", StartPulse), ("voltageIn_V", C.c_float), ("voltageOut_V", C.c_float)]
 
 
 class TimerEdges(C.Structure):
@@ -84,9 +88,9 @@ def build_control():
     control.CONVERTER_Start.restype = C.c_bool
     control.CONVERTER_Step.argtypes = [C.POINTER(Converter), C.POINTER(AdcSample), C.POINTER(PortLimits), C.c_float, C.POINTER(PwmCompare)]
     control.CONVERTER_Step.restype = C.c_bool
-    control.START_TEST_Step.argtypes = [C.POINTER(StartTest)] + 4 * [C.c_float] + [C.POINTER(C.c_int)]
+    control.START_TEST_Step.argtypes = [C.POINTER(StartTest)] + 4 * [C.c_float] + [C.POINTER(StartPulse)]
     control.EDGES_Run.argtypes, control.EDGES_Run.restype = [C.POINTER(PwmCompare)], TimerEdges
-    control.EDGES_Pulse.argtypes, control.EDGES_Pulse.restype = [C.c_int], TimerEdges
+    control.EDGES_Pulse.argtypes, control.EDGES_Pulse.restype = [C.POINTER(StartPulse)], TimerEdges
     control.EDGES_Idle.argtypes, control.EDGES_Idle.restype = [C.c_int], TimerEdges
     control.SENSORS_Update.argtypes = [C.POINTER(Sensors), C.POINTER(AdcSample), C.c_float, C.c_uint16]
     control.SENSORS_Update.restype = C.c_bool
@@ -365,31 +369,35 @@ class TimerEdgesOfTheHrtim(unittest.TestCase):
             self.assertLess(max(edges.sample, edges.rippleSample), ticks)
 
     def test_pulse_switches_only_its_fet(self):
-        """Idle, pulse, idle, like target/board/app.c does it. The low side conducts while the reference is low."""
+        """Idle, pulse, idle, like target/board/app.c does it. The low side conducts while the reference is low. The HRTIM takes
+        the dead time off the pulse."""
+        dead_ticks = round(DEAD_TIME_s / PERIOD_s * PERIOD_TICKS)
         for fet, (leg, on) in enumerate(((1, True), (1, False), (2, True), (2, False))):
-            for before in ((False, False), (True, True)):
-                idle, pulse = control.EDGES_Idle(fet), control.EDGES_Pulse(fet)
+            for before, length_us in (((False, False), 0.5), ((True, True), 3.2)):
+                idle, pulse = control.EDGES_Idle(fet), control.EDGES_Pulse(StartPulse(fet, length_us))
                 rest = self.levels(idle, before)[-1][1:]
                 on_ticks, levels = 0, self.levels(pulse, rest)
                 self.assertNotEqual(levels[0][leg], on)
                 for (start, *level), (end, *_) in zip(levels, levels[1:] + [(PERIOD_TICKS,)]):
                     on_ticks += (end - start) * (level[leg - 1] == on)
-                self.assertAlmostEqual(on_ticks, 2 * 5440, delta=2)
+                self.assertAlmostEqual(on_ticks, length_us * 5440 + dead_ticks, delta=2)
                 for level in self.levels(idle, levels[-1][1:]):
                     self.assertNotEqual(level[leg], on)
-                self.assertGreater(pulse.sample, 5440)
+                self.assertGreater(pulse.sample, on_ticks)
+                self.assertLess(pulse.rippleSample, PERIOD_TICKS - 2176)  # 0.4 us for the conversion
 
 
 class ShortedFetBeforeTheStart(unittest.TestCase):
     """control/start_test.c switches on one FET at a time and looks at the inductor current."""
-    GATES = ("ha", "la", "hb", "lb", None)
+    GATES = ("ha", "la", "hb", "lb", "both low", None)
     SLOT_PERIODS = 4
+    SHORTEST_us = 0.5
     RUNNING, PASSED, FAILED = range(3)
     HEALTHY = "\n* healthy"
 
     def result(self, vin_V, vout_V, failed=HEALTHY):
         """-> result and the pulses given. A battery on each port, or an empty output."""
-        test, fet, state = StartTest(), C.c_int(4), {"result": self.RUNNING, "pulse_A": 0.0}
+        test, pulse, state = StartTest(), StartPulse(5), {"result": self.RUNNING, "pulse_A": 0.0}
         pulses = []
         def compare(period, sample):
             phase = period % self.SLOT_PERIODS
@@ -397,10 +405,12 @@ class ShortedFetBeforeTheStart(unittest.TestCase):
             if phase == 1:
                 state["pulse_A"] = current_A
             if phase == 0 and period and state["result"] == self.RUNNING:
-                state["result"] = control.START_TEST_Step(test, state["pulse_A"], current_A, sample["in"], sample["out"], fet)
-                if state["result"] == self.RUNNING and self.GATES[fet.value]:
-                    pulses.append(self.GATES[fet.value])
-                    return single_pulse(pulses[-1])
+                state["result"] = control.START_TEST_Step(test, state["pulse_A"], current_A, sample["in"], sample["out"], pulse)
+                if state["result"] == self.RUNNING and self.GATES[pulse.fet]:
+                    pulses.append(self.GATES[pulse.fet])
+                    if pulses[-1] == "both low":
+                        return 0, PERIOD_TICKS, PERIOD_TICKS // 2, PERIOD_TICKS // 2, PERIOD_TICKS
+                    return single_pulse(pulses[-1], pulse.length_us * 1e-6)
             return single_pulse(None)
         load = battery("vout", vout_V) if vout_V > 1 else resistor(100)
         stage.run(compare, battery("vin", vin_V), load + failed, vin_V, vout_V, 90, 90)
@@ -411,7 +421,7 @@ class ShortedFetBeforeTheStart(unittest.TestCase):
             with self.subTest(vin_V=vin_V, vout_V=vout_V):
                 result, pulses = self.result(vin_V, vout_V)
                 self.assertEqual(result, self.PASSED)
-                self.assertEqual(sorted(pulses), ["ha", "hb", "la", "lb"])
+                self.assertEqual((sorted(pulses[:2]), pulses[2], sorted(pulses[3:])), (["la", "lb"], "both low", ["ha", "hb"]))
 
     def test_every_shorted_fet_is_found(self):
         fets = {"Q201": "in vsa", "Q202": "vsa 0", "Q203": "out vsb", "Q204": "vsb 0"}
@@ -427,9 +437,22 @@ class ShortedFetBeforeTheStart(unittest.TestCase):
                 with self.subTest(vin_V=vin_V, shorted=nodes):
                     self.assertNotIn(low_side, self.result(vin_V, vout_V, shorted_fet(nodes))[1])
 
+    def test_shorted_high_side_that_charged_the_other_port(self):
+        """An unconnected port then sits one diode drop below the other one, and no current gives the short away."""
+        for vin_V, vout_V, low_side in ((51.2, 50.5, "la"), (50.5, 51.2, "lb")):
+            pulse = StartPulse()
+            self.assertEqual(control.START_TEST_Step(StartTest(), 0, 0, vin_V, vout_V, pulse), self.RUNNING)
+            self.assertNotEqual(self.GATES[pulse.fet], low_side)
+
+    def test_pulse_is_short_at_high_voltage(self):
+        """It is how long a capacitor bank is shorted when the other FET of the leg is defective."""
+        pulse = StartPulse()
+        control.START_TEST_Step(StartTest(), 0, 0, 80, 79, pulse)
+        self.assertAlmostEqual(pulse.length_us, self.SHORTEST_us, delta=0.02)
+
     def test_not_a_number_fails(self):
-        self.assertEqual(control.START_TEST_Step(StartTest(), math.nan, 0, 50, 25, C.c_int()), self.FAILED)
-        self.assertEqual(control.START_TEST_Step(StartTest(), 0, math.nan, 50, 25, C.c_int()), self.FAILED)
+        self.assertEqual(control.START_TEST_Step(StartTest(), math.nan, 0, 50, 25, StartPulse()), self.FAILED)
+        self.assertEqual(control.START_TEST_Step(StartTest(), 0, math.nan, 50, 25, StartPulse()), self.FAILED)
 
 
 def forward(_):

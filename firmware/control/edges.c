@@ -2,8 +2,11 @@
 
 /* 35 ns after the period start. The shortest compare value is 0x60, twice that leaves time for the update of the registers. */
 #define START_TICKS 0xC0u
-#define PULSE_START_TICKS (PWM_PERIOD_MIN_TICKS / 5u)
-#define PULSE_END_TICKS (PULSE_START_TICKS + (uint32_t)(START_TEST_PULSE_us * 5440.0f))
+#define TICKS_PER_us 5440.0f
+/* The HRTIM delays every switch-on by this. */
+#define DEAD_TIME_TICKS 435u
+/* Where an idle leg goes into its rest state. */
+#define PARK_TICKS (PWM_PERIOD_MIN_TICKS / 2u)
 /* Time for the two conversions of the first trigger. */
 #define NEXT_TRIGGER_TICKS 5440u
 
@@ -27,17 +30,16 @@ TimerEdges_t EDGES_Run(const PwmCompare_t *compare)
     };
 }
 
-static TimerEdges_t pulse(Fet_t fet, uint16_t on_ticks)
+static TimerEdges_t singleFet(Fet_t fet, uint16_t on_ticks, uint16_t off_ticks)
 {
-    const uint16_t off_ticks = PULSE_END_TICKS;
     TimerEdges_t edges = {
         .period_ticks = PWM_PERIOD_MIN_TICKS,
         .riseA_ticks = EDGE_NONE,
         .fallA_ticks = off_ticks,
         .riseB_ticks = EDGE_NONE,
         .fallB_ticks = off_ticks,
-        .sample_ticks = PULSE_END_TICKS + PWM_SENSE_DELAY_TICKS,
-        .rippleSample_ticks = PULSE_END_TICKS + PWM_SENSE_DELAY_TICKS + NEXT_TRIGGER_TICKS,
+        .sample_ticks = (uint16_t)(off_ticks + PWM_SENSE_DELAY_TICKS),
+        .rippleSample_ticks = (uint16_t)(off_ticks + PWM_SENSE_DELAY_TICKS + NEXT_TRIGGER_TICKS),
     };
     switch (fet) {
     case FET_HIGH_A:
@@ -54,18 +56,20 @@ static TimerEdges_t pulse(Fet_t fet, uint16_t on_ticks)
         edges.fallB_ticks = on_ticks;
         edges.riseB_ticks = off_ticks;
         break;
+    case FET_BOTH_LOW:
     case FET_NONE:
         break;
     }
     return edges;
 }
 
-TimerEdges_t EDGES_Pulse(Fet_t fet)
+TimerEdges_t EDGES_Pulse(const StartPulse_t *pulse)
 {
-    return pulse(fet, PULSE_START_TICKS);
+    const uint32_t length_ticks = (uint32_t)(pulse->length_us * TICKS_PER_us) + DEAD_TIME_TICKS;
+    return singleFet(pulse->fet, START_TICKS, delayed(length_ticks));
 }
 
 TimerEdges_t EDGES_Idle(Fet_t fet)
 {
-    return pulse(fet, EDGE_NONE);
+    return singleFet(fet, EDGE_NONE, PARK_TICKS);
 }

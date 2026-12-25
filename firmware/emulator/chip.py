@@ -1,7 +1,7 @@
 """Runs the finished firmware of the v1.4 board (.pio/build/board/firmware.elf) on an emulated Cortex-M4.
 
 Only the peripherals that the safety depends on behave as in the reference manual (RM0440): comparators, DACs, the fault inputs,
-outputs and locks of the HRTIM, the flags of the ADCs. Everything else is plain memory. There is no timing.
+outputs, locks and preload of the HRTIM, the flags of the ADCs. Everything else is plain memory. There is no timing.
 """
 import struct
 from pathlib import Path
@@ -17,13 +17,18 @@ GPIOA, GPIOB, GPIOC = 0x48000000, 0x48000400, 0x48000800
 ADC1, ADC2, ADC3 = 0x50000000, 0x50000100, 0x50000400
 DAC3, DAC4 = 0x50001000, 0x50001400
 COMP1, COMP2, COMP5, COMP6 = 0x40010200, 0x40010204, 0x40010210, 0x40010214
-RCC, SYSCFG, USART2 = 0x40021000, 0x40010000, 0x40004400
+RCC, SYSCFG, USART2, IWDG = 0x40021000, 0x40010000, 0x40004400, 0x40003000
 HRTIM = 0x40016800
 TIMER_A, TIMER_E, COMMON = HRTIM + 0x80, HRTIM + 0x280, HRTIM + 0x380
-TIMISR, TIMICR, PERIOD, CMP1, CMP2, CMP3, CMP4, DEAD_TIME, OUTR, FLTR = 0x04, 0x08, 0x14, 0x1C, 0x24, 0x28, 0x2C, 0x38, 0x64, 0x68
-ISR, ICR, OENR, ODISR, ADC1R, FLTINR1, FLTINR2, FLTINR3, FLTINR4 = 0x08, 0x0C, 0x14, 0x18, 0x3C, 0x50, 0x54, 0x88, 0x8C
+TIMISR, TIMICR, COUNTER, PERIOD, CMP1, CMP2, CMP3, CMP4, DEAD_TIME, OUTR, FLTR = 0x04, 0x08, 0x10, 0x14, 0x1C, 0x24, 0x28, 0x2C, 0x38, 0x64, 0x68
+PRELOAD, COUNTERS_ON = 1 << 27, 1 << 17 | 1 << 21  # in TIMxCR and MCR
+CR2, ISR, ICR, OENR, ODISR, ADC1R, FLTINR1, FLTINR2, FLTINR3, FLTINR4 = 0x04, 0x08, 0x0C, 0x14, 0x18, 0x3C, 0x50, 0x54, 0x88, 0x8C
 REPETITION = 1 << 4
 ADC_READY, EOC, JEOC, JEOS = 1 << 0, 1 << 2, 1 << 5, 1 << 6
+
+# Registers that do not start at 0
+AFTER_RESET = {GPIOA: 0xABFFFFFF, GPIOB: 0xFFFFFEBF, GPIOC: 0xFFFFFFFF, GPIOA + 0x0C: 0x64000000, GPIOB + 0x0C: 0x100, IWDG + 8: 0xFFF,
+               **{adc + 0x0C: 1 << 31 for adc in (ADC1, ADC2, ADC3)}, **{timer + PERIOD: 0xFFDF for timer in (TIMER_A, TIMER_E)}}
 
 # fault input -> comparator, the pin it looks at, its DAC register (RM0440 tables 228 and COMP inputs)
 FAULTS = {1: (COMP2, "voltageOut", DAC3 + 0x14), 3: (COMP6, "currentL", DAC4 + 0x14),
@@ -31,8 +36,8 @@ FAULTS = {1: (COMP2, "voltageOut", DAC3 + 0x14), 3: (COMP6, "currentL", DAC4 + 0
 FAULT_FLAG = {1: 1 << 0, 3: 1 << 2, 4: 1 << 3, 6: 1 << 6}
 FAULT_ENABLE = {1: 1 << 0, 3: 1 << 2, 4: 1 << 3, 6: 1 << 5}
 STATES = ("off", "testing FETs", "starting", "running")
-STOPS = ("none", "requested", "register", "trip codes", "trip test", "lock", "voltage", "shorted FET", "trip", "control",
-         "no sample", "too slow")
+STOPS = ("none", "requested", "register", "trip codes", "trip test", "lock", "limits", "voltage", "shorted FET", "out of phase", "trip",
+         "control", "no sample", "too slow", "main loop")
 
 
 class Chip:
@@ -40,9 +45,10 @@ class Chip:
 
     def __init__(self, ignore_write=lambda address, value: False):
         """ignore_write(address, value) -> True: this write to a peripheral does not arrive."""
-        self.registers, self.pins_V = {}, {"currentL": 1.66, "currentOut": 1.66, "voltageIn": 1.18, "voltageOut": 0.59}
+        self.registers, self.pins_V = dict(AFTER_RESET), {"currentL": 1.66, "currentOut": 1.66, "voltageIn": 1.18, "voltageOut": 0.59}
         self.stuck_comparators = {}  # address -> output that no input can change
-        self.conducted = False  # an output was on while the reference signals should have been low
+        self._active_period = {TIMER_A: 0xFFDF, TIMER_E: 0xFFDF}  # after a reset; PERxR shows the preload register
+        self.legs_in_phase = False
         self.instructions = 0
         self._ignore_write = ignore_write
         cpu = self._cpu = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
@@ -174,6 +180,10 @@ class Chip:
             return 3 << 21  # sender and receiver ready
         if address == COMMON + ISR:
             return value | 1 << 16  # calibrated
+        if address in (TIMER_A + COUNTER, TIMER_E + COUNTER):  # shortly after the period start, leg E is read a few cycles later
+            return 3200 if address < TIMER_E else 3400 if self.legs_in_phase else 3400 + 16064
+        if address & ~0xFF in (DAC3, DAC4) and address & 0xFF in (0x2C, 0x30):  # the DAC puts out what was written
+            return self.get((address & ~0xFF) + (0x08 if address & 0xFF == 0x2C else 0x14)) & 0xFFF
         return value
 
     def _write(self, _cpu, offset, size, value, start):
@@ -206,6 +216,17 @@ class Chip:
             self.registers[address - 4] = self.get(address - 4) & ~value
         elif address == COMMON + ICR:
             self.registers[COMMON + ISR] = self.get(COMMON + ISR) & ~value
+        elif address in (TIMER_A + PERIOD, TIMER_E + PERIOD):
+            if not self.get(address - PERIOD) & PRELOAD:
+                self._active_period[address - PERIOD] = value
+        elif address == COMMON + CR2:  # software update: preload -> active, the bits clear themselves
+            for timer, bit in ((TIMER_A, 1 << 1), (TIMER_E, 1 << 5)):
+                if value & bit:
+                    self._active_period[timer] = self.get(timer + PERIOD)
+            value &= ~0x3F
+        elif address == HRTIM and value & COUNTERS_ON == COUNTERS_ON != old & COUNTERS_ON:
+            # A counter that starts with another period never meets the other one again (RM0440 28.3.4, roll-over)
+            self.legs_in_phase = self._active_period[TIMER_A] == self._active_period[TIMER_E]
         elif address == COMMON + OENR:
             value |= old
         elif address == COMMON + ODISR:
