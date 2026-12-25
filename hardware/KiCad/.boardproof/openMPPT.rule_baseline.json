@@ -1,0 +1,3930 @@
+{
+ "rule_severities": {
+  "annular_width": "error",
+  "clearance": "error",
+  "connection_width": "warning",
+  "copper_edge_clearance": "error",
+  "copper_sliver": "warning",
+  "courtyards_overlap": "error",
+  "creepage": "error",
+  "diff_pair_gap_out_of_range": "error",
+  "diff_pair_uncoupled_length_too_long": "error",
+  "drill_out_of_range": "error",
+  "duplicate_footprints": "warning",
+  "extra_footprint": "warning",
+  "footprint": "error",
+  "footprint_filters_mismatch": "ignore",
+  "footprint_symbol_field_mismatch": "warning",
+  "footprint_symbol_mismatch": "warning",
+  "footprint_type_mismatch": "ignore",
+  "hole_clearance": "error",
+  "hole_to_hole": "warning",
+  "holes_co_located": "warning",
+  "invalid_outline": "error",
+  "isolated_copper": "warning",
+  "item_on_disabled_layer": "error",
+  "items_not_allowed": "error",
+  "length_out_of_range": "error",
+  "lib_footprint_issues": "warning",
+  "lib_footprint_mismatch": "warning",
+  "malformed_courtyard": "error",
+  "microvia_drill_out_of_range": "error",
+  "mirrored_text_on_front_layer": "warning",
+  "missing_courtyard": "ignore",
+  "missing_footprint": "warning",
+  "missing_tuning_profile": "warning",
+  "net_conflict": "warning",
+  "nonmirrored_text_on_back_layer": "warning",
+  "npth_inside_courtyard": "error",
+  "padstack": "warning",
+  "pth_inside_courtyard": "error",
+  "shorting_items": "error",
+  "silk_edge_clearance": "warning",
+  "silk_over_copper": "warning",
+  "silk_overlap": "warning",
+  "skew_out_of_range": "error",
+  "solder_mask_bridge": "error",
+  "starved_thermal": "error",
+  "text_height": "warning",
+  "text_on_edge_cuts": "error",
+  "text_thickness": "warning",
+  "through_hole_pad_without_hole": "error",
+  "too_many_vias": "error",
+  "track_angle": "error",
+  "track_dangling": "warning",
+  "track_not_centered_on_via": "ignore",
+  "track_on_post_machined_layer": "error",
+  "track_segment_length": "error",
+  "track_width": "error",
+  "tracks_crossing": "error",
+  "tuning_profile_track_geometries": "ignore",
+  "unconnected_items": "error",
+  "unresolved_variable": "error",
+  "via_dangling": "warning",
+  "zones_intersect": "error"
+ },
+ "drc_exclusions": [],
+ "constraints": {
+  "max_error": 0.005,
+  "min_clearance": 0.18,
+  "min_connection": 0.0,
+  "min_copper_edge_clearance": 0.5,
+  "min_groove_width": 0.0,
+  "min_hole_clearance": 0.18,
+  "min_hole_to_hole": 0.15,
+  "min_microvia_diameter": 0.2,
+  "min_microvia_drill": 0.1,
+  "min_resolved_spokes": 1,
+  "min_silk_clearance": 0.15,
+  "min_text_height": 1.0,
+  "min_text_thickness": 0.15,
+  "min_through_hole_diameter": 0.3,
+  "min_track_width": 0.2,
+  "min_via_annular_width": 0.15,
+  "min_via_diameter": 0.6,
+  "solder_mask_to_copper_clearance": 0.005,
+  "use_height_for_length_calcs": true
+ },
+ "net_settings": {
+  "classes": [
+   {
+    "bus_width": 12,
+    "clearance": 0.18,
+    "diff_pair_gap": 0.25,
+    "diff_pair_via_gap": 0.25,
+    "diff_pair_width": 0.2,
+    "line_style": 0,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "name": "Default",
+    "priority": 2147483647,
+    "track_width": 0.2,
+    "tuning_profile": "",
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "wire_width": 6
+   },
+   {
+    "clearance": 0.18,
+    "diff_pair_gap": 0.2,
+    "diff_pair_width": 0.2,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "name": "AuxSupply",
+    "priority": 0,
+    "track_width": 0.6,
+    "tuning_profile": "",
+    "via_diameter": 0.6,
+    "via_drill": 0.3
+   },
+   {
+    "clearance": 0.18,
+    "diff_pair_gap": 0.2,
+    "diff_pair_width": 0.2,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "name": "BuckBoot",
+    "priority": 4,
+    "track_width": 0.3,
+    "tuning_profile": "",
+    "via_diameter": 0.6,
+    "via_drill": 0.3
+   },
+   {
+    "clearance": 0.18,
+    "diff_pair_gap": 0.2,
+    "diff_pair_width": 0.2,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "name": "GateDrive",
+    "priority": 2,
+    "track_width": 0.5,
+    "tuning_profile": "",
+    "via_diameter": 0.6,
+    "via_drill": 0.3
+   },
+   {
+    "clearance": 0.18,
+    "diff_pair_gap": 0.2,
+    "diff_pair_width": 0.2,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "name": "Power_20A",
+    "priority": 1,
+    "track_width": 3.5,
+    "tuning_profile": "",
+    "via_diameter": 1.2,
+    "via_drill": 0.6
+   },
+   {
+    "clearance": 0.18,
+    "diff_pair_gap": 0.2,
+    "diff_pair_width": 0.2,
+    "microvia_diameter": 0.3,
+    "microvia_drill": 0.1,
+    "name": "SwitchNode",
+    "priority": 3,
+    "track_width": 0.8,
+    "tuning_profile": "",
+    "via_diameter": 0.6,
+    "via_drill": 0.3
+   }
+  ],
+  "meta": {
+   "version": 5
+  },
+  "net_colors": {},
+  "netclass_assignments": {},
+  "netclass_patterns": [
+   {
+    "netclass": "BuckBoot",
+    "pattern": "*/AUX_BST"
+   },
+   {
+    "netclass": "BuckBoot",
+    "pattern": "*/3V3_BST"
+   },
+   {
+    "netclass": "SwitchNode",
+    "pattern": "*/AUX_SW"
+   },
+   {
+    "netclass": "SwitchNode",
+    "pattern": "*/3V3_SW"
+   },
+   {
+    "netclass": "GateDrive",
+    "pattern": "*/HO_?"
+   },
+   {
+    "netclass": "GateDrive",
+    "pattern": "*/LO_?"
+   },
+   {
+    "netclass": "GateDrive",
+    "pattern": "*/BOOT_?"
+   },
+   {
+    "netclass": "GateDrive",
+    "pattern": "*(U20?-HO)"
+   },
+   {
+    "netclass": "GateDrive",
+    "pattern": "*(U20?-LO)"
+   },
+   {
+    "netclass": "Power_20A",
+    "pattern": "VIN"
+   },
+   {
+    "netclass": "Power_20A",
+    "pattern": "VOUT"
+   },
+   {
+    "netclass": "Power_20A",
+    "pattern": "*VIN_PORT"
+   },
+   {
+    "netclass": "Power_20A",
+    "pattern": "*VOUT_PORT"
+   },
+   {
+    "netclass": "Power_20A",
+    "pattern": "*OUT_CAP"
+   },
+   {
+    "netclass": "Power_20A",
+    "pattern": "*VS_*"
+   },
+   {
+    "netclass": "AuxSupply",
+    "pattern": "+3V3"
+   },
+   {
+    "netclass": "AuxSupply",
+    "pattern": "+12V"
+   },
+   {
+    "netclass": "Default",
+    "pattern": ""
+   }
+  ]
+ },
+ "component_class_settings": {},
+ "tuning_profiles": {},
+ "design_settings_version": null,
+ "dru_severity_clauses": [],
+ "dru_sha256": "e57d6c15dce28034792db6dc20a5e72847e056a17547f95a709d6e8acc314d78",
+ "ignored_checks": [
+  "footprint_filters_mismatch",
+  "footprint_type_mismatch",
+  "missing_courtyard",
+  "track_not_centered_on_via",
+  "tuning_profile_track_geometries"
+ ],
+ "dru_text": "(version 1)\n# Custom Design Rules (DRC) for KiCad 10.0 \u2014 JLCPCB standard 2-layer FR4 tier.\n#\n# These are the fab's manufacturability floor: what JLCPCB can physically etch/drill on the\n# *standard* (no special-process surcharge) 2-layer service, at the board's chosen 1oz copper\n# and 1.0mm thickness. They apply board-wide regardless of net.\n#\n# Per-net current-carrying width/clearance (20A power path, aux supply rails) is owned by the\n# net classes in openMPPT.kicad_pro (Board Setup -> Net Classes: Power_20A / AuxSupply /\n# Default) \u2014 not duplicated here; see STANDARDS.md \"PCB Net Classes\".\n#\n# Source: https://jlcpcb.com/capabilities/pcb-capabilities. Track and spacing stay well above\n# JLCPCB's technical limit of 0.10mm at 1oz.\n\n# =============================================================================\n# Copper (track/pad)\n# =============================================================================\n\n(rule \"Track width\"\n\t(condition \"A.Type == 'track'\")\n\t(constraint track_width (min 0.2mm))\n)\n\n(rule \"Track spacing\"\n\t(condition \"A.Type == 'track' && B.Type == A.Type\")\n\t(constraint clearance (min 0.18mm))\n)\n\n(rule \"Clearance: pad/via to pad/via\"\n\t(layer outer)\n\t(condition \"A.isPlated() && B.isPlated() && A.Net != B.Net\")\n\t(constraint clearance (min 0.18mm))\n)\n\n(rule \"Clearance: track to pad\"\n\t(condition \"A.Type == 'pad' && B.Type == 'track' &&  A.Net != B.Net\")\n\t(constraint clearance (min 0.18mm))\n)\n\n# =============================================================================\n# Silkscreen\n# =============================================================================\n\n(rule \"Silkscreen text\"\n\t(layer \"*SilkS\")\n\t(condition \"A.Type == 'Text' || A.Type == 'Text Box'\")\n\t(constraint text_thickness (min 0.15mm))\n\t(constraint text_height (min 1mm))\n)\n\n(rule \"Pad to Silkscreen\"\n\t(layer outer)\n\t(condition \"A.Type == 'pad' && B.Layer == '*SilkS'\")\n\t(constraint silk_clearance (min 0.15mm))\n)\n\n# =============================================================================\n# Board edge\n# =============================================================================\n\n(rule \"Edge (routed) to track clearance\"\n\t(condition \"A.Type == 'track'\")\n\t(constraint edge_clearance (min 0.3mm))\n)\n\n# =============================================================================\n# Holes and vias\n# =============================================================================\n# 0.3mm drill in a 0.6mm via is JLCPCB's free option on 2 layers; smaller holes cost about USD 50\n# more per order (quote check in ORDER.md).\n\n(rule \"Hole diameter\"\n\t(constraint hole_size (min 0.3mm) (max 6.7mm))\n)\n\n(rule \"Hole (NPTH) diameter\"\n\t(layer outer)\n\t(condition \"!A.isPlated()\")\n\t(constraint hole_size (min 0.5mm))\n)\n\n(rule \"Annular ring width (via and PTH)\"\n\t(layer outer)\n\t(condition \"A.isPlated()\")\n\t(constraint annular_width (min 0.15mm))\n)\n\n(rule \"Clearance: hole to hole (perimeter), different nets\"\n\t(layer outer)\n\t(condition \"A.Net != B.Net\")\n\t(constraint hole_to_hole (min 0.5mm))\n)\n\n(rule \"Clearance: hole to hole (perimeter), same net\"\n\t(layer outer)\n\t(condition \"A.Net == B.Net\")\n\t(constraint hole_to_hole (min 0.15mm))\n)\n\n(rule \"Clearance: track to NPTH hole (perimeter)\"\n\t(condition \"!A.isPlated() && B.Type == 'track' && A.Net != B.Net\")\n\t(constraint hole_clearance (min 0.254mm))\n)\n\n(rule \"Clearance: track to PTH hole perimeter\"\n\t(condition \"A.isPlated() && B.Type == 'track' && A.Net != B.Net\")\n\t(constraint hole_clearance (min 0.33mm))\n)\n\n# =============================================================================\n# Test points\n# =============================================================================\n# A probe tip slips easily, so a test point keeps more distance to pads of other nets than production needs.\n\n(rule \"Test point to pad of another net\"\n\t(layer outer)\n\t(condition \"A.Type == 'pad' && B.Type == 'pad' && A.Reference == 'TP*' && A.Net != B.Net\")\n\t(constraint clearance (min 0.5mm))\n)\n",
+ "dru_raw": "(version 1)\r\n# Custom Design Rules (DRC) for KiCad 10.0 \u2014 JLCPCB standard 2-layer FR4 tier.\r\n#\r\n# These are the fab's manufacturability floor: what JLCPCB can physically etch/drill on the\r\n# *standard* (no special-process surcharge) 2-layer service, at the board's chosen 1oz copper\r\n# and 1.0mm thickness. They apply board-wide regardless of net.\r\n#\r\n# Per-net current-carrying width/clearance (20A power path, aux supply rails) is owned by the\r\n# net classes in openMPPT.kicad_pro (Board Setup -> Net Classes: Power_20A / AuxSupply /\r\n# Default) \u2014 not duplicated here; see STANDARDS.md \"PCB Net Classes\".\r\n#\r\n# Source: https://jlcpcb.com/capabilities/pcb-capabilities. Track and spacing stay well above\r\n# JLCPCB's technical limit of 0.10mm at 1oz.\r\n\r\n# =============================================================================\r\n# Copper (track/pad)\r\n# =============================================================================\r\n\r\n(rule \"Track width\"\r\n\t(condition \"A.Type == 'track'\")\r\n\t(constraint track_width (min 0.2mm))\r\n)\r\n\r\n(rule \"Track spacing\"\r\n\t(condition \"A.Type == 'track' && B.Type == A.Type\")\r\n\t(constraint clearance (min 0.18mm))\r\n)\r\n\r\n(rule \"Clearance: pad/via to pad/via\"\r\n\t(layer outer)\r\n\t(condition \"A.isPlated() && B.isPlated() && A.Net != B.Net\")\r\n\t(constraint clearance (min 0.18mm))\r\n)\r\n\r\n(rule \"Clearance: track to pad\"\r\n\t(condition \"A.Type == 'pad' && B.Type == 'track' &&  A.Net != B.Net\")\r\n\t(constraint clearance (min 0.18mm))\r\n)\r\n\r\n# =============================================================================\r\n# Silkscreen\r\n# =============================================================================\r\n\r\n(rule \"Silkscreen text\"\r\n\t(layer \"*SilkS\")\r\n\t(condition \"A.Type == 'Text' || A.Type == 'Text Box'\")\r\n\t(constraint text_thickness (min 0.15mm))\r\n\t(constraint text_height (min 1mm))\r\n)\r\n\r\n(rule \"Pad to Silkscreen\"\r\n\t(layer outer)\r\n\t(condition \"A.Type == 'pad' && B.Layer == '*SilkS'\")\r\n\t(constraint silk_clearance (min 0.15mm))\r\n)\r\n\r\n# =============================================================================\r\n# Board edge\r\n# =============================================================================\r\n\r\n(rule \"Edge (routed) to track clearance\"\r\n\t(condition \"A.Type == 'track'\")\r\n\t(constraint edge_clearance (min 0.3mm))\r\n)\r\n\r\n# =============================================================================\r\n# Holes and vias\r\n# =============================================================================\r\n# 0.3mm drill in a 0.6mm via is JLCPCB's free option on 2 layers; smaller holes cost about USD 50\r\n# more per order (quote check in ORDER.md).\r\n\r\n(rule \"Hole diameter\"\r\n\t(constraint hole_size (min 0.3mm) (max 6.7mm))\r\n)\r\n\r\n(rule \"Hole (NPTH) diameter\"\r\n\t(layer outer)\r\n\t(condition \"!A.isPlated()\")\r\n\t(constraint hole_size (min 0.5mm))\r\n)\r\n\r\n(rule \"Annular ring width (via and PTH)\"\r\n\t(layer outer)\r\n\t(condition \"A.isPlated()\")\r\n\t(constraint annular_width (min 0.15mm))\r\n)\r\n\r\n(rule \"Clearance: hole to hole (perimeter), different nets\"\r\n\t(layer outer)\r\n\t(condition \"A.Net != B.Net\")\r\n\t(constraint hole_to_hole (min 0.5mm))\r\n)\r\n\r\n(rule \"Clearance: hole to hole (perimeter), same net\"\r\n\t(layer outer)\r\n\t(condition \"A.Net == B.Net\")\r\n\t(constraint hole_to_hole (min 0.15mm))\r\n)\r\n\r\n(rule \"Clearance: track to NPTH hole (perimeter)\"\r\n\t(condition \"!A.isPlated() && B.Type == 'track' && A.Net != B.Net\")\r\n\t(constraint hole_clearance (min 0.254mm))\r\n)\r\n\r\n(rule \"Clearance: track to PTH hole perimeter\"\r\n\t(condition \"A.isPlated() && B.Type == 'track' && A.Net != B.Net\")\r\n\t(constraint hole_clearance (min 0.33mm))\r\n)\r\n\r\n# =============================================================================\r\n# Test points\r\n# =============================================================================\r\n# A probe tip slips easily, so a test point keeps more distance to pads of other nets than production needs.\r\n\r\n(rule \"Test point to pad of another net\"\r\n\t(layer outer)\r\n\t(condition \"A.Type == 'pad' && B.Type == 'pad' && A.Reference == 'TP*' && A.Net != B.Net\")\r\n\t(constraint clearance (min 0.5mm))\r\n)\r\n",
+ "text_variables": {},
+ "raw_digest": "81f45619b4d49ed48e5528d1312ad2c130d4f88aa64ffa88c2f4c9ab8fe53b90",
+ "known_warnings": {
+  "status": "complete",
+  "count": 149,
+  "cut": [],
+  "on_shared_uuid": 0,
+  "run": {
+   "parity": "proven",
+   "kicad_version": "10.0.5"
+  },
+  "entries": [
+   {
+    "type": "silk_edge_clearance",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck durch Platinenkante abgeschnitten (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Rechteck auf Multi-Layer",
+      "pos": {
+       "x": 50.0,
+       "y": 40.0
+      },
+      "uuid": "144859c9c038434fb3188873875d416c",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von J401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 107.5,
+       "y": 122.97
+      },
+      "uuid": "b072e300e04147a7a366bf4846300fe5",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_edge_clearance",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck durch Platinenkante abgeschnitten (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Rechteck auf Multi-Layer",
+      "pos": {
+       "x": 50.0,
+       "y": 40.0
+      },
+      "uuid": "144859c9c038434fb3188873875d416c",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von J401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 116.57,
+       "y": 122.83
+      },
+      "uuid": "b309bb2d117441e885b6470ef008f11b",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_edge_clearance",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck durch Platinenkante abgeschnitten (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Rechteck auf Multi-Layer",
+      "pos": {
+       "x": 50.0,
+       "y": 40.0
+      },
+      "uuid": "144859c9c038434fb3188873875d416c",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von J402 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 58.25,
+       "y": 130.17
+      },
+      "uuid": "e4ed51fe043f4ef88d4578a6347f8d97",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_edge_clearance",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck durch Platinenkante abgeschnitten (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Rechteck auf Multi-Layer",
+      "pos": {
+       "x": 50.0,
+       "y": 40.0
+      },
+      "uuid": "144859c9c038434fb3188873875d416c",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von J402 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 73.75,
+       "y": 130.17
+      },
+      "uuid": "cb5c8e3442e547d79cd518f2e55b37a0",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_edge_clearance",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck durch Platinenkante abgeschnitten (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Rechteck auf Multi-Layer",
+      "pos": {
+       "x": 50.0,
+       "y": 40.0
+      },
+      "uuid": "144859c9c038434fb3188873875d416c",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von J403 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 150.25,
+       "y": 130.17
+      },
+      "uuid": "5cd6c0782b7847f1884e86b87a15071f",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_edge_clearance",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck durch Platinenkante abgeschnitten (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Rechteck auf Multi-Layer",
+      "pos": {
+       "x": 50.0,
+       "y": 40.0
+      },
+      "uuid": "144859c9c038434fb3188873875d416c",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von J403 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 165.75,
+       "y": 130.17
+      },
+      "uuid": "5c3b64453cb74f29893da7940c74a5a8",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R401",
+      "pos": {
+       "x": 119.9,
+       "y": 98.5
+      },
+      "uuid": "064ab4f81e4240d18cfff1eb52051b64",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R407",
+      "pos": {
+       "x": 123.0,
+       "y": 98.0
+      },
+      "uuid": "1a15720c06094b6e9aca99f3995e9286",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"XF-509P\" stimmt nicht mit Kopie in Bibliothek \"openMPPT\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint F402",
+      "pos": {
+       "x": 162.0,
+       "y": 107.0
+      },
+      "uuid": "289b157ea211428fb62f1264ac2c33b7",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"C1210\" stimmt nicht mit Kopie in Bibliothek \"easyeda2kicad\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint C501",
+      "pos": {
+       "x": 81.8,
+       "y": 96.0
+      },
+      "uuid": "2b6c625f79394a5aa371b1f3f3970c38",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R405",
+      "pos": {
+       "x": 125.6,
+       "y": 89.9
+      },
+      "uuid": "2c51cc1691484696b64c3d09f1ad30c3",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R404",
+      "pos": {
+       "x": 105.3,
+       "y": 118.0
+      },
+      "uuid": "36b340ed8c7348679aef925aa717a80f",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R222",
+      "pos": {
+       "x": 123.25,
+       "y": 85.25
+      },
+      "uuid": "40d8aad8e2254214905326eea53497eb",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R205",
+      "pos": {
+       "x": 88.4,
+       "y": 80.6
+      },
+      "uuid": "4b60569fc1bd496c81d7492ec1c0d3da",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R415",
+      "pos": {
+       "x": 142.8,
+       "y": 85.2
+      },
+      "uuid": "5630e5694b434014b9f807923c5830bb",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R302",
+      "pos": {
+       "x": 125.0,
+       "y": 116.5
+      },
+      "uuid": "6749137fc14a4e0d96b4cb8ce8d821e3",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"XF-509P\" stimmt nicht mit Kopie in Bibliothek \"openMPPT\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint F401",
+      "pos": {
+       "x": 62.0,
+       "y": 107.0
+      },
+      "uuid": "67c5fb71e49d4cb0abb849dc16b36cab",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R402",
+      "pos": {
+       "x": 119.9,
+       "y": 97.5
+      },
+      "uuid": "75b2358488914902a9483fb3926abe31",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"C1210\" stimmt nicht mit Kopie in Bibliothek \"easyeda2kicad\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint C502",
+      "pos": {
+       "x": 81.8,
+       "y": 101.0
+      },
+      "uuid": "764edc0488a441378bf6fe0de340d2d2",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R406",
+      "pos": {
+       "x": 118.7,
+       "y": 118.0
+      },
+      "uuid": "7a712d1a93b94db8a8539b7b9bac940b",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R403",
+      "pos": {
+       "x": 113.95,
+       "y": 98.0
+      },
+      "uuid": "92dfba70b10f493a8e6cc0d857b953a5",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R221",
+      "pos": {
+       "x": 104.6,
+       "y": 84.3
+      },
+      "uuid": "9c44ff20c6d34477b04677199d48bb8b",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R301",
+      "pos": {
+       "x": 122.0,
+       "y": 116.5
+      },
+      "uuid": "a5c4660f11e94f48bdec561f59fe4582",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R408",
+      "pos": {
+       "x": 125.1,
+       "y": 98.0
+      },
+      "uuid": "c769f0ca9b07456ab67813261e762307",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R214",
+      "pos": {
+       "x": 128.0,
+       "y": 80.0
+      },
+      "uuid": "c81a1c70709f40c984d3cf578509dbe4",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R204",
+      "pos": {
+       "x": 101.0,
+       "y": 93.45
+      },
+      "uuid": "cd2ed5941cf7416c9fa221e3f167cb04",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "lib_footprint_mismatch",
+    "severity": "warning",
+    "description": "Footprint \"R_0402\" stimmt nicht mit Kopie in Bibliothek \"PCM_JLCPCB\" \u00fcberein.",
+    "items": [
+     {
+      "description": "Footprint R215",
+      "pos": {
+       "x": 126.0,
+       "y": 79.4
+      },
+      "uuid": "d2bab979f86a47ff9300b007146b2b48",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0030 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.44
+      },
+      "uuid": "4d2960f180394b118c26bbb2c16c3770",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 80.22,
+       "y": 98.41
+      },
+      "uuid": "988b20a8545b4c8096ff6c0e3f788c5b",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Kreisbogen von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 80.37,
+       "y": 98.59
+      },
+      "uuid": "5db611b693974eb5ac3d18b331d81f71",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 80.22,
+       "y": 98.41
+      },
+      "uuid": "988b20a8545b4c8096ff6c0e3f788c5b",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0300 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 80.22,
+       "y": 98.41
+      },
+      "uuid": "988b20a8545b4c8096ff6c0e3f788c5b",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 80.22,
+       "y": 98.59
+      },
+      "uuid": "f93e3182c38f446a9be9335e7bf8a6bf",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.44
+      },
+      "uuid": "4d2960f180394b118c26bbb2c16c3770",
+      "net": ""
+     },
+     {
+      "description": "Kreisbogen von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 80.37,
+       "y": 98.41
+      },
+      "uuid": "69781449167448a1bb1ca6e25a7d6f5e",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Kreisbogen von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 80.37,
+       "y": 98.59
+      },
+      "uuid": "5db611b693974eb5ac3d18b331d81f71",
+      "net": ""
+     },
+     {
+      "description": "Kreisbogen von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 80.37,
+       "y": 98.41
+      },
+      "uuid": "69781449167448a1bb1ca6e25a7d6f5e",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Kreisbogen von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 80.37,
+       "y": 98.41
+      },
+      "uuid": "69781449167448a1bb1ca6e25a7d6f5e",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 80.22,
+       "y": 98.59
+      },
+      "uuid": "f93e3182c38f446a9be9335e7bf8a6bf",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.44
+      },
+      "uuid": "4d2960f180394b118c26bbb2c16c3770",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.56
+      },
+      "uuid": "5c96d3806c4c4ba78b6fcd182543aed4",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.44
+      },
+      "uuid": "4d2960f180394b118c26bbb2c16c3770",
+      "net": ""
+     },
+     {
+      "description": "Kreisbogen von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.41
+      },
+      "uuid": "cea6222fae9c4c0084c4b4cb36196a65",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0030 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.38,
+       "y": 96.78
+      },
+      "uuid": "21be2fddcca14cb5850015ed353d084e",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.44
+      },
+      "uuid": "4d2960f180394b118c26bbb2c16c3770",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.56
+      },
+      "uuid": "5c96d3806c4c4ba78b6fcd182543aed4",
+      "net": ""
+     },
+     {
+      "description": "Kreisbogen von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 80.37,
+       "y": 98.59
+      },
+      "uuid": "5db611b693974eb5ac3d18b331d81f71",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.56
+      },
+      "uuid": "5c96d3806c4c4ba78b6fcd182543aed4",
+      "net": ""
+     },
+     {
+      "description": "Kreisbogen von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.59
+      },
+      "uuid": "a3e40c1752bc4a28a88c0bc3155aebfa",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0030 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.56
+      },
+      "uuid": "5c96d3806c4c4ba78b6fcd182543aed4",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 80.22,
+       "y": 98.59
+      },
+      "uuid": "f93e3182c38f446a9be9335e7bf8a6bf",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0030 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.56
+      },
+      "uuid": "5c96d3806c4c4ba78b6fcd182543aed4",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.38,
+       "y": 100.22
+      },
+      "uuid": "e88b70175a0e4c038afff2583e4b2384",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Kreisbogen von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.59
+      },
+      "uuid": "a3e40c1752bc4a28a88c0bc3155aebfa",
+      "net": ""
+     },
+     {
+      "description": "Kreisbogen von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.41
+      },
+      "uuid": "cea6222fae9c4c0084c4b4cb36196a65",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Kreisbogen von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.41
+      },
+      "uuid": "cea6222fae9c4c0084c4b4cb36196a65",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.38,
+       "y": 100.22
+      },
+      "uuid": "e88b70175a0e4c038afff2583e4b2384",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.38,
+       "y": 96.78
+      },
+      "uuid": "21be2fddcca14cb5850015ed353d084e",
+      "net": ""
+     },
+     {
+      "description": "Kreisbogen von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.59
+      },
+      "uuid": "a3e40c1752bc4a28a88c0bc3155aebfa",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,1300 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 103.56
+      },
+      "uuid": "90fa414899ec4925b477f766960278bb",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von U502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.5,
+       "y": 105.0
+      },
+      "uuid": "f9f97354e2f6404c8fdb52fd78c3a52f",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Kreisbogen von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 103.41
+      },
+      "uuid": "8e7054ae058f43ae83019ce4160e22b9",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von U502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.5,
+       "y": 105.0
+      },
+      "uuid": "f9f97354e2f6404c8fdb52fd78c3a52f",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Kreisbogen von U502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.5,
+       "y": 102.96
+      },
+      "uuid": "00e0adb7144f425c96dca0bea7f50626",
+      "net": ""
+     },
+     {
+      "description": "Kreisbogen von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 103.41
+      },
+      "uuid": "8e7054ae058f43ae83019ce4160e22b9",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von U502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.5,
+       "y": 101.0
+      },
+      "uuid": "53945114458a4f62bf1e5ae61af13e28",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.38,
+       "y": 101.78
+      },
+      "uuid": "60e5ae9db3ea4dc890a24a5a52fccfde",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.38,
+       "y": 101.78
+      },
+      "uuid": "60e5ae9db3ea4dc890a24a5a52fccfde",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von U502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.5,
+       "y": 105.0
+      },
+      "uuid": "f9f97354e2f6404c8fdb52fd78c3a52f",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Kreisbogen von U502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.5,
+       "y": 102.96
+      },
+      "uuid": "00e0adb7144f425c96dca0bea7f50626",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.38,
+       "y": 101.78
+      },
+      "uuid": "60e5ae9db3ea4dc890a24a5a52fccfde",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0300 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.38,
+       "y": 96.78
+      },
+      "uuid": "21be2fddcca14cb5850015ed353d084e",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.38,
+       "y": 100.22
+      },
+      "uuid": "e88b70175a0e4c038afff2583e4b2384",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0300 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von Q202 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 94.01,
+       "y": 67.0
+      },
+      "uuid": "bffbe60df9c94f9c8fa9110f3961d5e9",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von R209 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 93.78,
+       "y": 65.34
+      },
+      "uuid": "c335fd070a7346eb8aa2592be413d8ea",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von Q202 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 94.19,
+       "y": 61.0
+      },
+      "uuid": "070753a13ab84a43aeabe17f212f6a20",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von R209 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 93.78,
+       "y": 65.34
+      },
+      "uuid": "b17757470b9344efbc2802785ab12c2b",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,1489 mm)",
+    "items": [
+     {
+      "description": "Referenzfeld von C257",
+      "pos": {
+       "x": 141.227,
+       "y": 60.145
+      },
+      "uuid": "20fc8a5689b64261b564704179031347",
+      "net": ""
+     },
+     {
+      "description": "Referenzfeld von C252",
+      "pos": {
+       "x": 137.461049,
+       "y": 60.214325
+      },
+      "uuid": "5b62a56f8ed6490c85661868380db6d1",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0000 mm)",
+    "items": [
+     {
+      "description": "Referenzfeld von U204",
+      "pos": {
+       "x": 161.331,
+       "y": 97.353
+      },
+      "uuid": "101830e3fe6349b0b9e7caf59279e4b6",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von D402 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 160.97,
+       "y": 95.81
+      },
+      "uuid": "9049add0fc2f4bda8ef2af5fc96a513e",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,0438 mm)",
+    "items": [
+     {
+      "description": "Referenzfeld von U204",
+      "pos": {
+       "x": 161.331,
+       "y": 97.353
+      },
+      "uuid": "101830e3fe6349b0b9e7caf59279e4b6",
+      "net": ""
+     },
+     {
+      "description": "Abschnitt von D402 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 160.97,
+       "y": 95.81
+      },
+      "uuid": "6fc1602ef47c410480e837826714c7e2",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,1000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von L501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 142.3,
+       "y": 93.4
+      },
+      "uuid": "30684e9931be45a48a65f125af3e6b75",
+      "net": ""
+     },
+     {
+      "description": "Referenzfeld von L501",
+      "pos": {
+       "x": 144.97619,
+       "y": 92.64518
+      },
+      "uuid": "7bc3639a9d1045c3ae567e678c8e91aa",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Einschr\u00e4nkungen aus Platinenkonfiguration zum Best\u00fcckungsdruck Freiraum 0,1500 mm; tats\u00e4chlich 0,1202 mm)",
+    "items": [
+     {
+      "description": "Referenzfeld von L501",
+      "pos": {
+       "x": 144.97619,
+       "y": 92.64518
+      },
+      "uuid": "7bc3639a9d1045c3ae567e678c8e91aa",
+      "net": ""
+     },
+     {
+      "description": "Platinen-Text \"PWM\" auf Top Silkscreen Layer",
+      "pos": {
+       "x": 144.81,
+       "y": 91.375
+      },
+      "uuid": "f736274f4ea3487e89d1749cb2ac31b1",
+      "net": ""
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Abschnitt von F401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 62.0,
+       "y": 105.56
+      },
+      "uuid": "eff30f4633c340998948b5826a8537b3",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 3 [/Connectors/VIN_PORT] von F401",
+      "pos": {
+       "x": 59.9,
+       "y": 107.0
+      },
+      "uuid": "7641c567f9f44fbb860832666c5283a2",
+      "net": "/Connectors/VIN_PORT"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Abschnitt von F401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 62.0,
+       "y": 105.56
+      },
+      "uuid": "eff30f4633c340998948b5826a8537b3",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 4 [/Connectors/VIN_PORT] von F401",
+      "pos": {
+       "x": 54.9,
+       "y": 107.0
+      },
+      "uuid": "46765c0a401d42bf93f4d7afaad3eeb9",
+      "net": "/Connectors/VIN_PORT"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Abschnitt von F401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 71.2,
+       "y": 105.56
+      },
+      "uuid": "284595fd8d53477d9661daedf482e8eb",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [VIN] von F401",
+      "pos": {
+       "x": 69.1,
+       "y": 107.0
+      },
+      "uuid": "bab249cee9b542dd93fe768e48188786",
+      "net": "VIN"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Abschnitt von F401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 71.2,
+       "y": 105.56
+      },
+      "uuid": "284595fd8d53477d9661daedf482e8eb",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 2 [VIN] von F401",
+      "pos": {
+       "x": 64.1,
+       "y": 107.0
+      },
+      "uuid": "89f70cbd9d234e73a1ae3c8770bb2a61",
+      "net": "VIN"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Abschnitt von Q202 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 94.19,
+       "y": 61.0
+      },
+      "uuid": "070753a13ab84a43aeabe17f212f6a20",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [/Buck-Boost Stuff/VS_A] von R209 auf Top Layer",
+      "pos": {
+       "x": 95.81,
+       "y": 67.3
+      },
+      "uuid": "b694e51c6ce446a2a0f1cfdcfd6509a3",
+      "net": "/Buck-Boost Stuff/VS_A"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Abschnitt von Q202 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 94.01,
+       "y": 67.0
+      },
+      "uuid": "bffbe60df9c94f9c8fa9110f3961d5e9",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [/Buck-Boost Stuff/VS_A] von R209 auf Top Layer",
+      "pos": {
+       "x": 95.81,
+       "y": 67.3
+      },
+      "uuid": "b694e51c6ce446a2a0f1cfdcfd6509a3",
+      "net": "/Buck-Boost Stuff/VS_A"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Abschnitt von R209 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 102.42,
+       "y": 65.34
+      },
+      "uuid": "642a694b5ae24ac1abe9a5a5bed16a8b",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [/Buck-Boost Stuff/VS_L] von L201",
+      "pos": {
+       "x": 106.0,
+       "y": 68.0
+      },
+      "uuid": "fbb3ed3173fc4a659edc1237bc5a66cb",
+      "net": "/Buck-Boost Stuff/VS_L"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Polygon von U301 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 117.8,
+       "y": 94.21
+      },
+      "uuid": "2a6b91126e794710aa8b1ec42805dfba",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [+3V3] von C301 auf Top Layer",
+      "pos": {
+       "x": 118.2,
+       "y": 94.9
+      },
+      "uuid": "251fd2cf49a64763a78bb66af262b645",
+      "net": "+3V3"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Kreis von J401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 107.55,
+       "y": 115.35
+      },
+      "uuid": "a8ac443f2e4e4333b270811bba129af6",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 13 [GND] von J401",
+      "pos": {
+       "x": 107.68,
+       "y": 116.17
+      },
+      "uuid": "5ff6413fe6714f7881f1e2059fab942b",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Abschnitt von J401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 107.5,
+       "y": 119.39
+      },
+      "uuid": "6bb455f57c2942b69d3cd48703ad32da",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 13 [GND] von J401",
+      "pos": {
+       "x": 107.68,
+       "y": 120.38
+      },
+      "uuid": "ccf92d081fe74c3b8e8607c42dcd54ce",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Abschnitt von J401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 107.5,
+       "y": 122.97
+      },
+      "uuid": "b072e300e04147a7a366bf4846300fe5",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 13 [GND] von J401",
+      "pos": {
+       "x": 107.68,
+       "y": 120.38
+      },
+      "uuid": "ccf92d081fe74c3b8e8607c42dcd54ce",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Abschnitt von J401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 116.57,
+       "y": 119.4
+      },
+      "uuid": "88cc26c7807a4aedbab95f7c0d1ea588",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 14 [GND] von J401",
+      "pos": {
+       "x": 116.32,
+       "y": 120.38
+      },
+      "uuid": "70710a1856114ee49b585ed23b36f92f",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Abschnitt von J401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 116.57,
+       "y": 122.83
+      },
+      "uuid": "b309bb2d117441e885b6470ef008f11b",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 14 [GND] von J401",
+      "pos": {
+       "x": 116.32,
+       "y": 120.38
+      },
+      "uuid": "70710a1856114ee49b585ed23b36f92f",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Abschnitt von F402 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 162.0,
+       "y": 105.56
+      },
+      "uuid": "70aab67ac45040949cc55d07ac7b69d3",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 3 [/Connectors/VOUT_PORT] von F402",
+      "pos": {
+       "x": 159.9,
+       "y": 107.0
+      },
+      "uuid": "16514e4455d44cfca3cbb10d1f71e6e6",
+      "net": "/Connectors/VOUT_PORT"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Abschnitt von F402 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 162.0,
+       "y": 105.56
+      },
+      "uuid": "70aab67ac45040949cc55d07ac7b69d3",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 4 [/Connectors/VOUT_PORT] von F402",
+      "pos": {
+       "x": 154.9,
+       "y": 107.0
+      },
+      "uuid": "d27db161362b4b8080d191f4c938eb96",
+      "net": "/Connectors/VOUT_PORT"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Abschnitt von F402 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 171.2,
+       "y": 105.56
+      },
+      "uuid": "b8e71cb001f24cc1ab3c2b61aa4a5d2d",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [VOUT] von F402",
+      "pos": {
+       "x": 169.1,
+       "y": 107.0
+      },
+      "uuid": "2f177e6539b04d868468269bb5db806f",
+      "net": "VOUT"
+     }
+    ]
+   },
+   {
+    "type": "silk_over_copper",
+    "severity": "warning",
+    "description": "Silkscreen clipped by solder mask",
+    "items": [
+     {
+      "description": "Abschnitt von F402 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 171.2,
+       "y": 105.56
+      },
+      "uuid": "b8e71cb001f24cc1ab3c2b61aa4a5d2d",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 2 [VOUT] von F402",
+      "pos": {
+       "x": 164.1,
+       "y": 107.0
+      },
+      "uuid": "da8e7d915b0d4e9b8620775c86c84a14",
+      "net": "VOUT"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1074 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von J402 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 59.94,
+       "y": 112.04
+      },
+      "uuid": "fe6b8593a3f94c6eb45000baaeedd4b0",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 2 [/Connectors/VIN_PORT] von J402",
+      "pos": {
+       "x": 62.4,
+       "y": 114.0
+      },
+      "uuid": "f45f9a1ecda24d339afffa63ce1382ee",
+      "net": "/Connectors/VIN_PORT"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1038 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von J402 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 70.54,
+       "y": 112.09
+      },
+      "uuid": "b11a598657924d5d8271bbc5ee993569",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [GND] von J402",
+      "pos": {
+       "x": 69.6,
+       "y": 114.0
+      },
+      "uuid": "d58d3582cc344b2fb4543e5dacfd8e7f",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1040 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von J402 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 63.26,
+       "y": 112.05
+      },
+      "uuid": "96fc7546de804b76b5c39793598b4a37",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [GND] von J402",
+      "pos": {
+       "x": 69.6,
+       "y": 114.0
+      },
+      "uuid": "d58d3582cc344b2fb4543e5dacfd8e7f",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1062 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von J402 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 63.26,
+       "y": 112.05
+      },
+      "uuid": "96fc7546de804b76b5c39793598b4a37",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 2 [/Connectors/VIN_PORT] von J402",
+      "pos": {
+       "x": 62.4,
+       "y": 114.0
+      },
+      "uuid": "f45f9a1ecda24d339afffa63ce1382ee",
+      "net": "/Connectors/VIN_PORT"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,0550 mm)",
+    "items": [
+     {
+      "description": "Kreisbogen von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 80.37,
+       "y": 98.41
+      },
+      "uuid": "69781449167448a1bb1ca6e25a7d6f5e",
+      "net": ""
+     },
+     {
+      "description": "Pad 2 [VIN] von C502 auf Top Layer",
+      "pos": {
+       "x": 81.8,
+       "y": 99.48
+      },
+      "uuid": "4ea6e7e64bbc4e7ea9a2ea9c00d27e5e",
+      "net": "VIN"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,0275 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.44
+      },
+      "uuid": "4d2960f180394b118c26bbb2c16c3770",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [GND] von C501 auf Top Layer",
+      "pos": {
+       "x": 81.8,
+       "y": 97.52
+      },
+      "uuid": "f3806f2e18d24a309f015108ef8f3139",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1475 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.44
+      },
+      "uuid": "4d2960f180394b118c26bbb2c16c3770",
+      "net": ""
+     },
+     {
+      "description": "Pad 2 [VIN] von C502 auf Top Layer",
+      "pos": {
+       "x": 81.8,
+       "y": 99.48
+      },
+      "uuid": "4ea6e7e64bbc4e7ea9a2ea9c00d27e5e",
+      "net": "VIN"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,0550 mm)",
+    "items": [
+     {
+      "description": "Kreisbogen von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 80.37,
+       "y": 98.59
+      },
+      "uuid": "5db611b693974eb5ac3d18b331d81f71",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [GND] von C501 auf Top Layer",
+      "pos": {
+       "x": 81.8,
+       "y": 97.52
+      },
+      "uuid": "f3806f2e18d24a309f015108ef8f3139",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1475 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.56
+      },
+      "uuid": "5c96d3806c4c4ba78b6fcd182543aed4",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [GND] von C501 auf Top Layer",
+      "pos": {
+       "x": 81.8,
+       "y": 97.52
+      },
+      "uuid": "f3806f2e18d24a309f015108ef8f3139",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,0275 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.56
+      },
+      "uuid": "5c96d3806c4c4ba78b6fcd182543aed4",
+      "net": ""
+     },
+     {
+      "description": "Pad 2 [VIN] von C502 auf Top Layer",
+      "pos": {
+       "x": 81.8,
+       "y": 99.48
+      },
+      "uuid": "4ea6e7e64bbc4e7ea9a2ea9c00d27e5e",
+      "net": "VIN"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,0550 mm)",
+    "items": [
+     {
+      "description": "Kreisbogen von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.41
+      },
+      "uuid": "cea6222fae9c4c0084c4b4cb36196a65",
+      "net": ""
+     },
+     {
+      "description": "Pad 2 [VIN] von C502 auf Top Layer",
+      "pos": {
+       "x": 81.8,
+       "y": 99.48
+      },
+      "uuid": "4ea6e7e64bbc4e7ea9a2ea9c00d27e5e",
+      "net": "VIN"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,0400 mm)",
+    "items": [
+     {
+      "description": "Kreis von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.05,
+       "y": 97.6
+      },
+      "uuid": "9157819fe69c41e2b6e3948ce8995183",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [GND] von C501 auf Top Layer",
+      "pos": {
+       "x": 81.8,
+       "y": 97.52
+      },
+      "uuid": "f3806f2e18d24a309f015108ef8f3139",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,0550 mm)",
+    "items": [
+     {
+      "description": "Kreisbogen von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 98.59
+      },
+      "uuid": "a3e40c1752bc4a28a88c0bc3155aebfa",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [GND] von C501 auf Top Layer",
+      "pos": {
+       "x": 81.8,
+       "y": 97.52
+      },
+      "uuid": "f3806f2e18d24a309f015108ef8f3139",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1475 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 93.44
+      },
+      "uuid": "2b176b0b3543448a948f70c8753e024f",
+      "net": ""
+     },
+     {
+      "description": "Pad 2 [VIN] von C501 auf Top Layer",
+      "pos": {
+       "x": 81.8,
+       "y": 94.48
+      },
+      "uuid": "4be4e91274624df5b5781d26ed4df6fb",
+      "net": "VIN"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1475 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 103.56
+      },
+      "uuid": "90fa414899ec4925b477f766960278bb",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [GND] von C502 auf Top Layer",
+      "pos": {
+       "x": 81.8,
+       "y": 102.52
+      },
+      "uuid": "a12a13034c2d4d7caf3770ab37248d07",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1450 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.23,
+       "y": 103.56
+      },
+      "uuid": "90fa414899ec4925b477f766960278bb",
+      "net": ""
+     },
+     {
+      "description": "Pad 2 [GND] von R504 auf Top Layer",
+      "pos": {
+       "x": 82.0,
+       "y": 104.18
+      },
+      "uuid": "28d8e5f09a6b4c1885377db7bfa83897",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1350 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von U502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.5,
+       "y": 101.0
+      },
+      "uuid": "5b4b41aba0864dacb992a05fb550c4d9",
+      "net": ""
+     },
+     {
+      "description": "Pad 5 [/auxiliary power/AUX_FB] von U502 auf Top Layer",
+      "pos": {
+       "x": 87.91,
+       "y": 100.0
+      },
+      "uuid": "2c5d5ed6570a4fa29c036462dd2b6c3b",
+      "net": "/auxiliary power/AUX_FB"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1350 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von U502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.5,
+       "y": 101.0
+      },
+      "uuid": "5b4b41aba0864dacb992a05fb550c4d9",
+      "net": ""
+     },
+     {
+      "description": "Pad 6 [unconnected-(U502-PGOOD-Pad6)] von U502 auf Top Layer",
+      "pos": {
+       "x": 86.64,
+       "y": 100.0
+      },
+      "uuid": "280112106ca54f6b87c9812fe0588209",
+      "net": "unconnected-(U502-PGOOD-Pad6)"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1350 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von U502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.5,
+       "y": 101.0
+      },
+      "uuid": "5b4b41aba0864dacb992a05fb550c4d9",
+      "net": ""
+     },
+     {
+      "description": "Pad 7 [/auxiliary power/AUX_BST] von U502 auf Top Layer",
+      "pos": {
+       "x": 85.37,
+       "y": 100.0
+      },
+      "uuid": "ee2a9d0f2ab14f82ab91ee9a7e960d7a",
+      "net": "/auxiliary power/AUX_BST"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1350 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von U502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.5,
+       "y": 101.0
+      },
+      "uuid": "5b4b41aba0864dacb992a05fb550c4d9",
+      "net": ""
+     },
+     {
+      "description": "Pad 8 [/auxiliary power/AUX_SW] von U502 auf Top Layer",
+      "pos": {
+       "x": 84.1,
+       "y": 100.0
+      },
+      "uuid": "b73ac7a1e08c44009cc52d4f68d3ac7c",
+      "net": "/auxiliary power/AUX_SW"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1350 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von U502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.5,
+       "y": 105.0
+      },
+      "uuid": "329bcf684bc84d5f99e6ee93b56a6a9f",
+      "net": ""
+     },
+     {
+      "description": "Pad 3 [/auxiliary power/AUX_EN] von U502 auf Top Layer",
+      "pos": {
+       "x": 86.64,
+       "y": 106.0
+      },
+      "uuid": "3729ea493f5b42d9b98edd32db5611f2",
+      "net": "/auxiliary power/AUX_EN"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1350 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von U502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.5,
+       "y": 105.0
+      },
+      "uuid": "329bcf684bc84d5f99e6ee93b56a6a9f",
+      "net": ""
+     },
+     {
+      "description": "Pad 4 [Net-(U502-RON)] von U502 auf Top Layer",
+      "pos": {
+       "x": 87.91,
+       "y": 106.0
+      },
+      "uuid": "ceed76df72c34759b5f8860cc9745b35",
+      "net": "Net-(U502-RON)"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1350 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von U502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.5,
+       "y": 105.0
+      },
+      "uuid": "329bcf684bc84d5f99e6ee93b56a6a9f",
+      "net": ""
+     },
+     {
+      "description": "Pad 2 [VIN] von U502 auf Top Layer",
+      "pos": {
+       "x": 85.37,
+       "y": 106.0
+      },
+      "uuid": "fc2058b3d52a4938a2047dc2c8e176c5",
+      "net": "VIN"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1350 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von U502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.5,
+       "y": 105.0
+      },
+      "uuid": "329bcf684bc84d5f99e6ee93b56a6a9f",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [GND] von U502 auf Top Layer",
+      "pos": {
+       "x": 84.1,
+       "y": 106.0
+      },
+      "uuid": "10cf6719dafa429d855788d69e34ed61",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,0400 mm)",
+    "items": [
+     {
+      "description": "Kreis von C502 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 83.05,
+       "y": 102.6
+      },
+      "uuid": "5c431fc0feec4fbd981fadde42405d3c",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [GND] von C502 auf Top Layer",
+      "pos": {
+       "x": 81.8,
+       "y": 102.52
+      },
+      "uuid": "a12a13034c2d4d7caf3770ab37248d07",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,0500 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von R209 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 93.78,
+       "y": 65.34
+      },
+      "uuid": "c335fd070a7346eb8aa2592be413d8ea",
+      "net": ""
+     },
+     {
+      "description": "Pad 4 [/Buck-Boost Stuff/LO_A] von Q202 auf Top Layer",
+      "pos": {
+       "x": 93.405,
+       "y": 66.4005
+      },
+      "uuid": "33440bf3baf84574a7ba5bb967d677eb",
+      "net": "/Buck-Boost Stuff/LO_A"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1480 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von R209 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 93.78,
+       "y": 65.34
+      },
+      "uuid": "c335fd070a7346eb8aa2592be413d8ea",
+      "net": ""
+     },
+     {
+      "description": "Pad 8 [/Buck-Boost Stuff/VS_A] von Q202 auf Top Layer",
+      "pos": {
+       "x": 91.5,
+       "y": 63.3025
+      },
+      "uuid": "cdf1449c3f9a4ceeaba1d0be95b54da2",
+      "net": "/Buck-Boost Stuff/VS_A"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1480 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von R209 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 93.78,
+       "y": 65.34
+      },
+      "uuid": "b17757470b9344efbc2802785ab12c2b",
+      "net": ""
+     },
+     {
+      "description": "Pad 8 [/Buck-Boost Stuff/VS_A] von Q202 auf Top Layer",
+      "pos": {
+       "x": 91.5,
+       "y": 63.3025
+      },
+      "uuid": "cdf1449c3f9a4ceeaba1d0be95b54da2",
+      "net": "/Buck-Boost Stuff/VS_A"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,0680 mm)",
+    "items": [
+     {
+      "description": "Kreis von R209 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 94.9,
+       "y": 68.9
+      },
+      "uuid": "f9bea237217941b3929a5ba99900f32f",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [/Buck-Boost Stuff/VS_A] von R209 auf Top Layer",
+      "pos": {
+       "x": 95.81,
+       "y": 67.3
+      },
+      "uuid": "b694e51c6ce446a2a0f1cfdcfd6509a3",
+      "net": "/Buck-Boost Stuff/VS_A"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP301 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 76.5,
+       "y": 74.5
+      },
+      "uuid": "b2bd8c2ec715449e8ff659f560e2b514",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [VIN] von TP301",
+      "pos": {
+       "x": 76.5,
+       "y": 74.5
+      },
+      "uuid": "246bbcfa26024478be4868b3a95d402f",
+      "net": "VIN"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1050 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von L201 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 109.02,
+       "y": 64.57
+      },
+      "uuid": "f8879eaed1234ae2a824017d09892dff",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [/Buck-Boost Stuff/VS_L] von L201",
+      "pos": {
+       "x": 106.0,
+       "y": 68.0
+      },
+      "uuid": "fbb3ed3173fc4a659edc1237bc5a66cb",
+      "net": "/Buck-Boost Stuff/VS_L"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1058 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von L201 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 115.01,
+       "y": 65.93
+      },
+      "uuid": "a344f4ab6a6d4c7b8d28b50263f79558",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 2 [/Buck-Boost Stuff/VS_B] von L201",
+      "pos": {
+       "x": 118.0,
+       "y": 68.0
+      },
+      "uuid": "fda8df30815848d39dc7dcaad03290cc",
+      "net": "/Buck-Boost Stuff/VS_B"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1050 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von L201 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 121.02,
+       "y": 64.57
+      },
+      "uuid": "d7496c6dd8b044d4817e33336eea7b29",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 2 [/Buck-Boost Stuff/VS_B] von L201",
+      "pos": {
+       "x": 118.0,
+       "y": 68.0
+      },
+      "uuid": "fda8df30815848d39dc7dcaad03290cc",
+      "net": "/Buck-Boost Stuff/VS_B"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1058 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von L201 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 103.01,
+       "y": 65.93
+      },
+      "uuid": "9ed29f1b2b1f44e4a6877f2fdcf959ef",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [/Buck-Boost Stuff/VS_L] von L201",
+      "pos": {
+       "x": 106.0,
+       "y": 68.0
+      },
+      "uuid": "fbb3ed3173fc4a659edc1237bc5a66cb",
+      "net": "/Buck-Boost Stuff/VS_L"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,0845 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von R209 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 102.42,
+       "y": 69.26
+      },
+      "uuid": "54b214ee82b64aa0b425e327ff0fdb96",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [/Buck-Boost Stuff/VS_L] von L201",
+      "pos": {
+       "x": 106.0,
+       "y": 68.0
+      },
+      "uuid": "fbb3ed3173fc4a659edc1237bc5a66cb",
+      "net": "/Buck-Boost Stuff/VS_L"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP309 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 103.95,
+       "y": 90.0
+      },
+      "uuid": "c9dc6c51098644a5b38fc35fc56e1178",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [/PWM_AH] von TP309",
+      "pos": {
+       "x": 103.95,
+       "y": 90.0
+      },
+      "uuid": "6fe1ff8cc10e40ffadf0ecf453d6c36b",
+      "net": "/PWM_AH"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C262 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 114.14,
+       "y": 79.792164
+      },
+      "uuid": "3c5610dd3af64337bd667d1c9e7e4ed8",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [/NTC_FET_B] von C262 auf Top Layer",
+      "pos": {
+       "x": 114.5,
+       "y": 79.42
+      },
+      "uuid": "e7c06d6cb0bb4d308439978cd35cd92c",
+      "net": "/NTC_FET_B"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C262 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 114.14,
+       "y": 79.792164
+      },
+      "uuid": "3c5610dd3af64337bd667d1c9e7e4ed8",
+      "net": ""
+     },
+     {
+      "description": "Pad 2 [GND] von C262 auf Top Layer",
+      "pos": {
+       "x": 114.5,
+       "y": 80.38
+      },
+      "uuid": "9c39b028c6f6486d892e16089965ec63",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C262 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 114.86,
+       "y": 79.792164
+      },
+      "uuid": "4a7cdd6fc5964aa6af9a220138c138d4",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [/NTC_FET_B] von C262 auf Top Layer",
+      "pos": {
+       "x": 114.5,
+       "y": 79.42
+      },
+      "uuid": "e7c06d6cb0bb4d308439978cd35cd92c",
+      "net": "/NTC_FET_B"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C262 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 114.86,
+       "y": 79.792164
+      },
+      "uuid": "4a7cdd6fc5964aa6af9a220138c138d4",
+      "net": ""
+     },
+     {
+      "description": "Pad 2 [GND] von C262 auf Top Layer",
+      "pos": {
+       "x": 114.5,
+       "y": 80.38
+      },
+      "uuid": "9c39b028c6f6486d892e16089965ec63",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP310 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 101.0,
+       "y": 91.3
+      },
+      "uuid": "948cfd297f5d4177b422f532a84650a5",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [/PWM_AL] von TP310",
+      "pos": {
+       "x": 101.0,
+       "y": 91.3
+      },
+      "uuid": "c88caeb9338141c1878790a70884764a",
+      "net": "/PWM_AL"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,0450 mm)",
+    "items": [
+     {
+      "description": "Kreis von D501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 98.9,
+       "y": 91.0
+      },
+      "uuid": "6789fbfd671443a09007870beaf8bc21",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [GND] von D501 auf Top Layer",
+      "pos": {
+       "x": 98.65,
+       "y": 90.65
+      },
+      "uuid": "853d813950fc4ed2a6be3b993741d368",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP316 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 100.0,
+       "y": 86.9
+      },
+      "uuid": "8fc00253f4964ef098922f2bceb03c1d",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [/V_IN_SENSE] von TP316",
+      "pos": {
+       "x": 100.0,
+       "y": 86.9
+      },
+      "uuid": "13cf7c30fc59417d96230d4fc7fe5820",
+      "net": "/V_IN_SENSE"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP306 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 99.2,
+       "y": 77.4
+      },
+      "uuid": "fb22ad16400447cd9c465aab30e5c98a",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [GND] von TP306",
+      "pos": {
+       "x": 99.2,
+       "y": 77.4
+      },
+      "uuid": "20961186e01e4ef485b3ff731d9a9860",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP305 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 108.35,
+       "y": 77.25
+      },
+      "uuid": "7caa139b92ea47d2a3e65c8a2b632ada",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [+3V3A] von TP305",
+      "pos": {
+       "x": 108.35,
+       "y": 77.25
+      },
+      "uuid": "068bd9fc617c4495b3200443c1b50ada",
+      "net": "+3V3A"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1050 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von L501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 142.3,
+       "y": 93.4
+      },
+      "uuid": "c10b18ebffc74c8b85e6646e50e44923",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [/auxiliary power/3V3_SW] von L501 auf Top Layer",
+      "pos": {
+       "x": 142.95,
+       "y": 96.0
+      },
+      "uuid": "8f6566b022a94d958c0f5dd6c04e4401",
+      "net": "/auxiliary power/3V3_SW"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1352 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von J401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 107.5,
+       "y": 119.39
+      },
+      "uuid": "6bb455f57c2942b69d3cd48703ad32da",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 13 [GND] von J401",
+      "pos": {
+       "x": 107.68,
+       "y": 116.17
+      },
+      "uuid": "5ff6413fe6714f7881f1e2059fab942b",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1441 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von J401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 116.57,
+       "y": 119.4
+      },
+      "uuid": "88cc26c7807a4aedbab95f7c0d1ea588",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 14 [GND] von J401",
+      "pos": {
+       "x": 116.32,
+       "y": 116.17
+      },
+      "uuid": "b713a3cb7fcb45fc9ba8713c390a5886",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 108.44,
+       "y": 112.092164
+      },
+      "uuid": "b0bd505d7a044d448c1eb324f31be249",
+      "net": ""
+     },
+     {
+      "description": "Pad 2 [VBUS] von C401 auf Top Layer",
+      "pos": {
+       "x": 108.8,
+       "y": 112.68
+      },
+      "uuid": "60a2aefe82ab44e788ae1205d2205f26",
+      "net": "VBUS"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 108.44,
+       "y": 112.092164
+      },
+      "uuid": "b0bd505d7a044d448c1eb324f31be249",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [GND] von C401 auf Top Layer",
+      "pos": {
+       "x": 108.8,
+       "y": 111.72
+      },
+      "uuid": "3f2f6123c82040b5866bdfcfcc18acc6",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 109.16,
+       "y": 112.092164
+      },
+      "uuid": "fa106f23cf7b42b3a011b829eb754eb8",
+      "net": ""
+     },
+     {
+      "description": "Pad 2 [VBUS] von C401 auf Top Layer",
+      "pos": {
+       "x": 108.8,
+       "y": 112.68
+      },
+      "uuid": "60a2aefe82ab44e788ae1205d2205f26",
+      "net": "VBUS"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C401 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 109.16,
+       "y": 112.092164
+      },
+      "uuid": "fa106f23cf7b42b3a011b829eb754eb8",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [GND] von C401 auf Top Layer",
+      "pos": {
+       "x": 108.8,
+       "y": 111.72
+      },
+      "uuid": "3f2f6123c82040b5866bdfcfcc18acc6",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP304 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 145.0,
+       "y": 108.6
+      },
+      "uuid": "b76fa033aea344a28fd114a837e56ba6",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [+3V3] von TP304",
+      "pos": {
+       "x": 145.0,
+       "y": 108.6
+      },
+      "uuid": "7a28679b0dc8407788ec3eadc6b688a4",
+      "net": "+3V3"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1074 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von J403 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 151.94,
+       "y": 112.04
+      },
+      "uuid": "f7db78eb446244d0a904d612c9f18cf3",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 2 [/Connectors/VOUT_PORT] von J403",
+      "pos": {
+       "x": 154.4,
+       "y": 114.0
+      },
+      "uuid": "9851bc27059443a4b31494bc76df5f55",
+      "net": "/Connectors/VOUT_PORT"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1062 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von J403 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 155.26,
+       "y": 112.05
+      },
+      "uuid": "a73b344bed514911b3996218215be3f6",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 2 [/Connectors/VOUT_PORT] von J403",
+      "pos": {
+       "x": 154.4,
+       "y": 114.0
+      },
+      "uuid": "9851bc27059443a4b31494bc76df5f55",
+      "net": "/Connectors/VOUT_PORT"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1040 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von J403 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 155.26,
+       "y": 112.05
+      },
+      "uuid": "a73b344bed514911b3996218215be3f6",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [GND] von J403",
+      "pos": {
+       "x": 161.6,
+       "y": 114.0
+      },
+      "uuid": "4f1cf0d946c0484f8abb60c9d047821a",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP307 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 167.2,
+       "y": 112.6
+      },
+      "uuid": "94aa76c7b024400ab99480e995b7c7fa",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [GND] von TP307",
+      "pos": {
+       "x": 167.2,
+       "y": 112.6
+      },
+      "uuid": "890eb575b38642b6b6bfb12658fae254",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1038 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von J403 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 162.54,
+       "y": 112.09
+      },
+      "uuid": "cf95cdc8177a4e65bbf0692c1bca33fe",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [GND] von J403",
+      "pos": {
+       "x": 161.6,
+       "y": 114.0
+      },
+      "uuid": "4f1cf0d946c0484f8abb60c9d047821a",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,0680 mm)",
+    "items": [
+     {
+      "description": "Kreis von R216 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 167.1,
+       "y": 96.7
+      },
+      "uuid": "ddd1aa9b2ce7449a8ccf2bfb2e40e9f0",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [/Buck-Boost Stuff/OUT_CAP] von R216 auf Top Layer",
+      "pos": {
+       "x": 168.7,
+       "y": 97.61
+      },
+      "uuid": "980944ddab164b98ae0c338721d6273b",
+      "net": "/Buck-Boost Stuff/OUT_CAP"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP302 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 161.85,
+       "y": 103.55
+      },
+      "uuid": "6b027c403d9a461f833a2b5ab364a3b4",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [VOUT] von TP302",
+      "pos": {
+       "x": 161.85,
+       "y": 103.55
+      },
+      "uuid": "f0df8fb75123450992393debee5b85e3",
+      "net": "VOUT"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,0008 mm)",
+    "items": [
+     {
+      "description": "Referenzfeld von U204",
+      "pos": {
+       "x": 161.331,
+       "y": 97.353
+      },
+      "uuid": "101830e3fe6349b0b9e7caf59279e4b6",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [VOUT] von D402 auf Top Layer",
+      "pos": {
+       "x": 159.46,
+       "y": 99.06
+      },
+      "uuid": "88d1a5081a8148879530ce9355945fa6",
+      "net": "VOUT"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1050 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von L501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 147.7,
+       "y": 98.6
+      },
+      "uuid": "b7737618cf2148148bf70aa4438ed851",
+      "net": ""
+     },
+     {
+      "description": "Pad 2 [+3V3] von L501 auf Top Layer",
+      "pos": {
+       "x": 147.05,
+       "y": 96.0
+      },
+      "uuid": "75e306c62bb54f0d8869967c983992f0",
+      "net": "+3V3"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1050 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von L501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 142.3,
+       "y": 97.48
+      },
+      "uuid": "f0600a2d56d7439a8a16d0d855f9aff4",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [/auxiliary power/3V3_SW] von L501 auf Top Layer",
+      "pos": {
+       "x": 142.95,
+       "y": 96.0
+      },
+      "uuid": "8f6566b022a94d958c0f5dd6c04e4401",
+      "net": "/auxiliary power/3V3_SW"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1050 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von L501 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 147.7,
+       "y": 94.52
+      },
+      "uuid": "28e0d51f4f9549d3a78fd35e5fa005c6",
+      "net": ""
+     },
+     {
+      "description": "Pad 2 [+3V3] von L501 auf Top Layer",
+      "pos": {
+       "x": 147.05,
+       "y": 96.0
+      },
+      "uuid": "75e306c62bb54f0d8869967c983992f0",
+      "net": "+3V3"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP317 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 144.8,
+       "y": 75.5
+      },
+      "uuid": "9b6a8fec30bb4fddbcef25c6242dc51e",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [/V_OUT_SENSE] von TP317",
+      "pos": {
+       "x": 144.8,
+       "y": 75.5
+      },
+      "uuid": "e8a5c11a613341638219f41b4d539028",
+      "net": "/V_OUT_SENSE"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP303 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 135.1,
+       "y": 91.3
+      },
+      "uuid": "f469ece788df43e6b917a0c6738350ce",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [+12V] von TP303",
+      "pos": {
+       "x": 135.1,
+       "y": 91.3
+      },
+      "uuid": "c66f2a17a0e14434a528aa71af5a142a",
+      "net": "+12V"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP308 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 133.8,
+       "y": 93.6
+      },
+      "uuid": "8a67a6e0e9ad4397b20253ccafac43c5",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [GND] von TP308",
+      "pos": {
+       "x": 133.8,
+       "y": 93.6
+      },
+      "uuid": "6549f400d5334ea09e31510765a420b0",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP312 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 125.7,
+       "y": 81.3
+      },
+      "uuid": "9e0ce6ed36864b34b01633c4f2647b50",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [/PWM_BL] von TP312",
+      "pos": {
+       "x": 125.7,
+       "y": 81.3
+      },
+      "uuid": "d0fecd02a50b49d3a8e80ffabfb3fb18",
+      "net": "/PWM_BL"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP311 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 123.8,
+       "y": 79.15
+      },
+      "uuid": "ef5d99eea743408a9491f711eb2d834f",
+      "net": ""
+     },
+     {
+      "description": "Durchsteckpad 1 [/PWM_BH] von TP311",
+      "pos": {
+       "x": 123.8,
+       "y": 79.15
+      },
+      "uuid": "a8e64556c66c49a2b482f5e897920e16",
+      "net": "/PWM_BH"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C214 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 112.592164,
+       "y": 76.74
+      },
+      "uuid": "615edde7bd734e65bc7dde24cb8d2647",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [/NTC_FET] von C214 auf Top Layer",
+      "pos": {
+       "x": 112.22,
+       "y": 77.1
+      },
+      "uuid": "ed00e731653a4e2ba2b7981112f3364c",
+      "net": "/NTC_FET"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C214 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 112.592164,
+       "y": 76.74
+      },
+      "uuid": "615edde7bd734e65bc7dde24cb8d2647",
+      "net": ""
+     },
+     {
+      "description": "Pad 2 [GND] von C214 auf Top Layer",
+      "pos": {
+       "x": 113.18,
+       "y": 77.1
+      },
+      "uuid": "629e653358804a118f437d6c61b59965",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C214 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 112.592164,
+       "y": 77.46
+      },
+      "uuid": "ec88b18726c941f487f3bb46f18277ab",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [/NTC_FET] von C214 auf Top Layer",
+      "pos": {
+       "x": 112.22,
+       "y": 77.1
+      },
+      "uuid": "ed00e731653a4e2ba2b7981112f3364c",
+      "net": "/NTC_FET"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1000 mm)",
+    "items": [
+     {
+      "description": "Abschnitt von C214 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 112.592164,
+       "y": 77.46
+      },
+      "uuid": "ec88b18726c941f487f3bb46f18277ab",
+      "net": ""
+     },
+     {
+      "description": "Pad 2 [GND] von C214 auf Top Layer",
+      "pos": {
+       "x": 113.18,
+       "y": 77.1
+      },
+      "uuid": "629e653358804a118f437d6c61b59965",
+      "net": "GND"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP315 auf Top Silkscreen Layer",
+      "pos": {
+       "x": 123.1,
+       "y": 88.3
+      },
+      "uuid": "34d3ca8ef95e4efeab673e550f67f79a",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [/I_OUT_SENSE] von TP315 auf Top Layer",
+      "pos": {
+       "x": 123.1,
+       "y": 88.3
+      },
+      "uuid": "b95a9650a3cd45b8b02c7c8bbdbaacb1",
+      "net": "/I_OUT_SENSE"
+     }
+    ]
+   },
+   {
+    "type": "silk_overlap",
+    "severity": "warning",
+    "description": "Best\u00fcckungsdruck-Freiraum (Regel \"Pad to Silkscreen\" Freiraum 0,1500 mm; tats\u00e4chlich 0,1400 mm)",
+    "items": [
+     {
+      "description": "Kreis von TP314 auf Bottom Silkscreen Layer",
+      "pos": {
+       "x": 114.7,
+       "y": 87.2
+      },
+      "uuid": "6078b3a42a324a5da6d28fa0652ad3a6",
+      "net": ""
+     },
+     {
+      "description": "Pad 1 [/I_L_SENSE] von TP314 auf Bottom Layer",
+      "pos": {
+       "x": 114.7,
+       "y": 87.2
+      },
+      "uuid": "46aca9af77c044daba1f90d5de1cfaff",
+      "net": "/I_L_SENSE"
+     }
+    ]
+   }
+  ],
+  "nets": {
+   "/auxiliary power/AUX_SW": "12021b2e1addb9bd53ca76147855c127f41dfa0f7e261be01705ad9d1b61f3de",
+   "+12V": "c759593771a2da5e9896205b0f4a443d98506f83195ac4690c62f19eab71b42f",
+   "VIN": "1c4d7f22650ddf05df10a46e7662fa6bae14f34ed3b7cc2006cf8d4b001b0258",
+   "GND": "340ee9ec1d1a108305ca3cf66f9da4c6c3ff27287c0e885652ff3c249e4f5b6d",
+   "/Buck-Boost Stuff/OUT_CAP": "4d46560a01c956654e88e298f526d89a7c0273447a63ecc690a0f88a71eea0ca",
+   "/I_L_SENSE": "3289fcdf902d50e65980ee4d7d1a8e2058acaef981203c737c4ea6ef8ca18480",
+   "/MCU Stuff/OSC_IN": "b22bf22fe4fdf50994e17c46d5d815214a494981e32e2d564c525643d5c897b2",
+   "/VBUS_SENSE": "a67f67b55ecd3b8ab0d23d4ec1e9cba4b4e0ff5335801beaec2ca3fa9eaa0333",
+   "VBUS": "6fef1f2c78917b6d78c0cedaa7c13e7e72b9a6de60e682ba6d07acfc934cc896",
+   "/auxiliary power/3V3_IN": "9c7b464a159ef5aa31ed15d819372b04c14b8e6e4c94bc57ae21de114ebefaa2",
+   "/SWCLK": "f793195709660a35ab76ff9d71925dbca2d89c586f2b5e601b59b0687eb6e88e",
+   "Net-(J404-Pin_3)": "aaf2aef9ee5c0523ed13ce71ededa8623d4c9b44a637a1d2b8e5caf9070a1d1a",
+   "+3V3": "3fcbb1d734f9226bff4fc873a141991af21755024ef052f3417751c86f5c1651",
+   "unconnected-(U301-PC14-Pad3)": "aeffbbf678c7aaebd2a62cd3837657e88a8bf4604ed9a18e1399e4b50040a7f5",
+   "unconnected-(U301-PC15-Pad4)": "8cf3bd80bd498c15f2bfbb22b437fc6a790d4c7817e61fe2d67d21661297f7df",
+   "/MCU Stuff/OSC_OUT": "92a7a97f5dc1bf57f586a4b98b87d004ca724306b1a7998adb49259f283707c6",
+   "/NRST": "745d191a44eb95aae327befb470bceff3d11ada5fbb68e33a5092216fd786f21",
+   "/NTC_TEMP": "edd5252a4b8b394c9a3af2abdcd88f460f42accf9a441e74d32cff318cd1cbf7",
+   "/GPIO5_AIN": "06918fe48256c2554d1f59101781fdc36eefc77dda719ee0d716e89b664e8937",
+   "/GPIO4_AIN": "c84d5515df6de872ee10fb84c0bf4902eee2a7269e2ad6169238e61b503224a2",
+   "/GPIO2": "08c627bece4e6db492e54a64ec336847ab129625861fdf6537a459e87246c39a",
+   "/I_OUT_SENSE": "adcb76792151b1d58388be68275518b736e306b0a148361165aa25efce632be9",
+   "/UART_TX": "8e88cc300db321c0df4ddf74d6cf927faab5eff840e057ab4c4e3a9acf612d15",
+   "/UART_RX": "a46289f44001e66b213cd77c734a4ae31b898f31b7317290c0ebc580a41a1770",
+   "unconnected-(U301-PA4-Pad18)": "ff98cbf530780e34bbb0d574eeafc1eeb7d792a8cb6c5b31e5db7781894d744e",
+   "unconnected-(U301-PA5-Pad19)": "13d9e7e41601caa6b39cba7c13084c92384acccc6bf60ec04be881c217b23b71",
+   "unconnected-(U301-PA6-Pad20)": "891989826ad9fd6f176e2e42f8d4b492c74c9dfcd8916ce9859abc21c855e57c",
+   "/V_OUT_SENSE": "1cc5b95efa8314ab1e0cd47df7af94a2e2f31a35c45c5d4523e5da6d1ae885b4",
+   "/NTC_FET_B": "6f401577448f33007abb057ac811e1613a85bcf970b619e400ae36eea780f3cf",
+   "unconnected-(U301-PC5-Pad23)": "8d3357eb6d306a5b0d6b7d6f68de131fe5e0136b50cba9192f4e320ab52fd215",
+   "unconnected-(U301-PB0-Pad24)": "6066eac8b8aabfed688e63780d46fc4a4d4371054b10fb2ba1a6c38ab19f1e60",
+   "/NTC_FET": "2cf43eeffcfbb7817ee9e0ea0754425430bfa0620d1ecc2cb49b9842effe343d",
+   "unconnected-(U301-PB2-Pad26)": "621609bfde3c791d95b0ba81d8d63ac9c4a69999145afaf1ec4200ef29f9b5ed",
+   "+3V3A": "564d81e752635b97e6cb9194740c46cc32999fc92e6d1f0afef105a63315453a",
+   "unconnected-(U301-PB10-Pad30)": "d90122b42990080791bde039b8b2bb42a15b7a9b8f22123f9012b6e8b2d7ec07",
+   "unconnected-(U301-PB12-Pad34)": "bd9d0d27fc4f394a9f03c81c7215946db28c523c192b356c920186b7d2cbbad7",
+   "/V_IN_SENSE": "2ba7c89b2aa90cd56893f70d876ba130dc71641c173dba9aca0b0fefade5656b",
+   "unconnected-(U301-PB14-Pad36)": "ed5077061fabcbb701ec2adf69ba110dc5d57210295c324933da8aaf2bf36af3",
+   "/GPIO6_AIN": "9f6f4d071a21441c7fa0531f4efe6712db96fd65f8372a4ad0cd5c6a8224949f",
+   "/FAN_PWM": "c60402daec7f303209868b5f9b28ea64801b6709cf2f4145864b14dd9b2d4908",
+   "/GPIO3": "e99a1b306b793bd541ea7a5f5e42b5dc20307a9a96ef7e5afd2b2a770b8dfdbf",
+   "/PWM_BH": "78fcc55f752fa36e8dbe97987760cab2c04a62139a9181f9afda4bab3c624af2",
+   "/PWM_BL": "9c3090845d4a5eadaa4618b0be190f200068fc803f8b4506400dd4720b75e15d",
+   "/PWM_AH": "51a6b1f5689fd3b20b8c94901a142a8814108c5c3ebb6c00b4f94d5ee9b31dd2",
+   "/PWM_AL": "d82eaa2dd056c619fe8c7bf7e189f30162547639547631aa68e3d4127941e2b7",
+   "unconnected-(U301-PA10-Pad44)": "c9fd5739c5ee136a578e56d03ef0c5cccd0f5ddf3b310fe9de2c97647b68abd6",
+   "/USB_DM": "67cb07d9e45674f9700f1fd268e74c0d22b5b330dce0784d4488924b1aa01265",
+   "/USB_DP": "9268878627d406dd25a8ded3abae706b7ce581698570ba8c1f419cbe8a7dd9a0",
+   "/SWDIO": "fa98d8ffb5182138e9d365ea58677bdc11f7a74c1636f5f96a69af07e7796df5",
+   "/I2C_SCL": "9b3ae16f8ffea50744df4e350f2a5c395a80513ac87c9d59a7d273d4da734528",
+   "/LCD_CLK": "60dcf869c47846ff90d5a789e8ac94fb598e63f759e22cac7a1fbf3e036ccebf",
+   "/LCD_RST": "f3bc72fb44ba4d98c099aa0b361efb76e2eba3e2d506f4682ad1c9b9d15807b7",
+   "LED_STATUS": "5a2a6d52553be03d21d747884d200bb51700579076944cd4a1d9262ae9858065",
+   "/LCD_DC": "353a22fceaa17f6ba138be8e1aa22a98ce9a171862af9259c88741b7050554d9",
+   "/SWO": "b4010e0bd10c4713ab9e31a3a672cbdd82235321ca8ffe0c6c9f531b2ab09b56",
+   "/GPIO1": "6410f43f3cc9104841007c763f4850214888d08350956cd29019406dea323b4b",
+   "/LCD_DIN_CAN_RX": "3016ba1ae45ab66358d8ae6f54a40e88a837f12ab07d34f4b860ecd19a5686ef",
+   "/LCD_CE_CAN_TX": "5c87d891bd08decb7ef48f0e9e51997bdd29ade201d809e1b2c2e923078b55c7",
+   "/LCD_BL": "ba80a3db6f726bf60e2210993f99547d8968d291bd62e9ed30e383a902f9fdbe",
+   "/BOOT0": "5bbe602978075ddb8cd0a0f3c30d5138de7acc2b373e47b7399ed8fde1a209aa",
+   "/I2C_SDA": "a191e17ff8ad5b062e3fcb8e08d6a0cdb0a68c0ac6c106e395f5945e11779230",
+   "Net-(U201-HO)": "da177cdab7dbd009cdbaef36b340979e313c35add7a05788db08a2a1cfbad6a6",
+   "/Buck-Boost Stuff/HO_A": "4c6802b3faf9c2e6e944bd7ac0999599acec745a4817266523fc09fd3741a536",
+   "/Buck-Boost Stuff/ISNS_L_VSL": "a5a4ad5a7d490a82a761684c7ca436c9e3e24cefa95257ddd31c13aa23abc964",
+   "/Buck-Boost Stuff/VS_L": "1e44ad27d51f72a1b1d36ef8c4245ea78a1bd8f24763a4aa9898fb996aa995b5",
+   "Net-(J404-Pin_4)": "963540377aeb0d5bd215b98b774fd84c624244441f9a89d8248a25793502af8e",
+   "Net-(U202-HO)": "f1563e35a5f6476687cdeb48eb2d057402142795352124e78d151f2fc0adbdfa",
+   "/Buck-Boost Stuff/HO_B": "9e031a924916c1dcc20facf565c550e19b7b8d987085e7a299cc6b94a35ea22a",
+   "/auxiliary power/AUX_RIPPLE": "901fff4ac91ca0569ac4d98b36faa7c018c2dad656e4e0d6891a9b67beaeab91",
+   "/Buck-Boost Stuff/VS_A": "c2ac6e17715bebef561576c88debe5a621d365a471cb70110602c423d4961cf7",
+   "/auxiliary power/3V3_FB": "e2de6ae7727d9ddc33005e45c406bd53871fa9ea2866d2f9d61cd2e1c8600bac",
+   "/Buck-Boost Stuff/ISNS_O_N": "6a1cf366ebcf72cae0a6dca111364f92d1e484346c7f9f67924ccd134be9dd87",
+   "VOUT": "8ceb618de018e9c296ff6650bfe241ab6c0e3f0b7658d875c26cc70de1bbc761",
+   "/Connectors/VOUT_PORT": "8db7c193de5e4f3fafab515fa681fbd85bcc78f44608ca64c3d49951c5524bad",
+   "unconnected-(J405-Pad3)": "0a5a8d9f56c59319839cb830f6f09e891e6b9fd5d4136ffa838cb693d525d775",
+   "/auxiliary power/AUX_FB": "f9ff18532b5d6bece70842a51aa4ca0181dfa6785cef3eae50038ca9135c1aaf",
+   "Net-(J404-Pin_5)": "2d2b4b5abe96e6972a8d69445102b70ff26b9fbfdea42c43832e0c3b7e2b42c4",
+   "/Connectors/USB_CC1": "944edcc66d9a09b3a839265d7dc0a57594cfd47269500265deb4960879816bf2",
+   "Net-(D301-A)": "cadc477876db71ac3f6b32547bcddcea9b39ee9c1872ad9fb7abbbf4269311d4",
+   "Net-(U204-OUT)": "8e344b7a3741793c44471e235f8e78295078d7587b069d018df0b7dc75cdf32d",
+   "Net-(J404-Pin_6)": "9fc5dd02bdb042f65131c5a8852ff1c3425dabee2e1240d804496be5be3a85a9",
+   "Net-(U202-LO)": "d46e713835f8ca857f2ccce682f9f5d2b6d922d90758541803e27494444c9ac1",
+   "/Buck-Boost Stuff/LO_B": "5667ef1ab140e5c812a7a232176564a94702994324a92b9fa4bc7bc76376e039",
+   "Net-(J404-Pin_2)": "43e735dbcc42a4bf75a46bd6db4cf0b906208c03f79c71dc63efa6e727e98d46",
+   "/auxiliary power/AUX_EN": "0f13a4f4f42084d2ff85a8ba159ef01e41a786da33722f346d247852da3ce9b7",
+   "Net-(U502-RON)": "672c5c834e2259ee1a6da2a51ebd08794a99c40ddfdcc09f12696d088fabea57",
+   "unconnected-(U502-PGOOD-Pad6)": "9e9711e2838d666e981535f4e6eca203871439740da2a11e4c4dcddf5f7a97a9",
+   "/auxiliary power/AUX_BST": "54a98587e0c6623f281bd98b50ad4255a84402e4f3d77a99b74447a35504354e",
+   "/auxiliary power/3V3_BST": "1d5712e5c565314547cab18758d930c5b46cf9f5fbd4dea62e0ae3a9f5e8bb19",
+   "/auxiliary power/3V3_SW": "99a50171ee39fb614d69ee82c233a6d3630c81d8f936e366a0c9907af42cec14",
+   "Net-(D302-A)": "c3cb8bde48f70f9362e1688063758451101921eec3231331add9ab3a5e14f4d9",
+   "/Connectors/VIN_PORT": "5c6cf16839dba062052357914b8b06df2a8ffa5a97b63595662894dc887cca57",
+   "/Buck-Boost Stuff/ISNS_O_P": "5cd3583eeaf7ec3ee6a3464d852178aa01d62e2cfe51b4929789470bbfcea5be",
+   "/Buck-Boost Stuff/BOOT_B": "7352d9773282a11598947c51a50b56bcadcee83fc97456bbb360ba63ee5475d4",
+   "/Buck-Boost Stuff/VS_B": "8be66ffe31e02b1e9bfff547fa80b082095dac826aff2735e443f20094ceb8e0",
+   "Net-(J406-Pin_7)": "735b6091f0acf5597247a0340354e048365fc2eb89815e8014024f2a7f26ce69",
+   "/Connectors/USB_CC2": "f1d7686d9adba2703a2a960d1f5f9df4bf9e194248d432f8df00a7768911c822",
+   "unconnected-(J401-SBU1-PadA8)": "ae2db50dd99d6b780e3301ad5e55369fa4bb4b834015c18c54837f769b52a8f2",
+   "unconnected-(J401-SBU2-PadB8)": "92e3aaa7814171a2bff997fe8a4e308e1a1f01c66454e99c9f4a4ba0e58721cc",
+   "/Buck-Boost Stuff/BOOT_A": "0422ebb53d89127c704a2638e1d00e242d07c484c41306e86ae806ac9dbd48a9",
+   "/Buck-Boost Stuff/ISNS_L_VSA": "1408aca7df16dbceaf03a2004065870d1a7e7feb6745c6e68f28a0f0206de1af",
+   "/Buck-Boost Stuff/LO_A": "49e2dd8e064716385c038d2af6648cb4a1360a67b8aa41f6db4e2c08eef1ee97",
+   "Net-(J404-Pin_7)": "a5b2e1c8bf1bcec8251d6c54a798e5eddc393622e9e011555a9f079e9f679d63",
+   "Net-(U203-OUT)": "ea86119b46f2305cd06d44992aee04d3edb69727266f8fd391dcb33ca5ab11ed",
+   "Net-(U201-LO)": "3ff0ac6e2af4355e2754bcee7343274d0fccf24f843caf041e826769712cd53a",
+   "Net-(C260-Pad1)": "fb9be3b39befb30c7990b88ff3d34139f81cd2170983cfc63997f1c3950d3648",
+   "Net-(C261-Pad1)": "893a0240b7948e8d7d41ac4c30e062df81811fcbf3e390ce59c369c1c58cab20",
+   "Net-(C258-Pad1)": "7eb376b8c06232af84d405ef4c6eeda563fe091530090a292857f68caa6412ea",
+   "Net-(C259-Pad1)": "f19d5626ab80329f920da9b45f7631635ede80db903943cb39eb2f32a18edde8"
+  },
+  "digest": "763e8eb42a116a1c2e54a36ea324c74cc6d5f252993e77747c9340e09f119e4f"
+ },
+ "rules_digest": "8d1b404fa360e8971451458709addd0a5664dfaa902a846b4f6b4ed56bebea1c"
+}
