@@ -130,8 +130,14 @@ bool STORAGE_Save(const Stored_t *stored)
     }
     Entry_t entry = {0};
     uint32_t oldPage = 1u;
-    findNewest(&entry, &oldPage);
+    const bool loaded = findNewest(&entry, &oldPage) == STORAGE_LOADED;
     const uint32_t newPage = 1u - oldPage;
+
+    /* The flash only lasts for 10,000 erases. An older entry in the other page has to go, so then it saves anyway. */
+    Entry_t other;
+    if (loaded && memcmp(&entry.stored, stored, sizeof *stored) == 0 && readPage(newPage, &other) == PAGE_BLANK) {
+        return true;
+    }
 
     entry.layout = LAYOUT;
     entry.sequence++;

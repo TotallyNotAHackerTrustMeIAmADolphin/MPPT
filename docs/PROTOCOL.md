@@ -49,7 +49,7 @@ anything but printable ASCII answers `NACK:LINE_UNREADABLE`.
 | `CMD:SET_I_MIN:<mA>`, `CMD:SET_I_IN_MIN:<mA>` | reverse current limit at the output and the input (negative). Only mode 1 uses them, in mode 2 no power flows back |
 | `CMD:SET_MODE:<n>` | 0 solar, 1 bidirectional, 2 bench supply. In mode 1 the voltages decide: below `SET_V_MAX` the output is supplied, above it, for example by a braking motor, the power flows back. The limit that allows the least wins |
 | `CMD:SET_AUTOSTART:<n>` | 0 off (default), 1 on. Counts from the next power-up, after `LIMITS_SAVE`: the board starts when the input voltage has been within its limits for 1 s, and sends the answer of `START`. It tries once, not after a reset by the watchdog or the debugger. Any command except `GET_LIMITS` cancels it until the next power-up |
-| `CMD:LIMITS_SAVE` | store the mode and all limits, so that they survive a reset; switches the output off first. If stored ones become unreadable, `START` answers `NACK:START_SETTINGS_LOST` until they are saved again |
+| `CMD:LIMITS_SAVE` | store the mode and all limits, so that they survive a reset; switches the output off first. Writes only when something has changed. If stored ones become unreadable, `START` answers `NACK:START_SETTINGS_LOST` until they are saved again |
 | `CMD:RESET_FAULT` | leave the fault state. Does not start anything |
 | `CMD:CAL_ENTER`, `CMD:CAL_EXIT` | start and end calibration. Both switch the output off and `CAL_ENTER` forgets all points |
 | `CMD:CAL_MODE_V` | voltage: connect input and output to the same supply. `START` answers `NACK:START_CALIBRATING` |

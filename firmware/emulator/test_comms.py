@@ -181,8 +181,8 @@ class StoredSettings(WithFlash):
             for operation in range(self.OPERATIONS):
                 with self.subTest(sequence=sequence, operation=operation):
                     self.flash = SettingsFlash()
-                    for _ in range(sequence + 1):
-                        self.save(self.switch_on(), self.OLD)
+                    for settings in (self.NEW, self.OLD)[1 - sequence:]:
+                        self.save(self.switch_on(), settings)
                     chip = self.switch_on()
                     self.flash.power_fails_at = len(self.flash.log) + operation
                     with self.assertRaises(PowerLost):
@@ -191,6 +191,27 @@ class StoredSettings(WithFlash):
                     self.assertEqual(self.limits(chip), self.OLD if operation < self.OPERATIONS - 1 else self.NEW)
                     self.assertEqual(self.save(chip, self.NEW), "ACK:LIMITS_SAVE_OK")
                     self.assertEqual(self.limits(self.switch_on()), self.NEW)
+
+    def test_saving_the_same_again_does_not_wear_the_flash(self):
+        self.save(self.switch_on(), self.OLD)
+        before = len(self.flash.log)
+        chip = self.switch_on()
+        for _ in range(2):
+            self.assertEqual(self.save(chip, self.OLD), "ACK:LIMITS_SAVE_OK")
+        self.assertEqual(len(self.flash.log), before)
+        self.save(chip, self.NEW)
+        self.assertEqual(len(self.flash.log), before + self.OPERATIONS)
+        self.assertEqual(self.limits(self.switch_on()), self.NEW)
+
+    def test_saving_the_same_again_removes_what_a_failed_supply_left(self):
+        self.save(self.switch_on(), self.OLD)
+        before = dict(self.flash.words)
+        self.save(self.switch_on(), self.NEW)
+        after = dict(self.flash.words)
+        self.flash.words = before | after  # it failed before the old page was erased
+        self.assertEqual(self.save(self.switch_on(), self.NEW), "ACK:LIMITS_SAVE_OK")
+        self.assertEqual(len(self.flash.words), len(after))
+        self.assertEqual(self.limits(self.switch_on()), self.NEW)
 
     def test_supply_fails_between_two_operations(self):
         """Then both pages hold complete settings, and the newer ones count."""

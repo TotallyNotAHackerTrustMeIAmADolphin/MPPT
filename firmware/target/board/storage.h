@@ -19,7 +19,7 @@ typedef enum {
 /* Changes stored only with STORAGE_LOADED. */
 StorageResult_t STORAGE_Load(Stored_t *stored);
 
-/* Takes about 50 ms. Only while the outputs are off. */
+/* Takes about 50 ms, writes nothing when nothing has changed. Only while the outputs are off. */
 bool STORAGE_Save(const Stored_t *stored);
 
 /* For the NMI. Returns true if STORAGE_Load or STORAGE_Save has caused it: then the program can go on. */
