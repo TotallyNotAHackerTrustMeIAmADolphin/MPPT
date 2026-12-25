@@ -1,5 +1,6 @@
 #include "sensors.h"
 #include "modulator.h"
+#include <math.h>
 
 /* Largest change in one period. The current loop asks for at most 6 A; the 46 us filter lets 11 % of 80 V through. */
 #define CURRENT_JUMP_A 8.0f
@@ -7,17 +8,23 @@
 #define JUMPS_MAX 3u
 
 /* A living sensor shows the ripple. 5 us / 15 uH, and a quarter of the ripple between the two samples.
-   Near ratio 1 there is too little of it to judge, but there the current gap below sees every ampere. */
+   Near ratio 1 there is too little of it to judge, but there the current gap below sees every ampere.
+   The minimum is 0.5 A at 200 kHz. */
 #define QUARTER_RIPPLE_A_PER_V (5.0f / 15.0f / 4.0f)
-#define QUARTER_RIPPLE_MIN_A 0.5f
-#define FLAT_BELOW 0.3f
-#define FLAT_MAX 4u
+#define RISING_MIN_V 6.0f
+/* Every step adds this part of the expected ripple and takes off what is seen, both times the expected ripple: the more there
+   should be, the more a step says. Noise then takes equally long to reach the maximum at all voltages. A stuck sensor gets
+   there in 2 steps at 80 to 40 V and in 20 with the least ripple. */
+#define RIPPLE_NEEDED 0.4f
+#define MISSING_MAX_A2 2.0f
 
 /* 1.72 mF bank / 5 us */
 #define BANK_A_PER_V 344.0f
 #define GAP_FILTER (1.0f / 30.0f) /* 150 us: when a battery is pulled, its current is gone 46 us before the voltage shows it */
 /* 20 % bank tolerance at 20 A is 4 A, amplifier offsets and the lag of the voltage filter take the rest. */
 #define GAP_MAX_A 8.0f
+/* 0.1 V of noise on V_OUT move the gap by 1.1 A and back with the next step. That averages out within a few steps. */
+#define STEADY_GAP_FILTER 0.25f
 /* The output amplifier clips at +32.8 A and -29.2 A. */
 #define CURRENT_OUT_CLIP_A 28.0f
 /* 100 us: until the voltage filter has caught up with the inrush. */
@@ -25,7 +32,7 @@
 
 static bool near(float a, float b, float distance)
 {
-    return a - b < distance && b - a < distance;
+    return fabsf(a - b) < distance;
 }
 
 bool SENSORS_Update(Sensors_t *sensors, const Calibration_t *calibration, const AdcSample_t *sample, float ratio,
@@ -59,17 +66,13 @@ bool SENSORS_Update(Sensors_t *sensors, const Calibration_t *calibration, const 
     const float delivered = ratio > 1.0f ? 1.0f / ratio : 1.0f;
     const float rising_V = ratio > 1.0f ? voltageIn_V * (1.0f - delivered) : (voltageIn_V - voltageOut_V) * ratio;
     const float expected_A = rising_V * QUARTER_RIPPLE_A_PER_V * periods;
-    const float seen_A = ((float)sample->currentL - (float)sample->currentLRipple) * calibration->currentL.perCount;
-    /* The minimum grows with the period, because the ramp of the target between the two samples does as well. */
-    if (expected_A < QUARTER_RIPPLE_MIN_A * periods || seen_A > FLAT_BELOW * expected_A) {
-        sensors->flat = 0;
-    } else {
-        sensors->flat++;
-        sensors->failed |= sensors->flat >= FLAT_MAX;
-    }
+    const float seen_A = (float)(sample->currentL - sample->currentLRipple) * calibration->currentL.perCount;
+    const float missing_A2 = sensors->missing_A2 + expected_A * (RIPPLE_NEEDED * expected_A - seen_A);
+    sensors->missing_A2 = rising_V < RISING_MIN_V || missing_A2 < 0.0f ? 0.0f : missing_A2;
 
     /* It must leave through the output shunt or charge the bank. */
-    float gap_A = currentL_A * delivered - currentOut_A - BANK_A_PER_V / interval * (voltageOut_V - sensors->voltageOut_V);
+    const float left_A = currentL_A * delivered - currentOut_A;
+    float missingCharge = interval * left_A - BANK_A_PER_V * (voltageOut_V - sensors->voltageOut_V); /* in A x 5 us */
     /* Clipped, for example when a battery is plugged in: the true current is larger and may explain a gap of this sign. */
     if (currentOut_A > CURRENT_OUT_CLIP_A) {
         sensors->clipped = CLIPPED_PERIODS;
@@ -78,13 +81,14 @@ bool SENSORS_Update(Sensors_t *sensors, const Calibration_t *calibration, const 
     }
     if (sensors->clipped > 0) {
         sensors->clipped--;
-        gap_A = gap_A > 0.0f ? 0.0f : gap_A;
+        missingCharge = missingCharge > 0.0f ? 0.0f : missingCharge;
     } else if (sensors->clipped < 0) {
         sensors->clipped++;
-        gap_A = gap_A < 0.0f ? 0.0f : gap_A;
+        missingCharge = missingCharge < 0.0f ? 0.0f : missingCharge;
     }
-    sensors->currentGap_A += GAP_FILTER * interval * (gap_A - sensors->currentGap_A);
-    sensors->failed |= !near(sensors->currentGap_A, 0.0f, GAP_MAX_A);
+    sensors->currentGap_A += GAP_FILTER * (missingCharge - interval * sensors->currentGap_A);
+    sensors->steadyGap_A += STEADY_GAP_FILTER * (sensors->currentGap_A - sensors->steadyGap_A);
+    sensors->failed |= sensors->missing_A2 > MISSING_MAX_A2 || fabsf(sensors->steadyGap_A) > GAP_MAX_A;
 
     sensors->currentL_A = currentL_A;
     sensors->currentOut_A = currentOut_A;

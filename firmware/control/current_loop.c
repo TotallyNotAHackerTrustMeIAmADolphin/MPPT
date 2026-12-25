@@ -16,9 +16,10 @@
 #define STRAY_STEPS 4u
 /* Every step closes about a third of the gap to the target. A sensor that sticks shows no change instead, and the true current
    runs away. The ripple shows that as well, but not with nearly equal port voltages.
-   Healthy: up to 15 A, at the start into a shorted output at 78 V. The dead time swallows the few volts the loop asks for there.
+   Healthy: up to 10 A, at the start into a shorted output at 78 V. The dead time swallows the few volts the loop asks for there.
    The answer takes two steps. So that a target that jumps does not look like a dead sensor, a step counts 4 A at most. */
-#define STILL_A 0.45f
+/* One ampere of change answers this much. A fixed threshold is no use, noise gets over it now and then. */
+#define ANSWER_COUNTS 20.0f
 #define DEVIATION_MIN_A 1.5f
 #define DEVIATION_COUNTS_A 4.0f
 #define UNANSWERED_MAX_A 22.0f
@@ -159,16 +160,16 @@ float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const Por
 
     const float error_A = loop->target_A - sensors->currentL_A;
     loop->integral_V = clamp(loop->integral_V + KI_V_PER_A * error_A, -INTEGRAL_MAX_V, INTEGRAL_MAX_V);
-    if (fabsf(error_A) < DEVIATION_MIN_A || fabsf(sensors->currentL_A - loop->stillAt_A) > STILL_A) {
+    const float deviation_A = fabsf(error_A);
+    loop->pushed_A += smaller(deviation_A, DEVIATION_COUNTS_A);
+    const float unanswered_A = loop->pushed_A - ANSWER_COUNTS * fabsf(sensors->currentL_A - loop->stillAt_A);
+    if (deviation_A < DEVIATION_MIN_A || unanswered_A < 0.0f) {
         loop->stillAt_A = sensors->currentL_A;
-        loop->unanswered_A = 0.0f;
-    } else {
-        loop->unanswered_A += clamp(error_A, -DEVIATION_COUNTS_A, DEVIATION_COUNTS_A);
-        if (fabsf(loop->unanswered_A) > UNANSWERED_MAX_A) {
-            return NAN;
-        }
+        loop->pushed_A = 0.0f;
+    } else if (unanswered_A > UNANSWERED_MAX_A) {
+        return NAN;
     }
-    const bool stray = fabsf(error_A) > STRAY_A || fabsf(loop->integral_V) > STRAY_V;
+    const bool stray = deviation_A > STRAY_A || fabsf(loop->integral_V) > STRAY_V;
     loop->strayed = stray ? loop->strayed + 1u : 0u;
     if (loop->strayed >= STRAY_STEPS) {
         return NAN;

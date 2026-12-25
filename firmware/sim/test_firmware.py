@@ -43,7 +43,7 @@ class Calibration(C.Structure):
 
 class Sensors(C.Structure):
     _fields_ = [(name, C.c_float) for name in ("currentL_A", "voltageIn_V", "voltageOut_V", "currentOut_A", "currentGap_A")] + [
-        ("jumps", C.c_uint8), ("flat", C.c_uint8), ("clipped", C.c_int8), ("started", C.c_bool), ("failed", C.c_bool)]
+        ("steadyGap_A", C.c_float), ("missing_A2", C.c_float), ("jumps", C.c_uint8), ("clipped", C.c_int8), ("started", C.c_bool), ("failed", C.c_bool)]
 
 
 class PortLimits(C.Structure):
@@ -63,7 +63,7 @@ class PortLimits(C.Structure):
 
 class CurrentLoop(C.Structure):
     _fields_ = [("target_A", C.c_float), ("integral_V", C.c_float), ("portIntegral_A", C.c_float), ("reverseIntegral_A", C.c_float),
-                ("strayed", C.c_uint32), ("stillAt_A", C.c_float), ("unanswered_A", C.c_float), ("limit", C.c_int)]
+                ("strayed", C.c_uint32), ("stillAt_A", C.c_float), ("pushed_A", C.c_float), ("limit", C.c_int)]
 
 
 class Duty(C.Structure):
@@ -732,6 +732,24 @@ class TwoWayFlow(unittest.TestCase):
                     self.flow(battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V, lambda _: 20, 220, tamper=tamper, current_A=30,
                               off=stuck, noise_counts=5)
 
+    def test_a_second_of_noise_does_not_switch_off(self):
+        """The checks of the sensors alone, 200000 steps. 10 counts rms are 0.16 A. The output sensor is 3 A off, the ripple is 15 %
+        smaller than calculated. Once 17 ms were enough at 78 to 40 V."""
+        noise = random.Random(1)
+        def counts(scale, value, gain=1):
+            return round((value - scale.atZero) / scale.perCount + noise.gauss(0, 10 * gain))
+        for vin_V, vout_V in ((78, 40), (44, 51.2)):
+            with self.subTest(vin_V=vin_V):
+                ratio, scales, sensors = vout_V / vin_V, control.nominal, Sensors()
+                delivered = min(1, 1 / ratio)
+                ripple_A = 0.85 * (vin_V * (1 - delivered) if ratio > 1 else (vin_V - vout_V) * ratio) / 12 - 0.06
+                for _ in range(200000):
+                    sample = AdcSample(counts(scales.currentL, 8), counts(scales.currentL, 8 - ripple_A), counts(scales.currentOut, 8 * delivered - 3),
+                                       counts(scales.voltageIn, vin_V, 8 ** 0.5), counts(scales.voltageOut, vout_V, 8 ** 0.5))
+                    if not control.SENSORS_Update(sensors, scales, sample, ratio, PERIOD_TICKS):
+                        break
+                self.assertFalse(sensors.failed)
+
     def test_faults_at_100_kHz(self):
         """Light load, so the frequency has already dropped when it happens."""
         for vin_V, vout_V in ((78, 40), (40, 78)):
@@ -794,11 +812,12 @@ class TwoWayFlow(unittest.TestCase):
     def test_current_sensor_sticks_between_nearly_equal_voltages(self):
         """Hardly any ripple shows it there, and the trip uses the same sensor. It was up to 72 A before the loop noticed that
         the current does not answer."""
-        for vin_V, vout_V, request_A, at_s in ((51.2, 50, 20, 3.51e-4), (14, 13.8, 20, 2.24e-4), (25.6, 27.2, 12, 1.78e-4)):
+        for vin_V, vout_V, request_A, at_s, noise_counts in ((51.2, 50, 20, 3.51e-4, 0), (14, 13.8, 20, 2.24e-4, 0), (25.6, 27.2, 12, 1.78e-4, 0),
+                                                             (77, 77, 20, 3.32e-4, 10)):  # noise is no answer
             with self.subTest(vin_V=vin_V, vout_V=vout_V):
                 tamper = broken("isense_l", lambda now, good: good, at_s)
                 self.flow(battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V, lambda _: request_A, 300, tamper=tamper,
-                          current_A=45, off=True)
+                          current_A=45, off=True, noise_counts=noise_counts)
 
     def test_voltage_sensor_sticks_and_then_the_battery_is_pulled(self):
         stuck = lambda now, good: good

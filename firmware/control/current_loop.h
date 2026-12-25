@@ -31,7 +31,7 @@ typedef struct {
     float reverseIntegral_A; /* of V_IN's upper limit or V_OUT's lower one */
     uint32_t strayed;        /* steps without a break */
     float stillAt_A;         /* the measured current has stayed near this value */
-    float unanswered_A;      /* sum of the deviations since then */
+    float pushed_A;          /* sum of the deviations since then */
     Limit_t limit;
 } CurrentLoop_t;
 
