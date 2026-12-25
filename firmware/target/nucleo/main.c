@@ -37,7 +37,8 @@ int main(void)
     for (uint32_t period = 0;; period++) {
         /* 80 V to 48 V, inductor current moving between 0 and 10 A */
         const uint16_t current = (uint16_t)(2048u - (period % 512u));
-        const volatile AdcSample_t raw = {current, (uint16_t)(current + 90u), current, 2266u * VOLTAGE_OVERSAMPLING, 1360u * VOLTAGE_OVERSAMPLING};
+        const volatile AdcSample_t raw = {current, (uint16_t)(current + 90u), current,
+                                          2266u * VOLTAGE_OVERSAMPLING, 1360u * VOLTAGE_OVERSAMPLING};
 
         __disable_irq();
         const uint32_t start = DWT->CYCCNT;

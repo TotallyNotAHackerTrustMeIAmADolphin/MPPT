@@ -74,7 +74,10 @@ uint16_t const *tud_descriptor_string_cb(uint8_t index, uint16_t language)
         descriptor[1] = 0x0409; /* English */
         length = 1;
     } else {
-        const char *text = index == STRING_MANUFACTURER ? "openMPPT" : index == STRING_PRODUCT ? "openMPPT v1.4" : index == STRING_SERIAL ? serialNumber() : NULL;
+        const char *text = index == STRING_MANUFACTURER ? "openMPPT"
+                           : index == STRING_PRODUCT    ? "openMPPT v1.4"
+                           : index == STRING_SERIAL     ? serialNumber()
+                                                        : NULL;
         if (text == NULL) {
             return NULL;
         }
@@ -106,7 +109,8 @@ void SERIAL_Init(void)
     CRS->CR |= CRS_CR_AUTOTRIMEN | CRS_CR_CEN; /* follows USB after reset */
 
     NVIC_SetPriority(USB_LP_IRQn, USB_PRIORITY);
-    tud_init(0);
+    const tusb_rhport_init_t device = {.role = TUSB_ROLE_DEVICE, .speed = TUSB_SPEED_AUTO};
+    tusb_init(0, &device);
 }
 
 void SERIAL_Poll(void)

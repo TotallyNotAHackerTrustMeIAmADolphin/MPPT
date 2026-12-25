@@ -348,8 +348,9 @@ static void set(const Command_t *command)
 static void answerPoint(const Command_t *command)
 {
     const MeanSample_t *counts = &points[command->point].counts;
-    snprintf(text, sizeof text, "ACK:%s_OK:%d,%d\n", command->name, (int)(isVoltage(command) ? counts->voltageIn / (float)VOLTAGE_OVERSAMPLING : counts->currentL),
-             (int)(isVoltage(command) ? counts->voltageOut / (float)VOLTAGE_OVERSAMPLING : counts->currentOut));
+    const float first = isVoltage(command) ? counts->voltageIn / (float)VOLTAGE_OVERSAMPLING : counts->currentL;
+    const float second = isVoltage(command) ? counts->voltageOut / (float)VOLTAGE_OVERSAMPLING : counts->currentOut;
+    snprintf(text, sizeof text, "ACK:%s_OK:%d,%d\n", command->name, (int)first, (int)second);
     SERIAL_Write(text);
 }
 

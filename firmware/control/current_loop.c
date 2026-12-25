@@ -16,7 +16,7 @@
 #define STRAY_STEPS 4u
 /* Every step closes about a third of the gap to the target. A sensor that sticks shows no change instead, and the true current
    runs away. The ripple shows that as well, but not with nearly equal port voltages.
-   Healthy: up to 10 A, at the start into a shorted output at 78 V. The dead time swallows the few volts the loop asks for there.
+   Healthy: up to 10 A, in a sweep of the tracker from 42 V to 14 V, or when the current turns round at 78 V with 10 counts of noise.
    The answer takes two steps. So that a target that jumps does not look like a dead sensor, a step counts 4 A at most. */
 /* One ampere of change answers this much. A fixed threshold is no use, noise gets over it now and then. */
 #define ANSWER_COUNTS 20.0f
@@ -85,19 +85,15 @@ static Range_t inductorRange(const PortLimits_t *limits, float voltageIn_V, floa
     const float inMin_A = limits->currentInMin_A * perIn, inMax_A = limits->currentInMax_A * perIn;
     const bool minIsIn = inMin_A > outMin_A;
     const bool maxIsIn = inMax_A < outMax_A;
+    const Limit_t minIs = minIsIn ? LIMIT_CURRENT_IN_MIN : LIMIT_CURRENT_OUT_MIN;
     const float min_A = larger(minIsIn ? inMin_A : outMin_A, -limits->currentMax_A);
     const float max_A = clamp(maxIsIn ? inMax_A : outMax_A, -limits->currentMax_A, limits->currentMax_A);
 
     /* A maximum below the minimum asks for more reverse current than the other port allows. */
     if (max_A < min_A) {
-        return (Range_t){min_A, min_A, minIsIn ? LIMIT_CURRENT_IN_MIN : LIMIT_CURRENT_OUT_MIN, minIsIn ? LIMIT_CURRENT_IN_MIN : LIMIT_CURRENT_OUT_MIN};
+        return (Range_t){min_A, min_A, minIs, minIs};
     }
-    return (Range_t){
-        .min_A = min_A,
-        .max_A = max_A,
-        .minIs = minIsIn ? LIMIT_CURRENT_IN_MIN : LIMIT_CURRENT_OUT_MIN,
-        .maxIs = maxIsIn ? LIMIT_CURRENT_IN_MAX : LIMIT_CURRENT_OUT_MAX,
-    };
+    return (Range_t){min_A, max_A, minIs, maxIsIn ? LIMIT_CURRENT_IN_MAX : LIMIT_CURRENT_OUT_MAX};
 }
 
 /* Growing current and a smaller request move in steps, a voltage at its limit reduces the current at once. */
