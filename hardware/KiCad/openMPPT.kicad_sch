@@ -13,7 +13,7 @@
 	(lib_symbols)
 	(text "4-switch buck-boost, 80 V / 20 A\nUCC27282 drivers, 15 uH inductor\nCurrent and voltage sensing, FET NTC"
 		(exclude_from_sim no)
-		(at 218.44 86.36 0)
+		(at 218.44 38.1 0)
 		(effects
 			(font
 				(size 1.5 1.5)
@@ -24,7 +24,7 @@
 	)
 	(text "STM32G474: PWM and measurement\nStatus LEDs and testpoints"
 		(exclude_from_sim no)
-		(at 119.38 129.54 0)
+		(at 119.38 38.1 0)
 		(effects
 			(font
 				(size 1.5 1.5)
@@ -33,7 +33,7 @@
 		)
 		(uuid "817f04f6-315a-4335-b513-855c819409f9")
 	)
-	(text "openMPPT v1.4: solar MPPT charge controller. Signals run between the sheet ports; supply nets are global."
+	(text "openMPPT v1.4: solar MPPT charge controller. Lines show the signals and supplies between the sheets; GND is global."
 		(exclude_from_sim no)
 		(at 20.32 30.48 0)
 		(effects
@@ -46,7 +46,7 @@
 	)
 	(text "VIN to +12 V (LM5163): drivers, fan\n+12 V or USB to +3V3 (SY8120B): logic"
 		(exclude_from_sim no)
-		(at 218.44 139.7 0)
+		(at 119.38 173.99 0)
 		(effects
 			(font
 				(size 1.5 1.5)
@@ -57,7 +57,7 @@
 	)
 	(text "XT60 input and output with fuses and TVS\nUSB-C, programming header, buttons\nLCD / CAN and GPIO headers"
 		(exclude_from_sim no)
-		(at 20.32 129.54 0)
+		(at 20.32 38.1 0)
 		(effects
 			(font
 				(size 1.5 1.5)
@@ -68,7 +68,7 @@
 	)
 	(sheet
 		(at 218.44 50.8)
-		(size 63.5 30.48)
+		(size 63.5 106.68)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -94,7 +94,7 @@
 			)
 		)
 		(property "Sheetfile" "buck_boost.kicad_sch"
-			(at 218.44 81.8646 0)
+			(at 218.44 158.0646 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -197,6 +197,56 @@
 		(pin "NTC_FET_B" bidirectional
 			(at 218.44 66.04 180)
 			(uuid "2a4adef4-24d1-4207-a46f-75cb93a6aa55")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "+3V3A" input
+			(at 218.44 109.22 180)
+			(uuid "f50435a9-3638-4132-9788-1349b7b32c78")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "VOUT" bidirectional
+			(at 218.44 132.08 180)
+			(uuid "b35abf33-4db1-4632-a496-44844e629e62")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "+3V3" input
+			(at 218.44 137.16 180)
+			(uuid "893a3d9f-a80c-4385-9480-b798b0792b68")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "+12V" input
+			(at 218.44 142.24 180)
+			(uuid "6a137468-3e25-4d87-bcb1-d32e8cfcfa15")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "VIN" bidirectional
+			(at 218.44 147.32 180)
+			(uuid "6455c163-b7e5-4a00-b8d7-cd8d93cd3120")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -610,6 +660,26 @@
 				(justify left)
 			)
 		)
+		(pin "+3V3A" output
+			(at 182.88 109.22 0)
+			(uuid "aeb21449-5e2e-4ed4-adbd-b871534a402f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "+3V3" input
+			(at 182.88 121.92 0)
+			(uuid "b954e62c-bb93-4d64-96c4-a0b4b29945b1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
 		(instances
 			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
@@ -620,7 +690,7 @@
 	)
 	(sheet
 		(at 20.32 50.8)
-		(size 63.5 73.66)
+		(size 63.5 106.68)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -646,7 +716,7 @@
 			)
 		)
 		(property "Sheetfile" "connectors.kicad_sch"
-			(at 20.32 125.0446 0)
+			(at 20.32 158.0646 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -916,6 +986,56 @@
 				(justify right)
 			)
 		)
+		(pin "VOUT" bidirectional
+			(at 83.82 132.08 0)
+			(uuid "a77af919-abb2-4eea-848b-9a93248600ae")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "+3V3" input
+			(at 83.82 137.16 0)
+			(uuid "72bce11d-9580-4c78-a1a6-c34c7f83c501")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "+12V" input
+			(at 83.82 142.24 0)
+			(uuid "adb76721-d983-42e8-8499-72d133adb3be")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "VIN" bidirectional
+			(at 83.82 147.32 0)
+			(uuid "4af38c82-a01f-4a7b-8ee6-867ab77452d4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "VBUS" output
+			(at 83.82 152.4 0)
+			(uuid "9ab26a7f-ad2b-413b-8c3b-34bfed8d1ae7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
 		(instances
 			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
@@ -925,8 +1045,8 @@
 		)
 	)
 	(sheet
-		(at 218.44 109.22)
-		(size 63.5 25.4)
+		(at 119.38 152.4)
+		(size 45.72 15.24)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -940,8 +1060,8 @@
 			(color 0 0 0 0)
 		)
 		(uuid "ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d")
-		(property "Sheetname" "auxilary power"
-			(at 218.44 108.5084 0)
+		(property "Sheetname" "auxiliary power"
+			(at 119.38 151.6884 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -952,7 +1072,7 @@
 			)
 		)
 		(property "Sheetfile" "power.kicad_sch"
-			(at 218.44 135.2046 0)
+			(at 119.38 168.2246 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -960,6 +1080,46 @@
 					(size 1.27 1.27)
 				)
 				(justify left top)
+			)
+		)
+		(pin "VIN" input
+			(at 119.38 157.48 180)
+			(uuid "fcea07c3-4796-4ba5-bb03-8159bc30e32e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "VBUS" input
+			(at 119.38 162.56 180)
+			(uuid "12d6ab39-8ade-41f3-bac0-06641dfbb0dd")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "+12V" output
+			(at 165.1 157.48 0)
+			(uuid "2867d6dd-a7b9-484b-a966-e6638e8bc76b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "+3V3" output
+			(at 165.1 162.56 0)
+			(uuid "760c7764-34ca-4abf-85e5-e4df6e00dbef")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
 			)
 		)
 		(instances
@@ -1725,6 +1885,186 @@
 			(justify left bottom)
 		)
 		(uuid "4d1f5099-de04-553b-862b-d427a5b6f15b")
+	)
+	(wire
+		(pts
+			(xy 83.82 132.08) (xy 218.44 132.08)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bd982909-5c82-5ffd-9ce5-8ff0589f7509")
+	)
+	(wire
+		(pts
+			(xy 83.82 137.16) (xy 218.44 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ac9cd37c-a997-59c3-a9a2-cc9d2d850a3b")
+	)
+	(wire
+		(pts
+			(xy 83.82 142.24) (xy 218.44 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c025671d-294a-51a8-b9f6-58302d6556c3")
+	)
+	(wire
+		(pts
+			(xy 83.82 147.32) (xy 218.44 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9acc00fe-bc23-53dc-a580-7ce964412ef5")
+	)
+	(wire
+		(pts
+			(xy 182.88 109.22) (xy 218.44 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "242e43c1-3739-5799-bccc-926670fc7c1b")
+	)
+	(wire
+		(pts
+			(xy 182.88 121.92) (xy 198.12 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9ffb5b81-b289-57a1-9b1d-41fdd41c7e5c")
+	)
+	(wire
+		(pts
+			(xy 198.12 121.92) (xy 198.12 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2cd5aa5b-2677-5b75-b5ae-8fd357449fa3")
+	)
+	(wire
+		(pts
+			(xy 109.22 147.32) (xy 109.22 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1e33710a-4b28-565e-827b-bca78b16614b")
+	)
+	(wire
+		(pts
+			(xy 109.22 157.48) (xy 119.38 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3f35d310-16b1-5b76-9ab0-0ae1e9fcb68f")
+	)
+	(wire
+		(pts
+			(xy 83.82 152.4) (xy 99.06 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "41e98ef1-34f4-5325-ad6c-56a30bce521c")
+	)
+	(wire
+		(pts
+			(xy 99.06 152.4) (xy 99.06 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0e3a5412-9e4d-5a97-87fb-c1a5ecb5a345")
+	)
+	(wire
+		(pts
+			(xy 99.06 162.56) (xy 119.38 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a8ec8f38-8c75-5bfa-b86a-ba14f9fbec25")
+	)
+	(wire
+		(pts
+			(xy 165.1 157.48) (xy 170.18 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "729001e8-205e-5434-80a7-b0bc3a7369ce")
+	)
+	(wire
+		(pts
+			(xy 170.18 157.48) (xy 170.18 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2be73ef1-310d-5675-9499-e9803cdf260a")
+	)
+	(wire
+		(pts
+			(xy 165.1 162.56) (xy 175.26 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e5ae73bf-4919-5170-a3e3-7bb665994a14")
+	)
+	(wire
+		(pts
+			(xy 175.26 162.56) (xy 175.26 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e269b57f-6ac6-546b-ad0d-6265c95bf02f")
+	)
+	(junction
+		(at 198.12 137.16)
+		(diameter 0)
+		(uuid "9b59c6c8-94ad-5b59-8d01-de67495a18f2")
+	)
+	(junction
+		(at 109.22 147.32)
+		(diameter 0)
+		(uuid "7e48fcd2-2e56-57f5-82f0-97c3affcd850")
+	)
+	(junction
+		(at 170.18 142.24)
+		(diameter 0)
+		(uuid "e86fc382-19b3-5731-8f23-20a552ed16be")
+	)
+	(junction
+		(at 175.26 137.16)
+		(diameter 0)
+		(uuid "b7bc7733-801d-5283-8fc9-fc0f99c11113")
 	)
 	(sheet_instances
 		(path "/"
