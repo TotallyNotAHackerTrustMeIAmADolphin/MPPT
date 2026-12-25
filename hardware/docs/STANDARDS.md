@@ -18,7 +18,7 @@ The KiCad files win if this table disagrees with them. The full pin map is in `H
 | :--- | :--- | :--- | :--- |
 | PA8 / PA9 | HRTIM CHA1 / CHA2 | Leg A high / low (U201 HI / LI), PWM_AH / PWM_AL | 10k pull-downs |
 | PC8 / PC9 | HRTIM CHE1 / CHE2 | Leg B high / low (U202 HI / LI), PWM_BH / PWM_BL | 10k pull-downs |
-| PA1, PB11 | ADC12_IN2, COMP1 / COMP6 | Inductor current I_L (net I_L_SENSE), OC trip both directions | 1.65 V = 0 A, 50 mV/A; sign inverted from 2026-12-17 (inputs crossed for the layout) |
+| PA1, PB11 | ADC12_IN2, COMP1 / COMP6 | Inductor current I_L (net I_L_SENSE), OC trip both directions | 1.65 V = 0 A, 50 mV/A; sign inverted (inputs crossed for the layout). Trip direction is set in the HRTIM fault polarity, not in the comparator |
 | PF0 / PF1 (5, 6) | HSE OSC_IN / OSC_OUT | 16 MHz crystal, for CAN bit timing | Y301 X322516MLB4SI (C13738), C311 / C312 12 pF (C1547); measure the frequency on the first prototype |
 | PA0 | ADC12_IN1 | Output current (net I_OUT_SENSE) | 1.65 V = 0 A, −50 mV/A (inverted) |
 | PA7 | ADC2_IN4, COMP2 | Vout sense, OV trip | 200k/4.7k (R212/R213) |
@@ -36,7 +36,7 @@ The KiCad files win if this table disagrees with them. The full pin map is in `H
 | PB6 | GPIO / FDCAN2 TX | J406 pin 2 (LCD CE) | direct. A high level on PA9 (PWM_AL, UCPD1_DBCC1) switches a 5.1k pull-down onto it: set UCPD1_DBDIS (datasheet note 6) |
 | PC11 / PD2 / PB7 | GPIO / GPIO / TIM4_CH2 | J406 pins 1, 3, 7 (LCD RST, DC, backlight; ESP32: PC11 = USART3 RX) | RST and DC direct, backlight through R421 100R because some modules have no LED resistor. |
 | PA15 / PB9 | I2C1 SCL / SDA | J407 pins 3, 4 (nets I2C_SCL, I2C_SDA) | |
-| PB4, PC3, PC7, PC2 | GPIO | J407 pins 5-8: nets GPIO1, GPIO2, GPIO3, GPIO4_AIN | PC3 and PC2 are ADC-capable; PB4 is NJTRST at reset (pull-up), and a high level on PA10 (UCPD1_DBCC2) would switch a 5.1k pull-down onto it: keep PA10 low or set UCPD1_DBDIS (datasheet notes 5 and 6). Free pins: PA4, PA5, PA6, PB14, PB15, PC1 and others |
+| PB4, PC3, PC7, PC2, PC1, PB15 | GPIO | J407 pins 5-10: nets GPIO1, GPIO2, GPIO3, GPIO4_AIN, GPIO5_AIN, GPIO6_AIN | PC3, PC2, PC1 (ADC12_IN7) and PB15 (ADC2_IN15, ADC4_IN5) are ADC-capable; each pin has its own EXTI line (4, 3, 7, 2, 1, 15); 3.3 V signals only, PC3, PC1 and PB15 are not 5 V tolerant; PB4 is NJTRST at reset (pull-up), and a high level on PA10 (UCPD1_DBCC2) would switch a 5.1k pull-down onto it: keep PA10 low or set UCPD1_DBDIS (datasheet notes 5 and 6). Free pins: PA4, PA5, PA6, PB0, PB2, PB10, PB12, PB14, PC5, PC14, PC15. PA5 beside `V_OUT_SENSE` has no room for a via between C236 and R213 |
 | PC6 | TIM3_CH1 | Fan PWM | |
 | PC12 | GPIO | LED, active-high | R302 510R, D302 |
 | VDDA 29 / VREF+ 28 | +3V3A | From 3V3 through FB301; C307/C308, C309/C310 | |
@@ -82,7 +82,7 @@ Standard resistors and capacitors that are not listed here are in the parts list
 | C209/C235 | 22 uF 25 V 0805 | Gate-driver VDD caps | C45783 |
 | D201/D202/D203/D204 | **SS210** | Gate Discharge Diode | C14996 |
 | C509 | 22 µF 6.3 V X5R 0603 | Second 3V3 output cap beside C507 | C59461 |
-| J407 | **2541WV-08P** | 8-pin Header (GPIO/I2C) | C5383116 |
+| J407 | **2541WV-10P**, footprint openMPPT:PinHeader_1x10_P2.54mm_2541WV-10P | 10-pin header (GPIO/I2C): two encoders with buttons fit on GPIO1-6 and I2C stays free | C5383117 |
 | J406 | 1x8 2.54 mm female header, footprint PinSocket_1x08_P2.54mm_Vertical | LCD / CAN module socket | C27438 |
 | R223 / C258 (Q202), R224 / C259 (Q204), R225 / C260 (Q201), R226 / C261 (Q203) | not fitted (1206 / 0805 pads, bottom side, hand-soldered) | One RC snubber across each FET, placed around the heatsink areas (one heatsink per leg, not one across both). Buck rings at Q202, boost at Q203. Values from the bench. In the simulation 4.7 nF with 2 Ω shortens the time above 100 V but does not remove the first peak, because the pads have 4 to 8 nH; the resistor takes 5 W at 80 V, more than a 1206 can | — |
 | SW401/SW402 | TS-1088-AR02016, 4 mm | Reset and BOOT0 buttons | C720477 |

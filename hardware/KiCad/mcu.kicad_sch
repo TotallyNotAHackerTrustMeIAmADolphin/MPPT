@@ -7549,7 +7549,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "04c0dc80-0340-5f3e-a9af-b53463665f96")
 		(property "Reference" "TP309"
@@ -8107,7 +8107,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "298fe94d-1675-5c0d-a0f2-33a409e8af1a")
 		(property "Reference" "TP316"
@@ -8685,7 +8685,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "3323a1ea-bedb-5096-a83e-f3aa6ba81b64")
 		(property "Reference" "TP301"
@@ -9416,7 +9416,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "48ac729a-706c-599e-ae2d-d232fa321d4d")
 		(property "Reference" "TP314"
@@ -9493,7 +9493,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "4a52a307-3e79-54b1-bbda-fe310c193932")
 		(property "Reference" "TP305"
@@ -9858,7 +9858,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "57e14872-7c69-56f3-9722-cecd9adb17a2")
 		(property "Reference" "TP304"
@@ -10538,7 +10538,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "6b3058cd-a60f-588b-b0c8-8a520a563ecf")
 		(property "Reference" "TP312"
@@ -11006,7 +11006,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "7412d018-bc35-52c1-85b4-4ae9bcafc337")
 		(property "Reference" "TP308"
@@ -11159,7 +11159,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "76a5de2b-ba3c-5a99-a703-616decfbf830")
 		(property "Reference" "TP307"
@@ -11236,7 +11236,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "79f74a01-9e5c-5594-8df5-df6c2fa17800")
 		(property "Reference" "TP317"
@@ -11313,7 +11313,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "9133f516-20e5-5c58-9e51-45916d86799a")
 		(property "Reference" "TP302"
@@ -11467,7 +11467,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "9c024790-018e-59cb-b9a9-cf307832de60")
 		(property "Reference" "TP306"
@@ -11544,7 +11544,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "aa61b000-8360-5d31-a2c6-3b8795d3773f")
 		(property "Reference" "TP311"
@@ -11621,7 +11621,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "abe6403f-1a76-5b24-aa25-8501831e4bc0")
 		(property "Reference" "TP303"
@@ -12794,7 +12794,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "d69afda9-c54f-5183-afbf-ca4def401afb")
 		(property "Reference" "TP310"
@@ -13177,7 +13177,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "f4336fda-c472-55c4-98c4-fce9e6fada25")
 		(property "Reference" "TP315"
@@ -14882,14 +14882,6 @@
 		(uuid "71abd3a5-c93e-5dc0-b055-437626945858")
 	)
 	(no_connect
-		(at 82.55 74.93)
-		(uuid "72948385-3cc0-482d-a6ff-1d8c05541f16")
-	)
-	(no_connect
-		(at 118.11 62.23)
-		(uuid "7ebacd86-0deb-4b54-980e-9e8459f60506")
-	)
-	(no_connect
 		(at 118.11 64.77)
 		(uuid "23749a3a-4869-4c03-8317-5538154e1ce2")
 	)
@@ -14898,7 +14890,7 @@
 		(uuid "3cc601dd-ddf7-4ead-9c9f-c731e38dc661")
 	)
 	(no_connect
-		(at 118.11 130.81)
+		(at 118.11 62.23)
 		(uuid "97072bad-b200-4cae-b68c-18e6b2e5d036")
 	)
 	(text "Status LEDs"
@@ -14971,5 +14963,238 @@
 			(justify right)
 		)
 		(uuid "cb91cfac-18f4-5e75-b513-340e2af1fffd")
+	)
+	(wire
+		(pts
+			(xy 82.55 74.93) (xy 80.01 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ca02d6c0-8edb-5119-bcde-24d8dcf32928")
+	)
+	(wire
+		(pts
+			(xy 118.11 130.81) (xy 120.65 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "23edcf70-a42c-5b0e-88d3-22f277d1b3af")
+	)
+	(hierarchical_label "GPIO5_AIN"
+		(shape bidirectional)
+		(at 80.01 74.93 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "82efcd82-2ecd-5824-9a4e-4fa27bb98162")
+	)
+	(hierarchical_label "GPIO6_AIN"
+		(shape bidirectional)
+		(at 120.65 130.81 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5d3a6e83-40fb-51e7-b303-390af3c587ae")
+	)
+	(wire
+		(pts
+			(xy 55.88 20.32) (xy 55.88 22.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a0e0dd5f-b608-5285-b39d-3915cead697f")
+	)
+	(wire
+		(pts
+			(xy 55.88 22.86) (xy 63.5 22.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e9a90ef2-f0e0-5562-855d-1964ceed350b")
+	)
+	(wire
+		(pts
+			(xy 88.9 20.32) (xy 88.9 22.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "37f43f60-0430-5c98-9e06-f877d458f94d")
+	)
+	(wire
+		(pts
+			(xy 88.9 22.86) (xy 96.52 22.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dd48186d-9a8c-5e4a-abf3-0c4f745dbe04")
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 55.88 20.32 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "38fcd797-d529-5f53-8895-50163f917770")
+		(property "Reference" "#PWR0994"
+			(at 55.88 15.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 55.88 16.764 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 55.88 20.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 55.88 20.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "9dcfcf5c-51ae-5d38-b8eb-080de80ea612")
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
+					(reference "#PWR0994")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3.3VA")
+		(at 88.9 20.32 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "cf7a6618-28ac-5bc7-ba24-360dcb0155c2")
+		(property "Reference" "#PWR0995"
+			(at 88.9 15.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+3V3A"
+			(at 88.9 16.764 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 88.9 20.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 88.9 20.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d56d74c0-99a5-5d70-99a5-b638c9081cc4")
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/c1155cc8-1b64-4d3f-ad18-5ff50ee2add8"
+					(reference "#PWR0995")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(hierarchical_label "+3V3"
+		(shape input)
+		(at 63.5 22.86 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7c0e4947-d8bc-5461-87a5-b9fbc06d45d5")
+	)
+	(hierarchical_label "+3V3A"
+		(shape output)
+		(at 96.52 22.86 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "eef9cdb5-6784-5da5-b56f-be1747f47ce9")
+	)
+	(text "Supply ports"
+		(exclude_from_sim no)
+		(at 17.78 24.13 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "61278c1f-1c1e-4c7f-aa55-9e85b45f26c2")
 	)
 )

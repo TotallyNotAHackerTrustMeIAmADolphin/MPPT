@@ -262,6 +262,10 @@ and by $Q_"G" slash C_"BS" = 58 thin "mV"$ at each turn-on. Both are negligible 
 
 One refresh costs about 16 µJ in buck mode and 7 to 9 µJ in boost mode [SIM]. Once in 16 periods that is 0.21 W and 0.10 W; in every period it would be 3.3 W and 1.6 W. A refresh pulse at the end of the period, where the inductor current is lowest, costs a quarter less than one in the middle of the on-time. Its width hardly matters (600 ns or 180 ns). The planned dead time is 80 ns [DEC]; 333 ns costs a third more per refresh.
 
+*Every refresh needs a real low-side pulse.* With forward current in boost mode, switching Q201 off is enough, because the body diode of Q202 pulls `VS_A` to ground. With reverse current the body diode of Q201 conducts instead, `VS_A` stays at V_IN and nothing is charged. Simulated with 48 V pushing current back into 24 V, starting from 8 V on the bootstrap capacitor: without a low-side pulse it falls by 0.06 V per refresh, with 120 ns it rises by 0.06 to 0.09 V [SIM]. From full charge the driver would reach its undervoltage limit after about 8 ms [calc], and Q201 would then carry the whole current in its body diode. The pulse costs at most 1 µJ more, 0.01 W [SIM].
+
+*Rarer and longer is better.* Every refresh costs about the same, however long it is, so the firmware uses 400 ns once in 64 periods instead of 200 ns once in 16 [DEC, 2026-12-24]. In buck mode the loss falls from 0.20 W to 0.05 W. With the highest supply current of the driver (0.4 mA) the capacitor settles between 9.6 and 10.2 V, starting from below and from above [SIM]. The formulas and the plot above show the older 16 periods. Close to V_IN = V_OUT both legs switch in every period and no refresh is needed.
+
 *Gate resistor:* 10 Ω for turn-on since 2026-12-22 (C22859, JLCPCB Basic), 2.2 Ω before. The reason is in @switching.
 
 == Port protection: fuses and TVS
@@ -323,7 +327,7 @@ VREF+ is the filtered 3.32 V rail (@aux), 12-bit ADC [NL, calc]:
   [Offset error], [10 µV / 0.5 mΩ = 20 mA maximum at 25 °C],
 )
 
-#note[Both current readings are inverted.][U203 IN+ is on the inductor side of R209 and IN− on `VS_A`, U204 IN+ is on the `VOUT` side of R216 and IN− on `OUT_CAP` [NL]: forward current gives a voltage *below* 1.66 V (@eq-sense). This was done for the layout, so that the amplifier inputs face their shunt [STD]. Firmware must negate both, and the comparator polarities of the inductor current are therefore reversed: forward overcurrent is now the low threshold (COMP1, about 0.31 V at +27 A), reverse overcurrent the high one (COMP6, about 3.01 V at −27 A, only 0.11 V below the guaranteed swing).]
+#note[Both current readings are inverted.][U203 IN+ is on the inductor side of R209 and IN− on `VS_A`, U204 IN+ is on the `VOUT` side of R216 and IN− on `OUT_CAP` [NL]: forward current gives a voltage *below* 1.66 V (@eq-sense). This was done for the layout, so that the amplifier inputs face their shunt [STD]. Firmware must negate both, and the two inductor current trips are therefore reversed: forward overcurrent is now the low threshold (COMP1, about 0.31 V at +27 A), reverse overcurrent the high one (COMP6, about 3.01 V at −27 A, only 0.11 V below the guaranteed swing).]
 
 There is no input current sensor. Input current must be derived from I_L and duty; MPPT uses V_OUT × I_OUT [DEC]. The inductor shunt sits on the switching node, so its amplifier sees 0 to 80 V edges; the simulation uses an ideal amplifier and cannot predict the resulting disturbance [SIM]. Amplifier and filter together delay the signal by about 0.25 µs, which rounds its corners (@fig-buck).
 
@@ -440,7 +444,7 @@ If D503 fails short, up to 12 V reaches the VBUS pin of the connected computer. 
   [PB6 (59)], [LCD_CE_CAN_TX], [GPIO or FDCAN2 TX],
   [PC11 (53), PD2 (55), PB7 (60)], [LCD_RST, LCD_DC, LCD_BL], [GPIO, GPIO, TIM4_CH2; PC11 = USART3 RX (ESP32)],
   [PA15 (51), PB9 (62)], [I2C_SCL, I2C_SDA], [I2C1],
-  [PB4 (57), PC3 (11), PC7 (39), PC2 (10)], [GPIO1 to GPIO4_AIN], [J407; PC3 and PC2 are ADC capable, PB4 has a pull-up at reset (NJTRST)],
+  [PB4 (57), PC3 (11), PC7 (39), PC2 (10), PC1 (9), PB15 (37)], [GPIO1 to GPIO3, GPIO4_AIN to GPIO6_AIN], [J407; PC3, PC2, PC1 and PB15 are ADC capable, PB4 has a pull-up at reset (NJTRST). 3.3 V signals only],
   [PC6 (38)], [FAN_PWM], [TIM3_CH1],
   [PC12 (54)], [LED_STATUS], [D302 through 510 Ω; D301 is a 3V3 power LED],
 )
@@ -455,7 +459,7 @@ If D503 fails short, up to 12 V reaches the VBUS pin of the connected computer. 
   [J404], [JST B8B-XH-A, upright], [1 3V3, 2 SWDIO, 3 SWCLK, 4 NRST, 5 SWO, 6 TX, 7 RX, 8 GND],
   [J405], [1×4 header], [1 GND, 2 +12 V (fan up to 0.2 A including starting current, @aux), 3 not connected, 4 fan PWM (3.3 V, no series resistor)],
   [J406], [1×8 socket, 2.54 mm], [1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 3V3, 7 BL, 8 GND],
-  [J407], [1×8 header], [1 GND, 2 3V3, 3 SCL, 4 SDA, 5 to 7 GPIO1 to 3, 8 GPIO4/AIN. No I²C pull-ups on the board.],
+  [J407], [1×10 header], [1 GND, 2 3V3, 3 SCL, 4 SDA, 5 to 7 GPIO1 to 3, 8 to 10 GPIO4 to 6 (also analog inputs). Two rotary encoders with push buttons fit on GPIO1 to 6, and I²C stays free. No I²C pull-ups on the board.],
   [TH401], [1×2 header], [1 3V3, 2 NTC],
 )
 
@@ -534,10 +538,11 @@ The pins, comparators, thresholds and fault inputs in this table are checked aga
 - *Fault behaviour:* with the fault filter off (`FLTxF` = 0) a trip works without the HRTIM clock. The outputs then stay off until software enables them again. Set the fault state of all four outputs to inactive (`FAULTx` = 10; the reset value 00 ignores faults), then lock the fault settings (`FLTxLCK`, `FLTLCK`).
 - *False trips:* the current amplifier sits on the switching node, so its edges may trip COMP1 or COMP6. Measure this before adding a fault filter or blanking, because a filter delays the trip and blanking hides a real fault.
 - *Comparator offset:* −20 to +3 mV (errata sheet ES0430 Rev 10, 2.9.1), worse than the datasheet says. 20 mV move a current trip by 0.4 A and a voltage trip by 0.9 V [calc].
-- *Current polarity:* both current signals are inverted: negate them, and for the inductor current set the comparator output polarities for the table above, not for the usual direction.
+- *Current polarity:* both current signals are inverted: negate them. The trip direction belongs in the *HRTIM fault polarity*: `FLT4P` = 0 (the comparator goes low at forward overcurrent) and `FLT1P`, `FLT3P`, `FLT6P` = 1. The polarity bit of the comparator (`POL`) and its blanking do not reach the HRTIM, which takes the signal before them (RM0440 Rev 9, figure 168 and `VALUE` in 24.6.1). With `POL` alone the forward trip would work backwards: a fault at normal current and none at overcurrent.
+- *Fault source:* after reset the fault inputs listen to pins, active low (`FLTxSRC` = 00), and PB11 is then the input of FLT4. Select the comparators (`FLTxSRC` = 01), read it back and only then lock.
 - *Other faults into HRTIM:* clock failure (CSS), supply dip (PVD), flash ECC error, SRAM parity error and CPU lockup can stop the PWM without the CPU (RM0440, table 85). All but the clock failure must first be connected in `SYSCFG_CFGR2`. The watchdog is not on that list: it cannot stop the HRTIM, it only resets the MCU.
 - *Dead time:* about 80 ns, set separately for rising and falling edges. Check it with the double-pulse test.
-- *Bootstrap refresh:* in buck and boost mode one leg stands still with its high side on. Refresh it about once in 16 periods, not in every one (about 3 W less loss in buck mode). Buck: low-side pulse at the end of the period, at least dead time + 100 ns wide. Boost: switching the high side off briefly is enough [SIM].
+- *Bootstrap refresh:* in buck and boost mode one leg stands still with its high side on. Refresh it once in 64 periods with a low-side pulse of 400 ns (including the 80 ns dead time), where the inductor current is lowest: 0.05 W instead of 3 W for a refresh in every period [SIM]. Boost: the same low-side pulse. Switching only the high side off is *not* enough, because with reverse current it charges nothing [SIM].
 - *Sampling:* trigger the ADC from HRTIM in the middle of the on-time, so that one sample is the average inductor current.
 - *Input current* is not measured; derive it from inductor current and duty.
 - *Start-up:* set the duty to match the two port voltages before closing the loop, or current flows backwards at once.
@@ -797,8 +802,8 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   [`VOUT`], [R216 to F402], [0.16], [0.06],
   [`VOUT_PORT`], [F402 to J403], [0.31], [0.12],
   [`GND`], [J402 to Q202], [1.51], [0.60],
-  [`GND`], [J403 to Q204], [1.88], [0.75],
-  [`GND`], [J403 to J402], [1.97], [0.79],
+  [`GND`], [J403 to Q204], [1.90], [0.76],
+  [`GND`], [J403 to J402], [2.02], [0.81],
 )
 
 #figure(

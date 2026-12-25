@@ -1,0 +1,56 @@
+{
+  "enabledPlugins": {
+    "legal@synced": false,
+    "design@synced": false,
+    "engineering@synced": false,
+    "data@synced": false,
+    "pdf-viewer@synced": false
+  },
+  "permissions": {
+    "deny": [
+      "Artifact",
+      "Workflow",
+      "NotebookEdit",
+      "SearchPlugins",
+      "SuggestPluginInstall",
+      "SuggestSkills",
+      "mcp__claude-artifacts",
+      "mcp__computer-use",
+      "mcp__visualize",
+      "mcp__scheduled-tasks",
+      "mcp__mcp-registry",
+      "mcp__ccd_sidebar"
+    ]
+  },
+  "skillOverrides": {
+    "android-widget-builder": "off",
+    "iphone-widget-builder": "off",
+    "docs": "off",
+    "google-workspace": "off",
+    "morning": "off",
+    "import-memory": "off",
+    "web-artifacts-builder": "off",
+    "computer-use": "off",
+    "artifact-design": "off",
+    "artifact-diagramming": "off",
+    "artifact-capabilities": "off",
+    "workflow-authoring": "off",
+    "claude-approvals": "off",
+    "eval-builder": "off",
+    "claude-api": "name-only",
+    "dataviz": "name-only",
+    "anthropic-skills:deep-research": "name-only",
+    "doc-coauthoring": "name-only",
+    "docx": "name-only",
+    "xlsx": "name-only",
+    "pptx": "name-only",
+    "pdf": "name-only",
+    "mcp-builder": "name-only",
+    "skill-creator": "name-only",
+    "plugin-authoring": "name-only",
+    "keybindings-help": "name-only",
+    "update-config": "name-only",
+    "schedule": "name-only",
+    "fewer-permission-prompts": "name-only"
+  }
+}
