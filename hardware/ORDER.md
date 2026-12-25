@@ -31,7 +31,10 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 
 ## Checked
 
-- kicad-cli DRC with schematic parity (2026-12-25, with the 10-pin J407): 0 errors, 0 unconnected; Boardproof `verify_board`: PASS
+- Boardproof `verify_board` with schematic parity (2026-12-25, KiCad 10.0.9): PASS, 0 violations, 0 unconnected
+- Vias in solder pads (2026-12-25): none in the pads of any capacitor, resistor, inductor or diode; the ones in the pads of
+  C504, C507 and R224 were moved out
+- Ground pin 15 of U301 (2026-12-25): 12 mm of copper to pin 27 instead of 30 mm, through a ground track on the bottom
 - Copper widths and calculated temperature rise: `docs/HARDWARE_v1.4.typ`, last section. `VS_A` and
   `OUT_CAP` have short necks that exceed 30 K at 20 A by the IPC-2221 formula
 
