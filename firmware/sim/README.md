@@ -149,7 +149,7 @@ Each of these was broken on purpose in a copy, and tests failed every time: forw
 
 **One control step takes longer than one period at 200 kHz** (850 cycles; about 1050 needed, estimated from the compiled code). So from 167 to 200 kHz every duty runs for two periods, and from 100 to 121 kHz for one. A step then has 8.2 to 12 µs. The range between is not used: two periods would take too long there, one is too short. Compared with a step every period, over 305 faults and changes of load, old and new loop:
 
-- Every healthy case still runs. No fault got through that did not before.
+- Every healthy case among them still runs. No fault got through that did not before.
 - Hard shorts end at 28 to 29 A instead of 24 to 25 A, because the trip is now often faster than the software.
 - The loop is slower: after a 7 V step at the input the current is up to 5 A off for a moment, before 3 A.
 
@@ -184,3 +184,4 @@ PI on the inductor current with feedforward from both port voltages, no D part. 
 4. **A stopped control loop** as a permanent test, together with the watchdog.
 5. **Shorted high side in the leg that stands still** is not noticed while running, see short circuits. The start test finds it at the next start. An output that never reaches 10 V is not tested again, so there a shorted Q203 or Q204 stays unnoticed.
 6. **Voltage limits** need an integral part to reach their value exactly.
+7. **A port voltage that jumps by 7 V within 100 µs switches a healthy converter off** at 20 A in 19 of 30 cases (20 with a step every period), always below 30 A. Within 300 µs it is 1 of 30 (0). Worst with nearly equal port voltages. For that jump 140 A must flow into the capacitor bank, so a stiff battery or a loose plug can do it, a load cannot.
