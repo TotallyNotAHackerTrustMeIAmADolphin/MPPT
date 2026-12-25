@@ -22,7 +22,7 @@ Up to 80 V and 20 A by design · 4-switch buck-boost · KiCad board and a browse
 | Part | Status |
 |---|---|
 | **Board v1.4** (STM32G474) | Layout finished, ready for a first prototype batch |
-| **Firmware for v1.4** | Not started. It is written from scratch next |
+| **Firmware for v1.4** | Just started, runs only in simulation: [plan](firmware/PLAN.md), [simulation results](firmware/sim/README.md) |
 | **Board v1.1** | The only version that was built and run ([photo](#where-it-came-from)) |
 
 ## Why openMPPT?
@@ -95,11 +95,11 @@ The board has two holders for regular-size (ATO/ATC) blade fuses: F401 at the in
 
 ## Firmware
 
-There is none for v1.4 yet. It will be written from scratch for the STM32G474; the [design document](hardware/docs/HARDWARE_v1.4.pdf) already lists the decisions it has to follow. The old STM32F072 firmware is kept for reference at tag [`v1.3-final`](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/tree/v1.3-final).
+There is none for v1.4 that runs on a board yet. It is being written from scratch for the STM32G474 and first tested against a [simulated power stage](firmware/sim/README.md); the [design document](hardware/docs/HARDWARE_v1.4.pdf) already lists the decisions it has to follow. The old STM32F072 firmware is kept for reference at tag [`v1.3-final`](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/tree/v1.3-final).
 
 ## Dashboard and serial protocol
 
-The **[dashboard](https://totallynotahackertrustmeiamadolphin.github.io/MPPT/)** runs in Chrome or Edge with nothing to install. It shows live values and changes the limits over USB. Today it works only with a board that runs the old firmware.
+The **[dashboard](https://totallynotahackertrustmeiamadolphin.github.io/MPPT/)** runs in Chrome or Edge with nothing to install. It shows live values and changes the limits over USB. The new firmware speaks the same protocol, but has not run on a board yet.
 
 The board talks in plain text: JSON lines out, commands such as `CMD:SET_V_MAX:14400` in. The full list is in [`docs/PROTOCOL.md`](docs/PROTOCOL.md). To log to a CSV file and send commands from a terminal:
 

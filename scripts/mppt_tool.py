@@ -35,12 +35,15 @@ class MPPTTool:
         with self.lock:
             self.ser.write(full_cmd.encode())
             print(f"Sent: {cmd}")
-            
+
+        if self.running:
+            return "see below"  # the log thread reads and prints the answer
+
         # Wait for ACK or response
         start = time.time()
         while time.time() - start < 1.0:
             line = self.ser.readline().decode('utf-8', errors='ignore').strip()
-            if line.startswith("ACK:") or line.startswith("{"):
+            if line.startswith(("ACK:", "NACK:", '{"type":"limits"')):  # telemetry comes in between
                 return line
         return "Timeout"
 
@@ -79,7 +82,7 @@ class MPPTTool:
                             
                     elif line.startswith("STATE:"):
                         print(f"\n[*] {line}")
-                    elif line.startswith("ACK:"):
+                    elif line.startswith(("ACK:", "NACK:", '{"type":"limits"')):
                         print(f"\n[+] {line}")
                         
                 except Exception as e:
