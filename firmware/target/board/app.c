@@ -26,7 +26,7 @@ enum { START_COME_TO_REST, START_ENABLE, START_FIRST_PERIOD };
 #define VOLTAGE_IN_MIN_V 12.5f
 #define VOLTAGE_MAX_V 80.0f
 
-/* In operation an interrupt comes every 8.2 to 12 us, and every 5 us before. */
+/* In operation an interrupt comes every 8.8 to 12 us, and every 5 us before. */
 
 /* A temperature sample every 0.3 to 0.8 ms: an ADC that pauses for more than 1 ms may get the next value wrong (ES0430 2.7.9). */
 #define TEMPERATURE_INTERRUPTS 64u
@@ -189,7 +189,7 @@ static void startConverter(const Sensors_t *measured)
 static void control(const AdcSample_t *sample)
 {
     PwmCompare_t compare;
-    if (!CONVERTER_Step(&converter, &calibration, sample, &app.limits, app.request_A, &compare)) {
+    if (!CONVERTER_Step(&converter, &calibration, sample, &app.limits, &compare)) {
         stop(APP_STOP_CONTROL);
         return;
     }
@@ -316,20 +316,24 @@ static float temperatureShare(void)
 }
 
 /* Written so that NaN is refused. */
-static bool allowed(const PortLimits_t *limits, float request_A)
+static bool allowed(const PortLimits_t *limits)
 {
     return limits->voltageInMin_V >= VOLTAGE_IN_MIN_V && limits->voltageInMin_V < limits->voltageInMax_V &&
            limits->voltageInMax_V <= VOLTAGE_MAX_V && limits->voltageOutMin_V >= 0.0f &&
            limits->voltageOutMin_V < limits->voltageOutMax_V && limits->voltageOutMax_V <= VOLTAGE_MAX_V &&
-           limits->currentMax_A > 0.0f && limits->currentMax_A <= CURRENT_MAX_A && isfinite(request_A);
+           limits->currentMax_A > 0.0f && limits->currentMax_A <= CURRENT_MAX_A &&
+           limits->currentOutMin_A >= -CURRENT_MAX_A && limits->currentOutMin_A <= 0.0f &&
+           limits->currentOutMin_A <= limits->currentOutMax_A && limits->currentOutMax_A <= CURRENT_MAX_A &&
+           limits->currentInMin_A >= -CURRENT_MAX_A && limits->currentInMin_A <= 0.0f && limits->currentInMax_A >= 0.0f &&
+           limits->currentInMax_A <= CURRENT_MAX_A;
 }
 
-bool APP_Start(const PortLimits_t *limits, float request_A)
+bool APP_Start(const PortLimits_t *limits)
 {
     if (app.state != APP_OFF) {
         return false;
     }
-    if (!allowed(limits, request_A)) {
+    if (!allowed(limits)) {
         return refuse(APP_STOP_LIMITS);
     }
     const float share = temperatureShare();
@@ -357,7 +361,6 @@ bool APP_Start(const PortLimits_t *limits, float request_A)
     app.limits = *limits;
     currentMax_A = limits->currentMax_A;
     app.limits.currentMax_A = currentMax_A * share;
-    app.request_A = request_A;
     app.lastStop = APP_STOP_NONE;
     app.trips = 0u;
     beginFetTest();
@@ -428,8 +431,7 @@ AppReading_t APP_Read(void)
     const AdcSample_t sample = lastSample;
     const bool running = app.state == APP_RUNNING;
     const float ratio = converter.running.ratio;
-    const float wanted_A = converter.loop.wanted_A;
-    const float target_A = converter.loop.target_A;
+    const Limit_t limit = converter.loop.limit;
     __enable_irq();
 
     const Sensors_t measured = measure(&sample);
@@ -439,8 +441,7 @@ AppReading_t APP_Read(void)
         .currentL_A = measured.currentL_A,
         .currentOut_A = measured.currentOut_A,
         .ratio = running ? ratio : 0.0f,
-        .wanted_A = running ? wanted_A : 0.0f,
-        .target_A = running ? target_A : 0.0f,
+        .limit = limit,
     };
 }
 

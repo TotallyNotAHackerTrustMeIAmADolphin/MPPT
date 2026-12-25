@@ -1,6 +1,6 @@
 /* Not a controller yet: measures on a Nucleo how many cycles one step of the control code takes. No pin is driven.
-   Read cyclesMax with the debugger. Budget: 1400 cycles, the shortest control step
-   (one period at 121 kHz), for the whole interrupt; 300 to 400 of them are not in this measurement. */
+   Read cyclesMax with the debugger. Budget: 1500 cycles, the shortest control step
+   (one period at 113 kHz), for the whole interrupt; 300 to 400 of them are not in this measurement. */
 #include "converter.h"
 /* ST's headers do not pass our warnings. */
 #pragma GCC diagnostic push
@@ -31,7 +31,7 @@ int main(void)
     DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
 
     static Converter_t converter;
-    const PortLimits_t limits = {12.5f, 82.0f, 12.5f, 57.0f, 20.0f};
+    const PortLimits_t limits = {12.5f, 82.0f, 12.5f, 57.0f, 20.0f, -10.0f, 10.0f, -10.0f, 20.0f};
     PwmCompare_t compare;
     CONVERTER_Start(&converter, 0.6f, PWM_PERIOD_MIN_TICKS, &compare);
     for (uint32_t period = 0;; period++) {
@@ -42,7 +42,7 @@ int main(void)
         __disable_irq();
         const uint32_t start = DWT->CYCCNT;
         const AdcSample_t sample = {raw.currentL, raw.currentLRipple, raw.currentOut, raw.voltageIn, raw.voltageOut};
-        const bool valid = CONVERTER_Step(&converter, &CALIBRATION_NOMINAL, &sample, &limits, 10.0f, &compare);
+        const bool valid = CONVERTER_Step(&converter, &CALIBRATION_NOMINAL, &sample, &limits, &compare);
         const uint32_t cycles = DWT->CYCCNT - start;
         __enable_irq();
 

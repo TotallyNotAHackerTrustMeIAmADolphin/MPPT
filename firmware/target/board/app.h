@@ -29,9 +29,8 @@ typedef struct {
     volatile AppStop_t lastStop;
     volatile uint32_t wrongRegister; /* its address */
     volatile uint32_t trips;         /* HRTIM_ISR_FLTx: 1 = V_OUT, 3 = reverse, 4 = forward current, 6 = V_IN */
-    PortLimits_t limits; /* currentMax_A falls when it gets hot */
+    PortLimits_t limits; /* currentMax_A falls when it gets hot, currentOutMax_A may change while it runs */
     Temperatures_t temperatures;
-    volatile float request_A;
 } App_t;
 
 extern App_t app;
@@ -42,8 +41,8 @@ extern App_t app;
 typedef struct {
     float voltageIn_V, voltageOut_V;
     float currentL_A, currentOut_A;
-    float ratio;    /* V_OUT / V_IN that the FETs are set to, 0 = not running */
-    float wanted_A, target_A; /* inductor current, before and after the port voltages limit it */
+    float ratio; /* V_OUT / V_IN that the FETs are set to, 0 = not running */
+    Limit_t limit; /* in control while it runs */
 } AppReading_t;
 
 /* After CubeMX's set-up. Measures from here on, all FETs stay off. */
@@ -52,7 +51,7 @@ void APP_Init(void);
 /* Checks everything and switches on. Takes about 11 ms, the test of the FETs then runs in the interrupt.
    Returns false when a check fails, app.lastStop says which. A trip never restarts by itself.
    Only from the main loop, like APP_Stop. */
-bool APP_Start(const PortLimits_t *limits, float request_A);
+bool APP_Start(const PortLimits_t *limits);
 void APP_Stop(void);
 
 /* Returns false for a calibration that makes no sense, and unless the converter is off. It moves the trips as well, from the

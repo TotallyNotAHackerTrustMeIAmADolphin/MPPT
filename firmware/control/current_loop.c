@@ -35,50 +35,119 @@ static float smaller(float a, float b)
     return a < b ? a : b <= a ? b : NAN;
 }
 
-/* The current that the port voltages allow. room_V: how far the port that is closer to its limit is away from it.
-   most_A: more is not asked for, so the integral does not grow beyond it either. */
-static float allowed_A(CurrentLoop_t *loop, float room_V, float most_A, float periods)
+static float larger(float a, float b)
 {
-    const float proportional_A = LIMIT_A_PER_V * room_V;
-    const float integralMax_A = clamp(most_A - proportional_A, 0.0f, most_A);
-    loop->limitIntegral_A = clamp(loop->limitIntegral_A + LIMIT_KI_A_PER_V * periods * room_V, 0.0f, integralMax_A);
-    return clamp(proportional_A + loop->limitIntegral_A, 0.0f, most_A);
+    return a > b ? a : b;
 }
 
-float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const PortLimits_t *limits, float request_A,
-                        uint16_t period_ticks)
+/* The current that a port voltage allows, from least_A <= 0 to most_A >= 0. room_V: how far it is away from its limit.
+   The integral does not grow beyond what is asked for either. */
+static float regulate(float *integral_A, float room_V, float least_A, float most_A, float periods)
+{
+    const float proportional_A = LIMIT_A_PER_V * room_V;
+    const float wanted_A = clamp(*integral_A + LIMIT_KI_A_PER_V * periods * room_V, least_A, most_A);
+    const float allowed_A = proportional_A + wanted_A;
+    if (allowed_A > most_A) {
+        *integral_A = larger(most_A - proportional_A, 0.0f);
+        return most_A;
+    }
+    if (allowed_A < least_A) {
+        *integral_A = smaller(least_A - proportional_A, 0.0f);
+        return least_A;
+    }
+    *integral_A = wanted_A;
+    return allowed_A == allowed_A ? allowed_A : 0.0f; /* NaN: no current */
+}
+
+typedef struct {
+    float min_A, max_A;
+    Limit_t minIs, maxIs;
+} Range_t;
+
+/* The current limits of both ports, as inductor current. The port with the lower voltage carries all of it, the other one only
+   the lower voltage / the higher one. Without a sensible ratio the limits stay as they are. */
+static Range_t inductorRange(const PortLimits_t *limits, float voltageIn_V, float voltageOut_V)
+{
+    const bool up = voltageOut_V > voltageIn_V;
+    const float ratio = clamp(up ? voltageOut_V / voltageIn_V : voltageIn_V / voltageOut_V, 1.0f, PWM_RATIO_MAX);
+    const float perOut = up ? ratio : 1.0f;
+    const float perIn = up ? 1.0f : ratio;
+    const float outMin_A = limits->currentOutMin_A * perOut, outMax_A = limits->currentOutMax_A * perOut;
+    const float inMin_A = limits->currentInMin_A * perIn, inMax_A = limits->currentInMax_A * perIn;
+    const bool minIsIn = inMin_A > outMin_A;
+    const bool maxIsIn = inMax_A < outMax_A;
+    const float min_A = larger(minIsIn ? inMin_A : outMin_A, -limits->currentMax_A);
+    const float max_A = clamp(maxIsIn ? inMax_A : outMax_A, -limits->currentMax_A, limits->currentMax_A);
+
+    /* A maximum below the minimum asks for more reverse current than the other port allows. */
+    if (max_A < min_A) {
+        return (Range_t){min_A, min_A, minIsIn ? LIMIT_CURRENT_IN_MIN : LIMIT_CURRENT_OUT_MIN, minIsIn ? LIMIT_CURRENT_IN_MIN : LIMIT_CURRENT_OUT_MIN};
+    }
+    return (Range_t){
+        .min_A = min_A,
+        .max_A = max_A,
+        .minIs = minIsIn ? LIMIT_CURRENT_IN_MIN : LIMIT_CURRENT_OUT_MIN,
+        .maxIs = maxIsIn ? LIMIT_CURRENT_IN_MAX : LIMIT_CURRENT_OUT_MAX,
+    };
+}
+
+/* Growing current and a smaller request move in steps, a voltage at its limit reduces the current at once. */
+static void updateTarget(CurrentLoop_t *loop, const Sensors_t *sensors, const PortLimits_t *limits, float periods)
+{
+    const Range_t range = inductorRange(limits, sensors->voltageIn_V, sensors->voltageOut_V);
+    const float before_A = loop->target_A; /* still more than requested while it falls */
+    const float least_A = range.min_A < before_A ? range.min_A : before_A;
+    const float most_A = clamp(larger(range.max_A, before_A), 0.0f, limits->currentMax_A);
+    const float roomOut_V = limits->voltageOutMax_V - sensors->voltageOut_V;
+    const float roomIn_V = sensors->voltageIn_V - limits->voltageInMin_V;
+
+    /* An empty input ends the forward current, but never takes power from the output. One that flows back only helps it. */
+    const bool forward = before_A >= 0.0f && !(roomOut_V <= 0.0f);
+    const float room_V = forward ? smaller(roomOut_V, roomIn_V) : roomOut_V;
+    const bool inputIsLow = room_V != roomOut_V;
+    float target_A = regulate(&loop->portIntegral_A, room_V, inputIsLow ? 0.0f : least_A, most_A, periods);
+    Limit_t limit = inputIsLow ? LIMIT_VOLTAGE_IN_MIN : LIMIT_VOLTAGE_OUT_MAX;
+
+    const float step_A = TARGET_STEP_A * periods;
+    const float highest_A = clamp(range.max_A, before_A - step_A, before_A + step_A);
+    const float lowest_A = larger(range.min_A, (before_A < 0.0f ? before_A : 0.0f) - step_A);
+    /* On its way to a limit it has not reached one yet, so the last one stays. */
+    if (highest_A <= target_A) {
+        target_A = highest_A;
+        limit = range.max_A <= highest_A ? range.maxIs : loop->limit;
+    } else if (lowest_A < 0.0f && lowest_A >= target_A) {
+        target_A = lowest_A;
+        limit = range.min_A >= lowest_A ? range.minIs : loop->limit;
+    }
+
+    if (target_A < 0.0f) {
+        const float fullIn_V = limits->voltageInMax_V - sensors->voltageIn_V;
+        const float emptyOut_V = sensors->voltageOut_V - limits->voltageOutMin_V;
+        const float allowed_A = regulate(&loop->reverseIntegral_A, smaller(fullIn_V, emptyOut_V), 0.0f, -least_A, periods);
+        if (allowed_A < -target_A) {
+            target_A = -allowed_A;
+            limit = fullIn_V < emptyOut_V ? LIMIT_VOLTAGE_IN_MAX : LIMIT_VOLTAGE_OUT_MIN;
+            /* The other integral follows, otherwise it would go on asking for the current that is refused here. */
+            loop->portIntegral_A = larger(loop->portIntegral_A, smaller(target_A - LIMIT_A_PER_V * roomOut_V, 0.0f));
+        }
+    } else {
+        loop->reverseIntegral_A = 0.0f;
+    }
+    loop->target_A = target_A;
+    loop->limit = limit;
+}
+
+float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const PortLimits_t *limits, uint16_t period_ticks)
 {
     /* The constants above are for one step per 5 us. More time between two steps delays the loop, so the crossover falls with
        it. The integral then needs no change: the gain falls about as much as the time per step grows. */
-    const float periods = (float)MODULATOR_Interval(period_ticks) / (float)PWM_PERIOD_MIN_TICKS;
+    const float periods = MODULATOR_Periods(MODULATOR_Interval(period_ticks));
     /* From the sample to the middle of the time that its result runs: 2 periods, or 3.5 when each duty runs twice. */
-    const float delay = (float)period_ticks / (float)PWM_PERIOD_MIN_TICKS * (MODULATOR_Repeats(period_ticks) == 1u ? 1.0f : 1.75f);
+    const float delay = MODULATOR_Periods(period_ticks) * (MODULATOR_Repeats(period_ticks) == 1u ? 1.0f : 1.75f);
     const float voltageIn_V = sensors->voltageIn_V;
     const float voltageOut_V = sensors->voltageOut_V;
 
-    /* Leg B passes the inductor current on to V_OUT for only V_IN / V_OUT of the time when it steps up. Without a sensible ratio
-       the request stays as it is. */
-    const float inductorPerOutput = clamp(voltageOut_V / voltageIn_V, 1.0f, PWM_RATIO_MAX);
-    loop->wanted_A = clamp(request_A * inductorPerOutput, -limits->currentMax_A, limits->currentMax_A);
-
-    /* The request moves in steps, a limit acts at once. */
-    const float wanted_A = clamp(loop->wanted_A, loop->target_A - TARGET_STEP_A * periods, loop->target_A + TARGET_STEP_A * periods);
-    const float requested_A = fabsf(loop->wanted_A);
-    const float present_A = fabsf(loop->target_A); /* still more than requested while it falls */
-    const float most_A = clamp(requested_A > present_A ? requested_A : present_A, 0.0f, limits->currentMax_A);
-    if ((wanted_A < 0.0f) != (loop->target_A < 0.0f)) {
-        loop->limitIntegral_A = 0.0f; /* from now on it belongs to the other port */
-    }
-
-    /* Forward current empties V_IN and fills V_OUT, reverse current does the opposite. Each port limit therefore acts on one
-       direction only and can take its current to zero, never beyond: a full output must not push current into the input. */
-    if (wanted_A >= 0.0f) {
-        const float room_V = smaller(limits->voltageOutMax_V - voltageOut_V, voltageIn_V - limits->voltageInMin_V);
-        loop->target_A = smaller(wanted_A, allowed_A(loop, room_V, most_A, periods));
-    } else {
-        const float room_V = smaller(limits->voltageInMax_V - voltageIn_V, voltageOut_V - limits->voltageOutMin_V);
-        loop->target_A = -smaller(-wanted_A, allowed_A(loop, room_V, most_A, periods));
-    }
+    updateTarget(loop, sensors, limits, periods);
 
     const float error_A = loop->target_A - sensors->currentL_A;
     loop->integral_V = clamp(loop->integral_V + KI_V_PER_A * error_A, -INTEGRAL_MAX_V, INTEGRAL_MAX_V);

@@ -31,9 +31,10 @@ uint16_t MODULATOR_Period(uint16_t last_ticks, float voltageIn_V, float voltageO
 bool MODULATOR_Compute(float ratio, uint16_t period_ticks, bool refresh, PwmCompare_t *compare)
 {
     const float period = (float)period_ticks;
-    const float highMax = 1.0f - (float)PWM_MIN_PULSE_TICKS / period;
-    const float highRefresh = 1.0f - (float)PWM_REFRESH_PULSE_TICKS / period;
-    const float ratioMin = (float)PWM_MIN_PULSE_TICKS / period / highRefresh;
+    const float perTick = 1.0f / period;
+    const float highMax = 1.0f - (float)PWM_MIN_PULSE_TICKS * perTick;
+    const float highRefresh = 1.0f - (float)PWM_REFRESH_PULSE_TICKS * perTick;
+    const float ratioMin = (float)PWM_MIN_PULSE_TICKS / (period - (float)PWM_REFRESH_PULSE_TICKS);
 
     if (ratio != ratio) {
         return false;

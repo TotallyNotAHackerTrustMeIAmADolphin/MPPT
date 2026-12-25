@@ -8,7 +8,7 @@
 </head>
 <body>
     <header>
-        <h1>MPPT Controller Dashboard <span style="font-size: 0.4em; vertical-align: middle; opacity: 0.6;">v1.11</span></h1>
+        <h1>MPPT Controller Dashboard <span style="font-size: 0.4em; vertical-align: middle; opacity: 0.6;">v1.12</span></h1>
         <div style="display: flex; align-items: center;">
             <button id="connectBtn">Connect to Device</button>
             <span id="status" class="disconnected" style="margin-left: 10px;">Disconnected</span>
@@ -81,9 +81,19 @@
                     <button type="button" onclick="sendLimit('SET_VIN_MAX', 'limit_VinMax')">Update</button>
                 </div>
                 <div class="form-group">
-                    <label>Max Forward Current (A): <span class="info-icon" title="Maximum current at the output. When stepping up, the input carries more, at most 20 A.">ⓘ</span></label>
+                    <label>Lowest Output Voltage (V): <span class="info-icon" title="Reverse flow stops here, so that the battery at the output is not discharged too far. Only for the bidirectional mode.">ⓘ</span></label>
+                    <input type="number" step="0.01" id="limit_VoutMin" value="0.00">
+                    <button type="button" onclick="sendLimit('SET_V_OUT_MIN', 'limit_VoutMin')">Update</button>
+                </div>
+                <div class="form-group">
+                    <label>Max Current - Output side (A): <span class="info-icon" title="Maximum current at the output. Below 0 the power has to flow back (bidirectional mode, at most the reverse current).">ⓘ</span></label>
                     <input type="number" step="0.01" id="limit_Imax" value="2.00">
                     <button type="button" onclick="sendLimit('SET_I_MAX', 'limit_Imax')">Update</button>
+                </div>
+                <div class="form-group">
+                    <label>Max Current - Input side (A): <span class="info-icon" title="Maximum current drawn from the input, for example what its battery may deliver.">ⓘ</span></label>
+                    <input type="number" step="0.01" id="limit_IinMax" value="20.00">
+                    <button type="button" onclick="sendLimit('SET_I_IN_MAX', 'limit_IinMax')">Update</button>
                 </div>
                 <div class="form-group">
                     <label>Max Reverse Current - Output side (A): <span class="info-icon" title="Maximum reverse current allowed as measured at the Output terminal.">ⓘ</span></label>

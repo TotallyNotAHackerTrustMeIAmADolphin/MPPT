@@ -4,13 +4,10 @@
 #include "serial.h"
 #include "st.h"
 #include "storage.h"
-#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
 #define TELEMETRY_ms 100u
-/* A port voltage reduces the current only when it is this close to its limit, see current_loop.c. */
-#define LIMIT_ACTS_V 2.0f
 /* A plug that is just going in bounces, and a supply that the start pulls down again must not do so many times a second. */
 #define INPUT_STEADY_ms 1000u
 #define V_PER_mV 0.001f
@@ -50,6 +47,17 @@ static const char *const stopNames[] = {
     [APP_STOP_MAIN_LOOP] = "MAIN_LOOP",
 };
 
+static const char *const limitNames[] = {
+    [LIMIT_CURRENT_OUT_MAX] = "CC",
+    [LIMIT_CURRENT_IN_MAX] = "CC_IN",
+    [LIMIT_VOLTAGE_OUT_MAX] = "CV",
+    [LIMIT_VOLTAGE_IN_MIN] = "BROWNOUT",
+    [LIMIT_CURRENT_OUT_MIN] = "REV_I_OUT",
+    [LIMIT_CURRENT_IN_MIN] = "REV_I_IN",
+    [LIMIT_VOLTAGE_OUT_MIN] = "REV_BROWNOUT",
+    [LIMIT_VOLTAGE_IN_MAX] = "REV_V",
+};
+
 static const char *faultName(void)
 {
     if (app.lastStop == APP_STOP_TRIP) {
@@ -76,13 +84,7 @@ static const char *stateName(const AppReading_t *reading)
     default:
         return "STARTING";
     }
-    const float roomOut_V = app.limits.voltageOutMax_V - reading->voltageOut_V;
-    const float roomIn_V = reading->voltageIn_V - app.limits.voltageInMin_V;
-    /* A current below the request is not always a voltage limit: it may still be rising. */
-    if (reading->target_A >= reading->wanted_A || fminf(roomOut_V, roomIn_V) > LIMIT_ACTS_V) {
-        return "CC";
-    }
-    return roomOut_V < roomIn_V ? "CV" : "BROWNOUT";
+    return limitNames[reading->limit];
 }
 
 static void sendTelemetry(void)
@@ -107,11 +109,6 @@ static void sendTelemetry(void)
     }
 }
 
-static float request_A(void)
-{
-    return (float)requested.currentOutMax_mA * A_PER_mA;
-}
-
 /* Returns NULL when the start test has begun. Its result comes with the telemetry. */
 static const char *start(void)
 {
@@ -124,17 +121,22 @@ static const char *start(void)
     if (calibrating == CALIBRATING_VOLTAGE) {
         return "CALIBRATING"; /* a wire connects input and output */
     }
-    if (requested.mode != MODE_SUPPLY) {
+    if (requested.mode == MODE_SOLAR) {
         return "MODE_NOT_BUILT";
     }
+    const bool mayFlowBack = requested.mode == MODE_BIDIRECTIONAL;
     const PortLimits_t limits = {
         .voltageInMin_V = (float)requested.voltageInMin_mV * V_PER_mV,
         .voltageInMax_V = (float)requested.voltageInMax_mV * V_PER_mV,
-        .voltageOutMin_V = 0.0f,
+        .voltageOutMin_V = (float)requested.voltageOutMin_mV * V_PER_mV,
         .voltageOutMax_V = (float)requested.voltageOutMax_mV * V_PER_mV,
         .currentMax_A = CURRENT_MAX_A,
+        .currentOutMin_A = mayFlowBack ? (float)requested.currentOutMin_mA * A_PER_mA : 0.0f,
+        .currentOutMax_A = (float)requested.currentOutMax_mA * A_PER_mA,
+        .currentInMin_A = mayFlowBack ? (float)requested.currentInMin_mA * A_PER_mA : 0.0f,
+        .currentInMax_A = (float)requested.currentInMax_mA * A_PER_mA,
     };
-    return APP_Start(&limits, request_A()) ? NULL : faultName();
+    return APP_Start(&limits) ? NULL : faultName();
 }
 
 /* These return NULL when it is done, otherwise the reason why not. */
@@ -239,8 +241,12 @@ static void set(const Command_t *command)
         answer("NACK", command->name, "RUNNING");
         return;
     }
+    if (app.state != APP_OFF && (float)command->value * A_PER_mA < app.limits.currentOutMin_A) {
+        answer("NACK", command->name, "BELOW_MINIMUM");
+        return;
+    }
     *setting = command->value;
-    app.request_A = request_A();
+    app.limits.currentOutMax_A = (float)requested.currentOutMax_mA * A_PER_mA;
     snprintf(text, sizeof text, "ACK:%s_OK:%ld\n", command->name, (long)command->value);
     SERIAL_Write(text);
 }

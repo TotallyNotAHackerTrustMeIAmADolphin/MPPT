@@ -22,9 +22,11 @@ typedef struct {
     int32_t mode; /* Mode_t */
     int32_t voltageOutMax_mV;
     int32_t voltageInMin_mV, voltageInMax_mV;
-    int32_t currentOutMax_mA;
+    int32_t currentOutMax_mA; /* below 0: the power has to flow back */
     int32_t currentOutMin_mA, currentInMin_mA; /* reverse, negative */
     int32_t startsAlone; /* 1 = once after the supply came up */
+    int32_t voltageOutMin_mV;
+    int32_t currentInMax_mA;
 } Settings_t;
 
 extern const Settings_t PROTOCOL_DEFAULTS;

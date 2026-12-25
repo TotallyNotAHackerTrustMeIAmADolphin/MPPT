@@ -178,9 +178,11 @@ input[type="number"] {
 .state-sweeping { background-color: var(--accent-color) !important; }
 .state-mppt { background-color: var(--primary-color) !important; }
 .state-cv { background-color: #9c27b0 !important; }
-.state-cc { background-color: #ff9800 !important; }
+.state-cc,
+.state-cc_in { background-color: #ff9800 !important; }
 .state-brownout { background-color: #795548 !important; }
 .state-rev_v,
+.state-rev_brownout,
 .state-rev_i_in,
 .state-rev_i_out { background-color: #607d8b !important; }
 .state-fault { background-color: var(--error-color) !important; }

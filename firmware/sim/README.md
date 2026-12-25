@@ -1,6 +1,6 @@
 # Simulated power stage: method, failure cases, results
 
-The C code from `firmware/control/` runs unchanged against a model of the v1.4 power stage (software in the loop, SIL). ngspice solves the circuit and calls the code once per control step (every 8.2 to 12 µs, one or two switching periods) with raw ADC counts; the code answers with timer compare values. Why it is done this way and what comes next is in [PLAN.md](../PLAN.md).
+The C code from `firmware/control/` runs unchanged against a model of the v1.4 power stage (software in the loop, SIL). ngspice solves the circuit and calls the code once per control step (every 8.8 to 12 µs, one or two switching periods) with raw ADC counts; the code answers with timer compare values. Why it is done this way and what comes next is in [PLAN.md](../PLAN.md).
 
 **Everything here is simulation. Nothing has been measured on a board or run on a real chip.** State: 2026-12-25.
 
@@ -155,7 +155,11 @@ Each of these was broken on purpose in a copy, and tests failed every time: forw
 
 ## Variable frequency
 
-**One control step takes longer than one period at 200 kHz** (850 cycles; about 1070 needed, estimated from the compiled code). So from 167 to 200 kHz every duty runs for two periods, and from 100 to 121 kHz for one. A step then has 8.2 to 12 µs. The range between is not used: two periods would take too long there, one is too short. Compared with a step every period, over 305 faults and changes of load, old and new loop:
+The limits for both sides, broken on purpose the same way: each of the eight limits ignored, a range unchecked, the current limit counted at the wrong port, a low input that blocks reverse flow, a bench supply that takes power back, an integral that keeps growing or that nobody resets, a current that jumps instead of ramping back, a limit that is not a number, a wrong name in the telemetry. One of them was no error at all: the altered line gave the same results.
+
+The 305 faults and changes of load, control before and after this change: the same ones switch off, and none got worse by more than 3 A or 1 V.
+
+**One control step takes longer than one period at 200 kHz** (850 cycles; up to about 1310 needed, estimated from the compiled code). So from 167 to 200 kHz every duty runs for two periods, and from 100 to 113 kHz for one. A step then has 8.8 to 12 µs. The range between is not used: two periods would take too long there, one is too short. A wider gap would cost peak current: the first long period starts at the valley of the short ones, and with 106 instead of 113 kHz the peak at 25.6 → 51.2 V rose from 24.8 to 25.6 A. Compared with a step every period, over 305 faults and changes of load, old and new loop:
 
 - Every healthy case among them still runs. No fault got through that did not before.
 - Hard shorts end at 28 to 29 A instead of 24 to 25 A, because the trip is now often faster than the software.
@@ -188,6 +192,20 @@ PI on the inductor current with feedforward from both port voltages, no D part. 
 **At a voltage limit** the port now settles within 0.1 V of it, on either side, in both directions and with a weak source. Noise of 8 counts at nearly full current costs 0.4 V, noise of 20 counts 1.7 V. When 19 A of load are disconnected right there, the voltage rises by at most 1.7 V, also with the inductor 25 % and the capacitors 20 % off. The trip comes at 2 V. **An error of the comparator can use up that margin**: then the converter switches off, which is safe, but it has to be started again. Forgetting the integral faster above the limit was tried and left out: it saves 0.2 V, but the current can no longer follow, and healthy converters switched off.
 
 Over the 305 faults and changes of load, old and new loop: the same ones switch off. Two peaks are higher than before, a short at 78 → 13 V (26.8 A instead of 22.8 A) and a stuck current sensor at 78 → 14 V (25.3 A instead of 20.6 A), both within 30 A.
+
+## Both directions
+
+`BothWays` in `test_firmware.py`. Nobody tells the converter where the power goes: V_OUT's upper limit is the pivot. A battery at the input, at the output a motor that the road turns, its port held at 48 V:
+
+| | Result |
+|---|---|
+| Motor at 47 V, then 49 V, then 47 V | drives with 10 A, brakes with 10 A, drives again, the port stays at 48 V |
+| Each of the eight limits in turn | holds within 0.4 A or 0.05 V, and the telemetry names it |
+| Lowest current 0, motor faster than the limit | no current flows back; above the limit + 2 V the trip switches off |
+| Highest current below 0 | the output battery charges the input battery, up or down, until the input is full or the output empty |
+| Battery at its upper limit | rests, less than 1 A in either direction |
+| Input battery full while the motor brakes | the energy has nowhere to go: off by the trip, the battery stays below its limit + 0.4 V |
+| Input battery unplugged while the motor brakes | input below 59.5 V with a limit of 57 V |
 
 ## Calibration
 

@@ -19,7 +19,7 @@ FIRMWARE = pathlib.Path(__file__).resolve().parents[1]
 MIN_PULSE_TICKS = 1088
 REFRESH_PERIODS = 32
 WATCHDOG_PERIODS = 220  # 1.1 ms: 32 kHz / 4 / 8 with the slowest clock
-STEP_MIN_TICKS, STEP_MAX_TICKS = 44800, 65280  # 8.2 us to calculate, and 12 us before the current follows too slowly
+STEP_MIN_TICKS, STEP_MAX_TICKS = 48000, 65280  # 8.8 us to calculate, and 12 us before the current follows too slowly
 REFRESH_PULSE_TICKS = 2176
 LOWEST_RATIO = MIN_PULSE_TICKS / (PERIOD_TICKS - REFRESH_PULSE_TICKS)
 
@@ -47,11 +47,23 @@ class Sensors(C.Structure):
 
 
 class PortLimits(C.Structure):
-    _fields_ = [(name, C.c_float) for name in ("voltageInMin_V", "voltageInMax_V", "voltageOutMin_V", "voltageOutMax_V", "currentMax_A")]
+    """The currents at the ports only change where a test sets them."""
+    _fields_ = [(name, C.c_float) for name in ("voltageInMin_V", "voltageInMax_V", "voltageOutMin_V", "voltageOutMax_V", "currentMax_A",
+                                               "currentOutMin_A", "currentOutMax_A", "currentInMin_A", "currentInMax_A")]
+
+    def __init__(self, *values, currentOutMin_A=0, currentOutMax_A=20, currentInMin_A=-20, currentInMax_A=20):
+        super().__init__(*values, currentOutMin_A=currentOutMin_A, currentOutMax_A=currentOutMax_A, currentInMin_A=currentInMin_A,
+                         currentInMax_A=currentInMax_A)
+
+    def request(self, current_A):
+        """The current at V_OUT. Below 0 it is forced to flow back, whatever the voltages are."""
+        self.currentOutMin_A, self.currentOutMax_A = min(current_A, 0), current_A
+        return self
 
 
 class CurrentLoop(C.Structure):
-    _fields_ = [("wanted_A", C.c_float), ("target_A", C.c_float), ("integral_V", C.c_float), ("limitIntegral_A", C.c_float), ("strayed", C.c_uint32)]
+    _fields_ = [("target_A", C.c_float), ("integral_V", C.c_float), ("portIntegral_A", C.c_float), ("reverseIntegral_A", C.c_float),
+                ("strayed", C.c_uint32), ("limit", C.c_int)]
 
 
 class Duty(C.Structure):
@@ -108,10 +120,10 @@ def build_control():
     control.MODULATOR_Compute.restype = C.c_bool
     control.TRIPS_Compute.argtypes = [C.POINTER(Calibration), C.c_uint32, C.c_uint32]
     control.TRIPS_Compute.restype = TripCodes
-    control.CURRENT_LOOP_Step.argtypes = [C.POINTER(CurrentLoop), C.POINTER(Sensors), C.POINTER(PortLimits), C.c_float, C.c_uint16]
+    control.CURRENT_LOOP_Step.argtypes = [C.POINTER(CurrentLoop), C.POINTER(Sensors), C.POINTER(PortLimits), C.c_uint16]
     control.CONVERTER_Start.argtypes = [C.POINTER(Converter), C.c_float, C.c_uint16, C.POINTER(PwmCompare)]
     control.CONVERTER_Start.restype = C.c_bool
-    control.CONVERTER_Step.argtypes = [C.POINTER(Converter), C.POINTER(Calibration), C.POINTER(AdcSample), C.POINTER(PortLimits), C.c_float, C.POINTER(PwmCompare)]
+    control.CONVERTER_Step.argtypes = [C.POINTER(Converter), C.POINTER(Calibration), C.POINTER(AdcSample), C.POINTER(PortLimits), C.POINTER(PwmCompare)]
     control.CONVERTER_Step.restype = C.c_bool
     control.START_TEST_Step.argtypes = [C.POINTER(StartTest)] + 4 * [C.c_float] + [C.POINTER(StartPulse)]
     control.EDGES_Run.argtypes, control.EDGES_Run.restype = [C.POINTER(PwmCompare)], TimerEdges
@@ -142,7 +154,7 @@ def modulate(ratio, period, period_ticks=PERIOD_TICKS):
 
 
 def current_controller(limits, request, start_ratio, start_ticks=PERIOD_TICKS, noise_counts=0, late_counter=False):
-    """The firmware's own controller on raw ADC counts. request(time / 5 us) -> wanted current at V_OUT in A.
+    """The firmware's own controller on raw ADC counts. request(time / 5 us) -> wanted current at V_OUT in A, None = as in limits.
     What a step returns starts when the running values have run for all their periods, because calculating takes that long.
     noise_counts: rms, new for every conversion. late_counter: a new number of periods counts one step later than the other new
     values; the manual does not say."""
@@ -164,7 +176,10 @@ def current_controller(limits, request, start_ratio, start_ticks=PERIOD_TICKS, n
         if not sample:
             return running
         adc = AdcSample(counts(sample["isense_l"]), counts(sample["isense_l_ripple"]), counts(sample["isense_out"]), counts(sample["vsense_in"], 8), counts(sample["vsense_out"], 8))
-        return running if control.CONVERTER_Step(converter, control.nominal, adc, limits, request(time_5us), compare) else None
+        if request:
+            limits.request(request(time_5us))
+        return running if control.CONVERTER_Step(converter, control.nominal, adc, limits, compare) else None
+    step.converter = converter
     return step
 
 
@@ -396,7 +411,7 @@ class TimerEdgesOfTheHrtim(unittest.TestCase):
             ticks = draw.choice((PERIOD_TICKS, 2 * PERIOD_TICKS, draw.randint(PERIOD_TICKS, 2 * PERIOD_TICKS)))
             self.assertTrue(control.MODULATOR_Compute(draw.choice((0.001, 0.05, 0.5, 0.97, 1, 1.03, 2, 7.9)), ticks, index % 32 == 0, compare))
             edges = control.EDGES_Run(compare)
-            self.assertEqual(edges.repetition, 1 if ticks < 44800 else 0)
+            self.assertEqual(edges.repetition, 1 if ticks < STEP_MIN_TICKS else 0)
             levels = self.levels(edges, before)
             self.assertEqual(self.levels(edges, levels[-1][1:])[1:], levels[1:])  # the same again
             before = levels[-1][1:]
@@ -619,10 +634,9 @@ class TwoWayFlow(unittest.TestCase):
             for request_A in (0, 5, -5):
                 with self.subTest(voltage_in_V=voltage_in_V, voltage_out_V=voltage_out_V, request_A=request_A):
                     loop, sensors = CurrentLoop(), Sensors(voltageIn_V=voltage_in_V, voltageOut_V=voltage_out_V)
-                    control.CURRENT_LOOP_Step(loop, sensors, PortLimits(12.5, 57, 12.5, 57, 20), request_A, PERIOD_TICKS)
-                    self.assertLessEqual(abs(request_A), abs(loop.wanted_A))
-                    self.assertLessEqual(abs(loop.wanted_A), 20)
-                    self.assertGreaterEqual(loop.wanted_A * request_A, 0)
+                    control.CURRENT_LOOP_Step(loop, sensors, PortLimits(12.5, 57, 12.5, 57, 20).request(request_A), PERIOD_TICKS)
+                    self.assertLessEqual(abs(loop.target_A), 0.51)
+                    self.assertGreaterEqual(loop.target_A * request_A, 0)
 
     def test_battery_voltages_cross_under_load(self):
         for request in (forward, reverse):
@@ -821,7 +835,7 @@ class TwoWayFlow(unittest.TestCase):
                 loop, limits, previous_A = CurrentLoop(), PortLimits(12.5, 57, 12.5, 29, 20), 0
                 for step in range(400):
                     sensors = Sensors(currentL_A=loop.target_A, voltageIn_V=50, voltageOut_V=25)
-                    control.CURRENT_LOOP_Step(loop, sensors, limits, 20 if step < 200 else later_A, PERIOD_TICKS)
+                    control.CURRENT_LOOP_Step(loop, sensors, limits.request(20 if step < 200 else later_A), PERIOD_TICKS)
                     self.assertLessEqual(abs(loop.target_A - previous_A), 0.51)  # two periods per step
                     previous_A = loop.target_A
                 self.assertAlmostEqual(loop.target_A, later_A, places=3)
@@ -831,7 +845,7 @@ class TwoWayFlow(unittest.TestCase):
         loop, limits = CurrentLoop(), PortLimits(12.5, 57, 12.5, 29, 20)
         def step(request_A, voltage_in_V, voltage_out_V):
             sensors = Sensors(currentL_A=loop.target_A, voltageIn_V=voltage_in_V, voltageOut_V=voltage_out_V)
-            control.CURRENT_LOOP_Step(loop, sensors, limits, request_A, PERIOD_TICKS)
+            control.CURRENT_LOOP_Step(loop, sensors, limits.request(request_A), PERIOD_TICKS)
         for _ in range(3000):
             step(20, 50, 28.5)
         self.assertGreater(loop.target_A, 15)
@@ -847,8 +861,143 @@ class TwoWayFlow(unittest.TestCase):
                 setattr(limits, name, math.nan)
                 for request_A in (20, -20):
                     if (request_A > 0) == (name in ("voltageOutMax_V", "voltageInMin_V")):
-                        control.CURRENT_LOOP_Step(loop, sensors, limits, request_A, PERIOD_TICKS)
+                        control.CURRENT_LOOP_Step(loop, sensors, limits.request(request_A), PERIOD_TICKS)
                         self.assertEqual(loop.target_A, 0)
+
+
+
+class BothWays(unittest.TestCase):
+    """Nobody says where the power goes, the voltages decide. Input: a battery. Output: a motor that the road turns, held at 48 V."""
+    CURRENT_OUT, CURRENT_IN, VOLTAGE_OUT, IN_LOW, REVERSE_OUT, REVERSE_IN, OUT_LOW, IN_FULL = range(8)
+
+    def run_with(self, source, load, vin_V=51.2, vout_V=47.5, periods=1200, off=False, **changes):
+        """Returns voltages and currents over the last 200 periods, and the limit that is in control at the end."""
+        limits = PortLimits(12.5, 57, 12.5, 48, 20, currentOutMin_A=-15, currentOutMax_A=15)
+        for name, value in changes.items():
+            setattr(limits, name, value)
+        controller = current_controller(limits, None, vout_V / vin_V, noise_counts=2)
+        codes = control.TRIPS_Compute(control.nominal, round(limits.voltageInMax_V * 1000), round(limits.voltageOutMax_V * 1000))
+        self.signals = stage.run(controller, source, load, vin_V, vout_V, periods, periods, trips=codes)
+        self.assertEqual(stage.trip is not None, off, stage.trip)
+        self.assertLess(max(map(abs, self.signals["vil#branch"])), 26)
+        return self.window(periods - 200, periods), controller.converter.loop.limit
+
+    def window(self, first, last):
+        chosen = [i for i, time in enumerate(self.signals["time"]) if first * PERIOD_s <= time < last * PERIOD_s]
+        part = {name: [values[i] for i in chosen] for name, values in self.signals.items()}
+        voltage_in_V, voltage_out_V, current_A = (average(part, name) for name in ("in", "out", "vil#branch"))
+        return {"in_V": voltage_in_V, "out_V": voltage_out_V, "out_A": (1.66 - average(part, "isense_out")) / 0.05,
+                "in_A": current_A * min(voltage_out_V / voltage_in_V, 1)}
+
+    def test_motor_drives_and_brakes_by_itself(self):
+        """At 47 V of the motor it drives with 10 A, at 49 V it brakes with 10 A, and back."""
+        late, limit = self.run_with(battery("vin", 51.2), turned_motor("vout", "pwl(0 47 10e-3 47 12e-3 49 20e-3 49 22e-3 47)"), periods=6000)
+        for part, out_A in ((self.window(1800, 2000), 10), (self.window(3800, 4000), -10), (late, 10)):
+            self.assertAlmostEqual(part["out_A"], out_A, delta=1.5)  # the last 10 % take 10 ms
+            self.assertAlmostEqual(part["out_V"], 48, delta=0.15)
+        self.assertEqual(limit, self.VOLTAGE_OUT)
+
+    def test_every_limit_holds(self):
+        fast, slow = turned_motor("vout", 49.5), turned_motor("vout", 46)  # would brake with 15 A, drive with 20 A
+        for name, load, changes, what, value, limit in (
+                ("output, brake", fast, {"currentOutMin_A": -5}, "out_A", -5, self.REVERSE_OUT),
+                ("input, brake", fast, {"currentInMin_A": -4}, "in_A", -4, self.REVERSE_IN),
+                ("input battery is full", fast, {"voltageInMax_V": 51.3}, "in_V", 51.3, self.IN_FULL),
+                ("output, drive", slow, {"currentOutMax_A": 5}, "out_A", 5, self.CURRENT_OUT),
+                ("input, drive", slow, {"currentInMax_A": 4}, "in_A", 4, self.CURRENT_IN),
+                ("input battery is empty", slow, {"voltageInMin_V": 51.1}, "in_V", 51.1, self.IN_LOW),
+                ("no way back", turned_motor("vout", "pwl(0 48 4e-3 49.5)"), {"currentOutMin_A": 0}, "out_A", 0, self.VOLTAGE_OUT)):
+            with self.subTest(name):
+                late, found = self.run_with(battery("vin", 51.2), load, vout_V=48, periods=2400, **changes)
+                self.assertAlmostEqual(late[what], value, delta=0.05 if what == "in_V" else 0.4)
+                self.assertEqual(found, limit)
+
+    def settled(self, vin_V, vout_V, limits, loop=None, steps=400):
+        """The inductor current that the loop asks for when the voltages do not move."""
+        loop, sensors = loop or CurrentLoop(), Sensors(voltageIn_V=vin_V, voltageOut_V=vout_V)
+        for _ in range(steps):
+            sensors.currentL_A = loop.target_A
+            control.CURRENT_LOOP_Step(loop, sensors, limits, PERIOD_TICKS)
+        return loop.target_A, loop.limit
+
+    def test_each_current_counts_at_its_own_port(self):
+        """The port with the lower voltage carries the inductor current. Reverse flow is asked for here, the limits still hold."""
+        for vin_V, vout_V, changes, inductor_A, limit in (
+                (51.2, 25.6, {"currentInMax_A": 4}, 8, self.CURRENT_IN),
+                (25.6, 51.2, {"currentInMax_A": 4}, 4, self.CURRENT_IN),
+                (25.6, 51.2, {"currentOutMax_A": 4}, 8, self.CURRENT_OUT),
+                (51.2, 25.6, {"currentOutMax_A": 4}, 4, self.CURRENT_OUT),
+                (51.2, 25.6, {"currentOutMax_A": -20, "currentOutMin_A": -20, "currentInMin_A": -4}, -8, self.REVERSE_IN),
+                (25.6, 51.2, {"currentOutMax_A": -20, "currentOutMin_A": -20, "currentInMin_A": -4}, -4, self.REVERSE_IN),
+                (25.6, 51.2, {"currentOutMax_A": -8, "currentOutMin_A": -4}, -8, self.REVERSE_OUT)):
+            with self.subTest(vin_V=vin_V, **changes):
+                limits = PortLimits(12.5, 80, 12.5, 80, 20)
+                for name, value in changes.items():
+                    setattr(limits, name, value)
+                target_A, found = self.settled(vin_V, vout_V, limits)
+                self.assertAlmostEqual(target_A, inductor_A, delta=0.01)
+                self.assertEqual(found, limit)
+
+    def test_what_the_loop_remembers_and_what_not(self):
+        limits = PortLimits(20, 57, 12.5, 48, 20, currentOutMin_A=-15, currentOutMax_A=15)
+        with self.subTest("an empty input takes what flows back"):
+            self.assertLess(self.settled(19, 48.5, limits)[0], -5)
+        with self.subTest("reverse current grows in steps"):
+            self.assertGreater(self.settled(51.2, 53, limits, steps=2)[0], -1.01)  # 0.25 A per 5 us
+        with self.subTest("the output needs current again, right after the full input refused it"):
+            loop = CurrentLoop()
+            self.assertEqual(self.settled(58, 48.5, limits, loop)[0], 0)
+            self.assertGreater(self.settled(51.2, 47.5, limits, loop, 40)[0], 3)
+        with self.subTest("the input was at its limit before, and is above it now"):
+            loop = CurrentLoop()
+            self.assertLess(self.settled(56, 50, limits, loop, 60)[0], 0)
+            loop.reverseIntegral_A = 15  # as after a long time right at the limit
+            self.assertGreater(self.settled(57, 47, limits, loop)[0], 3)
+            self.assertGreater(self.settled(57.3, 50, limits, loop, 200)[0], -0.5)
+
+    def test_nonsense_limit_asks_for_no_current(self):
+        for name, _ in PortLimits._fields_[:4]:
+            with self.subTest(name):
+                limits = PortLimits(12.5, 80, 12.5, 25, 20, currentOutMin_A=-15, currentOutMax_A=15)  # V_OUT is above its limit
+                loop, sensors = CurrentLoop(target_A=-10), Sensors(voltageIn_V=51.2, voltageOut_V=25.6, currentL_A=-10)
+                setattr(limits, name, float("nan"))
+                for _ in range(100):  # the target moves in steps
+                    control.CURRENT_LOOP_Step(loop, sensors, limits, PERIOD_TICKS)
+                if name != "voltageInMin_V":  # has no say while the power flows back
+                    self.assertEqual(loop.target_A, 0)
+
+    def test_output_battery_charges_the_input_battery(self):
+        """A maximum below 0. Up, down, and until one is full or the other one empty."""
+        for name, vin_V, vout_V, changes, what, value, limit in (
+                ("up", 51.2, 25.6, {}, "out_A", -8, self.CURRENT_OUT),
+                ("down", 25.6, 45, {}, "out_A", -8, self.CURRENT_OUT),
+                ("input is full", 51.2, 25.6, {"voltageInMax_V": 51.25}, "in_V", 51.25, self.IN_FULL),
+                ("output is empty", 51.2, 25.6, {"voltageOutMin_V": 25.5}, "out_V", 25.5, self.OUT_LOW)):
+            with self.subTest(name):
+                late, found = self.run_with(battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V, 1600, currentOutMin_A=-8, currentOutMax_A=-8, **changes)
+                self.assertAlmostEqual(late[what], value, delta=0.4 if what == "out_A" else 0.04)
+                self.assertEqual(found, limit)
+
+    def test_battery_at_its_limit_rests(self):
+        """Full: no current to speak of in either direction."""
+        for vin_V in (51.2, 25.6, 48.2):
+            with self.subTest(vin_V=vin_V):
+                late, _ = self.run_with(battery("vin", vin_V), battery("vout", 48), vin_V, 48)
+                self.assertAlmostEqual(late["out_A"], 0, delta=1)
+
+    def test_full_batteries_and_a_braking_motor_switch_off(self):
+        """The energy has nowhere to go."""
+        self.run_with(battery("vin", 51.2), turned_motor("vout", "pwl(0 48 2e-3 48 8e-3 56)"), vout_V=48, periods=1600, off=True, voltageInMax_V=51.25)
+        self.assertEqual(stage.trip[0], "voltageOut")
+        self.assertLess(max(self.signals["in"]), 51.6)
+
+    def test_unplugged_while_the_motor_brakes(self):
+        """Input gone: held at its limit or switched off, never above the trip."""
+        limits = PortLimits(12.5, 57, 12.5, 48, 20, currentOutMin_A=-15, currentOutMax_A=15)
+        signals = stage.run(current_controller(limits, None, 48 / 51.2), battery("vin", 51.2, 4e-3), turned_motor("vout", 49), 51.2, 48, 1600, 1600,
+                            trips=control.TRIPS_Compute(control.nominal, 57000, 48000))
+        self.assertLess(max(signals["in"]), 59.5)
+        self.assertLess(max(signals["out"]), 50.5)
 
 
 if __name__ == "__main__":

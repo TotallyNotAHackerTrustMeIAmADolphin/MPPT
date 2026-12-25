@@ -28,4 +28,4 @@ bool CONVERTER_Start(Converter_t *converter, float ratio, uint16_t period_ticks,
 /* Once per duty. compare is for the time after the running one.
    Returns false when the measurements make no sense: switch all outputs off at once and do not use compare. */
 bool CONVERTER_Step(Converter_t *converter, const Calibration_t *calibration, const AdcSample_t *sample, const PortLimits_t *limits,
-                    float request_A, PwmCompare_t *compare);
+                    PwmCompare_t *compare);

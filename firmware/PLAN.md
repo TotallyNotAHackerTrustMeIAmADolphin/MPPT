@@ -1,6 +1,6 @@
 # Firmware plan: model first
 
-State 2026-12-25: step 0 is done. Of step 1 the trips and wrong controllers are done, from step 2 the current loop with its sensor checks for power flow in both directions, and from step 3 the outputs, trips, sampling, start sequence, temperature limits, USB commands, stored settings and calibration, tested on an emulated chip only. MPPT and the bidirectional mode do not exist yet. **The model, every failure case and the results are in [sim/README.md](sim/README.md).** Nothing on the board is measured. Findings and decisions are logged in [issue 42](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues/42).
+State 2026-12-25: step 0 is done. Of step 1 the trips and wrong controllers are done, from step 2 the current loop with its sensor checks for power flow in both directions, and from step 3 the outputs, trips, sampling, start sequence, temperature limits, USB commands, stored settings, calibration and the bidirectional mode, tested on an emulated chip only. MPPT does not exist yet. **The model, every failure case and the results are in [sim/README.md](sim/README.md).** Nothing on the board is measured. Findings and decisions are logged in [issue 42](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues/42).
 Fixed decisions (trips, dead time, sampling, pins) are in the firmware section of `hardware/docs/HARDWARE_v1.4.typ` and are not repeated here.
 
 ## The idea
@@ -84,7 +84,8 @@ Rules that follow:
 - The standing leg recharges its bootstrap only when needed: 400 ns every 320 µs, timed for the worst-case drain, and not at all near the crossover, where both legs switch anyway. It is always a real low-side pulse, because without it the bootstrap drains at reverse current in boost mode. The other leg is shortened by the same factor, so the average current does not see it.
 - A ratio that is not a number is refused and the outputs go off. A low default would drive current backwards.
 - Outer loops: V_OUT, I_OUT, I_IN, V_IN, temperature. Each asks for an inductor current, the most restrictive one wins, and the others follow it so that none winds up.
-- The modes only differ in their limits. Solar: current never below 0, MPPT moves the V_IN target. Bidirectional: negative limit allowed. Bench supply: CV/CC.
+- Each side has a lowest and highest voltage and a lowest and highest current. V_OUT's upper limit is the pivot: below it the output gets as much as all limits allow, above it the current turns around if the lowest currents are negative. No limit ever pushes power, it only holds it back.
+- The modes only differ in these limits. Solar: current never below 0, MPPT moves the V_IN target. Bidirectional: negative lowest current. Bench supply: lowest current 0.
 - Start, see "Before every start" below: **one FET at a time for 40 Vµs**, in an order that depends on the voltages, checking the inductor current after each. Then both low sides conduct for the rest of a period, so that all outputs are on before the first edge, and the duty starts matched to both port voltages at 200 kHz, current target 0, ramp.
 
 ### Before every start
@@ -183,7 +184,7 @@ Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the 
 | Control interrupt | LL and registers, no HAL | ST's own `HRTIM_Buck_Boost` example does the same: HAL for the set-up, only LL in the interrupt. One user measured about 4 µs in `HAL_HRTIM_IRQHandler`; our whole period is 5 µs |
 | Zephyr | no | OwnTech uses it on the same chip, but had to write its own HRTIM driver. We have one fast interrupt and a slow loop |
 
-**Run time is the first thing to measure on the Nucleo.** One period at 200 kHz is 850 cycles. The control code compiled with GCC 14 has 582 instructions, 14 of them divisions or square roots (14 cycles each), so 750 to 850 cycles if every line ran, plus interrupt entry and ADC reading. Not every line runs in one step. That is an estimate from the compiled code, not a measurement; `target/nucleo/main.c` measures it. **The complete control interrupt is too long for one period at 200 kHz:** by the cycle table of the Cortex-M4 about 1070 cycles, and the one that starts the converter about 1290. `-O3` changes nothing. So a duty runs for two periods from 167 to 200 kHz, and for one from 100 to 121 kHz (`MODULATOR_Repeats`, results in [sim/README.md](sim/README.md)). The interrupt then takes 53 to 79 % of its time by that estimate. Run it from CCM RAM. If the Nucleo shows more than about 85 %, the frequency range has to shrink.
+**Run time is the first thing to measure on the Nucleo.** One period at 200 kHz is 850 cycles. The control code compiled with GCC 14 has 582 instructions, 14 of them divisions or square roots (14 cycles each), so 750 to 850 cycles if every line ran, plus interrupt entry and ADC reading. Not every line runs in one step. That is an estimate from the compiled code, not a measurement; `target/nucleo/main.c` measures it. **The complete control interrupt is too long for one period at 200 kHz:** by the cycle table of the Cortex-M4 up to about 1310 cycles, most when it steps up with reverse current. `-O3` saves nothing worth its 3 KB. So a duty runs for two periods from 167 to 200 kHz, and for one from 100 to 113 kHz (`MODULATOR_Repeats`, results in [sim/README.md](sim/README.md)). The interrupt then takes up to 87 % of its time by that estimate. Run it from CCM RAM. If the Nucleo shows more than about 85 %, the frequency range has to shrink.
 
 ## CubeMX project
 
@@ -240,11 +241,12 @@ The curve from 2 replaces the formula in `sim/power_stage.py` and `hardware/sim/
 ## To decide
 
 1. FET temperature limits. In the firmware until measured: less current from 80 °C at the NTC, off at 100 °C; the chip from 75 °C, off at 85 °C (`control/temperature.c`).
-2. Decided 2026-12-24: the switching frequency varies from 200 kHz down to 100 kHz, as low as the peak current allows (`MODULATOR_Period`), without 121 to 167 kHz since the control step takes two periods. Whether the lowest frequency really has the least loss is open: the core loss of the inductor is not specified.
+2. Decided 2026-12-24: the switching frequency varies from 200 kHz down to 100 kHz, as low as the peak current allows (`MODULATOR_Period`), without 113 to 167 kHz since the control step takes two periods. Whether the lowest frequency really has the least loss is open: the core loss of the inductor is not specified.
 
 3. Decided 2026-12-25: starting by itself is a stored setting, off by default. Open: may it try again after a trip or a refused start? Until then it does not. The board is supplied from V_IN, so sunrise is a power-up, but a panel that is still too weak at the first try stays off for the day.
-4. Decided 2026-12-25: each side has a lowest and highest voltage and a lowest and highest current, which covers CC/CV of a battery on either side. A negative lowest current lets the power flow back. The voltages decide the direction, and the limit that allows the least wins.
-5. A USB ID of our own from [pid.codes](https://pid.codes) (free for open hardware). The firmware uses their number for private tests, which must not be shipped.
+4. Decided 2026-12-25: each side has a lowest and highest voltage and a lowest and highest current, which covers CC/CV of a battery on either side. A negative lowest current lets the power flow back. The voltages decide the direction, and the limit that allows the least wins. Built the same day.
+5. Settings stay in the internal flash as they are (checked 2026-12-25). The G4 has neither EEPROM nor the 100,000-cycle flash of the H5 and U5. ST's library [X-CUBE-EEPROM](https://www.st.com/resource/en/application_note/an4894-how-to-use-eeprom-emulation-on-stm32-mcus-stmicroelectronics.pdf) needs 4.3 KB (ours 0.6), and in June 2025 ST [did not support it on G4 chips with 128 KB](https://community.st.com/stm32-mcus-embedded-software-32/the-x-cube-eeprom-library-not-working-with-the-stm32g474rb-or-dual-flash-bank-problem-152886) like ours. `storage.c` does the same things that matter: two pages in the other bank, checksum, sequence number, erase before every write, NMI for words that cannot be read. Each save erases each page once, so 10,000 saves. Only something that is written often, such as an energy counter or a log, needs more: append entries to a page, or an FRAM on the I2C header.
+6. A USB ID of our own from [pid.codes](https://pid.codes) (free for open hardware). The firmware uses their number for private tests, which must not be shipped.
 
 ## Sources
 

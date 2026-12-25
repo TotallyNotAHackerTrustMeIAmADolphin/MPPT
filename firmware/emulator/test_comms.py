@@ -72,17 +72,30 @@ class Comms(unittest.TestCase):
         self.assertEqual(self.send("SET_V_MIN:NaN"), "NACK:SET_V_MIN_INVALID")
         self.assertEqual(self.send("SET_MODE:3"), "NACK:SET_MODE_INVALID")
         self.assertEqual(json.loads(self.send("GET_LIMITS")), {"type": "limits", "mode": 2, "Vmax": 14400, "Vmin": 14000, "VinMax": 80000,
-                                                                "Imax": 20000, "Imin": -500, "IinMin": -500, "Autostart": 0})
+                                                                "Imax": 20000, "Imin": -500, "IinMin": -500, "Autostart": 0,
+                                                                "VoutMin": 0, "IinMax": 20000})
 
     def test_unknown_and_unreadable(self):
         self.assertEqual(self.send("CAL_START"), "NACK:CAL_START_UNKNOWN")
         self.assertEqual(self.send("X" * 80), "NACK:LINE_UNREADABLE")
 
     def test_modes_that_are_not_built_do_not_start(self):
-        for mode in (0, 1):
-            self.send(f"SET_MODE:{mode}")
-            self.assertEqual(self.send("START"), "NACK:START_MODE_NOT_BUILT")
+        self.send("SET_MODE:0")
+        self.assertEqual(self.send("START"), "NACK:START_MODE_NOT_BUILT")
         self.assertEqual(self.chip.state, "off")
+
+    def test_only_the_bidirectional_mode_lets_power_flow_back(self):
+        for command in ("SET_I_MIN:-3000", "SET_I_IN_MIN:-4000", "SET_I_MAX:5000", "SET_I_IN_MAX:6000", "SET_V_OUT_MIN:10000"):
+            self.send(command)
+        for mode, currents_A in ((2, [0, 5, 0, 6]), (1, [-3, 5, -4, 6])):
+            self.send(f"SET_MODE:{mode}")
+            self.assertEqual(self.send("START"), "ACK:START_OK")
+            self.assertEqual([round(value, 3) for value in self.chip.limits], [14, 80, 10, 24, 20, *currents_A])
+            self.assertEqual(self.send("SET_I_MAX:-3500"), "NACK:SET_I_MAX_BELOW_MINIMUM")
+            self.assertEqual(self.send("SET_I_MAX:5000"), "ACK:SET_I_MAX_OK:5000")
+            self.send("STOP")
+        self.send("SET_I_MAX:-3500")  # both modes: the maximum is below the minimum
+        self.assertEqual(self.send("START"), "NACK:START_LIMITS")
 
     def test_refused_start_says_why(self):
         self.send("SET_V_MIN:80000")
@@ -139,7 +152,7 @@ class WithFlash(unittest.TestCase):
 
 
 class StoredSettings(WithFlash):
-    OPERATIONS = 12  # erase, ten double words, erase the old page
+    OPERATIONS = 13  # erase, eleven double words, erase the old page
 
     def test_survive_a_reset(self):
         for settings in (self.OLD, self.NEW, self.OLD):
@@ -220,9 +233,9 @@ class StoredSettings(WithFlash):
         """Complete and undamaged, but the numbers may mean something else there."""
         self.save(self.switch_on(), self.OLD)
         *addresses, checksum = sorted(self.flash.words)
-        for layout, answer in ((3, "ACK:START_OK"), (4, "NACK:START_SETTINGS_LOST")):
+        for layout, answer in ((4, "ACK:START_OK"), (5, "NACK:START_SETTINGS_LOST")):
             self.flash.words[addresses[0]] = layout
-            self.flash.words[checksum] = zlib.crc32(struct.pack("<19I", *(self.flash.words[address] for address in addresses)))
+            self.flash.words[checksum] = zlib.crc32(struct.pack("<21I", *(self.flash.words[address] for address in addresses)))
             self.assertEqual(self.send(self.switch_on(), "START"), answer)
 
     def test_saving_again_repairs_them(self):
@@ -558,6 +571,16 @@ class WhileCurrentFlows(unittest.TestCase):
         self.assertAlmostEqual((1.66 - average(signals, "isense_out")) / 0.05, 5, delta=0.15)
         self.assertEqual(self.states()[-1], ("CC", "NONE"))
 
+    def test_bidirectional(self):
+        """The output battery charges the input battery, then the other way round, without a stop."""
+        signals = self.talk({5: "SET_V_MAX:29000", 6: "SET_MODE:1", 7: "SET_I_MIN:-6000", 8: "SET_I_IN_MIN:-2000", 9: "SET_I_MAX:-6000",
+                             10: "START", 700: "SET_I_MAX:4000"}, 1200)
+        backwards = [sent for period, sent in self.telemetry.items() if 500 < period < 700]
+        self.assertAlmostEqual(backwards[-1]["Aout_mA"], -4000, delta=500)  # 25.6 V to 51.2 V: the input gets half the current
+        self.assertEqual(backwards[-1]["state"], "REV_I_IN")
+        self.assertAlmostEqual((1.66 - average(signals, "isense_out")) / 0.05, 4, delta=0.3)
+        self.assertEqual(self.states()[-1], ("CC", "NONE"))
+
     def test_stop_and_start_again(self):
         self.talk({5: "START", 400: "STOP", 500: "START"}, 900)
         self.assertEqual(self.answers, ["ACK:START_OK", "ACK:STOP_OK", "ACK:START_OK"])
@@ -597,8 +620,7 @@ class WhileCurrentFlows(unittest.TestCase):
         first = ("SET_V_MAX:25000", "SET_V_MIN:20000", "SET_VIN_MAX:60000", "SET_I_MAX:7000", "START")
         then = ("SET_V_MAX:30000", "SET_V_MIN:14000", "SET_VIN_MAX:80000", "SET_MODE:1", "SET_I_MIN:-100")
         self.talk({5 + 5 * i: command for i, command in enumerate(first)} | {400 + 5 * i: command for i, command in enumerate(then)}, 450)
-        self.assertEqual([round(value, 3) for value in self.chip.limits], [20, 60, 0, 25, 20])
-        self.assertAlmostEqual(self.chip.request_A, 7, places=3)
+        self.assertEqual([round(value, 3) for value in self.chip.limits], [20, 60, 0, 25, 20, 0, 7, 0, 20])
         self.assertEqual(self.answers[5:], [f"NACK:{command.split(':')[0]}_RUNNING" for command in then])  # the trips are set for the old ones
 
     def test_trip_is_reported_and_only_a_command_clears_it(self):

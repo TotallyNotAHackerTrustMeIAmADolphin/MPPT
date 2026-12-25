@@ -32,7 +32,7 @@ bool SENSORS_Update(Sensors_t *sensors, const Calibration_t *calibration, const 
                     uint16_t period_ticks)
 {
     /* The constants above are per 5 us. */
-    const float periods = (float)period_ticks / (float)PWM_PERIOD_MIN_TICKS;
+    const float periods = MODULATOR_Periods(period_ticks);
     const float interval = periods * (float)MODULATOR_Repeats(period_ticks);
     const float currentL_A = CALIBRATION_Value(&calibration->currentL, (float)sample->currentL);
     const float currentOut_A = CALIBRATION_Value(&calibration->currentOut, (float)sample->currentOut);
@@ -55,7 +55,9 @@ bool SENSORS_Update(Sensors_t *sensors, const Calibration_t *calibration, const 
     }
     sensors->jumps = 0;
 
-    const float rising_V = ratio > 1.0f ? voltageIn_V * (1.0f - 1.0f / ratio) : (voltageIn_V - voltageOut_V) * ratio;
+    /* The part of the inductor current that leg B delivers. */
+    const float delivered = ratio > 1.0f ? 1.0f / ratio : 1.0f;
+    const float rising_V = ratio > 1.0f ? voltageIn_V * (1.0f - delivered) : (voltageIn_V - voltageOut_V) * ratio;
     const float expected_A = rising_V * QUARTER_RIPPLE_A_PER_V * periods;
     const float seen_A = ((float)sample->currentL - (float)sample->currentLRipple) * calibration->currentL.perCount;
     /* The minimum grows with the period, because the ramp of the target between the two samples does as well. */
@@ -66,9 +68,8 @@ bool SENSORS_Update(Sensors_t *sensors, const Calibration_t *calibration, const 
         sensors->failed |= sensors->flat >= FLAT_MAX;
     }
 
-    /* What leg B delivers must leave through the output shunt or charge the bank. */
-    const float delivered_A = ratio > 1.0f ? currentL_A / ratio : currentL_A;
-    float gap_A = delivered_A - currentOut_A - BANK_A_PER_V / interval * (voltageOut_V - sensors->voltageOut_V);
+    /* It must leave through the output shunt or charge the bank. */
+    float gap_A = currentL_A * delivered - currentOut_A - BANK_A_PER_V / interval * (voltageOut_V - sensors->voltageOut_V);
     /* Clipped, for example when a battery is plugged in: the true current is larger and may explain a gap of this sign. */
     if (currentOut_A > CURRENT_OUT_CLIP_A) {
         sensors->clipped = CLIPPED_PERIODS;

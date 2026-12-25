@@ -17,6 +17,7 @@ const Settings_t PROTOCOL_DEFAULTS = {
     .currentOutMax_mA = 2000,
     .currentOutMin_mA = -500,
     .currentInMin_mA = -500,
+    .currentInMax_mA = 20000,
 };
 
 typedef struct {
@@ -30,9 +31,11 @@ static const SettingCommand_t settingCommands[] = {
     {"SET_V_MAX", offsetof(Settings_t, voltageOutMax_mV), 0, 80000},
     {"SET_V_MIN", offsetof(Settings_t, voltageInMin_mV), 12500, 80000},
     {"SET_VIN_MAX", offsetof(Settings_t, voltageInMax_mV), 12500, 80000},
-    {"SET_I_MAX", offsetof(Settings_t, currentOutMax_mA), 0, 20000},
+    {"SET_I_MAX", offsetof(Settings_t, currentOutMax_mA), -20000, 20000},
     {"SET_I_MIN", offsetof(Settings_t, currentOutMin_mA), -20000, 0},
     {"SET_I_IN_MIN", offsetof(Settings_t, currentInMin_mA), -20000, 0},
+    {"SET_V_OUT_MIN", offsetof(Settings_t, voltageOutMin_mV), 0, 80000},
+    {"SET_I_IN_MAX", offsetof(Settings_t, currentInMax_mA), 0, 20000},
     {"SET_AUTOSTART", offsetof(Settings_t, startsAlone), 0, 1},
 };
 
@@ -172,10 +175,11 @@ int PROTOCOL_WriteLimits(char *text, size_t size, const Settings_t *settings)
 {
     return snprintf(text, size,
                     "{\"type\":\"limits\",\"mode\":%" PRId32 ",\"Vmax\":%" PRId32 ",\"Vmin\":%" PRId32 ",\"VinMax\":%" PRId32
-                    ",\"Imax\":%" PRId32 ",\"Imin\":%" PRId32 ",\"IinMin\":%" PRId32 ",\"Autostart\":%" PRId32 "}\n",
+                    ",\"Imax\":%" PRId32 ",\"Imin\":%" PRId32 ",\"IinMin\":%" PRId32 ",\"Autostart\":%" PRId32
+                    ",\"VoutMin\":%" PRId32 ",\"IinMax\":%" PRId32 "}\n",
                     settings->mode, settings->voltageOutMax_mV, settings->voltageInMin_mV, settings->voltageInMax_mV,
                     settings->currentOutMax_mA, settings->currentOutMin_mA, settings->currentInMin_mA,
-                    settings->startsAlone);
+                    settings->startsAlone, settings->voltageOutMin_mV, settings->currentInMax_mA);
 }
 
 int PROTOCOL_WriteRaw(char *text, size_t size, const MeanSample_t *counts)

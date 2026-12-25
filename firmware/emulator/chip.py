@@ -237,12 +237,8 @@ class Chip:
 
     @property
     def limits(self):
-        """V_IN min, max, V_OUT min, max, current"""
-        return [self._app(offset, "<f") for offset in range(12, 32, 4)]
-
-    @property
-    def request_A(self):
-        return self._app(48, "<f")
+        """V_IN min, max, V_OUT min, max, inductor current, I_OUT min, max, I_IN min, max"""
+        return [self._app(offset, "<f") for offset in range(12, 48, 4)]
 
     @property
     def outputs(self):
@@ -258,13 +254,14 @@ class Chip:
         self._cpu.mem_write(self.symbols["interruptsWithoutTemperature"], struct.pack("<I", 63))
 
     def start(self, limits=(12.5, 80, 0, 80, 20), request_A=5.0):
+        """request_A: at V_OUT, below 0 it is forced to flow back"""
         for _ in range(2):
             self.temperature_is_due()
             self.measure()
             self.period()
         address = 0x2001F000 - 0x100
-        self._cpu.mem_write(address, struct.pack("<5f", *limits))
-        return bool(self.call("APP_Start", address, request_A))
+        self._cpu.mem_write(address, struct.pack("<9f", *limits, min(request_A, 0), request_A, -20, 20))
+        return bool(self.call("APP_Start", address))
 
     def measure(self):
         """All conversions of one period."""

@@ -8,7 +8,7 @@
 #define PAGES 2u
 
 /* Another number whenever Stored_t changes. */
-#define LAYOUT 3u
+#define LAYOUT 4u
 
 typedef struct {
     uint32_t layout;

@@ -8,7 +8,7 @@ import test_firmware
 
 (UNKNOWN, SET, INVALID, GET_LIMITS, START, STOP, RESET_FAULT, LIMITS_SAVE, CAL_ENTER, CAL_EXIT, CAL_MODE_V, CAL_MODE_I, CAL_POINT,
  CAL_SAVE) = range(14)
-SETTINGS = ("mode", "Vmax", "Vmin", "VinMax", "Imax", "Imin", "IinMin", "Autostart")
+SETTINGS = ("mode", "Vmax", "Vmin", "VinMax", "Imax", "Imin", "IinMin", "Autostart", "VoutMin", "IinMax")
 
 
 class Line(C.Structure):
@@ -62,8 +62,9 @@ class Commands(unittest.TestCase):
 
     def test_every_setting(self):
         for name, setting, low, high in (("SET_MODE", "mode", 0, 2), ("SET_V_MAX", "Vmax", 0, 80000), ("SET_V_MIN", "Vmin", 12500, 80000),
-                                         ("SET_VIN_MAX", "VinMax", 12500, 80000), ("SET_I_MAX", "Imax", 0, 20000),
-                                         ("SET_I_MIN", "Imin", -20000, 0), ("SET_I_IN_MIN", "IinMin", -20000, 0), ("SET_AUTOSTART", "Autostart", 0, 1)):
+                                         ("SET_VIN_MAX", "VinMax", 12500, 80000), ("SET_I_MAX", "Imax", -20000, 20000),
+                                         ("SET_I_MIN", "Imin", -20000, 0), ("SET_I_IN_MIN", "IinMin", -20000, 0), ("SET_V_OUT_MIN", "VoutMin", 0, 80000),
+                                         ("SET_I_IN_MAX", "IinMax", 0, 20000), ("SET_AUTOSTART", "Autostart", 0, 1)):
             for value in (low, high):
                 command = control.PROTOCOL_Parse(f"CMD:{name}:{value}".encode())
                 self.assertEqual((command.id, command.setting, command.value), (SET, getattr(Settings, setting).offset, value))
@@ -127,8 +128,8 @@ class Messages(unittest.TestCase):
 
     def test_limits(self):
         text = C.create_string_buffer(320)
-        control.PROTOCOL_WriteLimits(text, C.c_size_t(320), C.byref(Settings(2, 24000, 14000, 80000, 2000, -500, -500, 1)))
-        self.assertEqual(json.loads(text.value), {"type": "limits", **dict(zip(SETTINGS, (2, 24000, 14000, 80000, 2000, -500, -500, 1)))})
+        control.PROTOCOL_WriteLimits(text, C.c_size_t(320), C.byref(Settings(2, 24000, 14000, 80000, 2000, -500, -500, 1, 21000, 9000)))
+        self.assertEqual(json.loads(text.value), {"type": "limits", **dict(zip(SETTINGS, (2, 24000, 14000, 80000, 2000, -500, -500, 1, 21000, 9000)))})
 
 
 if __name__ == "__main__":

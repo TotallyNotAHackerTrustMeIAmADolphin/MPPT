@@ -5,11 +5,12 @@
 /* HRTIM ticks: 170 MHz x 32 = 5.44 GHz (184 ps). 200 kHz at full load and large ripple, down to 100 kHz. */
 #define PWM_PERIOD_MIN_TICKS 27200u
 #define PWM_PERIOD_MAX_TICKS 54400u
-/* One control step takes about 1000 to 1200 cycles, the shortest period has 850. So a short period runs twice with the same
-   values, up to 6 us, and only one of 1400 cycles or more runs once. In between, two periods would take so long that the
-   current follows too slowly: these periods are not used. A step then has 8.2 to 12 us. */
+/* One control step takes about 1200 to 1300 cycles, the shortest period has 850. So a short period runs twice with the same
+   values, up to 6 us, and only one of 1500 cycles or more runs once. In between, two periods would take so long that the
+   current follows too slowly: these periods are not used. A step then has 8.8 to 12 us. A wider gap costs peak current: the
+   first long period starts at the valley of the short ones, which gives 1 A more at 1600 cycles. */
 #define PWM_TWICE_MAX_TICKS 32640u
-#define PWM_ONCE_MIN_TICKS (1400u * 32u)
+#define PWM_ONCE_MIN_TICKS (1500u * 32u)
 /* Shortest time a leg's reference signal is high or low: 200 ns. With 80 ns dead time, 120 ns of real gate pulse are left. */
 #define PWM_MIN_PULSE_TICKS 1088u
 /* The leg that stands still recharges its bootstrap only when it has to. The voltage cannot be measured, so this is timed
@@ -54,6 +55,12 @@ static inline uint16_t MODULATOR_Usable(uint16_t period_ticks)
 static inline uint16_t MODULATOR_Repeats(uint16_t period_ticks)
 {
     return period_ticks < PWM_ONCE_MIN_TICKS ? 2u : 1u;
+}
+
+/* Ticks in units of the shortest period, 5 us. Multiplied, because a division takes 14 cycles. */
+static inline float MODULATOR_Periods(uint32_t ticks)
+{
+    return (float)ticks * (1.0f / (float)PWM_PERIOD_MIN_TICKS);
 }
 
 /* The time from one control step to the next. */
