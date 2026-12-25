@@ -620,6 +620,13 @@ class TwoWayFlow(unittest.TestCase):
                 for phase, wanted_A in enumerate((15, -15, 15)):
                     self.assertAlmostEqual(self.mean_current(signals, 200 * phase + 160, 200 * phase + 200), wanted_A, delta=0.8)
 
+    def test_back_and_forth_between_nearly_equal_voltages(self):
+        """The dead time took the few volts that the loop asked for, the current stood still at 0, and that looked like a dead sensor."""
+        for vin_V, vout_V, request_A, noise_counts in ((78, 78, 20, 0), (78, 78, -12, 10), (78, 77.1, 20, 0), (70, 70, 5, 0)):
+            with self.subTest(vin_V=vin_V, vout_V=vout_V, request_A=request_A):
+                self.flow(battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V,
+                          lambda period: request_A if period // 100 % 2 == 0 else -request_A, 400, noise_counts=noise_counts)
+
     def test_output_gets_the_requested_current(self):
         """Also when it steps up and the inductor carries more. Never more than 20 A there."""
         for vin_V, vout_V, request_A, output_A in ((51.2, 25.6, 9, 9), (25.6, 51.2, 9, 9), (25.6, 51.2, -5, -5), (40, 78, 5, 5), (25.6, 51.2, 20, 9.7)):

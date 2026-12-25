@@ -6,13 +6,13 @@
    Crossover 10 kHz: 2 pi 10 kHz x 12.8 uH = 0.8 V/A. Integral corner 1 kHz, per period of 5 us: 0.8 x 2 pi 1 kHz x 5 us. */
 #define KP_V_PER_A 0.8f
 #define KI_V_PER_A 0.025f
-/* Enough for the resistances at 20 A and the dead time, and no more to unwind. */
+/* Enough for the resistances at 20 A and errors of the voltage dividers, and no more to unwind. */
 #define INTEGRAL_MAX_V 5.0f
 /* A healthy current is up to 5 A behind: when a battery is pulled, or at the start with 3 % error between the voltage dividers.
-   The integral needs up to 3 V. More for 4 steps means a wrong current or voltage sensor. The trip cannot help then, it uses
-   the same current sensor. */
+   The integral needs up to 1.8 V, and 3.4 V with that error at 78 V. More for 4 steps means a wrong current or voltage sensor.
+   The trip cannot help then, it uses the same current sensor. */
 #define STRAY_A 6.0f
-#define STRAY_V 4.0f
+#define STRAY_V 3.5f
 #define STRAY_STEPS 4u
 /* Every step closes about a third of the gap to the target. A sensor that sticks shows no change instead, and the true current
    runs away. The ripple shows that as well, but not with nearly equal port voltages.
@@ -23,6 +23,11 @@
 #define DEVIATION_MIN_A 1.5f
 #define DEVIATION_COUNTS_A 4.0f
 #define UNANSWERED_MAX_A 22.0f
+/* The dead time takes 80 ns of voltage from every leg that switches, always against the current. Below about 2.5 A the ripple
+   hides a part of it. With nearly equal port voltages both legs switch and there is hardly any ripple: at 78 V the current stood
+   still at 0 until the integral had made up for 2 V. Only one leg is made up for, because too much is worse than too little. */
+#define DEAD_TIME_SHARE 0.016f /* 80 ns / 5 us */
+#define DEAD_TIME_PER_A 0.4f /* all of it from 2.5 A on */
 /* 20 A to -20 A in 0.8 ms */
 #define TARGET_STEP_A 0.25f
 /* Allowed current per volt that a port is away from its limit: 1 kHz with the 1.72 mF bank. */
@@ -146,13 +151,30 @@ static void updateTarget(CurrentLoop_t *loop, const Sensors_t *sensors, const Po
     loop->limit = limit;
 }
 
+/* A healthy current follows. If not, the current sensor or a voltage sensor is wrong. */
+static bool follows(CurrentLoop_t *loop, float currentL_A, float deviation_A)
+{
+    const bool stray = deviation_A > STRAY_A || fabsf(loop->integral_V) > STRAY_V;
+    loop->strayed = stray ? loop->strayed + 1u : 0u;
+
+    loop->pushed_A += smaller(deviation_A, DEVIATION_COUNTS_A);
+    const float unanswered_A = loop->pushed_A - ANSWER_COUNTS * fabsf(currentL_A - loop->stillAt_A);
+    const bool answered = deviation_A < DEVIATION_MIN_A || unanswered_A < 0.0f;
+    if (answered) {
+        loop->stillAt_A = currentL_A;
+        loop->pushed_A = 0.0f;
+    }
+    return loop->strayed < STRAY_STEPS && (answered || unanswered_A < UNANSWERED_MAX_A);
+}
+
 float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const PortLimits_t *limits, uint16_t period_ticks)
 {
     /* The constants above are for one step per 5 us. More time between two steps delays the loop, so the crossover falls with
        it. The integral then needs no change: the gain falls about as much as the time per step grows. */
     const float periods = MODULATOR_Periods(MODULATOR_Interval(period_ticks));
+    const float frequency = 1.0f / MODULATOR_Periods(period_ticks); /* 1 = 200 kHz */
     /* From the sample to the middle of the time that its result runs: 2 periods, or 3.5 when each duty runs twice. */
-    const float delay = MODULATOR_Periods(period_ticks) * (MODULATOR_Repeats(period_ticks) == 1u ? 1.0f : 1.75f);
+    const float gain_V_per_A = KP_V_PER_A * frequency * (MODULATOR_Repeats(period_ticks) == 1u ? 1.0f : 2.0f / 3.5f);
     const float voltageIn_V = sensors->voltageIn_V;
     const float voltageOut_V = sensors->voltageOut_V;
 
@@ -160,22 +182,12 @@ float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const Por
 
     const float error_A = loop->target_A - sensors->currentL_A;
     loop->integral_V = clamp(loop->integral_V + KI_V_PER_A * error_A, -INTEGRAL_MAX_V, INTEGRAL_MAX_V);
-    const float deviation_A = fabsf(error_A);
-    loop->pushed_A += smaller(deviation_A, DEVIATION_COUNTS_A);
-    const float unanswered_A = loop->pushed_A - ANSWER_COUNTS * fabsf(sensors->currentL_A - loop->stillAt_A);
-    if (deviation_A < DEVIATION_MIN_A || unanswered_A < 0.0f) {
-        loop->stillAt_A = sensors->currentL_A;
-        loop->pushed_A = 0.0f;
-    } else if (unanswered_A > UNANSWERED_MAX_A) {
-        return NAN;
-    }
-    const bool stray = deviation_A > STRAY_A || fabsf(loop->integral_V) > STRAY_V;
-    loop->strayed = stray ? loop->strayed + 1u : 0u;
-    if (loop->strayed >= STRAY_STEPS) {
+    if (!follows(loop, sensors->currentL_A, fabsf(error_A))) {
         return NAN;
     }
 
-    const float inductor_V = KP_V_PER_A / delay * error_A + loop->integral_V;
+    const float deadTime_V = DEAD_TIME_SHARE * frequency * voltageIn_V * clamp(DEAD_TIME_PER_A * loop->target_A, -1.0f, 1.0f);
+    const float inductor_V = gain_V_per_A * error_A + loop->integral_V + deadTime_V;
 
     if (voltageOut_V + inductor_V <= voltageIn_V) {
         return (voltageOut_V + inductor_V) / voltageIn_V; /* buck: leg A switches */

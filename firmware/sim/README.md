@@ -118,12 +118,16 @@ ADC and trip share one pin per signal, so a broken sensor blinds its own trip. W
 | Change larger than the hardware can do (`sensors.c`) | ignores one bad ADC value, off after three in a row |
 | Ripple missing in the second current sample (`sensors.c`) | stuck inductor current sensor |
 | Inductor current against output current and bank voltage (`sensors.c`) | offset or stuck current sensor on either side, stuck V_OUT |
-| Current does not follow, or the integral needs more than 4 V (`current_loop.c`) | stuck V_IN, dead sensor at start |
+| Current does not follow, or the integral needs more than 3.5 V (`current_loop.c`) | stuck V_IN, dead sensor at start |
 | The loop keeps pushing and the measured current does not answer (`current_loop.c`) | inductor current sensor stuck at nearly equal port voltages |
 
-Result: off in every case tried, at most 40 A in the tests. Sticking at 50 different moments and voltage pairs: at most 26 A, except with nearly equal port voltages (up to 42 A, see open items).
+Result: off before it gets dangerous, except with nearly equal port voltages (up to 50 A, see open items). Sticking at 50 different moments and voltage pairs otherwise: at most 27 A.
 
 **A false alarm of the last check:** it switched off a healthy converter when the solar tracking raised the V_IN limit at once, because for two steps the current cannot follow. Now one step counts 4 A at most, and the limit climbs by 0.5 V per ms. That leaves 12 of the 22 A, and 2 of the 4 steps of the check above it.
+
+**A false alarm of the last two checks:** with nearly equal port voltages from 70 V up they switched off a healthy converter while its current changed direction, in 57 of 280 random cases with ±2 to 20 A. The dead time took the 2 V that the loop asked for, the current stood still at 0, and that looks like a stuck sensor. Looser thresholds did not help: whatever let the healthy converter pass also let a stuck sensor go further. The loop now adds the voltage that the dead time takes. Of 160 new cases none switched off, and the current follows closer (0.95 instead of 1.4 A off on average while it reverses all the time). Adding three times as much was worse than nothing.
+
+The integral no longer has to make up for the dead time, so its limit went from 4 to 3.5 V. With 4 V a stuck V_IN sensor would have been noticed later: 61 V instead of 59.8 V on a 51.2 V port after its battery is pulled.
 
 **Noise:** 10 counts rms (8 mV at the pin, 0.16 A) must not switch off a healthy converter. An earlier version of this page said that 25 counts were fine, after a test of 2.5 ms. Over 2000 s the checks of the sensors switched off every 1 to 2 minutes at 10 counts, and 60 times a second when a current sensor was 3 A off. So they no longer judge by single samples:
 
@@ -274,8 +278,8 @@ The finished firmware on the emulated chip, with the converter averaged over a p
 
 ## Open
 
-1. **Inductor current sensor sticks while both port voltages are nearly equal:** up to 42 A before it switches off, because there is hardly any ripple to judge by (180 random cases, all noticed; 72 A before the loop looked for an answer). The threshold is 22 A summed over the steps, healthy converters reach 10 A at the start into a short at 78 V. The output sensor does not help to find it sooner: while a battery is plugged in, a healthy converter shows the same difference between the two sensors.
-2. **The 4 V limit of the integral is tight at 80 V:** a healthy run needs up to 3.3 V. Dividers that differ by 3 % were fine at five voltage pairs up to 78 V, at 4 % it switches off with nearly equal voltages. Uncalibrated 1 % resistors can reach 2 %, and more with both dividers at opposite ends (4 %). Calibrated ones agree within 0.5 %, see Calibration.
+1. **Inductor current sensor sticks while both port voltages are nearly equal:** up to 50 A before it switches off, because there is hardly any ripple to judge by. Worst when it sticks 1 to 2 A before the target (78 → 77.5 V at 20 A): the loop then has little to push for. A lower threshold does not help there. If it sticks exactly at the target nothing looks wrong, and the true current drifts: off after 1 to 3.2 ms and at most 30 A, but one case (14 → 13.7 V, 12 A) still ran after 7 ms, at 18 A. The threshold is 22 A summed over the steps, healthy converters reach 14 A. The output sensor does not help to find it sooner: while a battery is plugged in, a healthy converter shows the same difference between the two sensors.
+2. **The 3.5 V limit of the integral is tight with wrong dividers:** a healthy run needs up to 1.8 V, and 3.4 V at 78 → 78 V when the dividers differ by 3 %. Uncalibrated 1 % resistors can reach 2 %, and more with both dividers at opposite ends (4 %). Calibrated ones agree within 0.5 %, see Calibration.
 3. **Noise:** 10 counts rms of random noise are fine, 15 are not. The real noise, and above all the part in step with the switching, needs the bench. Measure it before the first run with power.
 4. **Shorted high side in the leg that stands still** is not noticed while running, see short circuits. The start test finds it at the next start. An output that never reaches 10 V is not tested again, so there a shorted Q203 or Q204 stays unnoticed.
 5. **A port voltage that jumps by 7 V within 100 µs switches a healthy converter off** at 20 A in 19 of 30 cases (20 with a step every period), always below 30 A. Within 300 µs it is 1 of 30 (0). Worst with nearly equal port voltages. For that jump 140 A must flow into the capacitor bank, so a stiff battery or a loose plug can do it, a load cannot.
