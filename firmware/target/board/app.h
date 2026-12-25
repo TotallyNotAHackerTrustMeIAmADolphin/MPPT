@@ -1,5 +1,6 @@
 #pragma once
 #include "current_loop.h"
+#include "temperature.h"
 #include "trips.h"
 
 typedef enum { APP_OFF, APP_TESTING_FETS, APP_STARTING, APP_RUNNING } AppState_t;
@@ -13,6 +14,7 @@ typedef enum {
     APP_STOP_LOCK,
     APP_STOP_LIMITS,      /* the limits given to APP_Start go beyond those of the board */
     APP_STOP_VOLTAGE,     /* V_IN or V_OUT outside the limits before the start */
+    APP_STOP_TEMPERATURE, /* too hot, or a sensor is broken */
     APP_STOP_SHORTED_FET, /* or the current sensor */
     APP_STOP_OUT_OF_PHASE, /* the timers of the two legs do not run together */
     APP_STOP_TRIP,        /* see trips */
@@ -27,7 +29,8 @@ typedef struct {
     volatile AppStop_t lastStop;
     volatile uint32_t wrongRegister; /* its address */
     volatile uint32_t trips;         /* HRTIM_ISR_FLTx: 1 = V_OUT, 3 = reverse, 4 = forward current, 6 = V_IN */
-    PortLimits_t limits;
+    PortLimits_t limits; /* currentMax_A falls when it gets hot */
+    Temperatures_t temperatures;
     volatile float request_A;
 } App_t;
 
@@ -42,5 +45,5 @@ void APP_Init(void);
 bool APP_Start(const PortLimits_t *limits, float request_A);
 void APP_Stop(void);
 
-/* From the main loop: checks the registers while the converter runs. */
+/* From the main loop, at least every 20 ms: temperatures, and the registers while the converter runs. */
 void APP_Poll(void);

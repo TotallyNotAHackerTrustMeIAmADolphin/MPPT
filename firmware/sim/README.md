@@ -124,6 +124,19 @@ Result: off in every case tried, at most 40 A in the tests. Sticking at 86 diffe
 
 **Noise:** with a single conversion per voltage, 5 counts rms (4 mV at the pin) switched off a healthy converter, because one count of V_OUT between two periods looks like 12 A into the capacitor bank. With the sum of 8 conversions it runs with up to 15 counts and fails at 20. A stuck current sensor is still found with 5 to 15 counts. The noise in the model is random; noise in step with the switching is not averaged away.
 
+### Heat
+
+Only the calculation and the reaction are tested, the model has no heat. `control/temperature.c` in the simulation, the reading on the emulated chip:
+
+| | Result |
+|---|---|
+| NTC at 80 to 100 °C, chip at 75 to 85 °C | the maximum current falls from 100 % to 0 |
+| NTC above 100 °C, chip above 85 °C | off, no start |
+| NTC open (reads -101 °C) or shorted, no new value for 20 ms, no factory calibration in the chip | off, no start |
+| One wrong value | no effect (filter over 16 values, about 5 to 10 ms) |
+
+The hotter one of both NTCs counts. 80 and 100 °C are guesses until the difference between FET and NTC is measured.
+
 ### The control loop stops
 
 Stopped for 10 µs to 7 ms exactly when the battery is pulled or the current reverses: the ports stay within limit + 2.1 V or trip there. After a stop of 10 or 100 µs it keeps running. After 1 ms or more with the battery pulled, the sensor checks switch off as soon as the loop runs again. Tried by hand, not yet a permanent test. On the chip the watchdog resets after about 1 ms without the control interrupt.

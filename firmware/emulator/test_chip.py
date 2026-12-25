@@ -44,7 +44,7 @@ def waveform(outputs, before, rise_a, fall_a, rise_b, fall_b, sample, ripple, pe
     return start + DEAD_TICKS, end, sample, ripple, period, gate
 
 
-def closed_loop(chip, source, load, vin_V, vout_V, periods, each_period=lambda period: None):
+def closed_loop(chip, source, load, vin_V, vout_V, periods, each_period=lambda period: None, il_A=0.0):
     """The firmware drives the simulated power stage. What the interrupt writes takes effect one period later."""
     def compare(time_5us, sample):
         now, before = edges(chip), chip.outputs
@@ -56,7 +56,7 @@ def closed_loop(chip, source, load, vin_V, vout_V, periods, each_period=lambda p
             closed_loop.instructions = max(closed_loop.instructions, chip.period())
         return waveform(chip.outputs, before, *now)
     closed_loop.instructions = 0
-    signals = stage.run(compare, source, load, vin_V, vout_V, periods, periods)  # samples exist only while it records
+    signals = stage.run(compare, source, load, vin_V, vout_V, periods, periods, il_A)  # samples exist only while it records
     first = next(i for i, time_s in enumerate(signals["time"]) if time_s > (periods - 40) * PERIOD_s)
     return {name: values[first:] for name, values in signals.items()}
 
@@ -85,7 +85,7 @@ class Start(unittest.TestCase):
     def test_every_wrong_bit_in_a_checked_register_refuses_the_start(self):
         chip = Chip()
         settings = checked_registers(chip)
-        self.assertGreater(len(settings), 75)
+        self.assertGreater(len(settings), 90)
         healthy = dict(chip.registers)
         for address, mask, expected in settings:
             for bit in range(32):
@@ -146,6 +146,14 @@ class Start(unittest.TestCase):
                     self.assertEqual(chip.outputs, set())
                 self.assertEqual(chip.state, "off")
                 self.assertIn(chip.last_stop, ("voltage", "trip", "trip test"))
+
+    def test_heat_or_a_broken_sensor_refuses_the_start(self):
+        for sensor, celsius in (("fetA", 105), ("fetB", 105), ("mcu", 90), ("fetA", "open"), ("fetB", "open"), ("fetA", "shorted"), ("fetB", "shorted")):
+            with self.subTest(sensor, celsius=celsius):
+                chip = Chip()
+                chip.temperatures_C[sensor] = celsius
+                self.assertFalse(chip.start())
+                self.assertEqual(chip.last_stop, "temperature")
 
     def test_empty_output_starts(self):
         chip = Chip()
@@ -263,6 +271,35 @@ class Running(unittest.TestCase):
         self.chip.legs_in_phase = False
         self.next_period()
         self.assertEqual((self.chip.last_stop, self.chip.outputs), ("out of phase", set()))
+
+    def run_at(self, periods=250, **temperatures_C):
+        """With a temperature sample in every period, to save time."""
+        self.chip.temperatures_C.update(temperatures_C)
+        def each_period(_):
+            self.chip.temperature_is_due()
+            self.chip.call("APP_Poll")
+        return closed_loop(self.chip, battery("vin", 51.2), battery("vout", 25.6), 51.2, 25.6, periods, each_period, il_A=8.0)
+
+    def test_heat_reduces_the_current(self):
+        """The limit is 20 A, 8 A flow. 95 C leaves a quarter: 5 A."""
+        for sensor, celsius in (("fetA", 95), ("fetB", 95), ("mcu", 82.5)):
+            with self.subTest(sensor):
+                self.setUp()
+                signals = self.run_at(**{sensor: celsius})
+                self.assertEqual(self.chip.state, "running")
+                self.assertAlmostEqual(average(signals, "vil#branch"), 5, delta=0.6)
+
+    def test_overheating_or_a_broken_sensor_switches_off(self):
+        for sensor, celsius in (("fetA", 110), ("fetB", 110), ("mcu", 95), ("fetA", "open"), ("fetB", "shorted")):
+            with self.subTest(sensor, celsius=celsius):
+                self.setUp()
+                self.run_at(**{sensor: celsius})
+                self.assertEqual((self.chip.last_stop, self.chip.outputs), ("temperature", set()))
+
+    def test_silent_temperature_sensors_switch_off(self):
+        for _ in range(30):  # each call takes 1 ms on the emulated clock
+            self.chip.call("APP_Poll")
+        self.assertEqual((self.chip.last_stop, self.chip.outputs), ("temperature", set()))
 
     def test_missing_sample_switches_off(self):
         self.chip.measure()

@@ -66,6 +66,18 @@ class TripCodes(C.Structure):
     _fields_ = [(name, C.c_uint16) for name in ("currentForward", "currentReverse", "voltageOut", "voltageIn")]
 
 
+class TemperatureSample(C.Structure):
+    _fields_ = [(name, C.c_uint16) for name in ("fetA", "fetB", "mcu")]
+
+
+class McuCalibration(C.Structure):
+    _fields_ = [("at30C", C.c_uint16), ("at130C", C.c_uint16)]
+
+
+class Temperatures(C.Structure):
+    _fields_ = [("fetA_C", C.c_float), ("fetB_C", C.c_float), ("mcu_C", C.c_float), ("started", C.c_bool)]
+
+
 def compile_control(library):
     subprocess.run([sys.executable, "-m", "ziglang", "cc", "-shared", "-fPIC", "-std=c11", "-O2", "-Wall", "-Wextra", "-Wconversion",
                     "-Werror", "-o", str(library), *map(str, sorted((FIRMWARE / "control").glob("*.c")))], check=True)
@@ -95,6 +107,8 @@ def build_control():
     control.SENSORS_Update.argtypes = [C.POINTER(Sensors), C.POINTER(AdcSample), C.c_float, C.c_uint16]
     control.SENSORS_Update.restype = C.c_bool
     control.CURRENT_LOOP_Step.restype = C.c_float
+    control.TEMPERATURE_Update.argtypes = [C.POINTER(Temperatures), C.POINTER(TemperatureSample), C.POINTER(McuCalibration)]
+    control.TEMPERATURE_CurrentShare.argtypes, control.TEMPERATURE_CurrentShare.restype = [C.POINTER(Temperatures)], C.c_float
     return control
 
 
@@ -385,6 +399,60 @@ class TimerEdgesOfTheHrtim(unittest.TestCase):
                     self.assertNotEqual(level[leg], on)
                 self.assertGreater(pulse.sample, on_ticks)
                 self.assertLess(pulse.rippleSample, PERIOD_TICKS - 2176)  # 0.4 us for the conversion
+
+
+class TemperatureLimits(unittest.TestCase):
+    """control/temperature.c"""
+    CALIBRATION = McuCalibration(1040, 1385)
+    COOL = 2048  # 25 C
+    MCU_30_C = round(1040 * 3.0 / 3.32)
+
+    def share(self, *samples):
+        temperatures = Temperatures()
+        for sample in samples:
+            control.TEMPERATURE_Update(temperatures, TemperatureSample(*sample), self.CALIBRATION)
+        return control.TEMPERATURE_CurrentShare(temperatures), temperatures
+
+    @staticmethod
+    def ntc(celsius):
+        """The formula of hardware/docs/HARDWARE_v1.4.typ, solved for the counts."""
+        resistance_kohm = 10 * math.exp(3380 * (1 / (celsius + 273.15) - 1 / 298.15))
+        return round(4096 * resistance_kohm / (resistance_kohm + 10))
+
+    def test_sensors_read_right(self):
+        for celsius in (-30, 0, 25, 60, 85, 100, 120):
+            _, temperatures = self.share((self.ntc(celsius), self.ntc(celsius + 5), self.MCU_30_C))
+            self.assertAlmostEqual(temperatures.fetA_C, celsius, delta=0.3)
+            self.assertAlmostEqual(temperatures.fetB_C, celsius + 5, delta=0.3)
+            self.assertAlmostEqual(temperatures.mcu_C, 30, delta=0.3)
+
+    def test_heat_reduces_the_current_and_then_switches_off(self):
+        for leg in (0, 1):
+            for celsius, expected in ((25, 1), (79, 1), (90, 0.5), (99, 0.05), (101, 0), (150, 0)):
+                sample = [self.COOL, self.COOL, self.MCU_30_C]
+                sample[leg] = self.ntc(celsius)
+                self.assertAlmostEqual(self.share(sample)[0], expected, delta=0.03)
+        for celsius, expected in ((74, 1), (80, 0.5), (86, 0)):
+            counts = round((1040 + 3.45 * (celsius - 30)) * 3.0 / 3.32)
+            self.assertAlmostEqual(self.share((self.COOL, self.COOL, counts))[0], expected, delta=0.05)
+
+    def test_broken_sensor_switches_off(self):
+        """An open NTC reads very cold, so cold must not count as good."""
+        for broken in ((0, self.COOL, self.MCU_30_C), (1, self.COOL, self.MCU_30_C), (4095, self.COOL, self.MCU_30_C),
+                       (self.COOL, 0, self.MCU_30_C), (self.COOL, 4095, self.MCU_30_C), (self.COOL, self.COOL, 0), (self.COOL, self.COOL, 4095)):
+            self.assertEqual(self.share(broken)[0], 0, broken)
+        self.assertEqual(control.TEMPERATURE_CurrentShare(Temperatures()), 0)
+
+    def test_empty_calibration_switches_off(self):
+        for value in (0, 0xFFFF):
+            temperatures = Temperatures()
+            control.TEMPERATURE_Update(temperatures, TemperatureSample(self.COOL, self.COOL, self.MCU_30_C), McuCalibration(value, value))
+            self.assertEqual(control.TEMPERATURE_CurrentShare(temperatures), 0)
+
+    def test_single_wrong_sample_does_nothing(self):
+        good = (self.COOL, self.COOL, self.MCU_30_C)
+        for wrong in ((0, 0, 0), (4095, 4095, self.MCU_30_C)):
+            self.assertEqual(self.share(*[good] * 5, wrong)[0], 1)
 
 
 class ShortedFetBeforeTheStart(unittest.TestCase):

@@ -3,6 +3,7 @@
 Only the peripherals that the safety depends on behave as in the reference manual (RM0440): comparators, DACs, the fault inputs,
 outputs, locks and preload of the HRTIM, the flags of the ADCs. Everything else is plain memory. There is no timing.
 """
+import math
 import struct
 from pathlib import Path
 
@@ -14,7 +15,9 @@ ELF = Path(__file__).parent.parent / ".pio/build/board/firmware.elf"
 RETURN = 0x0807FFF0  # functions return here
 
 GPIOA, GPIOB, GPIOC = 0x48000000, 0x48000400, 0x48000800
-ADC1, ADC2, ADC3 = 0x50000000, 0x50000100, 0x50000400
+ADC1, ADC2, ADC3, ADC5 = 0x50000000, 0x50000100, 0x50000400, 0x50000600
+ADC_CR, ADC_DR = 0x08, 0x40
+MCU_AT_30_C, MCU_AT_130_C = 1040, 1385  # raw values that ST writes into the chip, typical
 DAC3, DAC4 = 0x50001000, 0x50001400
 COMP1, COMP2, COMP5, COMP6 = 0x40010200, 0x40010204, 0x40010210, 0x40010214
 RCC, SYSCFG, USART2, IWDG = 0x40021000, 0x40010000, 0x40004400, 0x40003000
@@ -28,7 +31,7 @@ ADC_READY, EOC, JEOC, JEOS = 1 << 0, 1 << 2, 1 << 5, 1 << 6
 
 # Registers that do not start at 0
 AFTER_RESET = {GPIOA: 0xABFFFFFF, GPIOB: 0xFFFFFEBF, GPIOC: 0xFFFFFFFF, GPIOA + 0x0C: 0x64000000, GPIOB + 0x0C: 0x100, IWDG + 8: 0xFFF,
-               **{adc + 0x0C: 1 << 31 for adc in (ADC1, ADC2, ADC3)}, **{timer + PERIOD: 0xFFDF for timer in (TIMER_A, TIMER_E)}}
+               **{adc + 0x0C: 1 << 31 for adc in (ADC1, ADC2, ADC3, ADC5)}, **{timer + PERIOD: 0xFFDF for timer in (TIMER_A, TIMER_E)}}
 
 # fault input -> comparator, the pin it looks at, its DAC register (RM0440 tables 228 and COMP inputs)
 FAULTS = {1: (COMP2, "voltageOut", DAC3 + 0x14), 3: (COMP6, "currentL", DAC4 + 0x14),
@@ -36,7 +39,7 @@ FAULTS = {1: (COMP2, "voltageOut", DAC3 + 0x14), 3: (COMP6, "currentL", DAC4 + 0
 FAULT_FLAG = {1: 1 << 0, 3: 1 << 2, 4: 1 << 3, 6: 1 << 6}
 FAULT_ENABLE = {1: 1 << 0, 3: 1 << 2, 4: 1 << 3, 6: 1 << 5}
 STATES = ("off", "testing FETs", "starting", "running")
-STOPS = ("none", "requested", "register", "trip codes", "trip test", "lock", "limits", "voltage", "shorted FET", "out of phase", "trip",
+STOPS = ("none", "requested", "register", "trip codes", "trip test", "lock", "limits", "voltage", "temperature", "shorted FET", "out of phase", "trip",
          "control", "no sample", "too slow", "main loop")
 
 
@@ -46,6 +49,7 @@ class Chip:
     def __init__(self, ignore_write=lambda address, value: False):
         """ignore_write(address, value) -> True: this write to a peripheral does not arrive."""
         self.registers, self.pins_V = dict(AFTER_RESET), {"currentL": 1.66, "currentOut": 1.66, "voltageIn": 1.18, "voltageOut": 0.59}
+        self.temperatures_C = {"fetA": 25.0, "fetB": 25.0, "mcu": 30.0}
         self.stuck_comparators = {}  # address -> output that no input can change
         self._active_period = {TIMER_A: 0xFFDF, TIMER_E: 0xFFDF}  # after a reset; PERxR shows the preload register
         self.legs_in_phase = False
@@ -60,6 +64,8 @@ class Chip:
         cpu.mem_map(0xE0000000, 0x100000)
         for start, size in ((0x40000000, 0x30000), (0x48000000, 0x2000), (0x50000000, 0x2000)):
             cpu.mmio_map(start, size, self._read, start, self._write, start)
+        cpu.mem_write(0x1FFF75A8, struct.pack("<H", MCU_AT_30_C))
+        cpu.mem_write(0x1FFF75CA, struct.pack("<H", MCU_AT_130_C))
         with ELF.open("rb") as file:
             elf = ELFFile(file)
             for segment in elf.iter_segments("PT_LOAD"):
@@ -132,7 +138,15 @@ class Chip:
 
     # what happens on the chip
 
+    def temperature_is_due(self):
+        """The next interrupt reads the last temperatures and starts new conversions, instead of only every 64th."""
+        self._cpu.mem_write(self.symbols["periodsWithoutTemperature"], struct.pack("<I", 63))
+
     def start(self, limits=(12.5, 80, 0, 80, 20), request_A=5.0):
+        for _ in range(2):
+            self.temperature_is_due()
+            self.measure()
+            self.period()
         address = 0x2001F000 - 0x100
         self._cpu.mem_write(address, struct.pack("<5f", *limits))
         return bool(self.call("APP_Start", address, request_A))
@@ -146,6 +160,15 @@ class Chip:
         self.registers[ADC2 + 0x80], self.registers[ADC3 + 0x80] = counts("voltageOut", 8), counts("voltageIn", 8)
         for adc, flags in ((ADC1, EOC | JEOC | JEOS), (ADC2, JEOC | JEOS), (ADC3, JEOC | JEOS)):
             self.registers[adc] = self.get(adc) | flags
+
+    def _temperature_counts(self, adc):
+        if adc == ADC5:
+            return round((MCU_AT_30_C + (self.temperatures_C["mcu"] - 30) / 100 * (MCU_AT_130_C - MCU_AT_30_C)) * 3.0 / 3.32)
+        celsius = self.temperatures_C["fetA" if adc == ADC3 else "fetB"]
+        if celsius in ("open", "shorted"):
+            return 4095 if celsius == "open" else 0
+        resistance = math.exp(3380 * (1 / (celsius + 273.15) - 1 / 298.15))
+        return round(4096 * resistance / (1 + resistance))
 
     def period(self):
         """The interrupt at the start of a period. Returns its number of instructions."""
@@ -178,6 +201,8 @@ class Chip:
             return value | self._comparator(address) << 30
         if address == USART2 + 0x1C:
             return 3 << 21  # sender and receiver ready
+        if address in (ADC2 + ADC_DR, ADC3 + ADC_DR, ADC5 + ADC_DR):
+            self.registers[address - ADC_DR] = self.get(address - ADC_DR) & ~EOC
         if address == COMMON + ISR:
             return value | 1 << 16  # calibrated
         if address in (TIMER_A + COUNTER, TIMER_E + COUNTER):  # shortly after the period start, leg E is read a few cycles later
@@ -202,12 +227,16 @@ class Chip:
 
     def _set(self, address, value):
         old = self.get(address)
-        if address in (ADC1, ADC2, ADC3):  # write 1 to clear
+        if address in (ADC1, ADC2, ADC3, ADC5):  # write 1 to clear
             value = old & ~value
-        elif address in (ADC1 + 8, ADC2 + 8, ADC3 + 8):  # control: writing 0 does nothing, calibration is done at once, on = ready
+        elif address in (ADC1 + ADC_CR, ADC2 + ADC_CR, ADC3 + ADC_CR, ADC5 + ADC_CR):  # control: writing 0 does nothing, calibration is done at once, on = ready
             value = value & ~(1 << 31) | old & 0b1101
             if value & 1:
-                self.registers[address - 8] = self.get(address - 8) | ADC_READY
+                self.registers[address - ADC_CR] = self.get(address - ADC_CR) | ADC_READY
+            if value & 1 << 2 and address != ADC1 + ADC_CR:  # started by software: converts once, at once
+                value &= ~(1 << 2)
+                self.registers[address - ADC_CR + ADC_DR] = self._temperature_counts(address - ADC_CR)
+                self.registers[address - ADC_CR] |= EOC
         elif address in (GPIOA + 0x18, GPIOB + 0x18, GPIOC + 0x18):
             self.registers[address - 4] = self.get(address - 4) & ~(value >> 16) | value & 0xFFFF
         elif address in (COMP1, COMP2, COMP5, COMP6) and old >> 31:

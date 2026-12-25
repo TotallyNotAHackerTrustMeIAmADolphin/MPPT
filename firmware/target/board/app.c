@@ -23,7 +23,11 @@ enum { START_COME_TO_REST, START_ENABLE, START_FIRST_PERIOD };
 #define VOLTAGE_MAX_V 80.0f
 #define CURRENT_MAX_A 20.0f
 
-/* 20 ms. Without the main loop nobody checks the registers. */
+/* A temperature sample every 0.3 to 0.6 ms: an ADC that pauses for more than 1 ms may get the next value wrong (ES0430 2.7.9). */
+#define TEMPERATURE_PERIODS 64u
+#define TEMPERATURE_PATIENCE_ms 20u
+
+/* 20 ms. Without the main loop nobody checks the registers and the temperatures. */
 #define MAIN_LOOP_PATIENCE_PERIODS 4000u
 
 /* 32 kHz / 4 / 8 = 1 ms */
@@ -42,6 +46,8 @@ static StartPulse_t pulse;
 static float pulse_A;
 static bool testAgain; /* the FETs, as soon as the output has enough voltage */
 static volatile uint32_t periodsWithoutMainLoop;
+static uint32_t periodsWithoutTemperature;
+static float currentMax_A; /* as asked for, without the temperature */
 
 static void stop(AppStop_t reason)
 {
@@ -68,6 +74,19 @@ static bool readSample(AdcSample_t *sample)
     ADC2->ISR = ADC_ISR_JEOC | ADC_ISR_JEOS;
     ADC3->ISR = ADC_ISR_JEOC | ADC_ISR_JEOS;
     return complete;
+}
+
+/* Call it at the start of a period. The ADCs of the two NTCs then still measure the port voltages, and the conversion started
+   here follows directly. Later it could meet the next voltage measurement and turn that into 0 (ES0430 2.7.10). */
+static void measureTemperatures(void)
+{
+    if (++periodsWithoutTemperature < TEMPERATURE_PERIODS) {
+        return;
+    }
+    periodsWithoutTemperature = 0u;
+    LL_ADC_REG_StartConversion(ADC2);
+    LL_ADC_REG_StartConversion(ADC3);
+    LL_ADC_REG_StartConversion(ADC5);
 }
 
 static void writeOrStop(const TimerEdges_t *edges)
@@ -185,6 +204,7 @@ void HRTIM1_TIMA_IRQHandler(void)
 
     AdcSample_t sample;
     const bool complete = readSample(&sample);
+    measureTemperatures();
     if (app.state == APP_OFF) {
         return;
     }
@@ -213,9 +233,9 @@ static void startWatchdog(void)
     IWDG->RLR = WATCHDOG_RELOAD;
 }
 
-static void startAdc(ADC_HandleTypeDef *adc)
+static void startAdc(ADC_HandleTypeDef *adc, HAL_StatusTypeDef (*start)(ADC_HandleTypeDef *))
 {
-    if (HAL_ADCEx_Calibration_Start(adc, ADC_SINGLE_ENDED) != HAL_OK || HAL_ADCEx_InjectedStart(adc) != HAL_OK) {
+    if (HAL_ADCEx_Calibration_Start(adc, ADC_SINGLE_ENDED) != HAL_OK || start(adc) != HAL_OK) {
         Error_Handler();
     }
 }
@@ -229,9 +249,10 @@ void APP_Init(void)
     codes = TRIPS_Compute(80000u, 80000u);
     COMPARATORS_Init(&codes);
 
-    startAdc(&hadc1);
-    startAdc(&hadc2);
-    startAdc(&hadc3);
+    startAdc(&hadc1, HAL_ADCEx_InjectedStart);
+    startAdc(&hadc2, HAL_ADCEx_InjectedStart);
+    startAdc(&hadc3, HAL_ADCEx_InjectedStart);
+    startAdc(&hadc5, HAL_ADC_Start);
     if (HAL_ADC_Start(&hadc1) != HAL_OK) {
         Error_Handler();
     }
@@ -257,6 +278,24 @@ static AppStop_t settingsFault(void)
     return COMPARATORS_HasCodes(&codes) ? APP_STOP_NONE : APP_STOP_TRIP_CODES;
 }
 
+/* Returns the share of the maximum current that the temperatures allow, 0 = none. */
+static float temperatureShare(void)
+{
+    static uint32_t sampledAt_ms;
+    const McuCalibration_t calibration = {*TEMPSENSOR_CAL1_ADDR, *TEMPSENSOR_CAL2_ADDR};
+
+    if ((ADC2->ISR & ADC3->ISR & ADC5->ISR & ADC_ISR_EOC) != 0u) {
+        const TemperatureSample_t sample = {
+            .fetA = (uint16_t)ADC3->DR,
+            .fetB = (uint16_t)ADC2->DR,
+            .mcu = (uint16_t)ADC5->DR,
+        };
+        TEMPERATURE_Update(&app.temperatures, &sample, &calibration);
+        sampledAt_ms = HAL_GetTick();
+    }
+    return HAL_GetTick() - sampledAt_ms < TEMPERATURE_PATIENCE_ms ? TEMPERATURE_CurrentShare(&app.temperatures) : 0.0f;
+}
+
 /* Written so that NaN is refused. */
 static bool allowed(const PortLimits_t *limits, float request_A)
 {
@@ -273,6 +312,10 @@ bool APP_Start(const PortLimits_t *limits, float request_A)
     }
     if (!allowed(limits, request_A)) {
         return refuse(APP_STOP_LIMITS);
+    }
+    const float share = temperatureShare();
+    if (share <= 0.0f) {
+        return refuse(APP_STOP_TEMPERATURE);
     }
     codes = TRIPS_Compute((uint32_t)(limits->voltageInMax_V * mV_PER_V),
                           (uint32_t)(limits->voltageOutMax_V * mV_PER_V));
@@ -293,6 +336,8 @@ bool APP_Start(const PortLimits_t *limits, float request_A)
     }
 
     app.limits = *limits;
+    currentMax_A = limits->currentMax_A;
+    app.limits.currentMax_A = currentMax_A * share;
     app.request_A = request_A;
     app.lastStop = APP_STOP_NONE;
     app.trips = 0u;
@@ -316,13 +361,15 @@ void APP_Stop(void)
 void APP_Poll(void)
 {
     periodsWithoutMainLoop = 0u;
+    const float share = temperatureShare();
     if (app.state == APP_OFF) {
         return;
     }
-    const AppStop_t fault = settingsFault();
-    if (fault != APP_STOP_NONE) {
-        __disable_irq();
+    const AppStop_t fault = share > 0.0f ? settingsFault() : APP_STOP_TEMPERATURE;
+    __disable_irq();
+    app.limits.currentMax_A = currentMax_A * share;
+    if (fault != APP_STOP_NONE && app.state != APP_OFF) {
         stop(fault);
-        __enable_irq();
     }
+    __enable_irq();
 }

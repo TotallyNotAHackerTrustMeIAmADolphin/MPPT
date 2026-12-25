@@ -41,11 +41,13 @@ typedef struct {
     {&(adc)->DIFSEL, ALL, 0u}, {&(adc)->OFR1, ADC_OFR1_OFFSET1_EN, 0u}, {&(adc)->OFR2, ADC_OFR2_OFFSET2_EN, 0u},                  \
         {&(adc)->OFR3, ADC_OFR3_OFFSET3_EN, 0u}, {&(adc)->OFR4, ADC_OFR4_OFFSET4_EN, 0u}
 #define ADC_CLOCK_MASK (ADC_CCR_CKMODE | ADC_CCR_DUAL)
+#define ADC_CLOCK (ADC_CCR_CKMODE_0 | ADC_CCR_CKMODE_1)
 
 /* The two bits of a pin in MODER and PUPDR. A pull resistor also works on an analog pin and would shift the dividers by 10 %. */
 #define PIN(number) (3u << (2u * (number)))
 #define SENSE_PINS_A (PIN(0) | PIN(1) | PIN(7))
-#define SENSE_PINS_B (PIN(11) | PIN(13))
+#define SENSE_PINS_B (PIN(1) | PIN(11) | PIN(13))
+#define SENSE_PINS_C PIN(4)
 
 /* PA8, PA9 = HRTIM (alternate function 13), PC8, PC9 = HRTIM (3) */
 #define PINS_8_9_MODE (0xFu << 16u)
@@ -98,30 +100,39 @@ static const Setting_t settings[] = {
     {&HRTIM1_COMMON->ADC2R, ALL, HRTIM_ADC2R_AD2TAC2},
     {&HRTIM1_COMMON->ADC4R, ALL, HRTIM_ADC4R_AD4TAPER},
     {&ADC1->SQR1, ALL, 2u << ADC_SQR1_SQ1_Pos},
+    {&ADC2->SQR1, ALL, 5u << ADC_SQR1_SQ1_Pos}, /* NTC of leg B */
+    {&ADC3->SQR1, ALL, 1u << ADC_SQR1_SQ1_Pos}, /* NTC of leg A */
+    {&ADC5->SQR1, ALL, 4u << ADC_SQR1_SQ1_Pos}, /* sensor in the chip */
     {&ADC1->JSQR, ALL, INJECTED(19u, 2u, 2u, 1u)},
     {&ADC2->JSQR, ALL, INJECTED(20u, 1u, 4u, 0u)},
     {&ADC3->JSQR, ALL, INJECTED(20u, 1u, 5u, 0u)},
     {&ADC1->CFGR, ALL, ADC1_CONFIGURATION},
     {&ADC2->CFGR, ALL, ADC_PLAIN},
     {&ADC3->CFGR, ALL, ADC_PLAIN},
-    /* 2.5 clocks of 170 MHz / 4 per sample */
+    {&ADC5->CFGR, ALL, ADC_PLAIN},
+    /* Clocks of 170 MHz / 4 per sample: 2.5 (code 0), 12.5 for the NTCs (2), 247.5 for the sensor in the chip (6). */
     {&ADC1->SMPR1, ADC_SMPR1_SMP1 | ADC_SMPR1_SMP2 | ADC_SMPR1_SMPPLUS, 0u},
-    {&ADC2->SMPR1, ADC_SMPR1_SMP4 | ADC_SMPR1_SMPPLUS, 0u},
-    {&ADC3->SMPR1, ADC_SMPR1_SMP5 | ADC_SMPR1_SMPPLUS, 0u},
-    {&ADC12_COMMON->CCR, ADC_CLOCK_MASK, ADC_CCR_CKMODE_0 | ADC_CCR_CKMODE_1},
-    {&ADC345_COMMON->CCR, ADC_CLOCK_MASK, ADC_CCR_CKMODE_0 | ADC_CCR_CKMODE_1},
+    {&ADC2->SMPR1, ADC_SMPR1_SMP4 | ADC_SMPR1_SMP5 | ADC_SMPR1_SMPPLUS, 2u << ADC_SMPR1_SMP5_Pos},
+    {&ADC3->SMPR1, ADC_SMPR1_SMP5 | ADC_SMPR1_SMP1 | ADC_SMPR1_SMPPLUS, 2u << ADC_SMPR1_SMP1_Pos},
+    {&ADC5->SMPR1, ADC_SMPR1_SMP4 | ADC_SMPR1_SMPPLUS, 6u << ADC_SMPR1_SMP4_Pos},
+    {&ADC12_COMMON->CCR, ADC_CLOCK_MASK, ADC_CLOCK},
+    {&ADC345_COMMON->CCR, ADC_CLOCK_MASK | ADC_CCR_VSENSESEL, ADC_CLOCK | ADC_CCR_VSENSESEL},
     SINGLE_ENDED_WITHOUT_OFFSET(ADC1),
     SINGLE_ENDED_WITHOUT_OFFSET(ADC2),
     SINGLE_ENDED_WITHOUT_OFFSET(ADC3),
+    SINGLE_ENDED_WITHOUT_OFFSET(ADC5),
     {&ADC1->CFGR2, ALL, 0u},
+    {&ADC5->CFGR2, ALL, 0u},
     /* Injected conversions: sum of 8 (OVSR = 010), no shift. */
     {&ADC2->CFGR2, ALL, ADC_CFGR2_JOVSE | (2u << ADC_CFGR2_OVSR_Pos)},
     {&ADC3->CFGR2, ALL, ADC_CFGR2_JOVSE | (2u << ADC_CFGR2_OVSR_Pos)},
 
     {&GPIOA->MODER, SENSE_PINS_A, SENSE_PINS_A}, /* analog */
     {&GPIOB->MODER, SENSE_PINS_B, SENSE_PINS_B},
+    {&GPIOC->MODER, SENSE_PINS_C, SENSE_PINS_C},
     {&GPIOA->PUPDR, SENSE_PINS_A, 0u},
     {&GPIOB->PUPDR, SENSE_PINS_B, 0u},
+    {&GPIOC->PUPDR, SENSE_PINS_C, 0u},
     {&GPIOA->MODER, PINS_8_9_MODE, PINS_8_9_ALTERNATE},
     {&GPIOC->MODER, PINS_8_9_MODE, PINS_8_9_ALTERNATE},
     {&GPIOA->AFR[1], 0xFFu, 0xDDu},
