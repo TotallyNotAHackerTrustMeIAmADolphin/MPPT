@@ -1,11 +1,6 @@
 #include "sensors.h"
 #include "modulator.h"
 
-#define VREF_V 3.32f
-#define VOLT_PER_COUNT (VREF_V / 4096.0f * 204.7f / 4.7f / (float)VOLTAGE_OVERSAMPLING)
-#define AMP_PER_COUNT (VREF_V / 4096.0f / 0.05f) /* both amplifiers: 50 mV/A */
-#define ZERO_CURRENT_COUNTS 2048.0f
-
 /* Largest change in one period. The current loop asks for at most 6 A; the 46 us filter lets 11 % of 80 V through. */
 #define CURRENT_JUMP_A 8.0f
 #define VOLTAGE_JUMP_V 10.0f
@@ -33,16 +28,16 @@ static bool near(float a, float b, float distance)
     return a - b < distance && b - a < distance;
 }
 
-bool SENSORS_Update(Sensors_t *sensors, const AdcSample_t *sample, float ratio, uint16_t period_ticks)
+bool SENSORS_Update(Sensors_t *sensors, const Calibration_t *calibration, const AdcSample_t *sample, float ratio,
+                    uint16_t period_ticks)
 {
     /* The constants above are per 5 us. */
     const float periods = (float)period_ticks / (float)PWM_PERIOD_MIN_TICKS;
     const float interval = periods * (float)MODULATOR_Repeats(period_ticks);
-    /* Both current signals are inverted. */
-    const float currentL_A = (ZERO_CURRENT_COUNTS - (float)sample->currentL) * AMP_PER_COUNT;
-    const float currentOut_A = (ZERO_CURRENT_COUNTS - (float)sample->currentOut) * AMP_PER_COUNT;
-    const float voltageIn_V = (float)sample->voltageIn * VOLT_PER_COUNT;
-    const float voltageOut_V = (float)sample->voltageOut * VOLT_PER_COUNT;
+    const float currentL_A = CALIBRATION_Value(&calibration->currentL, (float)sample->currentL);
+    const float currentOut_A = CALIBRATION_Value(&calibration->currentOut, (float)sample->currentOut);
+    const float voltageIn_V = CALIBRATION_Value(&calibration->voltageIn, (float)sample->voltageIn);
+    const float voltageOut_V = CALIBRATION_Value(&calibration->voltageOut, (float)sample->voltageOut);
 
     if (!sensors->started) {
         sensors->started = true;
@@ -62,7 +57,7 @@ bool SENSORS_Update(Sensors_t *sensors, const AdcSample_t *sample, float ratio, 
 
     const float rising_V = ratio > 1.0f ? voltageIn_V * (1.0f - 1.0f / ratio) : (voltageIn_V - voltageOut_V) * ratio;
     const float expected_A = rising_V * QUARTER_RIPPLE_A_PER_V * periods;
-    const float seen_A = ((float)sample->currentLRipple - (float)sample->currentL) * AMP_PER_COUNT;
+    const float seen_A = ((float)sample->currentL - (float)sample->currentLRipple) * calibration->currentL.perCount;
     /* The minimum grows with the period, because the ramp of the target between the two samples does as well. */
     if (expected_A < QUARTER_RIPPLE_MIN_A * periods || seen_A > FLAT_BELOW * expected_A) {
         sensors->flat = 0;

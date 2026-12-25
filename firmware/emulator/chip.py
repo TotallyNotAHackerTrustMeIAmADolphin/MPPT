@@ -105,6 +105,7 @@ class Chip:
         """ignore_write(address, value) -> True: this write to a peripheral does not arrive."""
         self.flash, self._flash_keys, self._stacked, self._nmi = flash or SettingsFlash(), [], None, False
         self.registers, self.pins_V = dict(AFTER_RESET), {"currentL": 1.66, "currentOut": 1.66, "voltageIn": 1.18, "voltageOut": 0.59}
+        self.sensor_errors = {}  # pin -> gain: what the tolerances of the parts do to it
         self.temperatures_C = {"fetA": 25.0, "fetB": 25.0, "mcu": 30.0}
         self.late_counter = False  # a new repetition counts one interrupt later, the manual does not say
         self._periods_left = self._last_repetition = 0
@@ -267,7 +268,7 @@ class Chip:
     def measure(self):
         """All conversions of one period."""
         def counts(pin, conversions=1):
-            return min(max(round(self.pins_V[pin] / 3.32 * 4096), 0), 4095) * conversions
+            return min(max(round(self._seen_V(pin) / 3.32 * 4096), 0), 4095) * conversions
         self.registers[ADC1 + 0x80], self.registers[ADC1 + 0x84] = counts("currentL"), counts("currentOut")
         self.registers[ADC1 + 0x40] = counts("currentRipple" if "currentRipple" in self.pins_V else "currentL")
         self.registers[ADC2 + 0x80], self.registers[ADC3 + 0x80] = counts("voltageOut", 8), counts("voltageIn", 8)
@@ -441,10 +442,15 @@ class Chip:
         self.registers[address] = value
         self._update_faults()
 
+    def _seen_V(self, pin):
+        """The pin with the errors of the parts. The current signals are inverted around the middle."""
+        middle_V = 1.66 if "current" in pin else 0.0
+        return middle_V + (self.pins_V[pin] - middle_V) * self.sensor_errors.get(pin.replace("Ripple", "L"), 1.0)
+
     def _pin_V(self, pin):
         if pin == "voltageOut" and self.get(GPIOA) >> 14 & 3 == 0 and self.get(GPIOA + 0x0C) >> 14 & 3 == 1:
-            return max(self.pins_V[pin], 0.33)  # pull-up against the divider
-        return self.pins_V[pin]
+            return max(self._seen_V(pin), 0.33)  # pull-up against the divider
+        return self._seen_V(pin)
 
     def _comparator(self, address):
         if address in self.stuck_comparators:

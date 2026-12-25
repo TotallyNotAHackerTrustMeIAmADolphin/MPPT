@@ -30,7 +30,7 @@ python -m unittest discover -s firmware/emulator
 | Trips | 4 comparators with 61 ns total delay, latched |
 | Timing | one step to calculate, values that run for one or two periods, a period counter that takes a new value at once or one step late, shortest pulse, bootstrap refresh, two ADC triggers |
 
-**Not in the model:** switching noise on the sensors, voltage spikes, heat, FET breakdown, the TVS, amplifier offset and VREF error, wrong register settings. Random noise can be added to every ADC conversion, but not to the trips. So it cannot show a false trip caused by switching noise.
+**Not in the model:** switching noise on the sensors, voltage spikes, heat, FET breakdown, the TVS, wrong register settings. Random noise can be added to every ADC conversion, but not to the trips. So it cannot show a false trip caused by switching noise.
 
 Against the four LTspice points, open loop, 2 s per point (LTspice: 75 to 81 s):
 
@@ -189,10 +189,19 @@ PI on the inductor current with feedforward from both port voltages, no D part. 
 
 Over the 305 faults and changes of load, old and new loop: the same ones switch off. Two peaks are higher than before, a short at 78 → 13 V (26.8 A instead of 22.8 A) and a stuck current sensor at 78 → 14 V (25.3 A instead of 20.6 A), both within 30 A.
 
+## Calibration
+
+`test_calibration.py` takes 300 boards with random errors within the tolerances (rail, dividers, shunts, zero), calibrates them with 15 and 24 V and with 1 and 5 A, and checks 80 V, 20 A and all trips against the true values. The emulator does the same through the USB commands on a board that is off by 3.5 to 5 %, with current flowing: 8 A set, 8.0 A in the inductor.
+
+- **What nonsense can do:** the worst calibration that still passes moves a current trip from 27 to 29.2 A, just inside what the amplifiers are sure to reach. Voltages: 6.5 % at most, 80 V would be 85 V, and the trip stays at 86 V or below as an uncalibrated board reads it.
+- **Refused:** a supply that was not turned up between the points, a wrong digit, millivolts for volts, swapped points, 1 V added to both, an output that is not connected, no current, a sensor that reads backwards, points too close together.
+- **The ADC does not see the mean of a current.** It takes the inductor current about 0.1 µs off the middle of its ripple and the output current at the lowest point of its own ripple, together 0.2 A at 48 → 23 V into a battery. Two points cancel that in the gain, it stays in the zero. So calibrate with about 30 V at the input and an electronic load, where the ripple is small.
+- **Exactness:** without noise the ADC reads whole steps of 35 mV. With 15 and 24 V that can be 0.3 V at 80 V. A higher second point is better.
+
 ## Open
 
 1. **Sensor sticks while both port voltages are nearly equal:** up to 58 A before it switches off, because there is hardly any ripple to judge by. At 12 A requested it can also stay unnoticed for a while, with the current still inside the limits.
-2. **The 4 V limit of the integral is tight at 80 V:** a healthy run needs up to 3.3 V. Dividers that differ by 3 % were fine at five voltage pairs up to 78 V, at 4 % it switches off with nearly equal voltages. Uncalibrated 1 % resistors can reach 2 %.
+2. **The 4 V limit of the integral is tight at 80 V:** a healthy run needs up to 3.3 V. Dividers that differ by 3 % were fine at five voltage pairs up to 78 V, at 4 % it switches off with nearly equal voltages. Uncalibrated 1 % resistors can reach 2 %, and more with both dividers at opposite ends (4 %). Calibrated ones agree within 0.5 %, see Calibration.
 3. **Noise:** up to 25 counts rms of random noise are fine, 8 while a battery is pulled. The real noise, and above all the part in step with the switching, needs the bench.
 4. **Shorted high side in the leg that stands still** is not noticed while running, see short circuits. The start test finds it at the next start. An output that never reaches 10 V is not tested again, so there a shorted Q203 or Q204 stays unnoticed.
 5. **A port voltage that jumps by 7 V within 100 µs switches a healthy converter off** at 20 A in 19 of 30 cases (20 with a step every period), always below 30 A. Within 300 µs it is 1 of 30 (0). Worst with nearly equal port voltages. For that jump 140 A must flow into the capacitor bank, so a stiff battery or a loose plug can do it, a load cannot.

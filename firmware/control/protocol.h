@@ -1,4 +1,5 @@
 #pragma once
+#include "calibration.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -30,18 +31,25 @@ extern const Settings_t PROTOCOL_DEFAULTS;
 typedef enum {
     COMMAND_UNKNOWN,
     COMMAND_SET, /* setting, value */
-    COMMAND_INVALID, /* a setting without a whole number behind it, or a mode that does not exist */
+    COMMAND_INVALID, /* no whole number behind it, a mode that does not exist, or a calibration point that the board cannot measure */
     COMMAND_GET_LIMITS,
     COMMAND_START,
     COMMAND_STOP,
     COMMAND_RESET_FAULT,
     COMMAND_LIMITS_SAVE,
+    COMMAND_CAL_ENTER,
+    COMMAND_CAL_EXIT,
+    COMMAND_CAL_MODE_V,
+    COMMAND_CAL_MODE_I,
+    COMMAND_CAL_POINT, /* point, value */
+    COMMAND_CAL_SAVE,
 } CommandId_t;
 
 typedef struct {
     CommandId_t id;
     char name[32]; /* for the answer */
     size_t setting; /* offset in Settings_t */
+    size_t point;   /* POINT_... in calibration.h */
     int32_t value;  /* inside what the board can do */
 } Command_t;
 
@@ -58,6 +66,7 @@ typedef struct {
     const char *fault;
 } Telemetry_t;
 
-/* Both write one line with its end and return its length. */
+/* Each writes one line with its end and return its length. */
 int PROTOCOL_WriteTelemetry(char *text, size_t size, const Telemetry_t *telemetry);
 int PROTOCOL_WriteLimits(char *text, size_t size, const Settings_t *settings);
+int PROTOCOL_WriteRaw(char *text, size_t size, const MeanSample_t *counts);

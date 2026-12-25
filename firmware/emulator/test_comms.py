@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
 import chip as chip_module
-from chip import FLASH_CR, FLASH_OPTR, FLASH_SR, GPIOA, Chip, PowerLost, SettingsFlash
+from chip import COMMON, FLASH_CR, FLASH_OPTR, FLASH_SR, GPIOA, ISR, Chip, PowerLost, SettingsFlash
 from mppt_tool import MPPTTool
 from test_chip import average, battery, closed_loop
 
@@ -55,7 +55,8 @@ class Comms(unittest.TestCase):
         return json.loads(line)
 
     def test_nothing_starts_without_the_command(self):
-        for command in ("GET_LIMITS", "RESET_FAULT", "SET_MODE:2", "SET_I_MAX:5000", "CAL_ENTER", "LIMITS_SAVE", "STOP", "START:1"):
+        for command in ("GET_LIMITS", "RESET_FAULT", "SET_MODE:2", "SET_I_MAX:5000", "CAL_ENTER", "CAL_MODE_V", "CAL_V_LOW:15000", "CAL_MODE_I", "CAL_I_LOW:0",
+                        "CAL_SAVE", "CAL_EXIT", "LIMITS_SAVE", "STOP", "START:1"):
             self.send(command)
             self.assertEqual((self.chip.state, self.chip.outputs), ("off", set()), command)
 
@@ -74,7 +75,7 @@ class Comms(unittest.TestCase):
                                                                 "Imax": 20000, "Imin": -500, "IinMin": -500})
 
     def test_unknown_and_unreadable(self):
-        self.assertEqual(self.send("CAL_ENTER"), "NACK:CAL_ENTER_UNKNOWN")
+        self.assertEqual(self.send("CAL_START"), "NACK:CAL_START_UNKNOWN")
         self.assertEqual(self.send("X" * 80), "NACK:LINE_UNREADABLE")
 
     def test_modes_that_are_not_built_do_not_start(self):
@@ -107,9 +108,9 @@ class Comms(unittest.TestCase):
         self.assertEqual([name[2:name[0]].decode("utf-16-le") for name in names], ["openMPPT", "openMPPT v1.4", "0" * 24])
 
 
-class StoredSettings(unittest.TestCase):
+class WithFlash(unittest.TestCase):
+    """A board that can be switched off and on again."""
     OLD, NEW = {"SET_V_MAX": 28800, "SET_I_MAX": 10000}, {"SET_V_MAX": 14400, "SET_I_MAX": 3000}
-    OPERATIONS = 7  # erase, five double words, erase the old page
 
     def setUp(self):
         self.flash = SettingsFlash()
@@ -135,6 +136,10 @@ class StoredSettings(unittest.TestCase):
     def limits(self, chip):
         limits = json.loads(self.send(chip, "GET_LIMITS"))
         return {"SET_V_MAX": limits["Vmax"], "SET_I_MAX": limits["Imax"]}
+
+
+class StoredSettings(WithFlash):
+    OPERATIONS = 11  # erase, nine double words, erase the old page
 
     def test_survive_a_reset(self):
         for settings in (self.OLD, self.NEW, self.OLD):
@@ -215,9 +220,9 @@ class StoredSettings(unittest.TestCase):
         """Complete and undamaged, but the numbers may mean something else there."""
         self.save(self.switch_on(), self.OLD)
         *addresses, checksum = sorted(self.flash.words)
-        for layout, answer in ((1, "ACK:START_OK"), (2, "NACK:START_SETTINGS_LOST")):
+        for layout, answer in ((2, "ACK:START_OK"), (3, "NACK:START_SETTINGS_LOST")):
             self.flash.words[addresses[0]] = layout
-            self.flash.words[checksum] = zlib.crc32(struct.pack("<9I", *(self.flash.words[address] for address in addresses)))
+            self.flash.words[checksum] = zlib.crc32(struct.pack("<17I", *(self.flash.words[address] for address in addresses)))
             self.assertEqual(self.send(self.switch_on(), "START"), answer)
 
     def test_saving_again_repairs_them(self):
@@ -266,19 +271,169 @@ class StoredSettings(unittest.TestCase):
         self.assertEqual(chip.get(GPIOA) >> 16 & 0xF, 0b0101)  # PA8 and PA9 are plain outputs
 
 
+class Calibration(WithFlash):
+    """The dashboard's wizard on a board whose 3.3 V rail, dividers and shunts are all off."""
+    ERRORS = {"voltageIn": 1.05, "voltageOut": 0.96, "currentL": 1.045, "currentOut": 0.965}
+
+    def switch_on(self):
+        chip = super().switch_on()
+        chip.sensor_errors = self.ERRORS
+        return chip
+
+    def apply(self, chip, volt=None, ampere=None):
+        """In input and output. Then the mean needs its samples."""
+        if volt is not None:
+            chip.pins_V["voltageIn"] = chip.pins_V["voltageOut"] = volt * 4.7 / 204.7
+        if ampere is not None:
+            chip.pins_V["currentL"] = chip.pins_V["currentOut"] = 1.66 - 0.05 * ampere
+        chip.measure()
+        chip.period()
+        for _ in range(130):
+            chip.call("APP_Poll")
+        for _ in range(2):
+            chip.main_loop()  # new temperatures, the clock has gone on
+
+    def calibrate_voltage(self, chip, low=15, high=60):
+        self.assertEqual([self.send(chip, "CAL_ENTER"), self.send(chip, "CAL_MODE_V")], ["ACK:CAL_ENTER_OK", "ACK:CAL_MODE_V_OK"])
+        self.apply(chip, volt=low)
+        first = self.send(chip, f"CAL_V_LOW:{round(1000 * low)}")
+        self.apply(chip, volt=high)
+        self.send(chip, f"CAL_V_HIGH:{round(1000 * high)}")
+        self.assertRegex(first, r"^ACK:CAL_V_LOW_OK:\d+,\d+$")
+        return self.send(chip, "CAL_SAVE")
+
+    def volts(self, chip, volt):
+        self.apply(chip, volt=volt)
+        chip.from_chip = ""
+        chip.main_loop()
+        sent = json.loads(chip.from_chip.split("\n")[0])
+        return sent["Vin_mV"] / 1000, sent["Vout_mV"] / 1000
+
+    def test_voltage(self):
+        chip = self.switch_on()
+        self.assertAlmostEqual(self.volts(chip, 75)[0], 75 * 1.05, delta=0.1)
+        self.assertEqual(self.calibrate_voltage(chip), "ACK:CAL_SAVE_OK")
+        self.assertEqual(self.send(chip, "CAL_EXIT"), "ACK:CAL_EXIT_OK")
+        for board in (chip, self.switch_on()):  # at once, and after a reset
+            for reading in self.volts(board, 75):
+                self.assertAlmostEqual(reading, 75, delta=0.1)
+
+    def test_trips_follow(self):
+        """Limit 40 V: nothing at 41.8 V, off at 42.3 V. The control loop does not run here, only the comparators act."""
+        chip = self.switch_on()
+        self.calibrate_voltage(chip)
+        self.send(chip, "CAL_EXIT")
+        self.send(chip, "SET_V_MAX:40000")
+        self.apply(chip, volt=24)
+        self.assertEqual(self.send(chip, "START"), "ACK:START_OK")
+        for volt, tripped in ((41.8, 0), (42.3, 1)):
+            chip.pins_V["voltageOut"] = volt * 4.7 / 204.7
+            chip._update_faults()
+            self.assertEqual(chip.get(COMMON + ISR) & 1, tripped, volt)
+
+    def test_nonsense_changes_nothing(self):
+        chip = self.switch_on()
+        self.calibrate_voltage(chip)
+        written = len(self.flash.log)
+        self.send(chip, "CAL_ENTER")
+        self.assertEqual(self.send(chip, "CAL_SAVE"), "NACK:CAL_SAVE_INCOMPLETE")
+        self.apply(chip, volt=15)
+        self.send(chip, "CAL_V_LOW:15000")
+        self.assertEqual(self.send(chip, "CAL_SAVE"), "NACK:CAL_SAVE_INCOMPLETE")
+        self.send(chip, "CAL_V_HIGH:24000")  # forgot to turn the supply up
+        self.assertEqual(self.send(chip, "CAL_SAVE"), "NACK:CAL_SAVE_IMPLAUSIBLE")
+        self.assertEqual(len(self.flash.log), written)
+        for reading in self.volts(chip, 75):
+            self.assertAlmostEqual(reading, 75, delta=0.1)
+
+    def test_only_inside_the_wizard(self):
+        chip = self.switch_on()
+        for command in ("CAL_MODE_V", "CAL_MODE_I", "CAL_V_LOW:15000", "CAL_I_LOW:0", "CAL_SAVE", "CAL_EXIT"):
+            self.assertEqual(self.send(chip, command), f"NACK:{command.split(':')[0]}_NOT_CALIBRATING")
+        self.send(chip, "CAL_ENTER")
+        self.assertEqual(self.send(chip, "CAL_I_LOW:1000"), "NACK:CAL_I_LOW_NOT_CALIBRATING")
+        self.send(chip, "CAL_MODE_I")
+        self.assertEqual(self.send(chip, "CAL_V_LOW:15000"), "NACK:CAL_V_LOW_NOT_CALIBRATING")
+
+    def test_does_not_start_while_input_and_output_are_connected(self):
+        chip = self.switch_on()
+        self.send(chip, "CAL_ENTER")
+        self.assertEqual(self.send(chip, "START"), "NACK:START_CALIBRATING")
+        self.send(chip, "CAL_EXIT")
+        self.assertEqual(self.send(chip, "START"), "ACK:START_OK")
+
+    def test_points_of_an_abandoned_wizard_are_gone(self):
+        chip = self.switch_on()
+        self.send(chip, "CAL_ENTER")
+        self.apply(chip, volt=15)
+        self.send(chip, "CAL_V_LOW:15000")
+        self.send(chip, "CAL_ENTER")
+        self.apply(chip, volt=60)
+        self.send(chip, "CAL_V_HIGH:60000")
+        self.assertEqual(self.send(chip, "CAL_SAVE"), "NACK:CAL_SAVE_INCOMPLETE")
+
+    def test_current_needs_a_current(self):
+        chip = self.switch_on()
+        self.send(chip, "CAL_ENTER")
+        self.send(chip, "CAL_MODE_I")
+        self.assertEqual(self.send(chip, "CAL_I_HIGH:5000"), "NACK:CAL_I_HIGH_NOT_RUNNING")
+        self.assertRegex(self.send(chip, "CAL_I_LOW:0"), "^ACK:CAL_I_LOW_OK:")
+
+    def test_limits_and_calibration_are_stored_apart(self):
+        chip = self.switch_on()
+        self.save(chip, self.OLD)
+        self.send(chip, "SET_V_MAX:50000")  # only tried, not saved
+        self.calibrate_voltage(chip)
+        chip = self.switch_on()
+        self.assertEqual(self.limits(chip), self.OLD)
+        self.save(chip, self.NEW)
+        chip = self.switch_on()
+        self.assertEqual(self.limits(chip), self.NEW)
+        self.assertAlmostEqual(self.volts(chip, 75)[0], 75, delta=0.1)
+
+    def test_calibration_does_not_hide_lost_limits(self):
+        self.save(self.switch_on(), self.OLD)
+        self.flash.words[min(self.flash.words)] ^= 1 << 5
+        chip = self.switch_on()
+        self.assertEqual(self.calibrate_voltage(chip), "NACK:CAL_SAVE_SETTINGS_LOST")
+        self.send(chip, "CAL_EXIT")
+        self.assertEqual(self.send(chip, "START"), "NACK:START_SETTINGS_LOST")
+
+    def test_failed_write_keeps_the_old_calibration(self):
+        chip = self.switch_on()
+        self.flash.write = lambda address, value: 0
+        self.assertEqual(self.calibrate_voltage(chip), "NACK:CAL_SAVE_FAILED")
+        self.assertAlmostEqual(self.volts(chip, 75)[0], 75 * 1.05, delta=0.1)
+
+    def test_raw_values_only_while_calibrating(self):
+        chip = self.switch_on()
+        def raw():
+            chip.from_chip = ""
+            chip.main_loop()
+            return [json.loads(line) for line in chip.from_chip.splitlines() if "cal_raw" in line]
+        self.assertEqual(raw(), [])
+        self.send(chip, "CAL_ENTER")
+        self.apply(chip, volt=60, ampere=0)
+        self.assertEqual(raw(), [{"type": "cal_raw", "Vin_raw": 1785, "Vout_raw": 1632, "Ain_raw": 2048, "Aout_raw": 2048}])
+        self.send(chip, "CAL_EXIT")
+        self.assertEqual(raw(), [])
+
+
 class WhileCurrentFlows(unittest.TestCase):
     """The same firmware drives the simulated power stage, and the commands come in between."""
 
-    def talk(self, commands, periods, source=battery("vin", 48), before=lambda chip, period: None):
-        """commands: {period: command}. Afterwards: self.answers, self.telemetry and self.outputs by period, and the last signals."""
+    def talk(self, commands, periods, source=battery("vin", 48), before=lambda chip, period: None, sensor_errors={}, vin_V=48):
+        """commands: {period: command, or a function that returns it}. Afterwards: self.answers, self.telemetry and self.outputs by period, and the last signals."""
         self.chip, self.answers, self.telemetry, self.outputs = Chip(), [], {}, {}
+        self.chip.sensor_errors = sensor_errors
         waiting, calls = sorted(commands.items()), itertools.count()
         for _ in range(2):
             self.chip.main_loop()
         def each_period(period):
             before(self.chip, period)
             if waiting and waiting[0][0] <= period:  # at 100 kHz only every second one comes by
-                self.chip.to_chip += f"CMD:{waiting.pop(0)[1]}\n".encode()
+                command = waiting.pop(0)[1]
+                self.chip.to_chip += f"CMD:{command() if callable(command) else command}\n".encode()
             if next(calls) % 3 == 0:
                 self.chip.poll()
             self.outputs[period] = len(self.chip.outputs)
@@ -288,7 +443,7 @@ class WhileCurrentFlows(unittest.TestCase):
                     self.telemetry[period] = json.loads(line)
                 else:
                     self.answers.append(line)
-        return closed_loop(self.chip, source, battery("vout", 23), 48, 23, periods, each_period)
+        return closed_loop(self.chip, source, battery("vout", 23), vin_V, 23, periods, each_period)
 
     def outputs_between(self, first, last):
         return {count for period, count in self.outputs.items() if first <= period <= last}
@@ -319,6 +474,29 @@ class WhileCurrentFlows(unittest.TestCase):
         self.talk({5: "SET_I_MAX:8000", 10: "START", 400: "LIMITS_SAVE", 500: "START"}, 900)
         self.assertEqual(self.answers, ["ACK:SET_I_MAX_OK:8000", "ACK:START_OK", "ACK:LIMITS_SAVE_OK", "ACK:START_OK"])
         self.assertEqual((self.outputs_between(300, 399), self.outputs_between(410, 499), self.outputs_between(800, 899)), ({4}, {0}, {4}))
+
+    def test_calibrate_the_current(self):
+        """The dashboard's way: start, 1 A, 8 A, each with what a multimeter at the output shows, save, start again. It shows the
+        mean. The ADC catches the output current at the lowest point of its ripple, here 0.2 A lower."""
+        errors = {"currentL": 1.045, "currentOut": 0.965}
+        def flowing(milliampere):
+            signals = self.talk({5: f"SET_I_MAX:{milliampere}", 10: "START"}, 1200, sensor_errors=errors)
+            return (1.66 - average(signals, "isense_out")) / 0.05
+        low_A, high_A = flowing(1000), flowing(8000)
+        signals = self.talk({5: "SET_I_MAX:1000", 10: "CAL_ENTER", 15: "CAL_MODE_I", 20: "START", 1200: f"CAL_I_LOW:{round(1000 * low_A)}",
+                             1210: "SET_I_MAX:8000", 2700: f"CAL_I_HIGH:{round(1000 * high_A)}", 2710: "CAL_SAVE", 2800: "CAL_EXIT", 2810: "START"},
+                            4000, sensor_errors=errors)
+        self.assertRegex(" ".join(self.answers), r"CAL_I_LOW_OK:\d+,\d+ .*CAL_I_HIGH_OK:\d+,\d+ ACK:CAL_SAVE_OK ACK:CAL_EXIT_OK ACK:START_OK$")
+        self.assertLess(high_A, 7.8)
+        self.assertAlmostEqual(average(signals, "vil#branch"), 8, delta=0.06)
+        self.assertAlmostEqual(list(self.telemetry.values())[-1]["Aout_mA"], 8000, delta=60)
+
+    def test_calibration_needs_the_same_current_in_both_sensors(self):
+        """Stepping up, the output gets less than the inductor."""
+        self.talk({5: "SET_V_MAX:29000", 10: "CAL_ENTER", 15: "CAL_MODE_I", 20: "START", 400: "CAL_I_LOW:1000", 410: "CAL_EXIT"}, 500,
+                  source=battery("vin", 16), vin_V=16)
+        self.assertEqual(self.answers[-2:], ["NACK:CAL_I_LOW_NOT_STEPPING_DOWN", "ACK:CAL_EXIT_OK"])
+        self.assertEqual((self.outputs_between(300, 399), self.outputs_between(450, 499)), ({4}, {0}))
 
     def test_limits_reach_the_converter_and_stay_while_it_runs(self):
         first = ("SET_V_MAX:25000", "SET_V_MIN:20000", "SET_VIN_MAX:60000", "SET_I_MAX:7000", "START")

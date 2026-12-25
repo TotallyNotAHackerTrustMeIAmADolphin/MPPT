@@ -42,7 +42,7 @@ int main(void)
         __disable_irq();
         const uint32_t start = DWT->CYCCNT;
         const AdcSample_t sample = {raw.currentL, raw.currentLRipple, raw.currentOut, raw.voltageIn, raw.voltageOut};
-        const bool valid = CONVERTER_Step(&converter, &sample, &limits, 10.0f, &compare);
+        const bool valid = CONVERTER_Step(&converter, &CALIBRATION_NOMINAL, &sample, &limits, 10.0f, &compare);
         const uint32_t cycles = DWT->CYCCNT - start;
         __enable_irq();
 

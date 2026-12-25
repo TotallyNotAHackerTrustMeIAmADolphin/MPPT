@@ -5,8 +5,8 @@ What the web dashboard (`app.js`), `scripts/mppt_tool.py` and the firmware (`fir
 
 USB CDC (virtual COM port), one message per line. The baud rate does not matter.
 
-**The board never starts by itself.** Every start needs `CMD:START`, also after a fault or a reset. The settings are back at
-their defaults after a reset, the firmware cannot store them yet. Unplugging the PC does not stop the converter.
+**The board never starts by itself.** Every start needs `CMD:START`, also after a fault or a reset. After a reset the
+limits are the last ones stored with `LIMITS_SAVE`. Unplugging the PC does not stop the converter.
 
 ## From the board
 
@@ -47,10 +47,9 @@ anything but printable ASCII answers `NACK:LINE_UNREADABLE`.
 | `CMD:SET_MODE:<n>` | 0 solar, 1 bidirectional, 2 bench supply |
 | `CMD:LIMITS_SAVE` | store the mode and all limits, so that they survive a reset; switches the output off first. If stored ones become unreadable, `START` answers `NACK:START_SETTINGS_LOST` until they are saved again |
 | `CMD:RESET_FAULT` | leave the fault state. Does not start anything |
-| `CMD:CAL_ENTER`, `CMD:CAL_EXIT` | start and stop calibration. It must not start the power stage: the wizard has input and output bridged |
-| `CMD:CAL_MODE_V`, `CMD:CAL_MODE_I` | steps of the dashboard's wizard, acknowledged without any effect |
-| `CMD:CAL_V_LOW:<mV>`, `CMD:CAL_V_HIGH:<mV>` | take the present reading as this voltage, input and output together; at most 65535 mV. The answer carries the two ADC readings: `ACK:CAL_V_LOW_OK:<in>,<out>` |
-| `CMD:CAL_I_LOW:<mA>`, `CMD:CAL_I_HIGH:<mA>` | the same for current |
-| `CMD:CAL_SAVE` | store the calibration; switches the output off first |
-
-**Not in the firmware yet**, it answers `NACK:..._UNKNOWN`: everything with `CAL_`.
+| `CMD:CAL_ENTER`, `CMD:CAL_EXIT` | start and end calibration. Both switch the output off and `CAL_ENTER` forgets all points |
+| `CMD:CAL_MODE_V` | voltage: connect input and output to the same supply. `START` answers `NACK:START_CALIBRATING` |
+| `CMD:CAL_MODE_I` | current: `START` works, and the output voltage must be well below the input voltage, so that the inductor and the output carry the same current |
+| `CMD:CAL_V_LOW:<mV>`, `CMD:CAL_V_HIGH:<mV>` | take the present reading as this voltage, input and output together; at most 80000 mV, the two at least 5 V apart. The answer carries the two ADC readings: `ACK:CAL_V_LOW_OK:<in>,<out>` |
+| `CMD:CAL_I_LOW:<mA>`, `CMD:CAL_I_HIGH:<mA>` | the same for the current at the output, for the sensors of inductor (`Ain`) and output; at most 20000 mA, the two at least 1 A apart |
+| `CMD:CAL_SAVE` | use and store the calibration of voltage, current or both; switches the output off first. `NACK:CAL_SAVE_INCOMPLETE`: a point is missing. `NACK:CAL_SAVE_IMPLAUSIBLE`: a reading would change by more than 6 %, or its zero by more than 0.4 V or 0.4 A. The parts cannot be that far off |

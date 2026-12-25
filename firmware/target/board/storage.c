@@ -7,13 +7,13 @@
 #define BANK_2 0x08040000u
 #define PAGES 2u
 
-/* Another number whenever Settings_t changes. */
-#define LAYOUT 1u
+/* Another number whenever Stored_t changes. */
+#define LAYOUT 2u
 
 typedef struct {
     uint32_t layout;
     uint32_t sequence; /* the higher one is newer */
-    Settings_t settings;
+    Stored_t stored;
     uint32_t checksum;
 } Entry_t;
 
@@ -111,18 +111,18 @@ static bool hasTwoBanks(void)
     return (FLASH->OPTR & FLASH_OPTR_DBANK) != 0u;
 }
 
-StorageResult_t STORAGE_Load(Settings_t *settings)
+StorageResult_t STORAGE_Load(Stored_t *stored)
 {
     Entry_t entry;
     uint32_t page;
     const StorageResult_t result = hasTwoBanks() ? findNewest(&entry, &page) : STORAGE_BROKEN;
     if (result == STORAGE_LOADED) {
-        *settings = entry.settings;
+        *stored = entry.stored;
     }
     return result;
 }
 
-bool STORAGE_Save(const Settings_t *settings)
+bool STORAGE_Save(const Stored_t *stored)
 {
     if (!hasTwoBanks()) {
         return false;
@@ -134,7 +134,7 @@ bool STORAGE_Save(const Settings_t *settings)
 
     entry.layout = LAYOUT;
     entry.sequence++;
-    entry.settings = *settings;
+    entry.stored = *stored;
     entry.checksum = checksumOf(&entry);
 
     HAL_FLASH_Unlock();

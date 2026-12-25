@@ -6,16 +6,24 @@
 #include "storage.h"
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 #define TELEMETRY_ms 100u
 /* A port voltage reduces the current only when it is this close to its limit, see current_loop.c. */
 #define LIMIT_ACTS_V 2.0f
 #define V_PER_mV 0.001f
 #define A_PER_mA 0.001f
+/* Near 1 both legs switch and the two currents are not exactly the same. */
+#define STEPS_DOWN_BELOW 0.9f
 
 static Settings_t requested;
+static Stored_t stored;
 /* The defaults may be too high for the battery that the lost ones were for. */
 static bool settingsLost;
+
+static enum { NOT_CALIBRATING, CALIBRATING_VOLTAGE, CALIBRATING_CURRENT } calibrating;
+static CalibrationPoint_t points[POINT_COUNT];
+
 static char text[320];
 
 static const char *const stopNames[] = {
@@ -84,6 +92,11 @@ static void sendTelemetry(void)
     };
     PROTOCOL_WriteTelemetry(text, sizeof text, &telemetry);
     SERIAL_Write(text);
+    if (calibrating != NOT_CALIBRATING) {
+        const MeanSample_t mean = APP_MeanSample();
+        PROTOCOL_WriteRaw(text, sizeof text, &mean);
+        SERIAL_Write(text);
+    }
 }
 
 /* The inductor current is never below the current of either port. So with the output limit as inductor current neither port
@@ -102,6 +115,9 @@ static const char *start(void)
     if (settingsLost) {
         return "SETTINGS_LOST";
     }
+    if (calibrating == CALIBRATING_VOLTAGE) {
+        return "CALIBRATING"; /* a wire connects input and output */
+    }
     if (requested.mode != MODE_SUPPLY) {
         return "MODE_NOT_BUILT";
     }
@@ -115,15 +131,92 @@ static const char *start(void)
     return APP_Start(&limits, request_A()) ? NULL : faultName();
 }
 
-/* Returns NULL when they are saved. */
-static const char *save(void)
+/* These return NULL when it is done, otherwise the reason why not. */
+
+static const char *store(const Stored_t *next)
 {
-    APP_Stop();
-    if (!STORAGE_Save(&requested)) {
+    if (!STORAGE_Save(next)) {
         return "FAILED";
     }
+    stored = *next;
     settingsLost = false;
     return NULL;
+}
+
+static const char *saveLimits(void)
+{
+    APP_Stop();
+    const Stored_t next = {requested, stored.calibration};
+    return store(&next);
+}
+
+static const char *saveCalibration(void)
+{
+    if (calibrating == NOT_CALIBRATING) {
+        return "NOT_CALIBRATING";
+    }
+    APP_Stop();
+    if (settingsLost) {
+        return "SETTINGS_LOST"; /* else the defaults would be stored as if somebody had chosen them */
+    }
+    Stored_t next = stored;
+    if (!CALIBRATION_Compute(&next.calibration, points)) {
+        return "INCOMPLETE";
+    }
+    if (!APP_SetCalibration(&next.calibration)) {
+        return "IMPLAUSIBLE";
+    }
+    const char *refused = store(&next);
+    if (refused != NULL) {
+        APP_SetCalibration(&stored.calibration);
+    }
+    return refused;
+}
+
+static const char *calibrate(const Command_t *command)
+{
+    if (command->id == COMMAND_CAL_ENTER) {
+        memset(points, 0, sizeof points);
+    } else if (calibrating == NOT_CALIBRATING) {
+        return "NOT_CALIBRATING";
+    }
+    /* Only the currents need a running converter. */
+    if (command->id == COMMAND_CAL_MODE_I) {
+        calibrating = CALIBRATING_CURRENT;
+        return NULL;
+    }
+    APP_Stop();
+    calibrating = command->id == COMMAND_CAL_EXIT ? NOT_CALIBRATING : CALIBRATING_VOLTAGE;
+    return NULL;
+}
+
+/* Is the current what the two sensors see? Without a switching bridge none flows. When it steps up, the output gets less than
+   the inductor. */
+static const char *currentsDiffer(const AppReading_t *reading, int32_t actual_mA)
+{
+    if (app.state == APP_OFF) {
+        return actual_mA == 0 ? NULL : "NOT_RUNNING";
+    }
+    return reading->ratio > 0.0f && reading->ratio < STEPS_DOWN_BELOW ? NULL : "NOT_STEPPING_DOWN";
+}
+
+static bool isVoltage(const Command_t *command)
+{
+    return command->point == POINT_VOLTAGE_LOW || command->point == POINT_VOLTAGE_HIGH;
+}
+
+static const char *takePoint(const Command_t *command)
+{
+    const AppReading_t reading = APP_Read();
+
+    if (calibrating != (isVoltage(command) ? CALIBRATING_VOLTAGE : CALIBRATING_CURRENT)) {
+        return "NOT_CALIBRATING";
+    }
+    const char *refused = isVoltage(command) ? NULL : currentsDiffer(&reading, command->value);
+    if (refused == NULL) {
+        points[command->point] = (CalibrationPoint_t){APP_MeanSample(), (float)command->value * 0.001f, true};
+    }
+    return refused;
 }
 
 static void answer(const char *kind, const char *name, const char *result)
@@ -143,6 +236,14 @@ static void set(const Command_t *command)
     *setting = command->value;
     app.request_A = request_A();
     snprintf(text, sizeof text, "ACK:%s_OK:%ld\n", command->name, (long)command->value);
+    SERIAL_Write(text);
+}
+
+static void answerPoint(const Command_t *command)
+{
+    const MeanSample_t *counts = &points[command->point].counts;
+    snprintf(text, sizeof text, "ACK:%s_OK:%d,%d\n", command->name, (int)(isVoltage(command) ? counts->voltageIn / (float)VOLTAGE_OVERSAMPLING : counts->currentL),
+             (int)(isVoltage(command) ? counts->voltageOut / (float)VOLTAGE_OVERSAMPLING : counts->currentOut));
     SERIAL_Write(text);
 }
 
@@ -169,7 +270,23 @@ static void execute(const char *line)
         APP_ClearFault();
         break;
     case COMMAND_LIMITS_SAVE:
-        refused = save();
+        refused = saveLimits();
+        break;
+    case COMMAND_CAL_ENTER:
+    case COMMAND_CAL_EXIT:
+    case COMMAND_CAL_MODE_V:
+    case COMMAND_CAL_MODE_I:
+        refused = calibrate(&command);
+        break;
+    case COMMAND_CAL_POINT:
+        refused = takePoint(&command);
+        if (refused == NULL) {
+            answerPoint(&command);
+            return;
+        }
+        break;
+    case COMMAND_CAL_SAVE:
+        refused = saveCalibration();
         break;
     case COMMAND_INVALID:
         refused = "INVALID";
@@ -183,8 +300,9 @@ static void execute(const char *line)
 
 void COMMS_Init(void)
 {
-    requested = PROTOCOL_DEFAULTS;
-    settingsLost = STORAGE_Load(&requested) == STORAGE_BROKEN;
+    stored = (Stored_t){PROTOCOL_DEFAULTS, CALIBRATION_NOMINAL};
+    settingsLost = STORAGE_Load(&stored) == STORAGE_BROKEN || !APP_SetCalibration(&stored.calibration);
+    requested = stored.settings;
     SERIAL_Init();
 }
 

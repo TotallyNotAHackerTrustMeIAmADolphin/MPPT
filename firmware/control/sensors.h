@@ -1,8 +1,7 @@
 #pragma once
+#include "calibration.h"
 #include <stdbool.h>
 #include <stdint.h>
-
-#define VOLTAGE_OVERSAMPLING 8u
 
 /* Raw ADC values. Currents: one 12-bit conversion each, at PwmCompare_t.sample_ticks, currentLRipple at rippleSample_ticks.
    Voltages: sum of VOLTAGE_OVERSAMPLING conversions, added up by the ADC. One count of V_OUT more or less between two periods
@@ -32,4 +31,5 @@ typedef struct {
 
 /* Once per control step. ratio and period_ticks = the ones that the samples come from.
    Returns false when the sensors contradict each other: switch all outputs off. */
-bool SENSORS_Update(Sensors_t *sensors, const AdcSample_t *sample, float ratio, uint16_t period_ticks);
+bool SENSORS_Update(Sensors_t *sensors, const Calibration_t *calibration, const AdcSample_t *sample, float ratio,
+                    uint16_t period_ticks);

@@ -6,7 +6,8 @@ import unittest
 
 import test_firmware
 
-UNKNOWN, SET, INVALID, GET_LIMITS, START, STOP, RESET_FAULT = range(7)
+(UNKNOWN, SET, INVALID, GET_LIMITS, START, STOP, RESET_FAULT, LIMITS_SAVE, CAL_ENTER, CAL_EXIT, CAL_MODE_V, CAL_MODE_I, CAL_POINT,
+ CAL_SAVE) = range(14)
 SETTINGS = ("mode", "Vmax", "Vmin", "VinMax", "Imax", "Imin", "IinMin")
 
 
@@ -19,7 +20,7 @@ class Settings(C.Structure):
 
 
 class Command(C.Structure):
-    _fields_ = [("id", C.c_int), ("name", C.c_char * 32), ("setting", C.c_size_t), ("value", C.c_int32)]
+    _fields_ = [("id", C.c_int), ("name", C.c_char * 32), ("setting", C.c_size_t), ("point", C.c_size_t), ("value", C.c_int32)]
 
 
 class Telemetry(C.Structure):
@@ -79,8 +80,17 @@ class Commands(unittest.TestCase):
 
     def test_only_the_whole_command_starts(self):
         self.assertEqual([parse(f"CMD:{name}")[0] for name in ("GET_LIMITS", "START", "STOP", "RESET_FAULT")], [GET_LIMITS, START, STOP, RESET_FAULT])
-        for text in ("CMD:START:1", "CMD:STAR", "CMD:STARTS", "CMD:start", "START", "CMD:", "", "CMD::", "CMD:CAL_ENTER", "CMD:" + "X" * 59):
+        for text in ("CMD:START:1", "CMD:STAR", "CMD:STARTS", "CMD:start", "START", "CMD:", "", "CMD::", "CMD:CAL_START", "CMD:" + "X" * 59):
             self.assertEqual(parse(text)[0], UNKNOWN, text)
+
+    def test_calibration(self):
+        names = ("LIMITS_SAVE", "CAL_ENTER", "CAL_EXIT", "CAL_MODE_V", "CAL_MODE_I", "CAL_SAVE")
+        self.assertEqual([parse(f"CMD:{name}")[0] for name in names], [LIMITS_SAVE, CAL_ENTER, CAL_EXIT, CAL_MODE_V, CAL_MODE_I, CAL_SAVE])
+        for point, (name, most) in enumerate((("CAL_V_LOW", 80000), ("CAL_V_HIGH", 80000), ("CAL_I_LOW", 20000), ("CAL_I_HIGH", 20000))):
+            command = control.PROTOCOL_Parse(f"CMD:{name}:{most}".encode())
+            self.assertEqual((command.id, command.point, command.value), (CAL_POINT, point, most))
+            for value in ("-1", most + 1, "15.0", "NaN", ""):  # not moved to the border like a limit: that would be another voltage
+                self.assertEqual(parse(f"CMD:{name}:{value}")[0], INVALID)
 
     def test_random_characters_start_nothing(self):
         chance = random.Random(1)

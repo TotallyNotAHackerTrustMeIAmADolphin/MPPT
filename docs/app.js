@@ -302,13 +302,14 @@ function updateCalibrationUI(data) {
 
 function handleAnswer(line) {
     if (line === 'ACK:CAL_SAVE_OK') {
-        alert('Calibration saved.');
+        closeWizard();
+        alert('Calibration saved. The output is off.');
     } else if (line === 'ACK:LIMITS_SAVE_OK') {
         alert('Limits saved. The output is off.');
     } else if (line.startsWith('NACK:')) {
         if (line.startsWith('NACK:CAL_')) {
             if (wizardContainer.style.display === 'none') return; // the wizard sends several commands, say it once
-            wizardContainer.style.display = 'none';
+            closeWizard();
         }
         alert('The board refused: ' + line.slice('NACK:'.length));
     }
@@ -345,6 +346,11 @@ window.sendLimit = async (cmdPrefix, inputId) => {
 };
 
 // Wizard Handlers
+function closeWizard() {
+    wizardContainer.style.display = 'none';
+    sendCommand('CMD:CAL_EXIT'); // also switches the output off
+}
+
 startVoltCalBtn.addEventListener('click', () => {
     if (!port) {
         alert('Please connect to the device first.');
@@ -381,14 +387,12 @@ window.wizShowStep = (mode, step) => {
 
 window.wizEnableCurrentModeFlow = async () => {
     await sendCommand('CMD:CAL_MODE_I');
+    await sendCommand('CMD:START');
     wizShowStep('i', 2);
 };
 
-window.wizClose = async () => {
-    if (confirm('Are you sure you want to abort calibration?')) {
-        await sendCommand('CMD:CAL_EXIT');
-        wizardContainer.style.display = 'none';
-    }
+window.wizClose = () => {
+    if (confirm('Are you sure you want to abort calibration?')) closeWizard();
 };
 
 window.wizRecord = async (point) => {
@@ -411,11 +415,8 @@ window.wizRecord = async (point) => {
     wizShowStep(currentWizMode, currentWizStep + 1);
 };
 
-window.wizFinish = async () => {
-    await sendCommand('CMD:CAL_SAVE');
-    await sendCommand('CMD:CAL_EXIT');
-    wizardContainer.style.display = 'none';
-};
+// The board may refuse. Its answer closes the wizard, see handleAnswer.
+window.wizFinish = () => sendCommand('CMD:CAL_SAVE');
 
 saveLimitsBtn.addEventListener('click', () => sendCommand('CMD:LIMITS_SAVE'));
 startBtn.addEventListener('click', () => sendCommand('CMD:START'));

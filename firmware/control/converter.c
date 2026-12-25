@@ -17,14 +17,14 @@ static bool refreshIsDue(Converter_t *converter, uint16_t period_ticks)
     return true;
 }
 
-bool CONVERTER_Step(Converter_t *converter, const AdcSample_t *sample, const PortLimits_t *limits, float request_A,
-                    PwmCompare_t *compare)
+bool CONVERTER_Step(Converter_t *converter, const Calibration_t *calibration, const AdcSample_t *sample, const PortLimits_t *limits,
+                    float request_A, PwmCompare_t *compare)
 {
     Sensors_t *sensors = &converter->sensors;
     CurrentLoop_t *loop = &converter->loop;
     const uint16_t running_ticks = converter->running.period_ticks;
 
-    if (!SENSORS_Update(sensors, sample, converter->sampled.ratio, converter->sampled.period_ticks)) {
+    if (!SENSORS_Update(sensors, calibration, sample, converter->sampled.ratio, converter->sampled.period_ticks)) {
         return false;
     }
     const float ratio = CURRENT_LOOP_Step(loop, sensors, limits, request_A, running_ticks);

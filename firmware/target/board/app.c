@@ -5,6 +5,7 @@
 #include "registers.h"
 #include "st.h"
 #include <math.h>
+#include <string.h>
 
 #define mV_PER_V 1000.0f
 
@@ -37,15 +38,20 @@ enum { START_COME_TO_REST, START_ENABLE, START_FIRST_PERIOD };
 /* 32 kHz / 4 / 8 = 1 ms */
 #define WATCHDOG_RELOAD 7u
 
+/* About 1 ms in the main loop. */
+#define MEAN_SAMPLES 64u
+
 /* About 0.5 us. The second current sample can end just after the period. */
 #define ADC_PATIENCE 20u
 
 App_t app;
 
+static Calibration_t calibration;
 static TripCodes_t codes;
 static Converter_t converter;
 static StartTest_t startTest;
 static AdcSample_t lastSample;
+static MeanSample_t mean;
 static uint32_t phase; /* within a slot of the test, or of the way into operation */
 static StartPulse_t pulse;
 static float pulse_A;
@@ -183,7 +189,7 @@ static void startConverter(const Sensors_t *measured)
 static void control(const AdcSample_t *sample)
 {
     PwmCompare_t compare;
-    if (!CONVERTER_Step(&converter, sample, &app.limits, app.request_A, &compare)) {
+    if (!CONVERTER_Step(&converter, &calibration, sample, &app.limits, app.request_A, &compare)) {
         stop(APP_STOP_CONTROL);
         return;
     }
@@ -202,7 +208,7 @@ static void control(const AdcSample_t *sample)
 static Sensors_t measure(const AdcSample_t *sample)
 {
     Sensors_t sensors = {0};
-    SENSORS_Update(&sensors, sample, 0.0f, PWM_PERIOD_MIN_TICKS);
+    SENSORS_Update(&sensors, &calibration, sample, 0.0f, PWM_PERIOD_MIN_TICKS);
     return sensors;
 }
 
@@ -258,7 +264,8 @@ void APP_Init(void)
     DBGMCU->APB2FZ |= DBGMCU_APB2FZ_DBG_HRTIM1_STOP;
     DBGMCU->APB1FZR1 |= DBGMCU_APB1FZR1_DBG_IWDG_STOP;
 
-    codes = TRIPS_Compute(80000u, 80000u);
+    calibration = CALIBRATION_NOMINAL;
+    codes = TRIPS_Compute(&calibration, 80000u, 80000u);
     COMPARATORS_Init(&codes);
 
     startAdc(&hadc1, HAL_ADCEx_InjectedStart);
@@ -294,7 +301,7 @@ static AppStop_t settingsFault(void)
 static float temperatureShare(void)
 {
     static uint32_t sampledAt_ms;
-    const McuCalibration_t calibration = {*TEMPSENSOR_CAL1_ADDR, *TEMPSENSOR_CAL2_ADDR};
+    const McuCalibration_t factory = {*TEMPSENSOR_CAL1_ADDR, *TEMPSENSOR_CAL2_ADDR};
 
     if ((ADC2->ISR & ADC3->ISR & ADC5->ISR & ADC_ISR_EOC) != 0u) {
         const TemperatureSample_t sample = {
@@ -302,7 +309,7 @@ static float temperatureShare(void)
             .fetB = (uint16_t)ADC2->DR,
             .mcu = (uint16_t)ADC5->DR,
         };
-        TEMPERATURE_Update(&app.temperatures, &sample, &calibration);
+        TEMPERATURE_Update(&app.temperatures, &sample, &factory);
         sampledAt_ms = HAL_GetTick();
     }
     return HAL_GetTick() - sampledAt_ms < TEMPERATURE_PATIENCE_ms ? TEMPERATURE_CurrentShare(&app.temperatures) : 0.0f;
@@ -329,7 +336,7 @@ bool APP_Start(const PortLimits_t *limits, float request_A)
     if (share <= 0.0f) {
         return refuse(APP_STOP_TEMPERATURE);
     }
-    codes = TRIPS_Compute((uint32_t)(limits->voltageInMax_V * mV_PER_V),
+    codes = TRIPS_Compute(&calibration, (uint32_t)(limits->voltageInMax_V * mV_PER_V),
                           (uint32_t)(limits->voltageOutMax_V * mV_PER_V));
 
     const TimerEdges_t referencesLow = EDGES_Idle(FET_NONE);
@@ -370,11 +377,49 @@ void APP_Stop(void)
     __enable_irq();
 }
 
+bool APP_SetCalibration(const Calibration_t *wanted)
+{
+    if (app.state != APP_OFF || !CALIBRATION_IsPlausible(wanted)) {
+        return false;
+    }
+    calibration = *wanted;
+    return true;
+}
+
+MeanSample_t APP_MeanSample(void)
+{
+    return mean;
+}
+
 void APP_ClearFault(void)
 {
     if (app.state == APP_OFF) {
         app.lastStop = APP_STOP_NONE;
     }
+}
+
+static void updateMean(void)
+{
+    static uint32_t sums[4], count;
+    __disable_irq();
+    const AdcSample_t sample = lastSample;
+    __enable_irq();
+
+    sums[0] += sample.currentL;
+    sums[1] += sample.currentOut;
+    sums[2] += sample.voltageIn;
+    sums[3] += sample.voltageOut;
+    if (++count < MEAN_SAMPLES) {
+        return;
+    }
+    mean = (MeanSample_t){
+        .currentL = (float)sums[0] / (float)MEAN_SAMPLES,
+        .currentOut = (float)sums[1] / (float)MEAN_SAMPLES,
+        .voltageIn = (float)sums[2] / (float)MEAN_SAMPLES,
+        .voltageOut = (float)sums[3] / (float)MEAN_SAMPLES,
+    };
+    memset(sums, 0, sizeof sums);
+    count = 0u;
 }
 
 AppReading_t APP_Read(void)
@@ -400,6 +445,7 @@ AppReading_t APP_Read(void)
 void APP_Poll(void)
 {
     interruptsWithoutMainLoop = 0u;
+    updateMean();
     const float share = temperatureShare();
     if (app.state == APP_OFF) {
         return;

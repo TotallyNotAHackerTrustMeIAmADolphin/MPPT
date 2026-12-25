@@ -55,6 +55,13 @@ void APP_Init(void);
 bool APP_Start(const PortLimits_t *limits, float request_A);
 void APP_Stop(void);
 
+/* Returns false for a calibration that makes no sense, and unless the converter is off. It moves the trips as well, from the
+   next start on. */
+bool APP_SetCalibration(const Calibration_t *wanted);
+
+/* ADC counts for the calibration, averaged over the last calls of APP_Poll. */
+MeanSample_t APP_MeanSample(void);
+
 /* Forgets why it stopped. Does not start anything. */
 void APP_ClearFault(void);
 

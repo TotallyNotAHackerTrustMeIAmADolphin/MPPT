@@ -33,6 +33,14 @@ class AdcSample(C.Structure):
     _fields_ = [(name, C.c_uint16) for name in ("currentL", "currentLRipple", "currentOut", "voltageIn", "voltageOut")]
 
 
+class Scale(C.Structure):
+    _fields_ = [("perCount", C.c_float), ("atZero", C.c_float)]
+
+
+class Calibration(C.Structure):
+    _fields_ = [(name, Scale) for name in ("currentL", "currentOut", "voltageIn", "voltageOut")]
+
+
 class Sensors(C.Structure):
     _fields_ = [(name, C.c_float) for name in ("currentL_A", "voltageIn_V", "voltageOut_V", "currentOut_A", "currentGap_A")] + [
         ("jumps", C.c_uint8), ("flat", C.c_uint8), ("clipped", C.c_int8), ("started", C.c_bool), ("failed", C.c_bool)]
@@ -93,22 +101,23 @@ def build_control():
     if not library.exists() or library.stat().st_mtime < max(file.stat().st_mtime for file in (FIRMWARE / "control").iterdir()):
         compile_control(library)  # only when needed: Windows locks the library while another test run uses it
     control = C.CDLL(str(library))
+    control.nominal = Calibration.in_dll(control, "CALIBRATION_NOMINAL")
     control.MODULATOR_Period.argtypes = [C.c_uint16, C.c_float, C.c_float, C.c_float]
     control.MODULATOR_Period.restype = C.c_uint16
     control.MODULATOR_Compute.argtypes = [C.c_float, C.c_uint16, C.c_bool, C.POINTER(PwmCompare)]
     control.MODULATOR_Compute.restype = C.c_bool
-    control.TRIPS_Compute.argtypes = [C.c_uint32, C.c_uint32]
+    control.TRIPS_Compute.argtypes = [C.POINTER(Calibration), C.c_uint32, C.c_uint32]
     control.TRIPS_Compute.restype = TripCodes
     control.CURRENT_LOOP_Step.argtypes = [C.POINTER(CurrentLoop), C.POINTER(Sensors), C.POINTER(PortLimits), C.c_float, C.c_uint16]
     control.CONVERTER_Start.argtypes = [C.POINTER(Converter), C.c_float, C.c_uint16, C.POINTER(PwmCompare)]
     control.CONVERTER_Start.restype = C.c_bool
-    control.CONVERTER_Step.argtypes = [C.POINTER(Converter), C.POINTER(AdcSample), C.POINTER(PortLimits), C.c_float, C.POINTER(PwmCompare)]
+    control.CONVERTER_Step.argtypes = [C.POINTER(Converter), C.POINTER(Calibration), C.POINTER(AdcSample), C.POINTER(PortLimits), C.c_float, C.POINTER(PwmCompare)]
     control.CONVERTER_Step.restype = C.c_bool
     control.START_TEST_Step.argtypes = [C.POINTER(StartTest)] + 4 * [C.c_float] + [C.POINTER(StartPulse)]
     control.EDGES_Run.argtypes, control.EDGES_Run.restype = [C.POINTER(PwmCompare)], TimerEdges
     control.EDGES_Pulse.argtypes, control.EDGES_Pulse.restype = [C.POINTER(StartPulse)], TimerEdges
     control.EDGES_Idle.argtypes, control.EDGES_Idle.restype = [C.c_int], TimerEdges
-    control.SENSORS_Update.argtypes = [C.POINTER(Sensors), C.POINTER(AdcSample), C.c_float, C.c_uint16]
+    control.SENSORS_Update.argtypes = [C.POINTER(Sensors), C.POINTER(Calibration), C.POINTER(AdcSample), C.c_float, C.c_uint16]
     control.SENSORS_Update.restype = C.c_bool
     control.CURRENT_LOOP_Step.restype = C.c_float
     control.TEMPERATURE_Update.argtypes = [C.POINTER(Temperatures), C.POINTER(TemperatureSample), C.POINTER(McuCalibration)]
@@ -155,7 +164,7 @@ def current_controller(limits, request, start_ratio, start_ticks=PERIOD_TICKS, n
         if not sample:
             return running
         adc = AdcSample(counts(sample["isense_l"]), counts(sample["isense_l_ripple"]), counts(sample["isense_out"]), counts(sample["vsense_in"], 8), counts(sample["vsense_out"], 8))
-        return running if control.CONVERTER_Step(converter, adc, limits, request(time_5us), compare) else None
+        return running if control.CONVERTER_Step(converter, control.nominal, adc, limits, request(time_5us), compare) else None
     return step
 
 
@@ -265,10 +274,10 @@ class TripThresholds(unittest.TestCase):
     def test_voltage_trips_follow_the_limits_up_to_86_V(self):
         volt = lambda code: code * 3.32 / 4096 * 204.7 / 4.7
         for limit_mV, trip_V in ((14400, 16.4), (57000, 59.0), (80000, 82.0), (84000, 86.0), (90000, 86.0), (2**32 - 1, 86.0)):
-            codes = control.TRIPS_Compute(limit_mV, 0)
+            codes = control.TRIPS_Compute(control.nominal, limit_mV, 0)
             self.assertAlmostEqual(volt(codes.voltageIn), trip_V, delta=0.05)
             self.assertAlmostEqual(volt(codes.voltageOut), 2.0, delta=0.05)
-            self.assertEqual(control.TRIPS_Compute(0, limit_mV).voltageOut, codes.voltageIn)
+            self.assertEqual(control.TRIPS_Compute(control.nominal, 0, limit_mV).voltageOut, codes.voltageIn)
 
 
 # Controllers that are wrong on purpose: (V_OUT / V_IN at the start) -> compare(period, sample)
@@ -323,7 +332,7 @@ class TripsSurviveWrongController(unittest.TestCase):
 
     def run_wrong(self, setup, controller, periods, trips=True):
         source, load, vin_V, vout_V, vin_max_V, vout_max_V, il_A = setup
-        codes = control.TRIPS_Compute(round(vin_max_V * 1000), round(vout_max_V * 1000)) if trips else None
+        codes = control.TRIPS_Compute(control.nominal, round(vin_max_V * 1000), round(vout_max_V * 1000)) if trips else None
         signals = stage.run(controller(vout_V / vin_V), source, load, vin_V, vout_V, periods, periods, il_A, codes)
         if trips:
             self.assertLess(max(signals["in"]), vin_max_V + 3)
@@ -574,7 +583,7 @@ class TwoWayFlow(unittest.TestCase):
                 sample = {**sample, adc_glitch[0]: adc_glitch[1]}
             last = controller(period, sample)
             return last
-        codes = control.TRIPS_Compute(vin_max_V * 1000, vout_max_V * 1000)
+        codes = control.TRIPS_Compute(control.nominal, vin_max_V * 1000, vout_max_V * 1000)
         signals = stage.run(compare, source, load, vin_V, vout_V, periods, periods, trips=codes, tamper=tamper)
         if off is not None:
             self.assertEqual(stage.trip is not None, off, f"switched off by {stage.trip}")
@@ -725,7 +734,7 @@ class TwoWayFlow(unittest.TestCase):
 
     def test_motor_too_fast_downhill_leaves_the_battery_alone(self):
         """The motor port follows the motor, no firmware can stop that. The battery port must not."""
-        codes = control.TRIPS_Compute(57000, 57000)
+        codes = control.TRIPS_Compute(control.nominal, 57000, 57000)
         controller = current_controller(PortLimits(12.5, 57, 12.5, 57, 20), reverse, 45 / 51.2)
         signals = stage.run(controller, battery("vin", 51.2), turned_motor("vout", "pwl(0 45 5e-4 45 2.5e-3 75)"), 51.2, 45, 600, 600, trips=codes)
         self.assertEqual(stage.trip[0], "voltageOut")
@@ -780,7 +789,7 @@ class TwoWayFlow(unittest.TestCase):
                 with self.subTest(name):
                     vin_max_V, vout_max_V = (57, 29) if port == "out" else (29, 57)
                     controller = current_controller(PortLimits(12.5, vin_max_V, 12.5, vout_max_V, 20), request, vout_V / vin_V)
-                    codes = control.TRIPS_Compute(vin_max_V * 1000, vout_max_V * 1000)
+                    codes = control.TRIPS_Compute(control.nominal, vin_max_V * 1000, vout_max_V * 1000)
                     signals = stage.run(controller, source, sink, vin_V, vout_V, 1000, 1000, trips=codes)
                     self.assertIsNone(stage.trip)
                     self.assertGreater(max(signals[port]), 30)  # it was at the limit, with nearly full current

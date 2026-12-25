@@ -8,7 +8,7 @@
 </head>
 <body>
     <header>
-        <h1>MPPT Controller Dashboard <span style="font-size: 0.4em; vertical-align: middle; opacity: 0.6;">v1.8</span></h1>
+        <h1>MPPT Controller Dashboard <span style="font-size: 0.4em; vertical-align: middle; opacity: 0.6;">v1.9</span></h1>
         <div style="display: flex; align-items: center;">
             <button id="connectBtn">Connect to Device</button>
             <span id="status" class="disconnected" style="margin-left: 10px;">Disconnected</span>
@@ -115,7 +115,7 @@
                     <h2>Voltage Calibration</h2>
                     <p>Connect your power supply to <b>both the input and output</b> terminals.</p>
                     <p>Adjust the supply to exactly <b>15.0 V</b> (or close to it).</p>
-                    <div class="alert info">Note: Ensure the bridge is solid before proceeding.</div>
+                    <div class="alert info">Connect no battery and no load. The converter stays off.</div>
                     <button onclick="wizShowStep('v', 2)" class="primary">Next</button>
                     <button onclick="wizClose()" class="secondary">Cancel</button>
                 </div>
@@ -136,7 +136,7 @@
 
                 <div id="step-v-3" class="wizard-step" style="display: none;">
                     <h2>Step 2: Voltage High Point</h2>
-                    <p>Set supply to <b>~24.0 V</b> and enter the exact reading:</p>
+                    <p>Set supply to <b>24 V or more</b> (at most 80 V) and enter the exact reading. The higher, the more exact:</p>
                     <div class="form-group">
                         <label>Multimeter Voltage (V):</label>
                         <input type="number" step="0.001" id="wiz_V_high" value="24.000">
@@ -149,26 +149,27 @@
                 </div>
 
                 <div id="step-v-4" class="wizard-step" style="display: none;">
-                    <h2>Voltage Calibration Complete!</h2>
-                    <p>Click below to save the voltage calibration on the board.</p>
+                    <h2>Save the voltage calibration</h2>
+                    <p>The board refuses it if the two readings cannot be right.</p>
                     <button onclick="wizFinish()" class="primary">Save & Exit</button>
                 </div>
 
                 <!-- Current Calibration Flow -->
                 <div id="step-i-1" class="wizard-step" style="display: none;">
                     <h2>Current Calibration</h2>
-                    <p>Connect supply to <b>Input</b> and an electronic load to <b>Output</b>.</p>
-                    <p><b>WARNING:</b> Clicking 'Next' will activate <b>Pass-through mode</b> (MOSFETs ON).</p>
-                    <button onclick="wizEnableCurrentModeFlow()" class="primary">Next (Enable Pass-through)</button>
+                    <p>Connect a supply of <b>about 30 V</b> to the <b>input</b>, and an electronic load with a multimeter in series to the <b>output</b>.</p>
+                    <p>Set the limits first: mode bench supply, output voltage <b>12 V</b>, output current above the largest test current. The output voltage must be well below the input voltage.</p>
+                    <p><b>WARNING:</b> 'Start' switches the converter on: 12 V at the output.</p>
+                    <button onclick="wizEnableCurrentModeFlow()" class="primary">Start</button>
                     <button onclick="wizClose()" class="secondary">Cancel</button>
                 </div>
 
                 <div id="step-i-2" class="wizard-step" style="display: none;">
                     <h2>Step 1: Current Low Point</h2>
-                    <p>Set load to <b>~0.50 A</b> and enter the exact reading:</p>
+                    <p>Set load to <b>~1 A</b> and enter the exact reading:</p>
                     <div class="form-group">
                         <label>Multimeter Current (A):</label>
-                        <input type="number" step="0.001" id="wiz_I_low" value="0.500">
+                        <input type="number" step="0.001" id="wiz_I_low" value="1.000">
                     </div>
                     <div class="live-raw">
                         Ain Raw: <span id="wiz_Ain_raw_i1">0</span> | Aout Raw: <span id="wiz_Aout_raw_i1">0</span>
@@ -179,21 +180,22 @@
 
                 <div id="step-i-3" class="wizard-step" style="display: none;">
                     <h2>Step 2: Current High Point</h2>
-                    <p>Set load to <b>~2.00 A</b> and enter the exact reading:</p>
+                    <p>Set load to <b>5 A or more</b> (at most 20 A) and enter the exact reading. The higher, the more exact:</p>
                     <div class="form-group">
                         <label>Multimeter Current (A):</label>
-                        <input type="number" step="0.001" id="wiz_I_high" value="2.000">
+                        <input type="number" step="0.001" id="wiz_I_high" value="5.000">
                     </div>
                     <div class="live-raw">
                         Ain Raw: <span id="wiz_Ain_raw_i2">0</span> | Aout Raw: <span id="wiz_Aout_raw_i2">0</span>
                     </div>
                     <button onclick="wizRecord('I_HIGH')" class="primary">Record & Next</button>
                     <button onclick="wizShowStep('i', 2)" class="secondary">Back</button>
+                    <button onclick="wizClose()" class="secondary">Abort</button>
                 </div>
 
                 <div id="step-i-4" class="wizard-step" style="display: none;">
-                    <h2>Current Calibration Complete!</h2>
-                    <p>Click below to save the current calibration on the board.</p>
+                    <h2>Save the current calibration</h2>
+                    <p>This switches the output off. The board refuses it if the two readings cannot be right.</p>
                     <button onclick="wizFinish()" class="primary">Save & Exit</button>
                 </div>
             </div>

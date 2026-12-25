@@ -44,6 +44,22 @@ static const struct {
     {"STOP", COMMAND_STOP},
     {"RESET_FAULT", COMMAND_RESET_FAULT},
     {"LIMITS_SAVE", COMMAND_LIMITS_SAVE},
+    {"CAL_ENTER", COMMAND_CAL_ENTER},
+    {"CAL_EXIT", COMMAND_CAL_EXIT},
+    {"CAL_MODE_V", COMMAND_CAL_MODE_V},
+    {"CAL_MODE_I", COMMAND_CAL_MODE_I},
+    {"CAL_SAVE", COMMAND_CAL_SAVE},
+};
+
+static const struct {
+    const char *name;
+    size_t point;
+    int32_t max;
+} pointCommands[] = {
+    {"CAL_V_LOW", POINT_VOLTAGE_LOW, 80000},
+    {"CAL_V_HIGH", POINT_VOLTAGE_HIGH, 80000},
+    {"CAL_I_LOW", POINT_CURRENT_LOW, 20000},
+    {"CAL_I_HIGH", POINT_CURRENT_HIGH, 20000},
 };
 
 #define COUNT(array) (sizeof(array) / sizeof((array)[0]))
@@ -113,6 +129,13 @@ Command_t PROTOCOL_Parse(const char *line)
         command.setting = known->setting;
         command.value = possible;
     }
+    for (size_t i = 0; i < COUNT(pointCommands); i++) {
+        if (strcmp(command.name, pointCommands[i].name) == 0) {
+            const bool isNumber = value != NULL && parseNumber(value, &command.value);
+            command.id = isNumber && command.value >= 0 && command.value <= pointCommands[i].max ? COMMAND_CAL_POINT : COMMAND_INVALID;
+            command.point = pointCommands[i].point;
+        }
+    }
     return command;
 }
 
@@ -150,4 +173,11 @@ int PROTOCOL_WriteLimits(char *text, size_t size, const Settings_t *settings)
                     ",\"Imax\":%" PRId32 ",\"Imin\":%" PRId32 ",\"IinMin\":%" PRId32 "}\n",
                     settings->mode, settings->voltageOutMax_mV, settings->voltageInMin_mV, settings->voltageInMax_mV,
                     settings->currentOutMax_mA, settings->currentOutMin_mA, settings->currentInMin_mA);
+}
+
+int PROTOCOL_WriteRaw(char *text, size_t size, const MeanSample_t *counts)
+{
+    return snprintf(text, size, "{\"type\":\"cal_raw\",\"Vin_raw\":%d,\"Vout_raw\":%d,\"Ain_raw\":%d,\"Aout_raw\":%d}\n",
+                    (int)counts->voltageIn / (int)VOLTAGE_OVERSAMPLING, (int)counts->voltageOut / (int)VOLTAGE_OVERSAMPLING,
+                    (int)counts->currentL, (int)counts->currentOut);
 }
