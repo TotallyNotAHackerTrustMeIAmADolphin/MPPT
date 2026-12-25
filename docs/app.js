@@ -303,6 +303,8 @@ function updateCalibrationUI(data) {
 function handleAnswer(line) {
     if (line === 'ACK:CAL_SAVE_OK') {
         alert('Calibration saved.');
+    } else if (line === 'ACK:LIMITS_SAVE_OK') {
+        alert('Limits saved. The output is off.');
     } else if (line.startsWith('NACK:')) {
         if (line.startsWith('NACK:CAL_')) {
             if (wizardContainer.style.display === 'none') return; // the wizard sends several commands, say it once

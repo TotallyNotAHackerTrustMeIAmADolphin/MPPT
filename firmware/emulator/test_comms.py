@@ -3,12 +3,15 @@ import contextlib
 import io
 import itertools
 import json
+import struct
 import sys
 import unittest
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
-from chip import Chip
+import chip as chip_module
+from chip import FLASH_CR, FLASH_OPTR, FLASH_SR, GPIOA, Chip, PowerLost, SettingsFlash
 from mppt_tool import MPPTTool
 from test_chip import average, battery, closed_loop
 
@@ -104,6 +107,165 @@ class Comms(unittest.TestCase):
         self.assertEqual([name[2:name[0]].decode("utf-16-le") for name in names], ["openMPPT", "openMPPT v1.4", "0" * 24])
 
 
+class StoredSettings(unittest.TestCase):
+    OLD, NEW = {"SET_V_MAX": 28800, "SET_I_MAX": 10000}, {"SET_V_MAX": 14400, "SET_I_MAX": 3000}
+    OPERATIONS = 7  # erase, five double words, erase the old page
+
+    def setUp(self):
+        self.flash = SettingsFlash()
+
+    def switch_on(self):
+        self.flash.power_fails_at, self.flash.first_word = None, None
+        chip = Chip(flash=self.flash)
+        chip.pins_V["voltageOut"] = 12 * 4.7 / 204.7
+        chip.main_loop()
+        return chip
+
+    def send(self, chip, command):
+        tool = MPPTTool("emulated")
+        tool.ser = Port(chip)
+        with contextlib.redirect_stdout(io.StringIO()):
+            return tool.send_cmd(f"CMD:{command}")
+
+    def save(self, chip, settings):
+        for name, value in settings.items():
+            self.send(chip, f"{name}:{value}")
+        return self.send(chip, "LIMITS_SAVE")
+
+    def limits(self, chip):
+        limits = json.loads(self.send(chip, "GET_LIMITS"))
+        return {"SET_V_MAX": limits["Vmax"], "SET_I_MAX": limits["Imax"]}
+
+    def test_survive_a_reset(self):
+        for settings in (self.OLD, self.NEW, self.OLD):
+            self.assertEqual(self.save(self.switch_on(), settings), "ACK:LIMITS_SAVE_OK")
+            self.assertEqual(self.limits(self.switch_on()), settings)
+
+    def test_every_setting_survives(self):
+        chip = self.switch_on()
+        self.save(chip, {"SET_MODE": 1, "SET_V_MAX": 1001, "SET_V_MIN": 12502, "SET_VIN_MAX": 12503, "SET_I_MAX": 1004, "SET_I_MIN": -1005,
+                         "SET_I_IN_MIN": -1006})
+        self.assertEqual(self.send(self.switch_on(), "GET_LIMITS"), self.send(chip, "GET_LIMITS"))
+
+    def test_only_a_saved_setting_survives(self):
+        chip = self.switch_on()
+        self.save(chip, self.OLD)
+        self.send(chip, "SET_V_MAX:50000")
+        self.assertEqual(self.limits(self.switch_on()), self.OLD)
+
+    def test_board_that_never_saved_starts_with_the_defaults(self):
+        chip = self.switch_on()
+        self.assertEqual(self.limits(chip), {"SET_V_MAX": 24000, "SET_I_MAX": 2000})
+        self.assertEqual(self.send(chip, "START"), "ACK:START_OK")
+
+    def test_supply_fails_at_any_moment_while_saving(self):
+        for sequence in range(2):  # the new ones go into the other page every time
+            for operation in range(self.OPERATIONS):
+                with self.subTest(sequence=sequence, operation=operation):
+                    self.flash = SettingsFlash()
+                    for _ in range(sequence + 1):
+                        self.save(self.switch_on(), self.OLD)
+                    chip = self.switch_on()
+                    self.flash.power_fails_at = len(self.flash.log) + operation
+                    with self.assertRaises(PowerLost):
+                        self.save(chip, self.NEW)
+                    chip = self.switch_on()
+                    self.assertEqual(self.limits(chip), self.OLD if operation < self.OPERATIONS - 1 else self.NEW)
+                    self.assertEqual(self.save(chip, self.NEW), "ACK:LIMITS_SAVE_OK")
+                    self.assertEqual(self.limits(self.switch_on()), self.NEW)
+
+    def test_supply_fails_between_two_operations(self):
+        """Then both pages hold complete settings, and the newer ones count."""
+        self.save(self.switch_on(), self.OLD)
+        for settings in (self.NEW, self.OLD, self.NEW):
+            before = dict(self.flash.words)
+            self.save(self.switch_on(), settings)
+            self.flash.words = before | self.flash.words
+            self.assertEqual(self.limits(self.switch_on()), settings)
+
+    def test_supply_fails_while_saving_for_the_first_time(self):
+        self.flash.power_fails_at = 3
+        with self.assertRaises(PowerLost):
+            self.save(Chip(flash=self.flash), self.NEW)
+        chip = self.switch_on()
+        self.assertEqual(self.send(chip, "START"), "NACK:START_SETTINGS_LOST")
+
+    def damaged(self):
+        """The saved settings with one change: a flipped bit, or a double word that raises the NMI."""
+        self.save(self.switch_on(), self.OLD)
+        words = dict(self.flash.words)
+        for address, bit in itertools.product(words, (0, 13, 31)):
+            self.flash.words = words | {address: words[address] ^ 1 << bit}
+            yield address, bit
+        self.flash.words = words
+        for address in {address & ~7 for address in words}:
+            self.flash.unreadable = {address}
+            yield address, "unreadable"
+            self.flash.words, self.flash.unreadable = words, set()
+
+    def test_damaged_settings_do_not_start_the_converter(self):
+        """The defaults allow 24 V: too much for the 12 V battery that the lost ones may have been for."""
+        for damage in self.damaged():
+            with self.subTest(damage):
+                chip = self.switch_on()
+                self.assertEqual(self.send(chip, "START"), "NACK:START_SETTINGS_LOST")
+                self.assertEqual((chip.state, chip.outputs), ("off", set()))
+
+    def test_settings_of_another_firmware_are_not_used(self):
+        """Complete and undamaged, but the numbers may mean something else there."""
+        self.save(self.switch_on(), self.OLD)
+        *addresses, checksum = sorted(self.flash.words)
+        for layout, answer in ((1, "ACK:START_OK"), (2, "NACK:START_SETTINGS_LOST")):
+            self.flash.words[addresses[0]] = layout
+            self.flash.words[checksum] = zlib.crc32(struct.pack("<9I", *(self.flash.words[address] for address in addresses)))
+            self.assertEqual(self.send(self.switch_on(), "START"), answer)
+
+    def test_saving_again_repairs_them(self):
+        for damage in self.damaged():
+            if damage[1] != "unreadable" and damage[1] != 0:
+                continue
+            with self.subTest(damage):
+                chip = self.switch_on()
+                self.assertEqual(self.save(chip, self.NEW), "ACK:LIMITS_SAVE_OK")
+                self.assertEqual(self.send(chip, "START"), "ACK:START_OK")
+                self.assertEqual(self.limits(self.switch_on()), self.NEW)
+                self.assertEqual(self.send(self.switch_on(), "START"), "ACK:START_OK")
+
+    def test_refused_write_is_reported_and_keeps_the_old_ones(self):
+        """The flash takes the commands but the cells do not change."""
+        self.save(self.switch_on(), self.OLD)
+        chip = self.switch_on()
+        self.flash.write = lambda address, value: 0
+        self.assertEqual(self.save(chip, self.NEW), "NACK:LIMITS_SAVE_FAILED")
+        del self.flash.write
+        self.assertEqual(self.limits(self.switch_on()), self.OLD)
+
+    def test_old_error_flag_does_not_stop_it(self):
+        chip = self.switch_on()
+        chip.registers[FLASH_SR] = 1 << 7
+        self.assertEqual(self.save(chip, self.NEW), "ACK:LIMITS_SAVE_OK")
+
+    def test_chip_with_one_bank(self):
+        """The option bit DBANK. The pages do not exist then, reading them would crash."""
+        chip_module.AFTER_RESET[FLASH_OPTR], before = 0, chip_module.AFTER_RESET[FLASH_OPTR]
+        self.addCleanup(chip_module.AFTER_RESET.__setitem__, FLASH_OPTR, before)
+        chip = self.switch_on()
+        self.assertEqual(self.save(chip, self.NEW), "NACK:LIMITS_SAVE_FAILED")
+        self.assertEqual(self.send(chip, "START"), "NACK:START_SETTINGS_LOST")
+        self.assertEqual(self.flash.log, [])
+
+    def test_flash_is_locked_again(self):
+        chip = self.switch_on()
+        self.save(chip, self.NEW)
+        self.assertTrue(chip.get(FLASH_CR) >> 31)
+
+    def test_nmi_for_another_reason_still_kills(self):
+        chip = self.switch_on()
+        with self.assertRaisesRegex(RuntimeError, "stuck in NMI_Handler"):
+            chip.call("NMI_Handler")
+        self.assertEqual(chip.get(GPIOA) >> 16 & 0xF, 0b0101)  # PA8 and PA9 are plain outputs
+
+
 class WhileCurrentFlows(unittest.TestCase):
     """The same firmware drives the simulated power stage, and the commands come in between."""
 
@@ -150,6 +312,12 @@ class WhileCurrentFlows(unittest.TestCase):
     def test_stop_and_start_again(self):
         self.talk({5: "START", 400: "STOP", 500: "START"}, 900)
         self.assertEqual(self.answers, ["ACK:START_OK", "ACK:STOP_OK", "ACK:START_OK"])
+        self.assertEqual((self.outputs_between(300, 399), self.outputs_between(410, 499), self.outputs_between(800, 899)), ({4}, {0}, {4}))
+
+    def test_saving_switches_off_first(self):
+        """The emulator raises an error when the flash is written while an output is on."""
+        self.talk({5: "SET_I_MAX:8000", 10: "START", 400: "LIMITS_SAVE", 500: "START"}, 900)
+        self.assertEqual(self.answers, ["ACK:SET_I_MAX_OK:8000", "ACK:START_OK", "ACK:LIMITS_SAVE_OK", "ACK:START_OK"])
         self.assertEqual((self.outputs_between(300, 399), self.outputs_between(410, 499), self.outputs_between(800, 899)), ({4}, {0}, {4}))
 
     def test_limits_reach_the_converter_and_stay_while_it_runs(self):

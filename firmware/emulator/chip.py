@@ -1,7 +1,7 @@
 """Runs the finished firmware of the v1.4 board (.pio/build/board/firmware.elf) on an emulated Cortex-M4.
 
 Only the peripherals that the safety depends on behave as in the reference manual (RM0440): comparators, DACs, the fault inputs,
-outputs, locks and preload of the HRTIM, the flags of the ADCs. Everything else is plain memory. There is no timing.
+outputs, locks and preload of the HRTIM, the flags of the ADCs, and the flash pages with the settings. Everything else is plain memory. There is no timing.
 """
 import math
 import struct
@@ -9,10 +9,12 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 from unicorn import UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_MCLASS, UC_MODE_THUMB, Uc
-from unicorn.arm_const import (UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0, UC_ARM_REG_S0, UC_ARM_REG_SP, UC_CPU_ARM_CORTEX_M4)
+from unicorn.arm_const import (UC_ARM_REG_CPSR, UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_PRIMASK, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2,
+                               UC_ARM_REG_R3, UC_ARM_REG_R12, UC_ARM_REG_S0, UC_ARM_REG_SP, UC_CPU_ARM_CORTEX_M4)
 
 ELF = Path(__file__).parent.parent / ".pio/build/board/firmware.elf"
-RETURN = 0x0807FFF0  # functions return here
+RETURN, NMI_RETURN = 0x1FFF0000, 0x1FFF0010  # functions and the NMI return here
+STACKED = (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3, UC_ARM_REG_R12, UC_ARM_REG_LR, UC_ARM_REG_CPSR, UC_ARM_REG_PC)
 
 GPIOA, GPIOB, GPIOC = 0x48000000, 0x48000400, 0x48000800
 ADC1, ADC2, ADC3, ADC5 = 0x50000000, 0x50000100, 0x50000400, 0x50000600
@@ -22,6 +24,9 @@ DAC3, DAC4 = 0x50001000, 0x50001400
 COMP1, COMP2, COMP5, COMP6 = 0x40010200, 0x40010204, 0x40010210, 0x40010214
 RCC, SYSCFG, USART2, IWDG = 0x40021000, 0x40010000, 0x40004400, 0x40003000
 HRTIM = 0x40016800
+FLASH, BANK_1_BYTES, BANK_2, PAGE_BYTES = 0x40022000, 0x10000, 0x08040000, 2048  # the chip with 128 KB
+FLASH_SR, FLASH_CR, FLASH_ECCR, FLASH_OPTR = FLASH + 0x10, FLASH + 0x14, FLASH + 0x18, FLASH + 0x20
+FLASH_KEYS = (0x45670123, 0xCDEF89AB)
 TIMER_A, TIMER_E, COMMON = HRTIM + 0x80, HRTIM + 0x280, HRTIM + 0x380
 TIMISR, TIMICR, COUNTER, PERIOD, REPETITIONS, CMP1, CMP2, CMP3, CMP4 = 0x04, 0x08, 0x10, 0x14, 0x18, 0x1C, 0x24, 0x28, 0x2C
 DEAD_TIME, OUTR, FLTR = 0x38, 0x64, 0x68
@@ -35,6 +40,7 @@ ADC_READY, EOC, JEOC, JEOS = 1 << 0, 1 << 2, 1 << 5, 1 << 6
 
 # Registers that do not start at 0
 AFTER_RESET = {GPIOA: 0xABFFFFFF, GPIOB: 0xFFFFFEBF, GPIOC: 0xFFFFFFFF, GPIOA + 0x0C: 0x64000000, GPIOB + 0x0C: 0x100, IWDG + 8: 0xFFF,
+               FLASH_CR: 1 << 31, FLASH_OPTR: 1 << 22,
                **{adc + 0x0C: 1 << 31 for adc in (ADC1, ADC2, ADC3, ADC5)}, **{timer + PERIOD: 0xFFDF for timer in (TIMER_A, TIMER_E)}}
 
 # fault input -> comparator, the pin it looks at, its DAC register (RM0440 tables 228 and COMP inputs)
@@ -47,11 +53,57 @@ STOPS = ("none", "requested", "register", "trip codes", "trip test", "lock", "li
          "control", "no sample", "too slow", "main loop")
 
 
+class PowerLost(Exception):
+    pass
+
+
+class SettingsFlash:
+    """Bank 2 of the flash. It outlives the Chip: give it to the next one, and that one has been switched off and on again."""
+
+    def __init__(self):
+        self.words = {}  # address -> value, erased when missing
+        self.unreadable = set()  # double words with a wrong checksum of their own (ECC)
+        self.log = []  # ("erase", page) and ("write", address)
+        self.power_fails_at = None  # number of the erase or write
+        self.first_word = None
+
+    def _begin(self, *operation):
+        self.log.append(operation)
+        return len(self.log) - 1 == self.power_fails_at
+
+    def erase(self, page):
+        start = BANK_2 + page * PAGE_BYTES
+        failed = self._begin("erase", page)
+        if failed:  # some bits are erased already
+            self.unreadable |= {address & ~7 for address in self.words if start <= address < start + PAGE_BYTES}
+            raise PowerLost
+        self.words = {address: value for address, value in self.words.items() if not start <= address < start + PAGE_BYTES}
+        self.unreadable = {address for address in self.unreadable if not start <= address < start + PAGE_BYTES}
+
+    def write(self, address, value):
+        """Returns the error flags."""
+        if address & 7 == 0:
+            self.first_word = address, value
+            return 0
+        if self.first_word is None or self.first_word[0] != address - 4:
+            return 1 << 7  # sequence
+        (first, low), self.first_word = self.first_word, None
+        if first in self.words or first in self.unreadable:
+            return 1 << 3  # not erased
+        failed = self._begin("write", first)
+        self.words |= {first: low, address: value}
+        if failed:
+            self.unreadable.add(first)
+            raise PowerLost
+        return 0
+
+
 class Chip:
     """pins_V: what the sensor pins show. Change it and call measure() and period()."""
 
-    def __init__(self, ignore_write=lambda address, value: False):
+    def __init__(self, ignore_write=lambda address, value: False, flash=None):
         """ignore_write(address, value) -> True: this write to a peripheral does not arrive."""
+        self.flash, self._flash_keys, self._stacked, self._nmi = flash or SettingsFlash(), [], None, False
         self.registers, self.pins_V = dict(AFTER_RESET), {"currentL": 1.66, "currentOut": 1.66, "voltageIn": 1.18, "voltageOut": 0.59}
         self.temperatures_C = {"fetA": 25.0, "fetB": 25.0, "mcu": 30.0}
         self.late_counter = False  # a new repetition counts one interrupt later, the manual does not say
@@ -64,10 +116,11 @@ class Chip:
         self._ignore_write = ignore_write
         cpu = self._cpu = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
         cpu.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M4)
-        cpu.mem_map(0x08000000, 0x80000)
+        cpu.mem_map(0x08000000, BANK_1_BYTES)
+        cpu.mmio_map(BANK_2, 2 * PAGE_BYTES, self._read, BANK_2, self._write, BANK_2)
         cpu.mem_map(0x10000000, 0x8000)
         cpu.mem_map(0x20000000, 0x20000)
-        cpu.mem_map(0x1FFF0000, 0x10000)  # calibration values of the factory
+        cpu.mem_map(0x1FFF0000, 0x10000)  # calibration values of the factory, and the two places to return to
         cpu.mem_map(0xE0000000, 0x100000)
         for start, size in ((0x40000000, 0x30000), (0x48000000, 0x2000), (0x50000000, 0x2000)):
             cpu.mmio_map(start, size, self._read, start, self._write, start)
@@ -81,6 +134,7 @@ class Chip:
         self.symbols = {symbol.name: symbol["st_value"] for symbol in symbols}
         self._functions = sorted((symbol["st_value"] & ~1, symbol.name) for symbol in symbols if symbol["st_info"]["type"] == "STT_FUNC")
         cpu.hook_add(UC_HOOK_CODE, self._count)
+        cpu.hook_add(UC_HOOK_CODE, self._nmi_returns, begin=NMI_RETURN, end=NMI_RETURN)
         cpu.hook_add(UC_HOOK_CODE, self._tick, begin=self.symbols["HAL_GetTick"] & ~1, end=self.symbols["HAL_GetTick"] & ~1)
         cpu.hook_add(UC_HOOK_CODE, self._failed, begin=self.symbols["Error_Handler"] & ~1, end=self.symbols["Error_Handler"] & ~1)
         self.to_chip, self.from_chip = [], ""  # characters on the virtual COM port. The USB below it is not emulated.
@@ -118,6 +172,15 @@ class Chip:
 
     def _count(self, *_):
         self.instructions += 1
+        if self._nmi and self._stacked is None:
+            self._nmi, self._stacked = False, [self._cpu.reg_read(register) for register in STACKED]
+            self._cpu.reg_write(UC_ARM_REG_LR, NMI_RETURN | 1)
+            self._cpu.reg_write(UC_ARM_REG_PC, self.symbols["NMI_Handler"] | 1)
+
+    def _nmi_returns(self, *_):
+        for register, value in zip(STACKED, self._stacked):
+            self._cpu.reg_write(register, value | 1 if register == UC_ARM_REG_PC else value)
+        self._stacked = None
 
     def _failed(self, *_):
         self._stop(RuntimeError(f"Error_Handler, called from {self._function(UC_ARM_REG_LR)}"))
@@ -250,6 +313,8 @@ class Chip:
             return 0
 
     def _value(self, address):
+        if BANK_2 <= address < BANK_2 + 2 * PAGE_BYTES:
+            return self._read_flash(address)
         value = self.get(address)
         if address == RCC:  # every oscillator and the PLL are ready at once
             return value | (value & 1 << 8) << 2 | (value & (1 << 16 | 1 << 24)) << 1
@@ -271,6 +336,32 @@ class Chip:
             return self.get((address & ~0xFF) + (0x08 if address & 0xFF == 0x2C else 0x14)) & 0xFFF
         return value
 
+    def _read_flash(self, address):
+        if not self.get(FLASH_OPTR) >> 22 & 1:
+            raise RuntimeError("with one bank there is nothing at this address")
+        if address & ~7 in self.flash.unreadable and not self.get(FLASH_ECCR) >> 31:
+            self.registers[FLASH_ECCR] = self.get(FLASH_ECCR) | 1 << 31
+            self._nmi = True
+            if self.get(SYSCFG + 0x18) >> 3 & 1:  # system fault of the HRTIM
+                self.registers[COMMON + ISR] = self.get(COMMON + ISR) | 1 << 5
+                self.registers[COMMON + OENR] = 0
+        return self.flash.words.get(address, 0xFFFFFFFF)
+
+    def _command_flash(self, value):
+        """A write to the control register."""
+        if self.get(FLASH_CR) >> 31:
+            return
+        self.registers[FLASH_CR] = value & ~(1 << 16)
+        if value >> 16 & 1 and value >> 1 & 1:
+            self._outputs_must_be_off()
+            if not value >> 11 & 1 or self._cpu.reg_read(UC_ARM_REG_PRIMASK):
+                raise RuntimeError("nobody feeds the watchdog while the page is erased")
+            self.flash.erase(value >> 3 & 0x7F)
+
+    def _outputs_must_be_off(self):
+        if self.outputs:
+            raise RuntimeError("the outputs are on while the flash is written")
+
     def _write(self, _cpu, offset, size, value, start):
         try:
             address, shift = (start + offset) & ~3, 8 * ((start + offset) & 3)
@@ -287,7 +378,21 @@ class Chip:
 
     def _set(self, address, value):
         old = self.get(address)
-        if address in (ADC1, ADC2, ADC3, ADC5):  # write 1 to clear
+        if address >= BANK_2 and address < BANK_2 + 2 * PAGE_BYTES:
+            self._outputs_must_be_off()
+            error = 1 << 7 if not self.get(FLASH_CR) & 1 or self.get(FLASH_SR) else self.flash.write(address, value)
+            self.registers[FLASH_SR] = self.get(FLASH_SR) | error
+            return
+        if address == FLASH_CR:
+            self._command_flash(value)
+            return
+        if address == FLASH + 0x08:
+            self._flash_keys.append(value)
+            if tuple(self._flash_keys[-2:]) == FLASH_KEYS:
+                self.registers[FLASH_CR] = self.get(FLASH_CR) & ~(1 << 31)
+        elif address in (FLASH_SR, FLASH_ECCR):
+            value = old & ~value
+        elif address in (ADC1, ADC2, ADC3, ADC5):  # write 1 to clear
             value = old & ~value
         elif address in (ADC1 + ADC_CR, ADC2 + ADC_CR, ADC3 + ADC_CR, ADC5 + ADC_CR):  # control: writing 0 does nothing, calibration is done at once, on = ready
             value = value & ~(1 << 31) | old & 0b1101

@@ -45,7 +45,7 @@ anything but printable ASCII answers `NACK:LINE_UNREADABLE`.
 | `CMD:SET_V_MIN:<mV>`, `CMD:SET_VIN_MAX:<mV>` | lower and upper input voltage limit |
 | `CMD:SET_I_MIN:<mA>`, `CMD:SET_I_IN_MIN:<mA>` | reverse current limit at the output and the input (negative) |
 | `CMD:SET_MODE:<n>` | 0 solar, 1 bidirectional, 2 bench supply |
-| `CMD:LIMITS_SAVE` | store the limits; switches the output off first |
+| `CMD:LIMITS_SAVE` | store the mode and all limits, so that they survive a reset; switches the output off first. If stored ones become unreadable, `START` answers `NACK:START_SETTINGS_LOST` until they are saved again |
 | `CMD:RESET_FAULT` | leave the fault state. Does not start anything |
 | `CMD:CAL_ENTER`, `CMD:CAL_EXIT` | start and stop calibration. It must not start the power stage: the wizard has input and output bridged |
 | `CMD:CAL_MODE_V`, `CMD:CAL_MODE_I` | steps of the dashboard's wizard, acknowledged without any effect |
@@ -53,4 +53,4 @@ anything but printable ASCII answers `NACK:LINE_UNREADABLE`.
 | `CMD:CAL_I_LOW:<mA>`, `CMD:CAL_I_HIGH:<mA>` | the same for current |
 | `CMD:CAL_SAVE` | store the calibration; switches the output off first |
 
-**Not in the firmware yet**, they answer `NACK:..._UNKNOWN`: `LIMITS_SAVE` and everything with `CAL_`.
+**Not in the firmware yet**, it answers `NACK:..._UNKNOWN`: everything with `CAL_`.

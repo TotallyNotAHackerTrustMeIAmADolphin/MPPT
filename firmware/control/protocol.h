@@ -35,6 +35,7 @@ typedef enum {
     COMMAND_START,
     COMMAND_STOP,
     COMMAND_RESET_FAULT,
+    COMMAND_LIMITS_SAVE,
 } CommandId_t;
 
 typedef struct {

@@ -8,7 +8,7 @@
 /* Below this the efficiency is mostly measurement error. */
 #define EFFICIENCY_FROM_W 5.0f
 
-/* Low enough to hurt nothing. The board forgets its settings without supply. */
+/* For a board that has never saved any. Low enough to hurt nothing. */
 const Settings_t PROTOCOL_DEFAULTS = {
     .mode = MODE_SUPPLY,
     .voltageOutMax_mV = 24000,
@@ -43,6 +43,7 @@ static const struct {
     {"START", COMMAND_START},
     {"STOP", COMMAND_STOP},
     {"RESET_FAULT", COMMAND_RESET_FAULT},
+    {"LIMITS_SAVE", COMMAND_LIMITS_SAVE},
 };
 
 #define COUNT(array) (sizeof(array) / sizeof((array)[0]))

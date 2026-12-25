@@ -8,7 +8,7 @@
 </head>
 <body>
     <header>
-        <h1>MPPT Controller Dashboard <span style="font-size: 0.4em; vertical-align: middle; opacity: 0.6;">v1.7</span></h1>
+        <h1>MPPT Controller Dashboard <span style="font-size: 0.4em; vertical-align: middle; opacity: 0.6;">v1.8</span></h1>
         <div style="display: flex; align-items: center;">
             <button id="connectBtn">Connect to Device</button>
             <span id="status" class="disconnected" style="margin-left: 10px;">Disconnected</span>
@@ -95,7 +95,7 @@
                     <input type="number" step="0.01" id="limit_IinMin" value="0.50">
                     <button type="button" onclick="sendLimit('SET_I_IN_MIN', 'limit_IinMin')">Update</button>
                 </div>
-                <button type="button" id="saveLimitsBtn" class="primary">Save Configuration to EEPROM</button>
+                <button type="button" id="saveLimitsBtn" class="primary">Save limits (switches the output off)</button>
             </form>
         </section>
 
@@ -150,7 +150,7 @@
 
                 <div id="step-v-4" class="wizard-step" style="display: none;">
                     <h2>Voltage Calibration Complete!</h2>
-                    <p>Click below to save the voltage calibration to EEPROM.</p>
+                    <p>Click below to save the voltage calibration on the board.</p>
                     <button onclick="wizFinish()" class="primary">Save & Exit</button>
                 </div>
 
@@ -193,7 +193,7 @@
 
                 <div id="step-i-4" class="wizard-step" style="display: none;">
                     <h2>Current Calibration Complete!</h2>
-                    <p>Click below to save the current calibration to EEPROM.</p>
+                    <p>Click below to save the current calibration on the board.</p>
                     <button onclick="wizFinish()" class="primary">Save & Exit</button>
                 </div>
             </div>

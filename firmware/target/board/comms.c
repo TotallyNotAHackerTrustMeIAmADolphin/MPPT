@@ -3,6 +3,7 @@
 #include "protocol.h"
 #include "serial.h"
 #include "st.h"
+#include "storage.h"
 #include <math.h>
 #include <stdio.h>
 
@@ -13,6 +14,8 @@
 #define A_PER_mA 0.001f
 
 static Settings_t requested;
+/* The defaults may be too high for the battery that the lost ones were for. */
+static bool settingsLost;
 static char text[320];
 
 static const char *const stopNames[] = {
@@ -96,6 +99,9 @@ static const char *start(void)
     if (app.state != APP_OFF) {
         return "RUNNING";
     }
+    if (settingsLost) {
+        return "SETTINGS_LOST";
+    }
     if (requested.mode != MODE_SUPPLY) {
         return "MODE_NOT_BUILT";
     }
@@ -107,6 +113,17 @@ static const char *start(void)
         .currentMax_A = CURRENT_MAX_A,
     };
     return APP_Start(&limits, request_A()) ? NULL : faultName();
+}
+
+/* Returns NULL when they are saved. */
+static const char *save(void)
+{
+    APP_Stop();
+    if (!STORAGE_Save(&requested)) {
+        return "FAILED";
+    }
+    settingsLost = false;
+    return NULL;
 }
 
 static void answer(const char *kind, const char *name, const char *result)
@@ -151,6 +168,9 @@ static void execute(const char *line)
     case COMMAND_RESET_FAULT:
         APP_ClearFault();
         break;
+    case COMMAND_LIMITS_SAVE:
+        refused = save();
+        break;
     case COMMAND_INVALID:
         refused = "INVALID";
         break;
@@ -164,6 +184,7 @@ static void execute(const char *line)
 void COMMS_Init(void)
 {
     requested = PROTOCOL_DEFAULTS;
+    settingsLost = STORAGE_Load(&requested) == STORAGE_BROKEN;
     SERIAL_Init();
 }
 

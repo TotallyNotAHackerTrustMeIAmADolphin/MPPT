@@ -1,6 +1,6 @@
 # Firmware plan: model first
 
-State 2026-12-25: step 0 is done. Of step 1 the trips and wrong controllers are done, from step 2 the current loop with its sensor checks for power flow in both directions, and from step 3 the outputs, trips, sampling, start sequence, temperature limits and USB commands, tested on an emulated chip only. MPPT, the bidirectional mode, calibration and stored settings do not exist yet. **The model, every failure case and the results are in [sim/README.md](sim/README.md).** Nothing on the board is measured. Findings and decisions are logged in [issue 42](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues/42).
+State 2026-12-25: step 0 is done. Of step 1 the trips and wrong controllers are done, from step 2 the current loop with its sensor checks for power flow in both directions, and from step 3 the outputs, trips, sampling, start sequence, temperature limits, USB commands and stored settings, tested on an emulated chip only. MPPT, the bidirectional mode and calibration do not exist yet. **The model, every failure case and the results are in [sim/README.md](sim/README.md).** Nothing on the board is measured. Findings and decisions are logged in [issue 42](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues/42).
 Fixed decisions (trips, dead time, sampling, pins) are in the firmware section of `hardware/docs/HARDWARE_v1.4.typ` and are not repeated here.
 
 ## The idea
@@ -21,7 +21,7 @@ The border is raw counts in, compare values out. The inverted current signals, t
 firmware/
   control/   loops, limits, state machine, plausibility, MPPT. No ST headers.
   sim/       power stage netlist for ngspice, scenarios and tests in Python (ctypes, unittest)
-  target/    board/: outputs, trips, register check, start sequence, control interrupt. USB commands. nucleo/: measures the run time
+  target/    board/: outputs, trips, register check, start sequence, control interrupt, USB commands, stored settings. nucleo/: measures the run time
   cubemx/    set-up of the chip, generated
   emulator/  runs the finished firmware.elf on an emulated chip, against the same power stage
 ```
@@ -176,6 +176,8 @@ Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the 
 | Setting up the hardware | CubeMX 6 generates it, the `.ioc` and the generated code are committed | clocks, pins, HRTIM, ADC, DAC and comparators have hundreds of settings, and hand-written set-up misses some: PlatformIO left the floating point unit off and only the compiled code showed it. CubeMX2 and HAL2 do not support the G4 |
 | Checking the set-up | our own code reads the safety settings back from the registers before every enable | CubeMX makes valid settings, it cannot know that ours are the right ones: trip levels, polarity, fault routing, dead time, outputs off by default. A click in CubeMX can also change them later. One wrong value = outputs stay off |
 | Start-up, clocks, flash | HAL | slow parts, well tested; BSD licence |
+| Stored settings | the first two pages of flash bank 2, `target/board/storage.c` | the program runs in bank 1 and feeds the watchdog while a page is erased (24 ms). New settings go into the free page and are checked before the old page is erased, so the supply may fail at any moment. If they become unreadable, the converter does not start until they are saved again: the defaults allow 24 V, too much for a 12 V battery |
+| Size of the program | 64 KB at most, 54 used | the STM32G474RB has two banks of 64 KB with a gap between them: bank 2 starts at 0x08040000 like in the larger chips (RM0440 table 7, and OpenOCD's flash driver). The build stops above 64 KB. The rest of bank 2 is free, but needs a linker script of our own |
 | USB | TinyUSB (MIT) | supports the G4. ST's own USB library is under SLA0048, which forbids putting it under open-source terms, and this repository is GPL-3. USB is left out of CubeMX and set up in `target/board/serial.c`. Its 48 MHz come from the internal HSI48, which follows the beat of the PC, so no crystal is needed. Its interrupt has a lower priority than the control interrupt |
 | Control interrupt | LL and registers, no HAL | ST's own `HRTIM_Buck_Boost` example does the same: HAL for the set-up, only LL in the interrupt. One user measured about 4 µs in `HAL_HRTIM_IRQHandler`; our whole period is 5 µs |
 | Zephyr | no | OwnTech uses it on the same chip, but had to write its own HRTIM driver. We have one fast interrupt and a slow loop |
@@ -230,6 +232,7 @@ The curve from 2 replaces the formula in `sim/power_stage.py` and `hardware/sim/
 7. The first edge of a period, 35 ns after its start, in both legs and right after a change of the values.
 8. Stopping in the debugger switches the outputs off.
 9. USB: does a PC find the port, and does it stay when the PC sleeps or the cable is pulled? Only the commands and the descriptors are tested, not the USB part of the chip.
+10. On our board, because the Nucleo has the larger chip: do saved settings survive a reset, and a supply that is pulled while saving?
 
 **Missing before power on the ports:** the 12 V supply is not monitored. A high side that never switches on stays unnoticed: its body diode carries the current, about 18 W at 20 A. Only the temperature limit can catch that, and the NTCs sit beside the low sides (Q202, Q204).
 

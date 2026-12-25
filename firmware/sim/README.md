@@ -13,7 +13,7 @@ python -m unittest discover -s firmware/sim
 
 Needs ngspice: on Windows it comes with KiCad 10, on Ubuntu `libngspice0`. About 3 min one after the other; groups can run in parallel with `-k <name>`. The very first C build takes about 2 min more. GitHub runs the tests on every push to `firmware/`.
 
-The same power stage also runs with the finished firmware: `firmware/emulator/` executes `firmware.elf` on an emulated Cortex-M4 with the comparators, fault inputs, outputs, locks, preload registers and ADC flags of the manual. That tests the register settings, the start sequence and the interrupt, but no timing, and only as we read the manual. `test_comms.py` lets the real `scripts/mppt_tool.py` talk to it, also while current flows; the USB connection between them is not emulated.
+The same power stage also runs with the finished firmware: `firmware/emulator/` executes `firmware.elf` on an emulated Cortex-M4 with the comparators, fault inputs, outputs, locks, preload registers, ADC flags and settings pages of the manual. That tests the register settings, the start sequence and the interrupt, but no timing, and only as we read the manual. `test_comms.py` lets the real `scripts/mppt_tool.py` talk to it, also while current flows; the USB connection between them is not emulated.
 
 ```
 pio run -d firmware -e board
@@ -151,7 +151,7 @@ Without a watchdog, stops of up to 7 ms were also tried by hand: the ports stay 
 
 ## Do the tests notice a mistake?
 
-Each of these was broken on purpose in a copy, and tests failed every time: forward trip, reverse trip, voltage trips, ripple check, current comparison, "does not follow" check, bad-sample filter, pulse skipping, the voltage limits swapped between the two directions, and a frequency that drops at once, the integral part of the voltage limits missing, too fast, without its cap or not reset for the other port. The same goes for the USB commands: a start without the command or by `RESET_FAULT`, a stop that does nothing, limits that change while the converter runs or do not reach it, half a number taken as a limit.
+Each of these was broken on purpose in a copy, and tests failed every time: forward trip, reverse trip, voltage trips, ripple check, current comparison, "does not follow" check, bad-sample filter, pulse skipping, the voltage limits swapped between the two directions, and a frequency that drops at once, the integral part of the voltage limits missing, too fast, without its cap or not reset for the other port. The same goes for the USB commands: a start without the command or by `RESET_FAULT`, a stop that does nothing, limits that change while the converter runs or do not reach it, half a number taken as a limit. And for the stored settings, with the supply failing at each of the seven steps of saving, with flipped bits and with words that the flash refuses to read: the old ones erased too early, damaged ones or those of another firmware accepted, the older of two taken, the defaults used silently, a write not checked, saving while current flows.
 
 ## Variable frequency
 
