@@ -10,8 +10,8 @@ import math
 import os
 import sys
 
-PERIOD_TICKS = 27200  # must match control/modulator.h, tests check it
-PERIOD_s = 5e-6
+PERIOD_TICKS = 27264  # must match control/modulator.h, tests check it
+PERIOD_s = PERIOD_TICKS / 5.44e9
 DEAD_TIME_s = 80e-9
 TRIP_DELAY_s = 73e-9  # comparator and HRTIM 31 ns, driver 30 ns, both the maximum, and 12 ns until the FET is off
 VREF_V = 3.32

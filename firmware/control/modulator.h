@@ -2,9 +2,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* HRTIM ticks: 170 MHz x 32 = 5.44 GHz (184 ps). 200 kHz at full load and large ripple, down to 100 kHz. */
-#define PWM_PERIOD_MIN_TICKS 27200u
-#define PWM_PERIOD_MAX_TICKS 54400u
+/* HRTIM ticks: 170 MHz x 32 = 5.44 GHz (184 ps). One ADC clock is 4 x 32 of them. ADCs that convert at the same time disturb each
+   other unless their triggers keep a fixed phase to that clock (ES0430 2.7.11), so periods and sample moments are multiples. */
+#define PWM_ADC_CLOCK_TICKS 128u
+/* 200 kHz at full load and large ripple, down to 100 kHz. */
+#define PWM_PERIOD_MIN_TICKS (213u * PWM_ADC_CLOCK_TICKS)
+#define PWM_PERIOD_MAX_TICKS (2u * PWM_PERIOD_MIN_TICKS)
 /* One control step takes about 1200 to 1300 cycles, the shortest period has 850. So a short period runs twice with the same
    values, up to 6 us, and only one of 1500 cycles or more runs once. In between, two periods would take so long that the
    current follows too slowly: these periods are not used. A step then has 8.8 to 12 us. A wider gap costs peak current: the
@@ -56,6 +59,12 @@ static inline uint16_t MODULATOR_Usable(uint16_t period_ticks)
 static inline uint16_t MODULATOR_Repeats(uint16_t period_ticks)
 {
     return period_ticks < PWM_ONCE_MIN_TICKS ? 2u : 1u;
+}
+
+/* The nearest moment at which an ADC trigger may come. */
+static inline uint16_t MODULATOR_AdcTrigger(uint32_t ticks)
+{
+    return (uint16_t)((ticks + PWM_ADC_CLOCK_TICKS / 2u) & ~(PWM_ADC_CLOCK_TICKS - 1u));
 }
 
 /* Ticks in units of the shortest period, 5 us. Multiplied, because a division takes 14 cycles. */

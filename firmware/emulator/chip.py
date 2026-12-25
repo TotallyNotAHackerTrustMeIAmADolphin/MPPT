@@ -115,7 +115,7 @@ class Chip:
         self.temperatures_C = {"fetA": 25.0, "fetB": 25.0, "mcu": 30.0}
         self.late_counter = False  # a new repetition counts one interrupt later, the manual does not say
         self._periods_left = self._last_repetition = 0
-        self.edges = (0xFFDF,) * 6 + (27200,)
+        self.edges = (0xFFDF,) * 6 + (27264,)
         self.stuck_comparators = {}  # address -> output that no input can change
         self._active_period = {TIMER_A: 0xFFDF, TIMER_E: 0xFFDF}  # after a reset; PERxR shows the preload register
         self.legs_in_phase = False

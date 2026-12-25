@@ -4,7 +4,7 @@
 #define PEAK_MAX_A 22.5f
 #define INDUCTANCE_uH 15.0f
 #define TICKS_PER_us 5440.0f
-#define PERIOD_GROWTH_TICKS 128u
+#define PERIOD_GROWTH_TICKS PWM_ADC_CLOCK_TICKS
 /* Below about 2.5 A the ripple hides a part of the dead time. */
 #define DEAD_TIME_PER_A 0.4f
 
@@ -20,7 +20,7 @@ static uint16_t longestPeriod(float voltageIn_V, float voltageOut_V, float curre
         return PWM_PERIOD_MAX_TICKS;
     }
     if (perTick * (float)PWM_PERIOD_MIN_TICKS < allowed) {
-        return (uint16_t)(allowed / perTick);
+        return (uint16_t)((uint32_t)(allowed / perTick) & ~(PWM_ADC_CLOCK_TICKS - 1u));
     }
     return PWM_PERIOD_MIN_TICKS;
 }
@@ -94,9 +94,9 @@ bool MODULATOR_Compute(float ratio, float current_A, uint16_t period_ticks, bool
     if (bothSwitch || skip) {
         middle_ticks = period_ticks / 2u;
     }
-    compare->sample_ticks = (uint16_t)(middle_ticks + PWM_SENSE_DELAY_TICKS);
+    compare->sample_ticks = MODULATOR_AdcTrigger(middle_ticks + PWM_SENSE_DELAY_TICKS);
     /* On the longer ramp, far from the switching edges. */
     const uint32_t quarter_ticks = rising_ticks > (uint32_t)period_ticks / 2u ? rising_ticks / 4u : (rising_ticks + 3u * period_ticks) / 4u;
-    compare->rippleSample_ticks = (uint16_t)(quarter_ticks + PWM_SENSE_DELAY_TICKS);
+    compare->rippleSample_ticks = MODULATOR_AdcTrigger(quarter_ticks + PWM_SENSE_DELAY_TICKS);
     return true;
 }

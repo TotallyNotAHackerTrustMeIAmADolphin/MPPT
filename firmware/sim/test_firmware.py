@@ -21,6 +21,7 @@ REFRESH_PERIODS = 32
 WATCHDOG_PERIODS = 220  # 1.1 ms: 32 kHz / 4 / 8 with the slowest clock
 STEP_MIN_TICKS, STEP_MAX_TICKS = 48000, 65280  # 8.8 us to calculate, and 12 us before the current follows too slowly
 REFRESH_PULSE_TICKS = 2176
+ADC_CLOCK_TICKS = 128  # triggers in any other phase disturb the other ADCs (ES0430 2.7.11)
 LOWEST_RATIO = MIN_PULSE_TICKS / (PERIOD_TICKS - REFRESH_PULSE_TICKS)
 
 
@@ -206,6 +207,7 @@ class Modulator(unittest.TestCase):
                 low_V, high_V = sorted((vin_V, vout_V))
                 peak_A = abs(current_A) + low_V * (1 - low_V / high_V) * ticks / 5440 / 15 / 2
                 self.assertTrue(PERIOD_TICKS <= ticks <= 2 * PERIOD_TICKS)
+                self.assertEqual(ticks % ADC_CLOCK_TICKS, 0)
                 self.assertTrue(peak_A < 22.55 or ticks == PERIOD_TICKS, f"{vin_V} V to {vout_V} V at {current_A} A")
         self.assertEqual(control.MODULATOR_Period(2 * PERIOD_TICKS, 80, 40, 20), PERIOD_TICKS)
         self.assertEqual(control.MODULATOR_Period(2 * PERIOD_TICKS, 80, 40, 5), 2 * PERIOD_TICKS)
@@ -383,7 +385,7 @@ class TripsSurviveWrongController(unittest.TestCase):
 
 class TimerEdgesOfTheHrtim(unittest.TestCase):
     """control/edges.c against the rules of the HRTIM: a compare value beyond the period does nothing, 0x60 is the lowest one."""
-    DELAY = 0xC0
+    DELAY = 0x100
 
     def levels(self, edges, before):
         """-> [(start tick, A high, B high)] of one period."""
@@ -420,6 +422,7 @@ class TimerEdgesOfTheHrtim(unittest.TestCase):
                     _, a, b = [level for level in levels if level[0] <= tick][-1]
                     self.assertEqual((a, b), (tick - self.DELAY < compare.highOffA_ticks, tick - self.DELAY >= compare.highOnB_ticks))
             self.assertLess(max(edges.sample, edges.rippleSample), ticks)
+            self.assertEqual((edges.sample % ADC_CLOCK_TICKS, edges.rippleSample % ADC_CLOCK_TICKS), (0, 0))
 
     def test_pulse_switches_only_its_fet(self):
         """Idle, pulse, idle, like target/board/app.c does it. The low side conducts while the reference is low. The HRTIM takes
@@ -437,6 +440,7 @@ class TimerEdgesOfTheHrtim(unittest.TestCase):
                 for level in self.levels(idle, levels[-1][1:]):
                     self.assertNotEqual(level[leg], on)
                 self.assertGreater(pulse.sample, on_ticks)
+                self.assertEqual([ticks % ADC_CLOCK_TICKS for ticks in (pulse.period, pulse.sample, pulse.rippleSample)], [0, 0, 0])
                 self.assertLess(pulse.rippleSample, PERIOD_TICKS - 2176)  # 0.4 us for the conversion
 
 

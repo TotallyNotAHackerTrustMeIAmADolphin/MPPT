@@ -1,9 +1,9 @@
 #include "edges.h"
 
-/* 35 ns after the period start. The shortest compare value is 0x60, twice that leaves time for the update of the registers. */
-#define START_TICKS 0xC0u
+/* 47 ns after the period start. The shortest compare value is 0x60, the rest leaves time for the update of the registers. Whole ADC
+   clocks, so that the sample moments stay multiples of them. */
+#define START_TICKS (2u * PWM_ADC_CLOCK_TICKS)
 #define TICKS_PER_us 5440.0f
-/* The HRTIM delays every switch-on by this. */
 /* Where an idle leg goes into its rest state. */
 #define PARK_TICKS (PWM_PERIOD_MIN_TICKS / 2u)
 /* Time for the two conversions of the first trigger. */
@@ -38,8 +38,8 @@ static TimerEdges_t singleFet(Fet_t fet, uint16_t on_ticks, uint16_t off_ticks)
         .fallA_ticks = off_ticks,
         .riseB_ticks = EDGE_NONE,
         .fallB_ticks = off_ticks,
-        .sample_ticks = (uint16_t)(off_ticks + PWM_SENSE_DELAY_TICKS),
-        .rippleSample_ticks = (uint16_t)(off_ticks + PWM_SENSE_DELAY_TICKS + NEXT_TRIGGER_TICKS),
+        .sample_ticks = MODULATOR_AdcTrigger(off_ticks + PWM_SENSE_DELAY_TICKS),
+        .rippleSample_ticks = MODULATOR_AdcTrigger(off_ticks + PWM_SENSE_DELAY_TICKS + NEXT_TRIGGER_TICKS),
     };
     switch (fet) {
     case FET_HIGH_A:

@@ -12,7 +12,7 @@ import chip as chip_module
 from chip import (CMP1, CMP2, CMP3, CMP4, COMMON, COMP1, COMP2, COMP5, COMP6, CR2, DAC3, EOC, ADC1, FAULTS, FLTINR3, FLTINR4, GPIOA, IWDG, ODISR, PERIOD,
                   TIMER_A, TIMER_E, TIMISR, REPETITION, Chip)
 
-NO_EDGE, FIRST_EDGE, DEAD_TICKS = 0xFFDF, 0xC0, 435  # control/edges.h and .c
+NO_EDGE, FIRST_EDGE, DEAD_TICKS = 0xFFDF, 0x100, 435  # control/edges.h and .c
 LIMITS = (12.5, 80, 0, 80, 20)
 stage = power_stage.PowerStage()
 
