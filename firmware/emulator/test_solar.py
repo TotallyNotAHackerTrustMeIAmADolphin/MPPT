@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "sim"))
 from chip import Chip
-from test_firmware import Converter, Duty
+from test_firmware import Converter, Duty, StartPulse
 from solar_panel import SolarPanel
 
 BANK_F = 1.72e-3
@@ -21,14 +21,15 @@ CABLE_OHM = 0.02  # from each board to the battery
 BATTERY_OHM = 0.02
 TICKS_PER_s = 5.44e9
 FULL_V = 57.0
+HIGH_A, HIGH_B = 0, 2  # control/start_test.h
 MODES = {"sweep": 0, "no sweep": 3, "classic": 4}
 
 
 class Board:
-    def __init__(self, mode, light=1000, battery_V=51.2, reads_V=1.0, noise_counts=0):
+    def __init__(self, mode, light=1000, battery_V=51.2, reads_V=1.0, noise_counts=0, panel=None):
         """reads_V: what its V_OUT sensor shows of the true value, for boards that do not agree. noise_counts: rms per conversion"""
         self.noise_V, self.random = noise_counts * 3.32 / 4096, random.Random(1)
-        self.panel, self.reads_V = SolarPanel(), reads_V
+        self.panel, self.reads_V = panel or SolarPanel(), reads_V
         self.panel.shine(light)
         self.voltageIn_V, self.voltageOut_V, self.current_A, self.currentOut_A = self.panel.open_V, battery_V, 0.0, 0.0
         self.time_s = self.gave_J = 0.0
@@ -56,9 +57,18 @@ class Board:
     def duty(self):
         return Duty.from_buffer_copy(self.chip._cpu.mem_read(self.ratios, C.sizeof(Duty)))
 
+    def pulse_A(self):
+        """The test at the start switches on one high side at a time and expects a current, but only downhill."""
+        pulse = StartPulse.from_buffer_copy(self.chip._cpu.mem_read(self.chip.symbols["pulse"], C.sizeof(StartPulse)))
+        downhill_V = self.voltageIn_V - self.voltageOut_V
+        conducts = pulse.fet == HIGH_A and downhill_V > 0 or pulse.fet == HIGH_B and downhill_V < 0
+        return downhill_V * pulse.length_us * 1e-6 / INDUCTOR_H if conducts and self.chip.outputs else 0.0
+
     def sense(self):
         delivered = min(self.voltageIn_V / self.voltageOut_V, 1)
         rising_V = self.voltageIn_V * (1 - delivered) or (self.voltageIn_V - self.voltageOut_V) * self.voltageOut_V / self.voltageIn_V
+        if self.chip.state == "testing FETs":
+            self.current_A = self.pulse_A()
         quarterRipple_A = rising_V * self.duty().period_ticks / TICKS_PER_s / INDUCTOR_H / 4
         self.chip.pins_V.update(currentL=1.66 - 0.05 * self.current_A, currentRipple=1.66 - 0.05 * (self.current_A - quarterRipple_A),
                                 currentOut=1.66 - 0.05 * self.currentOut_A,
@@ -136,6 +146,14 @@ class OneBoard(unittest.TestCase):
                 self.assertEqual((board.chip.state, sent["state"]), ("running", "MPPT"))
                 self.assertGreater(abs(sent["mppt_step"]), 200)
 
+
+    def test_small_panel(self):
+        """52 W, best at 18 V. In 20 % light it gives 0.6 A, four times the noise."""
+        for light in (1000, 200):
+            with self.subTest(light=light):
+                battery = Battery(Board(MODES["sweep"], panel=SolarPanel(open_V=22, short_A=3), light=light, noise_counts=10))
+                battery.run(80, rounds=8)
+                self.assertGreater(battery.run(40, rounds=8)[0], 96)
 
     def test_noise(self):
         """10 counts rms are 0.16 A and 0.12 V, at 200 W/m2 the panel gives 2.4 A. It was 73 % when the tracker got single samples."""

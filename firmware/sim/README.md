@@ -238,6 +238,7 @@ Over the 305 faults and changes of load, old and new loop: the same ones switch 
 
 - **A sweep takes about 80 ms** and costs as much as 25 ms without power. One at the start, every 10 s, and when the power has halved or doubled, at most one per second. More often cost more than it found: moving shade shakes the steps loose by itself.
 - **Not found:** with two of three groups in the shade the best point of a single 42 V panel is at 11 V, below the 12.5 V that the board needs. 68 % is left.
+- **Small panels** (52 and 105 W, best at 18 V) reach 98 to 99.7 % down to 200 W/m² and 82 to 99 % at 100 W/m². With one of three groups in the shade the best point is at 11.8 V, too low for the board: 93 % is left. The board's own consumption is not in these figures.
 - **Night:** less than 2 W on average for 10 s switches off, and it tries again every minute. The 2 W are a guess until the losses are measured.
 - With every switching edge (`OnThePowerStage`), 12 ms around the start, the rise, the fall and the return of a sweep: no trip.
 
@@ -247,6 +248,7 @@ The finished firmware on the emulated chip, with the converter averaged over a p
 |---|---|
 | One board, full sun | at 99.9 % after 80 ms with a sweep, after 40 ms without |
 | One of three groups in the shade | 99.9 % with a sweep, 33 % without |
+| Panels of 52 and 105 W, best at 18 V, on 13, 25.6 and 51.2 V, 10 counts of noise | 96 to 99.8 % from 80 ms after the start |
 | Two boards with a panel each on one battery | each finds its own maximum, one of them in partial shade |
 | Battery nearly full, the two boards measure 0.5 % apart | calm: less than 1 A of movement, nothing flows back |
 | One panel in the dark | its board takes nothing from the other one |
