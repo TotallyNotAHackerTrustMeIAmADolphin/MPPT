@@ -151,11 +151,11 @@ Without a watchdog, stops of up to 7 ms were also tried by hand: the ports stay 
 
 ## Do the tests notice a mistake?
 
-Each of these was broken on purpose in a copy, and tests failed every time: forward trip, reverse trip, voltage trips, ripple check, current comparison, "does not follow" check, bad-sample filter, pulse skipping, the voltage limits swapped between the two directions, and a frequency that drops at once. The same goes for the USB commands: a start without the command or by `RESET_FAULT`, a stop that does nothing, limits that change while the converter runs or do not reach it, half a number taken as a limit.
+Each of these was broken on purpose in a copy, and tests failed every time: forward trip, reverse trip, voltage trips, ripple check, current comparison, "does not follow" check, bad-sample filter, pulse skipping, the voltage limits swapped between the two directions, and a frequency that drops at once, the integral part of the voltage limits missing, too fast, without its cap or not reset for the other port. The same goes for the USB commands: a start without the command or by `RESET_FAULT`, a stop that does nothing, limits that change while the converter runs or do not reach it, half a number taken as a limit.
 
 ## Variable frequency
 
-**One control step takes longer than one period at 200 kHz** (850 cycles; about 1050 needed, estimated from the compiled code). So from 167 to 200 kHz every duty runs for two periods, and from 100 to 121 kHz for one. A step then has 8.2 to 12 µs. The range between is not used: two periods would take too long there, one is too short. Compared with a step every period, over 305 faults and changes of load, old and new loop:
+**One control step takes longer than one period at 200 kHz** (850 cycles; about 1070 needed, estimated from the compiled code). So from 167 to 200 kHz every duty runs for two periods, and from 100 to 121 kHz for one. A step then has 8.2 to 12 µs. The range between is not used: two periods would take too long there, one is too short. Compared with a step every period, over 305 faults and changes of load, old and new loop:
 
 - Every healthy case among them still runs. No fault got through that did not before.
 - Hard shorts end at 28 to 29 A instead of 24 to 25 A, because the trip is now often faster than the software.
@@ -182,7 +182,12 @@ PI on the inductor current with feedforward from both port voltages, no D part. 
 |---|---|---|---|
 | Current, P | 0.4 to 1.6 V/A | 0.8 for a step every 5 µs, divided by the real delay (0.38 to 0.46) | tried with a step every 5 µs: **1.6 is unstable** with the inductor 20 % too small. The slower steps were tried again with 0.8 only, and are stable with the inductor 20 % off |
 | Current, I | 0.0125 to 0.1 V/A per step | 0.025 | little difference |
-| Voltage limit | 5.4 to 43 A/V | 10.8 | full current until 1.9 V before the limit instead of 3.7 V; pulling a battery overshoots no more |
+| Voltage limit, P | 5.4 to 43 A/V | 10.8 | pulling a battery overshoots no more than with 5.4. Half of it would let a disconnected load reach the trip |
+| Voltage limit, I | 0 and 0.034 A/V per 5 µs | 0.034 | without it the port stayed up to 1.6 V below its limit at 18 A |
+
+**At a voltage limit** the port now settles within 0.1 V of it, on either side, in both directions and with a weak source. Noise of 8 counts at nearly full current costs 0.4 V, noise of 20 counts 1.7 V. When 19 A of load are disconnected right there, the voltage rises by at most 1.7 V, also with the inductor 25 % and the capacitors 20 % off. The trip comes at 2 V. **An error of the comparator can use up that margin**: then the converter switches off, which is safe, but it has to be started again. Forgetting the integral faster above the limit was tried and left out: it saves 0.2 V, but the current can no longer follow, and healthy converters switched off.
+
+Over the 305 faults and changes of load, old and new loop: the same ones switch off. Two peaks are higher than before, a short at 78 → 13 V (26.8 A instead of 22.8 A) and a stuck current sensor at 78 → 14 V (25.3 A instead of 20.6 A), both within 30 A.
 
 ## Open
 
@@ -190,5 +195,4 @@ PI on the inductor current with feedforward from both port voltages, no D part. 
 2. **The 4 V limit of the integral is tight at 80 V:** a healthy run needs up to 3.3 V. Dividers that differ by 3 % were fine at five voltage pairs up to 78 V, at 4 % it switches off with nearly equal voltages. Uncalibrated 1 % resistors can reach 2 %.
 3. **Noise:** up to 25 counts rms of random noise are fine, 8 while a battery is pulled. The real noise, and above all the part in step with the switching, needs the bench.
 4. **Shorted high side in the leg that stands still** is not noticed while running, see short circuits. The start test finds it at the next start. An output that never reaches 10 V is not tested again, so there a shorted Q203 or Q204 stays unnoticed.
-5. **Voltage limits** need an integral part to reach their value exactly.
-6. **A port voltage that jumps by 7 V within 100 µs switches a healthy converter off** at 20 A in 19 of 30 cases (20 with a step every period), always below 30 A. Within 300 µs it is 1 of 30 (0). Worst with nearly equal port voltages. For that jump 140 A must flow into the capacitor bank, so a stiff battery or a loose plug can do it, a load cannot.
+5. **A port voltage that jumps by 7 V within 100 µs switches a healthy converter off** at 20 A in 19 of 30 cases (20 with a step every period), always below 30 A. Within 300 µs it is 1 of 30 (0). Worst with nearly equal port voltages. For that jump 140 A must flow into the capacitor bank, so a stiff battery or a loose plug can do it, a load cannot.

@@ -11,6 +11,7 @@ typedef struct {
 typedef struct {
     float target_A;
     float integral_V;
+    float limitIntegral_A; /* of the port voltage that limits the current */
     uint32_t strayed; /* without a break; at the limit it stays there */
 } CurrentLoop_t;
 

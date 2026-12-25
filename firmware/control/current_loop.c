@@ -16,9 +16,12 @@
 #define STRAY_STEPS 4u
 /* 20 A to -20 A in 0.8 ms */
 #define TARGET_STEP_A 0.25f
-/* Allowed current per volt that a port is away from its limit: 1 kHz with the 1.72 mF bank, full current until 1.9 V before it.
-   shortcut: proportional only, so a port settles below its limit while current flows; add an integral part for CV. */
+/* Allowed current per volt that a port is away from its limit: 1 kHz with the 1.72 mF bank. */
 #define LIMIT_A_PER_V 10.8f
+/* The integral part brings a port exactly to its limit. Corner 100 Hz, per period of 5 us: 10.8 x 2 pi 100 Hz x 5 us.
+   When a load is disconnected, the integral still asks for its current. The proportional part takes 20 A back at 1.9 V beyond
+   the limit, the trip comes at 2 V. Forgetting the integral faster there saves 0.2 V, but then the current cannot follow. */
+#define LIMIT_KI_A_PER_V 0.034f
 
 /* NaN gives low: a limit that is not a number then allows no current. */
 static float clamp(float value, float low, float high)
@@ -26,14 +29,20 @@ static float clamp(float value, float low, float high)
     return value > high ? high : value > low ? value : low;
 }
 
+/* NaN when one of them is NaN, whichever it is. */
 static float smaller(float a, float b)
 {
-    return a < b ? a : b;
+    return a < b ? a : b <= a ? b : NAN;
 }
 
-static float allowed_A(float room_V, const PortLimits_t *limits)
+/* The current that the port voltages allow. room_V: how far the port that is closer to its limit is away from it.
+   most_A: more is not asked for, so the integral does not grow beyond it either. */
+static float allowed_A(CurrentLoop_t *loop, float room_V, float most_A, float periods)
 {
-    return clamp(room_V * LIMIT_A_PER_V, 0.0f, limits->currentMax_A);
+    const float proportional_A = LIMIT_A_PER_V * room_V;
+    const float integralMax_A = clamp(most_A - proportional_A, 0.0f, most_A);
+    loop->limitIntegral_A = clamp(loop->limitIntegral_A + LIMIT_KI_A_PER_V * periods * room_V, 0.0f, integralMax_A);
+    return clamp(proportional_A + loop->limitIntegral_A, 0.0f, most_A);
 }
 
 float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const PortLimits_t *limits, float request_A,
@@ -47,16 +56,24 @@ float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const Por
     const float voltageIn_V = sensors->voltageIn_V;
     const float voltageOut_V = sensors->voltageOut_V;
 
+    /* The request moves in steps, a limit acts at once. */
+    const float wanted_A = clamp(request_A, loop->target_A - TARGET_STEP_A * periods, loop->target_A + TARGET_STEP_A * periods);
+    const float requested_A = fabsf(request_A);
+    const float present_A = fabsf(loop->target_A); /* still more than requested while it falls */
+    const float most_A = clamp(requested_A > present_A ? requested_A : present_A, 0.0f, limits->currentMax_A);
+    if ((wanted_A < 0.0f) != (loop->target_A < 0.0f)) {
+        loop->limitIntegral_A = 0.0f; /* from now on it belongs to the other port */
+    }
+
     /* Forward current empties V_IN and fills V_OUT, reverse current does the opposite. Each port limit therefore acts on one
        direction only and can take its current to zero, never beyond: a full output must not push current into the input. */
-    const float forwardMax_A = smaller(allowed_A(limits->voltageOutMax_V - voltageOut_V, limits),
-                                       allowed_A(voltageIn_V - limits->voltageInMin_V, limits));
-    const float reverseMax_A = smaller(allowed_A(limits->voltageInMax_V - voltageIn_V, limits),
-                                       allowed_A(voltageOut_V - limits->voltageOutMin_V, limits));
-
-    /* The request moves in steps, a limit acts at once. */
-    loop->target_A = clamp(request_A, loop->target_A - TARGET_STEP_A * periods, loop->target_A + TARGET_STEP_A * periods);
-    loop->target_A = clamp(loop->target_A, -reverseMax_A, forwardMax_A);
+    if (wanted_A >= 0.0f) {
+        const float room_V = smaller(limits->voltageOutMax_V - voltageOut_V, voltageIn_V - limits->voltageInMin_V);
+        loop->target_A = smaller(wanted_A, allowed_A(loop, room_V, most_A, periods));
+    } else {
+        const float room_V = smaller(limits->voltageInMax_V - voltageIn_V, voltageOut_V - limits->voltageOutMin_V);
+        loop->target_A = -smaller(-wanted_A, allowed_A(loop, room_V, most_A, periods));
+    }
 
     const float error_A = loop->target_A - sensors->currentL_A;
     loop->integral_V = clamp(loop->integral_V + KI_V_PER_A * error_A, -INTEGRAL_MAX_V, INTEGRAL_MAX_V);

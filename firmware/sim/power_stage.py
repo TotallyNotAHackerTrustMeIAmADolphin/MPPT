@@ -91,6 +91,17 @@ def resistor(ohm, current_A=0):
     return f"Lcable_out vout_plug load0 1u ic={current_A}\nRcable_out load0 load 5m\nRload load 0 {ohm}"
 
 
+def switched_load(port, ohm, until_s=1):
+    """A resistor on either port, disconnected at until_s. 300 ohm stay."""
+    return (f"Lload_{port} {port}_plug {port}l 0.2u\nRstay_{port} {port}l 0 300\nRload_{port} {port}l {port}l1 {ohm}\n"
+            f"Vload_{port} {port}s 0 pwl(0 1 {until_s} 1 {until_s + 1e-6} 0)\nSload_{port} {port}l1 0 {port}s 0 connect")
+
+
+def weak_supply(voltage_V, ohm):
+    """Like a panel: its voltage falls with the current."""
+    return f"Vin src 0 {voltage_V}\nRsrc src vin_plug {ohm}"
+
+
 def battery(port, voltage_V, unplugged_s=None, plugged_s=None):
     """voltage_V may be a waveform. plugged_s: the BMS reconnects it."""
     unplug = "1" if unplugged_s is None else f"pwl(0 1 {unplugged_s} 1 {unplugged_s + 1e-6} 0"

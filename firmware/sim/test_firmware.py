@@ -9,9 +9,11 @@ import random
 import subprocess
 import sys
 import unittest
+import unittest.mock
 
-from power_stage import (DEAD_TIME_s, PERIOD_TICKS, PERIOD_s, PowerStage, average, battery, motor, resistor, ripple, short, shorted_fet,
-                         single_pulse, supply, supply_without_sink, turned_motor)
+import power_stage
+from power_stage import (DEAD_TIME_s, PERIOD_TICKS, PERIOD_s, PowerStage, average, battery, motor, resistor, ripple, short,
+                         shorted_fet, single_pulse, supply, supply_without_sink, switched_load, turned_motor, weak_supply)
 
 FIRMWARE = pathlib.Path(__file__).resolve().parents[1]
 MIN_PULSE_TICKS = 1088
@@ -41,7 +43,7 @@ class PortLimits(C.Structure):
 
 
 class CurrentLoop(C.Structure):
-    _fields_ = [("target_A", C.c_float), ("integral_V", C.c_float), ("strayed", C.c_uint32)]
+    _fields_ = [("target_A", C.c_float), ("integral_V", C.c_float), ("limitIntegral_A", C.c_float), ("strayed", C.c_uint32)]
 
 
 class Duty(C.Structure):
@@ -753,6 +755,59 @@ class TwoWayFlow(unittest.TestCase):
 
     def test_current_sensor_dead_from_the_start(self):
         self.flow(battery("vin", 51.2), battery("vout", 25.6), 51.2, 25.6, reverse, 100, tamper=broken("isense_l", lambda *_: 1.66, 0), off=True)
+
+    def test_port_settles_exactly_at_its_limit(self):
+        """The noise matters: with an integral that only noise can push down, it was 1 V too low."""
+        for name, source, sink, vin_V, vout_V, request, port, limit_V in (
+                ("output, 18 A", battery("vin", 51.2), switched_load("vout", 1.7), 51.2, 28, forward, "out", 29),
+                ("output, boost", battery("vin", 25.6), switched_load("vout", 20), 25.6, 56, forward, "out", 57),
+                ("input, reverse", switched_load("vin", 15), battery("vout", 25.6), 56, 25.6, reverse, "in", 57),
+                ("weak source", weak_supply(18, 0.5), battery("vout", 25.6), 18, 25.6, forward, "in", 12.5)):
+            with self.subTest(name):
+                limits = PortLimits(12.5, 57, 12.5, 29 if vout_V < 30 else 57, 20)
+                signals = stage.run(current_controller(limits, request, vout_V / vin_V, noise_counts=3), source, sink, vin_V, vout_V, 1600, 1600)
+                late = [(time, voltage) for time, voltage in zip(signals["time"], signals[port]) if time > 1400 * PERIOD_s]
+                self.assertAlmostEqual(average({"time": [t for t, _ in late], "v": [v for _, v in late]}, "v"), limit_V, delta=0.1)
+
+    def test_load_is_disconnected_at_the_limit(self):
+        """The voltage must stay below its trip, 2 V above the limit, and the falling current must not look like a broken sensor.
+        Hardest with a large inductance and small capacitors: here 25 % more and 20 % less."""
+        netlist = power_stage.NETLIST.replace("V(flux) / 750", "V(flux) / 937").replace(" 1320u ", " 1056u ").replace(" 400u ", " 320u ")
+        with unittest.mock.patch.object(power_stage, "NETLIST", netlist):
+            for name, source, sink, vin_V, vout_V, request, port in (
+                    ("forward", battery("vin", 51.2), switched_load("vout", 1.53, 4e-3), 51.2, 28.5, forward, "out"),
+                    ("reverse", switched_load("vin", 1.53, 4e-3), battery("vout", 51.2), 28.5, 51.2, reverse, "in")):
+                with self.subTest(name):
+                    vin_max_V, vout_max_V = (57, 29) if port == "out" else (29, 57)
+                    controller = current_controller(PortLimits(12.5, vin_max_V, 12.5, vout_max_V, 20), request, vout_V / vin_V)
+                    codes = control.TRIPS_Compute(vin_max_V * 1000, vout_max_V * 1000)
+                    signals = stage.run(controller, source, sink, vin_V, vout_V, 1000, 1000, trips=codes)
+                    self.assertIsNone(stage.trip)
+                    self.assertGreater(max(signals[port]), 30)  # it was at the limit, with nearly full current
+
+    def test_smaller_request_does_not_make_the_current_jump(self):
+        for later_A in (5, -5, 0):
+            with self.subTest(later_A=later_A):
+                loop, limits, previous_A = CurrentLoop(), PortLimits(12.5, 57, 12.5, 29, 20), 0
+                for step in range(400):
+                    sensors = Sensors(currentL_A=loop.target_A, voltageIn_V=50, voltageOut_V=25)
+                    control.CURRENT_LOOP_Step(loop, sensors, limits, 20 if step < 200 else later_A, PERIOD_TICKS)
+                    self.assertLessEqual(abs(loop.target_A - previous_A), 0.51)  # two periods per step
+                    previous_A = loop.target_A
+                self.assertAlmostEqual(loop.target_A, later_A, places=3)
+
+    def test_integral_of_one_port_does_not_act_on_the_other(self):
+        """After full current at the output limit the direction changes, and the input is close to its limit as well."""
+        loop, limits = CurrentLoop(), PortLimits(12.5, 57, 12.5, 29, 20)
+        def step(request_A, voltage_in_V, voltage_out_V):
+            sensors = Sensors(currentL_A=loop.target_A, voltageIn_V=voltage_in_V, voltageOut_V=voltage_out_V)
+            control.CURRENT_LOOP_Step(loop, sensors, limits, request_A, PERIOD_TICKS)
+        for _ in range(3000):
+            step(20, 50, 28.5)
+        self.assertGreater(loop.target_A, 15)
+        for _ in range(200):
+            step(-20, 56.9, 28)
+            self.assertGreater(loop.target_A, -3)
 
     def test_limit_that_is_not_a_number_allows_no_current(self):
         for name, _ in PortLimits._fields_[:4]:

@@ -171,7 +171,7 @@ class WhileCurrentFlows(unittest.TestCase):
     def test_state_names_the_limit(self):
         self.talk({5: "SET_V_MAX:23100", 10: "SET_I_MAX:10000", 15: "START"}, 700)
         self.assertEqual(self.states()[-1], ("CV", "NONE"))
-        self.talk({5: "SET_V_MIN:47500", 10: "SET_I_MAX:10000", 15: "START"}, 700)
+        self.talk({5: "SET_V_MIN:47950", 10: "SET_I_MAX:10000", 15: "START"}, 700)
         self.assertEqual(self.states()[-1], ("BROWNOUT", "NONE"))
 
 
