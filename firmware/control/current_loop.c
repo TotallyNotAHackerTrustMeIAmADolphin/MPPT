@@ -23,11 +23,6 @@
 #define DEVIATION_MIN_A 1.5f
 #define DEVIATION_COUNTS_A 4.0f
 #define UNANSWERED_MAX_A 22.0f
-/* The dead time takes 80 ns of voltage from every leg that switches, always against the current. Below about 2.5 A the ripple
-   hides a part of it. With nearly equal port voltages both legs switch and there is hardly any ripple: at 78 V the current stood
-   still at 0 until the integral had made up for 2 V. Only one leg is made up for, because too much is worse than too little. */
-#define DEAD_TIME_SHARE 0.016f /* 80 ns / 5 us */
-#define DEAD_TIME_PER_A 0.4f /* all of it from 2.5 A on */
 /* 20 A to -20 A in 0.8 ms */
 #define TARGET_STEP_A 0.25f
 /* Allowed current per volt that a port is away from its limit: 1 kHz with the 1.72 mF bank. */
@@ -186,8 +181,7 @@ float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const Por
         return NAN;
     }
 
-    const float deadTime_V = DEAD_TIME_SHARE * frequency * voltageIn_V * clamp(DEAD_TIME_PER_A * loop->target_A, -1.0f, 1.0f);
-    const float inductor_V = gain_V_per_A * error_A + loop->integral_V + deadTime_V;
+    const float inductor_V = gain_V_per_A * error_A + loop->integral_V;
 
     if (voltageOut_V + inductor_V <= voltageIn_V) {
         return (voltageOut_V + inductor_V) / voltageIn_V; /* buck: leg A switches */

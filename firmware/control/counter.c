@@ -19,7 +19,7 @@ static float connectedShare(uint16_t high_ticks, uint16_t period_ticks, bool flo
 PortCurrents_t COUNTER_PortCurrents(float currentL_A, float ratio, uint16_t period_ticks)
 {
     PwmCompare_t legs;
-    if (!(ratio > 0.0f) || !MODULATOR_Compute(ratio, period_ticks, false, &legs)) {
+    if (!(ratio > 0.0f) || !MODULATOR_Compute(ratio, currentL_A, period_ticks, false, &legs)) {
         return (PortCurrents_t){0.0f, 0.0f};
     }
     const uint16_t highB_ticks = (uint16_t)(period_ticks - legs.highOnB_ticks);

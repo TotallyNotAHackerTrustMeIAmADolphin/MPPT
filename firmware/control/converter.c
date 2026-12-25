@@ -10,7 +10,7 @@ bool CONVERTER_Start(Converter_t *converter, float ratio, uint16_t period_ticks,
     converter->running = duty;
     converter->sinceRefresh_ticks = 0u;
     converter->period_ticks = period_ticks;
-    return ratio > 0.0f && MODULATOR_Compute(ratio, period_ticks, true, compare);
+    return ratio > 0.0f && MODULATOR_Compute(ratio, 0.0f, period_ticks, true, compare);
 }
 
 static bool refreshIsDue(Converter_t *converter, uint16_t period_ticks)
@@ -38,5 +38,5 @@ bool CONVERTER_Step(Converter_t *converter, const Calibration_t *calibration, co
     const Duty_t next = {ratio, MODULATOR_Usable(converter->period_ticks)};
     converter->sampled = converter->running;
     converter->running = next;
-    return MODULATOR_Compute(next.ratio, next.period_ticks, refreshIsDue(converter, next.period_ticks), compare);
+    return MODULATOR_Compute(next.ratio, loop->target_A, next.period_ticks, refreshIsDue(converter, next.period_ticks), compare);
 }

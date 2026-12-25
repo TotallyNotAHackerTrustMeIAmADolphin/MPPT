@@ -5,6 +5,8 @@
 #define INDUCTANCE_uH 15.0f
 #define TICKS_PER_us 5440.0f
 #define PERIOD_GROWTH_TICKS 128u
+/* Below about 2.5 A the ripple hides a part of the dead time. */
+#define DEAD_TIME_PER_A 0.4f
 
 static uint16_t longestPeriod(float voltageIn_V, float voltageOut_V, float current_A)
 {
@@ -29,36 +31,50 @@ uint16_t MODULATOR_Period(uint16_t last_ticks, float voltageIn_V, float voltageO
     return longest_ticks > last_ticks + PERIOD_GROWTH_TICKS ? (uint16_t)(last_ticks + PERIOD_GROWTH_TICKS) : longest_ticks;
 }
 
-bool MODULATOR_Compute(float ratio, uint16_t period_ticks, bool refresh, PwmCompare_t *compare)
+/* What the dead time of one leg takes, always against the current. */
+static float deadTime(float current_A)
+{
+    const float share = DEAD_TIME_PER_A * current_A;
+    return (float)PWM_DEAD_TIME_TICKS * (share > 1.0f ? 1.0f : share < -1.0f ? -1.0f : share);
+}
+
+bool MODULATOR_Compute(float ratio, float current_A, uint16_t period_ticks, bool refresh, PwmCompare_t *compare)
 {
     const float period = (float)period_ticks;
     const float perTick = 1.0f / period;
-    const float highMax = 1.0f - (float)PWM_MIN_PULSE_TICKS * perTick;
+    const float shortest = (float)PWM_MIN_PULSE_TICKS * perTick;
+    const float dead = deadTime(current_A) * perTick;
     const float highRefresh = 1.0f - (float)PWM_REFRESH_PULSE_TICKS * perTick;
     /* Of the leg that switches, while the other one stands still. */
     const float longestPulse_ticks = period - (float)PWM_REFRESH_PULSE_TICKS;
-    const float pulse_ticks = ratio * longestPulse_ticks;
 
     if (ratio != ratio) {
         return false;
     }
+    /* V_OUT / V_IN = highA / highB. One leg switches, the other stands still at 1. Near ratio 1 the switching leg alone would
+       need a pulse that is too short, so both switch, which also charges both bootstraps. That takes the dead time twice, and
+       goes on until one leg alone gives the same voltage: at 78 V there would be no duty for 5 to 30 A otherwise, and the
+       current would swing between the two. */
+    float difference = (ratio <= 1.0f ? ratio - 1.0f : 1.0f - 1.0f / ratio) + dead; /* highA - highB */
+    const bool bothSwitch = fabsf(difference) < shortest;
+    if (bothSwitch) {
+        difference += dead;
+    }
+    const bool buck = difference <= 0.0f;
+    float switching = 1.0f - fabsf(difference);
+
     /* A blocked motor or a short needs less voltage than the shortest pulse gives (3.4 V at 80 V in): skip whole pulses. */
-    const bool skip = pulse_ticks < (float)PWM_MIN_PULSE_TICKS / 2.0f;
-    if (pulse_ticks < (float)PWM_MIN_PULSE_TICKS) {
-        ratio = (float)PWM_MIN_PULSE_TICKS / longestPulse_ticks;
-    } else if (ratio > PWM_RATIO_MAX) {
-        ratio = PWM_RATIO_MAX;
+    const bool skip = switching * longestPulse_ticks < (float)PWM_MIN_PULSE_TICKS / 2.0f && buck;
+    const float least = buck ? (float)PWM_MIN_PULSE_TICKS / longestPulse_ticks : 1.0f / PWM_RATIO_MAX;
+    if (switching < least) {
+        switching = least;
     }
 
-    /* V_OUT / V_IN = highA / highB. One leg switches, the other stands still at 1. Near ratio 1 the
-       switching leg alone would need a pulse that is too short, so both switch, which also charges both bootstraps.
-       Elsewhere the standing leg drops below 1 only for a refresh. Scaling both legs by the same factor keeps the ratio,
-       so the average inductor current sees neither the refresh nor the change of mode. */
-    const bool buck = ratio <= 1.0f;
-    const float switching = buck ? ratio : 1.0f / ratio;
+    /* Elsewhere the standing leg drops below 1 only for a refresh. Scaling both legs by the same factor keeps the ratio, so the
+       average inductor current sees neither the refresh nor the change of mode. */
     float standing = 1.0f;
-    if (switching > highMax) {
-        standing = highMax;
+    if (bothSwitch) {
+        standing = 1.0f - shortest;
     } else if (refresh) {
         standing = highRefresh;
     }
@@ -73,7 +89,7 @@ bool MODULATOR_Compute(float ratio, uint16_t period_ticks, bool refresh, PwmComp
     /* Middle of the rising ramp. When both legs switch the ramps are short and the middle of the period is the flat part. */
     const uint32_t rising_ticks = buck ? compare->highOffA_ticks : compare->highOnB_ticks;
     uint32_t middle_ticks = rising_ticks / 2u;
-    if (switching > highMax || skip) {
+    if (bothSwitch || skip) {
         middle_ticks = period_ticks / 2u;
     }
     compare->sample_ticks = (uint16_t)(middle_ticks + PWM_SENSE_DELAY_TICKS);

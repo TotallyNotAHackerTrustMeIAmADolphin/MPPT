@@ -116,7 +116,7 @@ def build_control():
     control.nominal = Calibration.in_dll(control, "CALIBRATION_NOMINAL")
     control.MODULATOR_Period.argtypes = [C.c_uint16, C.c_float, C.c_float, C.c_float]
     control.MODULATOR_Period.restype = C.c_uint16
-    control.MODULATOR_Compute.argtypes = [C.c_float, C.c_uint16, C.c_bool, C.POINTER(PwmCompare)]
+    control.MODULATOR_Compute.argtypes = [C.c_float, C.c_float, C.c_uint16, C.c_bool, C.POINTER(PwmCompare)]
     control.MODULATOR_Compute.restype = C.c_bool
     control.TRIPS_Compute.argtypes = [C.POINTER(Calibration), C.c_uint32, C.c_uint32]
     control.TRIPS_Compute.restype = TripCodes
@@ -146,9 +146,9 @@ def as_tuple(compare):
     return compare.highOffA_ticks, compare.highOnB_ticks, compare.sample_ticks, compare.rippleSample_ticks, compare.period_ticks
 
 
-def modulate(ratio, period, period_ticks=PERIOD_TICKS):
+def modulate(ratio, period, period_ticks=PERIOD_TICKS, current_A=0):
     compare = PwmCompare()
-    if not control.MODULATOR_Compute(ratio, period_ticks, period % 32 == 0, compare):
+    if not control.MODULATOR_Compute(ratio, current_A, period_ticks, period % 32 == 0, compare):
         raise ValueError(f"ratio {ratio} refused")
     return as_tuple(compare)
 
@@ -409,7 +409,7 @@ class TimerEdgesOfTheHrtim(unittest.TestCase):
         for index in range(5000):
             compare = PwmCompare()
             ticks = draw.choice((PERIOD_TICKS, 2 * PERIOD_TICKS, draw.randint(PERIOD_TICKS, 2 * PERIOD_TICKS)))
-            self.assertTrue(control.MODULATOR_Compute(draw.choice((0.001, 0.05, 0.5, 0.97, 1, 1.03, 2, 7.9)), ticks, index % 32 == 0, compare))
+            self.assertTrue(control.MODULATOR_Compute(draw.choice((0.001, 0.05, 0.5, 0.97, 1, 1.03, 2, 7.9)), draw.uniform(-20, 20), ticks, index % 32 == 0, compare))
             edges = control.EDGES_Run(compare)
             self.assertEqual(edges.repetition, 1 if ticks < STEP_MIN_TICKS else 0)
             levels = self.levels(edges, before)
@@ -626,6 +626,14 @@ class TwoWayFlow(unittest.TestCase):
             with self.subTest(vin_V=vin_V, vout_V=vout_V, request_A=request_A):
                 self.flow(battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V,
                           lambda period: request_A if period // 100 % 2 == 0 else -request_A, 400, noise_counts=noise_counts)
+
+    def test_no_gap_where_the_second_leg_starts_to_switch(self):
+        """Two switching legs lose the dead time twice. No duty gave 5 to 30 A at 78 V, and the current swung by 5 A."""
+        for vin_V, vout_V, request_A in ((78, 78, 10), (78, 77.5, 20), (51.2, 51, 10)):
+            with self.subTest(vin_V=vin_V, vout_V=vout_V, request_A=request_A):
+                signals = self.flow(battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V, lambda _: request_A, 300)
+                means = [self.mean_current(signals, period, period + 6) for period in range(160, 300, 6)]
+                self.assertLess(max(means) - min(means), 1.5)
 
     def test_output_gets_the_requested_current(self):
         """Also when it steps up and the inductor carries more. Never more than 20 A there."""

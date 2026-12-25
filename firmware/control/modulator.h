@@ -70,7 +70,8 @@ static inline uint32_t MODULATOR_Interval(uint16_t period_ticks)
     return (uint32_t)period_ticks * MODULATOR_Repeats(period_ticks);
 }
 
-/* refresh: the leg that stands still switches once, to recharge its bootstrap.
+/* current_A: the inductor current to expect. The dead time of every leg that switches works against it and is made up for.
+   refresh: the leg that stands still switches once, to recharge its bootstrap.
    ratio = wanted V_OUT / V_IN. Too low a ratio drives current backwards into V_IN, so there is no safe default:
    returns false for NaN, and the caller must then switch all four outputs off. */
-bool MODULATOR_Compute(float ratio, uint16_t period_ticks, bool refresh, PwmCompare_t *compare);
+bool MODULATOR_Compute(float ratio, float current_A, uint16_t period_ticks, bool refresh, PwmCompare_t *compare);
