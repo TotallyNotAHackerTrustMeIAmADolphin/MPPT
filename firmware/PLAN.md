@@ -1,6 +1,6 @@
 # Firmware plan: model first
 
-State 2026-12-24: step 0 is done. Of step 1 the trips and wrong controllers are done, and from step 2 the current loop with its sensor checks for power flow in both directions. The voltage limits are proportional only, and state machine, MPPT and calibration do not exist yet. **The model, every failure case and the results are in [sim/README.md](sim/README.md).** Nothing on the board is measured. Findings and decisions are logged in [issue 42](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues/42).
+State 2026-12-25: step 0 is done. Of step 1 the trips and wrong controllers are done, from step 2 the current loop with its sensor checks for power flow in both directions, and from step 3 the outputs, trips, sampling and start sequence, tested on an emulated chip only. The voltage limits are proportional only, and MPPT, calibration, temperature limits and USB do not exist yet. Nothing can start the converter so far except a debugger. **The model, every failure case and the results are in [sim/README.md](sim/README.md).** Nothing on the board is measured. Findings and decisions are logged in [issue 42](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues/42).
 Fixed decisions (trips, dead time, sampling, pins) are in the firmware section of `hardware/docs/HARDWARE_v1.4.typ` and are not repeated here.
 
 ## The idea
@@ -21,7 +21,9 @@ The border is raw counts in, compare values out. The inverted current signals, t
 firmware/
   control/   loops, limits, state machine, plausibility, MPPT. No ST headers.
   sim/       power stage netlist for ngspice, scenarios and tests in Python (ctypes, unittest)
-  target/    HRTIM, ADC, comparators, USB, flash (from step 3 on)
+  target/    board/: outputs, trips, register check, start sequence, control interrupt. nucleo/: measures the run time
+  cubemx/    set-up of the chip, generated
+  emulator/  runs the finished firmware.elf on an emulated chip, against the same power stage
 ```
 
 ## The model
@@ -39,12 +41,12 @@ It is the reference, not the plant of the closed loop. The LTspice reference sho
 
 ## Timers, comparators and the other peripherals
 
-No emulator covers them: Renode has no STM32G4 and no HRTIM model, QEMU has no STM32G4 machine. So the work is split:
+No ready-made emulator covers them: Renode has no STM32G4 and no HRTIM model, QEMU has no STM32G4 machine. So the work is split:
 
 | What | Tested by |
 |---|---|
 | **Behaviour:** new duty valid one period later, dead time, minimum pulse, refresh, ADC trigger time, comparator offset and delay, fault latch, re-arm | a small model of our own beside ngspice, in every test |
-| **Settings:** registers, pins, polarity, fault routing, "ignore faults" after reset | the real chip on a Nucleo-G474RE, no power stage. Its DAC outputs (PA4, PA5) are wired to the four trip pins, so the chip tests its own trips: threshold, polarity, all four outputs off |
+| **Settings:** registers, pins, polarity, fault routing, "ignore faults" after reset | first `emulator/`: the CPU is emulated (Unicorn), the few peripherals that matter for safety are our own model. Then the real chip on a Nucleo-G474RE, no power stage. Its DAC outputs (PA4, PA5) are wired to the four trip pins, so the chip tests its own trips: threshold, polarity, all four outputs off |
 | **Timing:** pin to PWM off, dead time, run time of the control loop | the same board with an oscilloscope |
 
 Our own model only repeats how we read the manual. A wrong reading shows up on the chip, not on the PC.
@@ -52,6 +54,7 @@ Our own model only repeats how we read the manual. A wrong reading shows up on t
 Read in RM0440 Rev 9 on 2026-12-24, all to be confirmed on the Nucleo:
 
 - **Trip direction:** the comparator's polarity bit and blanking do not reach the HRTIM. Direction is set in the fault input: FLT4P = 0 (forward current, the signal goes low), FLT1P, FLT3P and FLT6P = 1.
+- **Blanking:** CubeMX switches the blanking of every configured fault input on and has no setting for it. V_OUT's trip would be deaf from the start of every period to timer A compare 3, the other three depend on timers that do not run. `COMPARATORS_Init` clears it; the bits only take a value while the fault input is off.
 - **Fault source:** after reset the fault inputs listen to pins. Select the comparators (`FLTxSRC` = 01) and read it back before locking.
 - **"Always on" is not a compare value:** a compare event at the period beats the period event, so leg A would be off all period. The target code has to remove the edge instead.
 - **Dead time:** a low pulse shorter than the dead time is dropped, one just above it becomes arbitrarily short. The modulator therefore never makes a pulse below 200 ns.
@@ -80,7 +83,18 @@ Rules that follow:
 - A ratio that is not a number is refused and the outputs go off. A low default would drive current backwards.
 - Outer loops: V_OUT, I_OUT, I_IN, V_IN, temperature. Each asks for an inductor current, the most restrictive one wins, and the others follow it so that none winds up.
 - The modes only differ in their limits. Solar: current never below 0, MPPT moves the V_IN target. Bidirectional: negative limit allowed. Bench supply: CV/CC.
-- Start: **one FET at a time for 2 µs** (Q204, Q202, Q201, Q203), checking the inductor current after each. This finds a shorted FET while the inductor still limits the current, and charges both bootstraps. Never both low sides first: with a shorted high side that shorts the capacitor bank. Then duty matched to both port voltages, current target 0, ramp.
+- Start, see "Before every start" below: **one FET at a time for 2 µs**, in an order that depends on the voltages, checking the inductor current after each. This finds a shorted FET while the inductor still limits the current, and charges both bootstraps. Then duty matched to both port voltages at 200 kHz, current target 0, ramp.
+
+### Before every start
+
+`APP_Start` in `target/board/app.c`, about 11 ms. Any failure leaves the outputs off and `app.lastStop` says why. A trip never restarts by itself.
+
+1. **Every trip is provoked once:** its DAC threshold moves across the voltage on the pin. The HRTIM must report this trip and no other, and must refuse to switch an output on. No FET conducts, even if the trip is dead. With an empty output the pull-up of the pin lifts V_OUT's signal for this test.
+2. **48 registers are compared** with `target/board/registers.c`, a table written independently of CubeMX. While the converter runs, the main loop repeats this.
+3. **Fault inputs, comparators and dead time are locked** until the next reset. The locks are not set in CubeMX: its code would set them before the fault input is on.
+4. The test for shorted FETs, then the first period.
+
+Switching off works two ways: the HRTIM disables its outputs, and after a crash the four pins are also taken away from it and driven low. A CPU lock-up, a memory error or a stop in the debugger disables the outputs without any code.
 
 ## What the first numbers show
 
@@ -159,17 +173,18 @@ Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the 
 | Control interrupt | LL and registers, no HAL | ST's own `HRTIM_Buck_Boost` example does the same: HAL for the set-up, only LL in the interrupt. One user measured about 4 µs in `HAL_HRTIM_IRQHandler`; our whole period is 5 µs |
 | Zephyr | no | OwnTech uses it on the same chip, but had to write its own HRTIM driver. We have one fast interrupt and a slow loop |
 
-**Run time is the first thing to measure on the Nucleo.** One period at 200 kHz is 850 cycles. The control code compiled with GCC 14 has 582 instructions, 14 of them divisions or square roots (14 cycles each), so 750 to 850 cycles if every line ran, plus interrupt entry and ADC reading. Not every line runs in one step. That is an estimate from the compiled code, not a measurement; `target/main.c` measures it. Run it from CCM RAM. If it needs more than about 70 % of the period, run the loop only every second period at 200 kHz: at 100 kHz it already works with 10 µs in the simulation, but this case has to be simulated first.
+**Run time is the first thing to measure on the Nucleo.** One period at 200 kHz is 850 cycles. The control code compiled with GCC 14 has 582 instructions, 14 of them divisions or square roots (14 cycles each), so 750 to 850 cycles if every line ran, plus interrupt entry and ADC reading. Not every line runs in one step. That is an estimate from the compiled code, not a measurement; `target/nucleo/main.c` measures it. The complete control interrupt takes up to 543 instructions in the emulator. Run it from CCM RAM. If it needs more than about 70 % of the period, run the loop only every second period at 200 kHz: at 100 kHz it already works with 10 µs in the simulation, but this case has to be simulated first.
 
 ## CubeMX project
 
 `cubemx/board.ioc` is the set-up of the v1.4 board, `cubemx/Inc` and `cubemx/Src` are generated from it (CubeMX 6.19.0, package G4 1.6.3). Do not edit them outside the `USER CODE` sections. After a change in the `.ioc`: "Generate Code", or in CubeMX's script mode `generate code <this folder>`.
 
 - **Clock from the internal oscillator** (HSI, 170 MHz), so a dead crystal cannot stop the converter. The crystal is only for CAN.
-- **Every edge comes from a compare unit, none from the period event.** Leg A: on at compare 4, off at compare 1. Leg B: off at compare 4, on at compare 1. A compare value beyond the period means "no edge", so standing still and skipping a pulse work without touching the output settings. The shortest compare value is 0x60 (18 ns): add it to all values of `PwmCompare_t`. After start-up no edge can happen.
+- **Every edge comes from a compare unit, none from the period event.** Leg A: on at compare 4, off at compare 1. Leg B: off at compare 4, on at compare 1. A compare value beyond the period means "no edge", so standing still and skipping a pulse work without touching the output settings. The shortest compare value is 0x60 (18 ns); `control/edges.c` adds 0xC0 to all values, so that leg B has its new values in time. After start-up no edge can happen.
 - **ADC triggers from timer A:** compare 2 = I_L and I_OUT, compare 3 = second I_L (regular conversion), period = voltages.
-- **Not in it yet:** USB, CAN, LCD, ESP32, I2C, watchdog. Comparators, DACs and timers are set up but not started, the fault settings not locked.
-- The control interrupt `ADC1_2_IRQHandler` is ours to write, CubeMX only enables it.
+- **Leg B takes its new values together with leg A** (update from timer A), so one flag blocks the transfer for both.
+- **Not in it yet:** USB, CAN, LCD, ESP32, I2C. The watchdog is started in `app.c`.
+- **The control interrupt is the period start of timer A** (`HRTIM1_TIMA_IRQHandler` in `app.c`), not the end of a conversion: the second current sample can come at the very end of the period, and here all samples belong to the same one. What it calculates starts with the next period. A missing sample or a period that ends while it still calculates switches off.
 
 ## Sampling, oversampling, DMA
 
@@ -181,7 +196,7 @@ Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the 
 
 ADC clock 42.5 MHz (170 / 4); 52 MHz is the limit when all ADCs run (DS12288, table 66). One conversion is 15 clocks.
 
-- **No DMA in the control loop.** The ADC offers it for regular conversions only, and we need the injected ones for the exact moment. It would save five register reads. The interrupt at the end of the current conversion also guarantees fresh values, a DMA buffer can be old without anyone noticing. The compare values are few and go into HRTIM's preload registers, so they change together at the period boundary.
+- **No DMA in the control loop.** The ADC offers it for regular conversions only, and we need the injected ones for the exact moment. It would save five register reads. The interrupt checks and clears the flag of every conversion, so it notices an old value; a DMA buffer can be old without anyone noticing. The compare values are few and go into HRTIM's preload registers, so they change together at the period boundary.
 - **DMA later, only if needed:** UART to the ESP32 or a fast recording for the dashboard.
 - **From the errata (ES0430 Rev 10):** an injected conversion that interrupts a regular one can convert channel 0 and return zero, so no regular conversion runs freely beside the injected ones. The first conversion after more than 1 ms of pause can be wrong: discard it, this concerns the temperatures. Switching channels disturbs the other ADCs by a few counts.
 - **Oversampling does not help against switching noise,** which comes at the same moment in every period. Against that only the sampling moment helps, to be found on the bench.
@@ -195,6 +210,16 @@ L201 off the board, before the first power-up. The model assumes 15 µH and `L =
 3. **Core loss, by temperature:** first heat the inductor with DC only (20, 30, 40 A) and note temperature rise against V × I. The datasheet gives about 11 K per watt. Then run it in the converter on short leads, away from the hot FETs, and read the loss from the same curve. This includes the DC bias and needs no exact phase between voltage and current, which is where the oscilloscope method fails. Points: 100, 150 and 200 kHz at 80 → 40 V, first with little current, then 10 and 20 A.
 
 The curve from 2 replaces the formula in `sim/power_stage.py` and `hardware/sim/gen_power_stage.py`, then all tests run again. **If the inductance at 27 A is below 11 µH, check the trip again:** the overshoot after the trip is calculated with 11.4 µH. The loss from 3 decides how low the frequency may go.
+
+## To check on the Nucleo, before any power
+
+1. Run time of the control interrupt.
+2. The trip test itself: does each trip fire at the right voltage (see the COMP6 report above), and does the comparator see the pin while its pull-up is on?
+3. Output off within the calculated time, dead time, first and last pulse, all with the oscilloscope.
+4. The first edge of a period, 35 ns after its start, in both legs and right after a change of the values.
+5. Stopping in the debugger switches the outputs off.
+
+**Missing before power on the ports:** temperature limits (85 °C MCU, FETs), and the 12 V supply is not monitored.
 
 ## To decide
 

@@ -13,7 +13,7 @@ from chip import (CMP1, CMP2, CMP3, CMP4, COMMON, COMP1, COMP2, COMP5, COMP6, DA
                   TIMER_A, TIMER_E, TIMISR, REPETITION, Chip)
 
 NO_EDGE, FIRST_EDGE = 0xFFDF, 0xC0  # control/edges.h and .c
-LIMITS = (12.5, 80, 0, 60, 20)
+LIMITS = (12.5, 80, 0, 80, 20)
 stage = power_stage.PowerStage()
 
 
@@ -122,7 +122,7 @@ class Start(unittest.TestCase):
 
 
 class ClosedLoop(unittest.TestCase):
-    CASES = (("buck", 51.2, 25.6), ("boost", 25.6, 51.2), ("both legs", 48, 47))
+    CASES = (("buck", 51.2, 25.6), ("boost", 25.6, 51.2), ("both legs", 48, 47), ("steep buck", 78, 40), ("steep boost", 40, 78))
 
     def test_starts_and_reaches_the_current(self):
         for name, vin_V, vout_V in self.CASES:
@@ -130,7 +130,7 @@ class ClosedLoop(unittest.TestCase):
                 with self.subTest(name, request_A=request_A):
                     chip = Chip()
                     self.assertTrue(chip.start(LIMITS, request_A))
-                    signals = closed_loop(chip, battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V, 500)
+                    signals = closed_loop(chip, battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V, 400)
                     self.assertEqual((chip.state, chip.last_stop), ("running", "none"))
                     self.assertAlmostEqual(average(signals, "vil#branch"), request_A, delta=0.6)
 

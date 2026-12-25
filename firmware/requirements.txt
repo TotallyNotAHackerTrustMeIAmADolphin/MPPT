@@ -1,1 +1,3 @@
 ziglang==0.17.1  # C compiler for the tests
+unicorn==2.1.4  # CPU emulator, for emulator/
+pyelftools==0.33

@@ -2,7 +2,7 @@
 
 The C code from `firmware/control/` runs unchanged against a model of the v1.4 power stage (software in the loop, SIL). ngspice solves the circuit and calls the code once per switching period (5 to 10 µs) with raw ADC counts; the code answers with timer compare values. Why it is done this way and what comes next is in [PLAN.md](../PLAN.md).
 
-**Everything here is simulation. Nothing has been measured on a board or run on the chip.** State: 2026-12-24.
+**Everything here is simulation. Nothing has been measured on a board or run on a real chip.** State: 2026-12-25.
 
 ## Run it
 
@@ -12,6 +12,13 @@ python -m unittest discover -s firmware/sim
 ```
 
 Needs ngspice: on Windows it comes with KiCad 10, on Ubuntu `libngspice0`. About 2 min one after the other; groups can run in parallel with `-k <name>`. The very first C build takes about 2 min more. GitHub runs the tests on every push to `firmware/`.
+
+The same power stage also runs with the finished firmware: `firmware/emulator/` executes `firmware.elf` on an emulated Cortex-M4 with the comparators, fault inputs, outputs, locks and ADC flags of the manual. That tests the register settings, the start sequence and the interrupt, but no timing, and only as we read the manual.
+
+```
+pio run -d firmware -e board
+python -m unittest discover -s firmware/emulator
+```
 
 ## The model
 
@@ -58,7 +65,8 @@ Duty stuck at the lowest ratio, at 1 or at the highest, random duty, and a curre
 | Power back and forth, 48/24, 24/48 and 48/48 V | follows the request within 0.5 A, no trip |
 | Battery voltages cross under load, 40 to 55 V against 50 V | no trip |
 | Either battery pulled, in either direction | the port stops at its limit, no trip |
-| BMS cuts off and reconnects 1.2 ms later; loose plug | keeps running |
+| BMS cuts off and reconnects 1.2 ms later | keeps running |
+| Loose plug, every 0.5 ms for 4 ms | keeps running, or off at 27.7 A when the battery comes back at full current |
 | Both pulled at once; both full; weak batteries with 150 mΩ | inside the limits, no trip |
 | Battery plugged into a running board, 14 V apart, reverse flow | off, 28 A |
 
@@ -81,7 +89,7 @@ A FET that fails shorted while running (tried by hand, not a permanent test):
 | Q201 with V_IN above V_OUT, or Q203 with V_OUT above V_IN | **all gates off does not help:** the current runs through the body diode of the other leg. Only the fuse ends it |
 | Q201 in boost, or Q203 in buck | **not noticed:** that FET stands on anyway, but every bootstrap refresh now shorts the bank for 400 ns |
 
-Found before the start instead: one FET at a time for 2 µs. Every shorted FET shows as inductor current that should not be there, at most 11 A in the test if the current is zero with all FETs off. Exception: with an empty output, Q203 and Q204 look the same as healthy.
+Found before the start instead (`start_test.c`): one FET at a time for 2 µs, and every shorted FET shows as inductor current that should not be there. The order depends on the voltages: no current with all FETs off proves that the high side at the higher voltage is healthy, so the low side of that leg is safe to switch on and tests the other high side. A fixed order can short a capacitor bank through a shorted high side; with nearly equal voltages that is still possible for the 2 µs. With an empty output a shorted Q204 looks healthy.
 
 ### Battery and motor
 
@@ -111,7 +119,7 @@ Result: off in every case tried, at most 40 A in the tests. Sticking at 86 diffe
 
 ### The control loop stops
 
-Stopped for 10 µs to 7 ms exactly when the battery is pulled or the current reverses: the ports stay within limit + 1.2 V. After a stop of 10 or 100 µs it keeps running. After 1 ms or more with the battery pulled, the sensor checks switch off as soon as the loop runs again. Tried by hand, not yet a permanent test.
+Stopped for 10 µs to 7 ms exactly when the battery is pulled or the current reverses: the ports stay within limit + 2.1 V or trip there. After a stop of 10 or 100 µs it keeps running. After 1 ms or more with the battery pulled, the sensor checks switch off as soon as the loop runs again. Tried by hand, not yet a permanent test. On the chip the watchdog resets after about 1 ms without the control interrupt.
 
 ## Do the tests notice a mistake?
 
@@ -129,7 +137,8 @@ Each of these was broken on purpose in a copy, and tests failed every time: forw
 - **What it saves:** in LTspice at 80 → 48 V and 20 A the switching leg loses 8.6 W at 200 kHz, 6.9 W at 150 kHz and 6.1 W at 125 kHz (`hardware/sim/README.md`). That is the trend, not a value for the points above; 100 kHz has not been simulated there. **The core loss of the inductor grows with the ripple and is not in any of these numbers**, its datasheet does not give it. Only a measurement shows the best frequency at light load.
 - **It rises at once and falls slowly**, 1.6 ms for the whole range. Without that, pulling a battery lowered the target, then the frequency, and the slower loop peaked at 26.5 A or switched off by mistake.
 - Gains, sensor checks and the ADC triggers follow the period. The bootstrap refresh is now once in 32 periods, so that it is still in time at 100 kHz.
-- At 100 kHz, shorts still end below 29 A. A loose plug at 20 A peaks at 27.2 A instead of 25.8 A, so there it may trip.
+- At 100 kHz, shorts still end below 29 A.
+- **Always start at 200 kHz.** At 100 kHz and 78 V to 40 V the first ripple alone looked like a current out of control and switched off a healthy converter.
 
 ## Tuning
 
@@ -137,7 +146,7 @@ PI on the inductor current with feedforward from both port voltages, no D part. 
 
 | Gain | Tried | Chosen | Why |
 |---|---|---|---|
-| Current, P | 0.4 to 1.6 V/A | 0.8 (10 kHz) | an input step of 7 V moves the current by 1.8 A. 1.6 halves that, but the model has no noise: raise it on the bench only |
+| Current, P | 0.4 to 1.6 V/A | 0.8 (10 kHz) | an input step of 7 V moves the current by 3.0 A, 1.2 V/A brings that to 2.4 A. **1.6 is unstable** with the inductor 20 % too small: it trips at the start |
 | Current, I | 0.0125 to 0.1 V/A per period | 0.025 | little difference |
 | Voltage limit | 5.4 to 43 A/V | 10.8 | full current until 1.9 V before the limit instead of 3.7 V; pulling a battery overshoots no more |
 
@@ -148,5 +157,4 @@ PI on the inductor current with feedforward from both port voltages, no D part. 
 3. **Noise:** up to 15 counts rms of random noise are fine. The real noise, and above all the part in step with the switching, needs the bench.
 4. **A stopped control loop** as a permanent test, together with the watchdog.
 5. **Shorted high side in the leg that stands still** is not noticed while running, see short circuits. The start test finds it at the next start.
-6. **The start test for shorted FETs** is tried in the model but not written in C yet.
-7. **Voltage limits** need an integral part to reach their value exactly.
+6. **Voltage limits** need an integral part to reach their value exactly.

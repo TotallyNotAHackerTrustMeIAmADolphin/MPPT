@@ -19,6 +19,8 @@ typedef struct {
 } Converter_t;
 
 /* ratio = V_OUT / V_IN as measured: then no current flows. Gives the timer values to start with.
+   Start with PWM_PERIOD_MIN_TICKS: the first ripple begins at zero instead of around it, and at 100 kHz and 78 V to 40 V
+   that offset alone looks like a current out of control.
    Returns false when no duty fits: do not switch on. */
 bool CONVERTER_Start(Converter_t *converter, float ratio, uint16_t period_ticks, PwmCompare_t *compare);
 
