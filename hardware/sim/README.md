@@ -26,7 +26,7 @@ Part names are older than the board: Q1 = Q201, Q2 = Q202, **Q4 = Q203, Q3 = Q20
 | Gate | 10 Ω with an SS210 across it, 100 kΩ gate to source |
 | Inductor | 15 µH · sech²(I / 50 A), so −30 % at 30 A as in the datasheet; 2.2 mΩ; no core loss |
 | Capacitors per side | 4 × 330 µF (47 mΩ, 15 nH), 4 × 100 µF polymer (35 mΩ, 8 nH), ceramics 5.3 µF effective. ESL and ceramic value are assumed |
-| Current sensing | 0.5 mΩ, ideal 100 V/V around 1.66 V; bandwidth and output filter as one 245 Ω / 1 nF pole. The inductor signal is inverted, as on the board |
+| Current sensing | 0.5 mΩ, ideal 100 V/V around 1.66 V; bandwidth and output filter as one 245 Ω / 1 nF pole. Both signals are inverted, as on the board |
 | Hot loop | 5 nH and 1 mΩ per leg, estimated from the pad positions with `loop_inductance.py` |
 | Body diode | storage time 8.5 ns, so 170 nC at 20 A, assumed: between 90 nC (typical) and 180 nC (maximum) of the datasheet test |
 
@@ -73,7 +73,9 @@ The leg that stands still pulses once in 16 periods. Cost of one refresh = loss 
 | 6 | boost, notch 600 ns at period end, leg B PWM mode 2 (Q1 back on at IL minimum) | 8.02 ± 0.15 (n=6) | 0.10 | 7.6 | 11.23..11.37 | 48 | 32 / 45 | 48.04 | 19.1 |
 | 7 | boost, notch 100 ns (low side dropped), leg B PWM mode 2 | 7.26 ± 0.65 (n=6) | 0.09 | 7.5 | 11.18..11.35 | 45 | 34 / 46 | 48.07 | 19.0 |
 
-Refreshing in every period would cost 16 times as much, 3.3 W in buck mode. Best: low-side pulse at the end of the period, at least dead time + 100 ns wide. In boost mode, switching the high side off briefly is enough (run 7).
+Refreshing in every period would cost 16 times as much, 3.3 W in buck mode. Best: low-side pulse at the end or the start of the period (same loss, checked with run 1 of analysis 1), at least dead time + 100 ns wide. In boost mode with forward current, switching the high side off briefly is enough (run 7). **With reverse current it is not:** the body diode of the high side holds the switch node up. Checked on 2026-12-24 by editing the netlist of run 7 by hand (`Vbat N002 0 48.1` instead of `Rload`, `IL0=-20 Iin0=-20 Io=-10 wB=2.37u tB=0`, `V(VB_A)=8`): in seven refreshes the bootstrap falls from 7.91 to 7.50 V with the 100 ns notch and rises from 8.07 to 8.61 V with a 200 ns notch (120 ns low side). So always use a real low-side pulse.
+
+**The firmware uses 400 ns once in 64 periods.** Checked the same way (runs 2 and 7 with `RB=64 wB=400n tB=0` or `RA=64 wA=400n tA=4.6u`, driver current 400 µA, 1.95 ms): in buck mode 17.4 µJ per refresh (0.054 W), and in five refreshes the bootstrap rises from 9.15 to 9.58 V or falls from 10.81 to 10.24 V, depending on the start. In boost mode with reverse current it rises from 9.12 to 9.58 V.
 
 ### Analysis 3: first switching sweep, with the old model and 2.2 Ω (buck 80 → 48 V, 20 A, last 10 periods of 1 ms)
 

@@ -94,8 +94,8 @@ two("ind",(3040,0),(3120,0),"Lcable_out","1u","Rser=5m"); w((3120,0),(3200,0),(3
 box(-48,-144,3344,608,"Power path, plug to plug")
 leg(640,"A",1,2); leg(1280,"B",4,3)
 # ---- current sensing and PWM (TIM1 CH1/CH1N leg A, CH2/CH2N leg B)
-ina(2144,784,"L","ISENSE_L","L_SENSE","VS_A")   # IN+ on the inductor side, as on the board: forward current reads low
-ina(2768,784,"out","ISENSE_OUT","OUT_CAP","VOUT_PLUG"); box(2096,640,3344,1248,"Current sensing (2x INA241A4)")
+ina(2144,784,"L","ISENSE_L","L_SENSE","VS_A")   # IN+ of both amplifiers on the far side of the shunt, as on the board: forward current reads low
+ina(2768,784,"out","ISENSE_OUT","VOUT_PLUG","OUT_CAP"); box(2096,640,3344,1248,"Current sensing (2x INA241A4)")
 for x,y0,n in ((2176,1424,"hA"),(2688,1424,"hB"),(2176,1680,"lA"),(2688,1680,"lB")):
     L=n[1]
     val=f"PULSE(3.3 0 {{t{L}}} {{tr}} {{tr}} {{h{L}}} {{P{L}}})" if n[0]=="h" else f"PULSE(0 {{a{L}}} {{t{L}+dt}} {{tr}} {{tr}} {{l{L}}} {{P{L}}})"
@@ -141,7 +141,7 @@ NOTES=[
  ";SIMULATION, not measurement. Open loop (fixed duty). Each leg: high side off from t for the TIM1 notch w plus dead time dt; low side on from t+dt for w-dt (dropped if w < dt, as TIM1 does); repeats every R periods.",
  ";Per side: 4x 330u LKML (47m) + 4x 100u polymer 217EC0028 (35m max) + 5.3u effective ceramics (4x 4.7u + 10x 100n under bias, assumed). L4 HCZH-3218-150-M: 15u, DCR 2.2m typ; L = 15u*sech^2(I/50 A), through the datasheet's Isat 30 A = -30 % (no L(I) curve or core-loss data given, core loss not modelled). Q1-Q4 = QSW, a VDMOS fitted to Infineon's model of the part chosen by fet (1 BSC040N10NS5, 2 ISC030N10NM6), incl. 105-107 V avalanche; package inductance not in it (part of Lloop).",
  ";Gate drive = 4 switches per driver: source Rsrc 1.3R, sink Rsnk 0.85R (UCC27282); gate supply Vdrv, turn-on resistor Ron, delays left out; HB drain 200 uA; bootstrap diode inside the driver (0.55 V at 100 uA, 1.5 R). 100k gate-source pull-downs as on the board. Lloop = hot loop per leg, 5 nH (estimate; analysis 3 uses 4 nH).",
- ";Current sensing v1.4: 0.5 mOhm shunt in series with L4 (switch-node side, I_L inverted) and 0.5 mOhm output shunt, each + INA241A4 (ideal VCVS), 50 mV/A around REF 1.66 V, +-33 A, 1.1 MHz and 100R/1n -> one 245R/1n pole. The ideal VCVS has no PWM-step error: the real INA241 recovers from a 0-80 V switch-node edge within ~1 us (datasheet: check)."]
+ ";Current sensing v1.4: 0.5 mOhm shunt in series with L4 (switch-node side) and 0.5 mOhm output shunt, both signals inverted, each + INA241A4 (ideal VCVS), 50 mV/A around REF 1.66 V, +-33 A, 1.1 MHz and 100R/1n -> one 245R/1n pole. The ideal VCVS has no PWM-step error: the real INA241 recovers from a 0-80 V switch-node edge within ~1 us (datasheet: check)."]
 import main_runs, refresh_runs, switching_runs
 MAIN,MEAS_MAIN=main_runs.SETUP,main_runs.MEAS
 DIODE=[";BSC040 datasheet: Qrr 90 typ / 180 max nC, trr 54 / 108 ns, VSD 0.86 V (50 A). ISC030: Qrr 56 / 84 nC, trr 46.5 / 70 ns at 25 A; VSD 0.82 V at 50 A. All 50 V, 100 A/us",
