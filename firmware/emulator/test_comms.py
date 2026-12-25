@@ -78,7 +78,7 @@ class Comms(unittest.TestCase):
         self.assertEqual(self.send("SET_V_MAX:14400"), "ACK:SET_V_MAX_OK:14400")
         self.assertEqual(self.send("SET_I_MAX:99000"), "ACK:SET_I_MAX_OK:20000")
         self.assertEqual(self.send("SET_V_MIN:NaN"), "NACK:SET_V_MIN_INVALID")
-        self.assertEqual(self.send("SET_MODE:3"), "NACK:SET_MODE_INVALID")
+        self.assertEqual(self.send("SET_MODE:5"), "NACK:SET_MODE_INVALID")
         self.assertEqual(json.loads(self.send("GET_LIMITS")), {"type": "limits", "mode": 2, "Vmax": 14400, "Vmin": 14000, "VinMax": 80000,
                                                                 "Imax": 20000, "Imin": -500, "IinMin": -500, "Autostart": 0,
                                                                 "VoutMin": 0, "IinMax": 20000})
@@ -87,15 +87,10 @@ class Comms(unittest.TestCase):
         self.assertEqual(self.send("CAL_START"), "NACK:CAL_START_UNKNOWN")
         self.assertEqual(self.send("X" * 80), "NACK:LINE_UNREADABLE")
 
-    def test_modes_that_are_not_built_do_not_start(self):
-        self.send("SET_MODE:0")
-        self.assertEqual(self.send("START"), "NACK:START_MODE_NOT_BUILT")
-        self.assertEqual(self.chip.state, "off")
-
     def test_only_the_bidirectional_mode_lets_power_flow_back(self):
         for command in ("SET_I_MIN:-3000", "SET_I_IN_MIN:-4000", "SET_I_MAX:5000", "SET_I_IN_MAX:6000", "SET_V_OUT_MIN:10000"):
             self.send(command)
-        for mode, currents_A in ((2, [0, 5, 0, 6]), (1, [-3, 5, -4, 6])):
+        for mode, currents_A in ((0, [0, 5, 0, 6]), (2, [0, 5, 0, 6]), (3, [0, 5, 0, 6]), (4, [0, 5, 0, 6]), (1, [-3, 5, -4, 6])):
             self.send(f"SET_MODE:{mode}")
             self.assertEqual(self.send("START"), "ACK:START_OK")
             self.assertEqual([round(value, 3) for value in self.chip.limits], [14, 80, 10, 24, 20, *currents_A])

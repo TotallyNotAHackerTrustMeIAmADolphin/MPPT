@@ -62,6 +62,9 @@ bool APP_SetCalibration(const Calibration_t *wanted);
 /* ADC counts for the calibration, averaged over the last calls of APP_Poll. */
 MeanSample_t APP_MeanSample(void);
 
+/* Moves the lower limit of V_IN while the converter runs, but never below the one given to APP_Start. */
+void APP_HoldInput(float voltage_V);
+
 /* Forgets why it stopped. Does not start anything. */
 void APP_ClearFault(void);
 

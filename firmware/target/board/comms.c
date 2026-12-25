@@ -4,12 +4,18 @@
 #include "serial.h"
 #include "st.h"
 #include "storage.h"
+#include "tracker.h"
 #include <stdio.h>
 #include <string.h>
 
 #define TELEMETRY_ms 100u
 /* A plug that is just going in bounces, and a supply that the start pulls down again must not do so many times a second. */
 #define INPUT_STEADY_ms 1000u
+/* shortcut: guessed until the losses are measured. A panel that gives less than the converter needs drains the battery. */
+#define USEFUL_W 2.0f
+/* The mean of so long a time: every step of the tracker takes some watts out of the bank for a moment, even in the dark. */
+#define DARK_ms 10000u
+#define SLEEP_ms 60000u
 #define V_PER_mV 0.001f
 #define A_PER_mA 0.001f
 /* Near 1 both legs switch and the two currents are not exactly the same. */
@@ -22,6 +28,11 @@ static bool settingsLost;
 
 /* It will start without a command as soon as there is an input voltage. */
 static bool startIsDue;
+static uint32_t waitingSince_ms, wait_ms = INPUT_STEADY_ms;
+/* A solar mode has switched off because it was dark, and goes on when the light comes back. */
+static bool asleep;
+
+static Tracker_t tracker;
 
 static enum { NOT_CALIBRATING, CALIBRATING_VOLTAGE, CALIBRATING_CURRENT } calibrating;
 static CalibrationPoint_t points[POINT_COUNT];
@@ -73,6 +84,11 @@ static const char *faultName(void)
     return stopNames[app.lastStop];
 }
 
+static bool isSolar(void)
+{
+    return requested.mode == MODE_SOLAR || requested.mode == MODE_SOLAR_NO_SWEEP || requested.mode == MODE_SOLAR_CLASSIC;
+}
+
 static const char *stateName(const AppReading_t *reading)
 {
     switch (app.state) {
@@ -86,12 +102,64 @@ static const char *stateName(const AppReading_t *reading)
     default:
         return "STARTING";
     }
+    if (isSolar() && reading->limit == LIMIT_VOLTAGE_IN_MIN) {
+        return tracker.phase == TRACKER_FOLLOWS ? "MPPT" : "SWEEPING";
+    }
     return limitNames[reading->limit];
 }
 
 static PortCurrents_t portCurrents(const AppReading_t *reading)
 {
     return COUNTER_PortCurrents(reading->currentL_A - counter.zero_A, reading->ratio, reading->period_ticks);
+}
+
+static void waitForInput(uint32_t time_ms)
+{
+    startIsDue = true;
+    waitingSince_ms = HAL_GetTick();
+    wait_ms = time_ms;
+}
+
+static void track(const AppReading_t *reading, float currentIn_A, uint32_t elapsed_ms)
+{
+    static bool tracking;
+    static uint32_t looked_ms;
+    static float energy_mJ;
+
+    if (app.state != APP_RUNNING || !isSolar()) {
+        tracking = false;
+        return;
+    }
+    if (!tracking) {
+        tracking = true;
+        looked_ms = 0u;
+        energy_mJ = 0.0f;
+        TRACKER_Start(&tracker, requested.mode == MODE_SOLAR            ? TRACKER_SWEEP
+                                : requested.mode == MODE_SOLAR_NO_SWEEP ? TRACKER_NO_SWEEP
+                                                                        : TRACKER_CLASSIC, reading->voltageIn_V);
+    }
+    const TrackerInput_t input = {
+        .voltage_V = reading->voltageIn_V,
+        .current_A = currentIn_A,
+        .lowest_V = (float)requested.voltageInMin_mV * V_PER_mV,
+        .highest_V = (float)requested.voltageInMax_mV * V_PER_mV,
+        .throttled = reading->limit != LIMIT_VOLTAGE_IN_MIN,
+        .time_ms = elapsed_ms,
+    };
+    APP_HoldInput(TRACKER_Step(&tracker, &input));
+
+    looked_ms += elapsed_ms;
+    energy_mJ += input.voltage_V * input.current_A * (float)elapsed_ms;
+    if (looked_ms < DARK_ms && !input.throttled) {
+        return;
+    }
+    asleep = !input.throttled && energy_mJ < USEFUL_W * (float)looked_ms;
+    looked_ms = 0u;
+    energy_mJ = 0.0f;
+    if (asleep) {
+        APP_Stop();
+        waitForInput(SLEEP_ms);
+    }
 }
 
 static void count(void)
@@ -105,11 +173,13 @@ static void count(void)
     countedAt_ms = now_ms;
 
     const AppReading_t reading = APP_Read();
+    const PortCurrents_t currents = portCurrents(&reading);
     if (app.state == APP_OFF) {
         COUNTER_Rest(&counter, reading.currentL_A, elapsed_ms);
     } else {
-        COUNTER_Add(&counter, portCurrents(&reading), reading.voltageIn_V, reading.voltageOut_V, elapsed_ms);
+        COUNTER_Add(&counter, currents, reading.voltageIn_V, reading.voltageOut_V, elapsed_ms);
     }
+    track(&reading, currents.in_A, elapsed_ms);
 }
 
 static void sendTelemetry(void)
@@ -122,6 +192,7 @@ static void sendTelemetry(void)
         .currentOut_A = reading.currentOut_A,
         .ratio = reading.ratio,
         .temperature_C = app.temperatures.mcu_C,
+        .trackerStep_V = app.state == APP_RUNNING && isSolar() ? tracker.step_V : 0.0f,
         .state = stateName(&reading),
         .fault = faultName(),
         .counter = &counter,
@@ -146,9 +217,6 @@ static const char *start(void)
     }
     if (calibrating == CALIBRATING_VOLTAGE) {
         return "CALIBRATING"; /* a wire connects input and output */
-    }
-    if (requested.mode == MODE_SOLAR) {
-        return "MODE_NOT_BUILT";
     }
     const bool mayFlowBack = requested.mode == MODE_BIDIRECTIONAL;
     const PortLimits_t limits = {
@@ -292,6 +360,7 @@ static void execute(const char *line)
 
     if (command.id != COMMAND_GET_LIMITS) {
         startIsDue = false; /* somebody is working on the board */
+        asleep = false;
     }
     switch (command.id) {
     case COMMAND_SET:
@@ -355,13 +424,14 @@ void COMMS_Init(void)
 
 static void startWhenInputIsSteady(void)
 {
-    static uint32_t outsideAt_ms;
     const int32_t voltageIn_mV = (int32_t)(APP_Read().voltageIn_V * 1000.0f);
 
     if (voltageIn_mV <= requested.voltageInMin_mV || voltageIn_mV >= requested.voltageInMax_mV) {
-        outsideAt_ms = HAL_GetTick();
-    } else if (HAL_GetTick() - outsideAt_ms >= INPUT_STEADY_ms) {
-        execute("CMD:START");
+        waitingSince_ms = HAL_GetTick();
+    } else if (HAL_GetTick() - waitingSince_ms >= wait_ms) {
+        startIsDue = false;
+        const char *refused = start();
+        answer(refused == NULL ? "ACK" : "NACK", "START", refused == NULL ? "OK" : refused);
     }
 }
 
@@ -386,6 +456,8 @@ void COMMS_Poll(void)
     }
     if (startIsDue) {
         startWhenInputIsSteady();
+    } else if (asleep && app.state == APP_OFF && app.lastStop == APP_STOP_VOLTAGE) {
+        waitForInput(SLEEP_ms); /* the test of the FETs was already too much for the panel at dawn */
     }
     if (HAL_GetTick() - sentAt_ms >= TELEMETRY_ms) {
         sentAt_ms = HAL_GetTick();

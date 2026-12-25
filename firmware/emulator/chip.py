@@ -138,8 +138,9 @@ class Chip:
         self._functions = sorted((symbol["st_value"] & ~1, symbol.name) for symbol in symbols if symbol["st_info"]["type"] == "STT_FUNC")
         cpu.hook_add(UC_HOOK_CODE, self._count)
         cpu.hook_add(UC_HOOK_CODE, self._nmi_returns, begin=NMI_RETURN, end=NMI_RETURN)
-        cpu.hook_add(UC_HOOK_CODE, self._tick, begin=self.symbols["HAL_GetTick"] & ~1, end=self.symbols["HAL_GetTick"] & ~1)
+        cpu.hook_add(UC_HOOK_CODE, self._time_is_read, begin=self.symbols["HAL_GetTick"] & ~1, end=self.symbols["HAL_GetTick"] & ~1)
         cpu.hook_add(UC_HOOK_CODE, self._failed, begin=self.symbols["Error_Handler"] & ~1, end=self.symbols["Error_Handler"] & ~1)
+        self.time_passes_when_read = True  # so that every wait ends. False for tests with a clock of their own.
         self.to_chip, self.from_chip = [], ""  # characters on the virtual COM port. The USB below it is not emulated.
         cpu.hook_add(UC_HOOK_CODE, self._serial_read, begin=self.symbols["SERIAL_Read"] & ~1, end=self.symbols["SERIAL_Read"] & ~1)
         cpu.hook_add(UC_HOOK_CODE, self._serial_write, begin=self.symbols["SERIAL_Write"] & ~1, end=self.symbols["SERIAL_Write"] & ~1)
@@ -188,7 +189,11 @@ class Chip:
     def _failed(self, *_):
         self._stop(RuntimeError(f"Error_Handler, called from {self._function(UC_ARM_REG_LR)}"))
 
-    def _tick(self, *_, ticks=1):
+    def _time_is_read(self, *_):
+        if self.time_passes_when_read:
+            self._tick()
+
+    def _tick(self, ticks=1):
         address = self.symbols["uwTick"]
         self._cpu.mem_write(address, struct.pack("<I", (struct.unpack("<I", self._cpu.mem_read(address, 4))[0] + ticks) & 0xFFFFFFFF))
 

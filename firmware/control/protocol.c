@@ -27,7 +27,7 @@ typedef struct {
 } SettingCommand_t;
 
 static const SettingCommand_t settingCommands[] = {
-    {"SET_MODE", offsetof(Settings_t, mode), MODE_SOLAR, MODE_SUPPLY},
+    {"SET_MODE", offsetof(Settings_t, mode), MODE_SOLAR, MODE_SOLAR_CLASSIC},
     {"SET_V_MAX", offsetof(Settings_t, voltageOutMax_mV), 0, 80000},
     {"SET_V_MIN", offsetof(Settings_t, voltageInMin_mV), 12500, 80000},
     {"SET_VIN_MAX", offsetof(Settings_t, voltageInMax_mV), 12500, 80000},
@@ -168,11 +168,11 @@ int PROTOCOL_WriteTelemetry(char *text, size_t size, const Telemetry_t *telemetr
     return snprintf(text, size,
                     "{\"type\":\"telemetry\",\"Vin_mV\":%" PRId32 ",\"Vout_mV\":%" PRId32 ",\"Ain_mA\":%" PRId32
                     ",\"Aout_mA\":%" PRId32 ",\"Win_mW\":%" PRId32 ",\"Wout_mW\":%" PRId32 ",\"duty_x100\":%" PRId32
-                    ",\"mppt_step\":0,\"eff\":%d,\"temp_C\":%d,\"state\":\"%s\",\"fault_reason\":\"%s\""
+                    ",\"mppt_step\":%" PRId32 ",\"eff\":%d,\"temp_C\":%d,\"state\":\"%s\",\"fault_reason\":\"%s\""
                     ",\"Qin_mAh\":%" PRId32 ",\"Qout_mAh\":%" PRId32 ",\"Ein_mWh\":%" PRId32 ",\"Eout_mWh\":%" PRId32 "}\n",
                     milli(telemetry->voltageIn_V), milli(telemetry->voltageOut_V), milli(telemetry->currentIn_A),
                     milli(telemetry->currentOut_A), milli(powerIn_W), milli(powerOut_W), (int32_t)(telemetry->ratio * 10000.0f),
-                    (int)efficiency, (int)telemetry->temperature_C, telemetry->state, telemetry->fault,
+                    milli(telemetry->trackerStep_V), (int)efficiency, (int)telemetry->temperature_C, telemetry->state, telemetry->fault,
                     (int32_t)(counter->chargeIn_nC / nC_PER_mAh), (int32_t)(counter->chargeOut_nC / nC_PER_mAh),
                     (int32_t)(counter->energyIn_uJ / uJ_PER_mWh), (int32_t)(counter->energyOut_uJ / uJ_PER_mWh));
 }

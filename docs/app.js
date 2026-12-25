@@ -37,6 +37,8 @@ const STATES = {
     CC: 'Running, output at its highest current',
     CC_IN: 'Running, input at its highest current',
     BROWNOUT: 'Running, input at its lowest voltage',
+    MPPT: 'Running, panel at its best voltage',
+    SWEEPING: 'Running, looks for the best voltage of the panel',
     REV_I_OUT: 'Power flows back, output at its lowest current',
     REV_I_IN: 'Power flows back, input at its lowest current',
     REV_V: 'Power flows back, input at its highest voltage',
@@ -45,6 +47,7 @@ const STATES = {
 /* The setting that is in control in a state */
 const IN_CONTROL = {
     CV: 'limit_Vmax', CC: 'limit_Imax', CC_IN: 'limit_IinMax', BROWNOUT: 'limit_Vmin',
+    MPPT: null, SWEEPING: null, // the panel itself
     REV_I_OUT: 'limit_Imin', REV_I_IN: 'limit_IinMin', REV_V: 'limit_VinMax', REV_BROWNOUT: 'limit_VoutMin',
 };
 /* Why the board refuses, for the reasons that do not speak for themselves. NOT_RUNNING before RUNNING: only the end is compared. */
@@ -53,7 +56,6 @@ const REASONS = {
     NOT_CALIBRATING: 'start the calibration again',
     RUNNING: 'stop it first',
     BELOW_MINIMUM: 'that is below the lowest current, stop it first',
-    MODE_NOT_BUILT: 'this mode does not exist yet',
     INVALID: 'not a valid value',
     CALIBRATING: 'connected for the voltage calibration',
     NOT_STEPPING_DOWN: 'the output voltage must be well below the input voltage',

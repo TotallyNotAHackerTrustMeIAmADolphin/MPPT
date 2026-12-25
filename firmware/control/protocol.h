@@ -17,7 +17,7 @@ typedef struct {
    A line that is too long or holds anything but printable ASCII is unreadable as a whole. Half a number must not become a limit. */
 bool PROTOCOL_Receive(Line_t *line, char character);
 
-typedef enum { MODE_SOLAR, MODE_BIDIRECTIONAL, MODE_SUPPLY } Mode_t;
+typedef enum { MODE_SOLAR, MODE_BIDIRECTIONAL, MODE_SUPPLY, MODE_SOLAR_NO_SWEEP, MODE_SOLAR_CLASSIC } Mode_t;
 
 typedef struct {
     int32_t mode; /* Mode_t */
@@ -67,6 +67,7 @@ typedef struct {
     float currentIn_A, currentOut_A;
     float ratio; /* V_OUT / V_IN that the FETs are set to, 0 = off */
     float temperature_C;
+    float trackerStep_V;
     const char *state;
     const char *fault;
     const Counter_t *counter;

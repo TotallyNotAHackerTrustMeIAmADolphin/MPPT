@@ -1,6 +1,6 @@
 # Firmware plan: model first
 
-State 2026-12-25: step 0 is done. Of step 1 the trips and wrong controllers are done, from step 2 the current loop with its sensor checks for power flow in both directions, and from step 3 the outputs, trips, sampling, start sequence, temperature limits, USB commands, stored settings, calibration and the bidirectional mode, tested on an emulated chip only. MPPT does not exist yet. **The model, every failure case and the results are in [sim/README.md](sim/README.md).** Nothing on the board is measured. Findings and decisions are logged in [issue 42](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues/42).
+State 2026-12-25: step 0 is done. Of step 1 the trips and wrong controllers are done, from step 2 the current loop with its sensor checks for power flow in both directions, and from step 3 the outputs, trips, sampling, start sequence, temperature limits, USB commands, stored settings, calibration and all modes, tested on an emulated chip only. Solar tracking exists in the simulation and on the emulated chip. **The model, every failure case and the results are in [sim/README.md](sim/README.md).** Nothing on the board is measured. Findings and decisions are logged in [issue 42](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues/42).
 Fixed decisions (trips, dead time, sampling, pins) are in the firmware section of `hardware/docs/HARDWARE_v1.4.typ` and are not repeated here.
 
 ## The idea

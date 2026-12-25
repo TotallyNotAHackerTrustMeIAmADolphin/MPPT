@@ -8,16 +8,16 @@ The C code from `firmware/control/` runs unchanged against a model of the v1.4 p
 
 ```
 pip install -r firmware/requirements.txt
-python -m unittest discover -s firmware/sim
+python firmware/run_tests.py firmware/sim
 ```
 
-Needs ngspice: on Windows it comes with KiCad 10, on Ubuntu `libngspice0`. About 3 min one after the other; groups can run in parallel with `-k <name>`. The very first C build takes about 2 min more. GitHub runs the tests on every push to `firmware/`.
+Needs ngspice: on Windows it comes with KiCad 10, on Ubuntu `libngspice0`. The script spreads the tests over all cores, about 1 min; `python -m unittest discover -s firmware/sim -k <name>` runs single ones. The very first C build takes about 2 min more. GitHub runs the tests on every push to `firmware/`.
 
 The same power stage also runs with the finished firmware: `firmware/emulator/` executes `firmware.elf` on an emulated Cortex-M4 with the comparators, fault inputs, outputs, locks, preload registers, ADC flags and settings pages of the manual. That tests the register settings, the start sequence and the interrupt, but no timing, and only as we read the manual. `test_comms.py` lets the real `scripts/mppt_tool.py` talk to it, also while current flows; the USB connection between them is not emulated.
 
 ```
 pio run -d firmware -e board
-python -m unittest discover -s firmware/emulator
+python firmware/run_tests.py firmware/emulator
 ```
 
 ## The model
@@ -123,6 +123,8 @@ ADC and trip share one pin per signal, so a broken sensor blinds its own trip. W
 
 Result: off in every case tried, at most 40 A in the tests. Sticking at 50 different moments and voltage pairs: at most 26 A, except with nearly equal port voltages (up to 42 A, see open items).
 
+**A false alarm of the last check:** it switched off a healthy converter when the solar tracking raised the V_IN limit at once, because for two steps the current cannot follow. Now one step counts 4 A at most, and the limit climbs by 0.5 V per ms. That leaves 12 of the 22 A, and 2 of the 4 steps of the check above it.
+
 **Noise:** with a single conversion per voltage, 5 counts rms (4 mV at the pin) switched off a healthy converter, because one count of V_OUT between two periods looks like 12 A into the capacitor bank. With the sum of 8 conversions it runs with up to 25 counts and fails at 30, or with 8 counts while a battery is pulled. A stuck current sensor is still found with 5 to 30 counts. The noise in the model is random; noise in step with the switching is not averaged away.
 
 ### Heat
@@ -207,6 +209,35 @@ Over the 305 faults and changes of load, old and new loop: the same ones switch 
 | Battery at its upper limit | rests, less than 1 A in either direction |
 | Input battery full while the motor brakes | the energy has nowhere to go: off by the trip, the battery stays below its limit + 0.4 V |
 | Input battery unplugged while the motor brakes | input below 59.5 V with a limit of 57 V |
+
+## Solar tracking
+
+`control/tracker.c` moves the lower limit of V_IN, nothing else: the current loop holds the panel there and every other limit still counts. It decides 250 times a second. Three modes to choose from: three samples per decision with sweeps (the default), the same without sweeps, and classic perturb and observe. `solar_panel.py` is a panel of three groups of cells with bypass diodes, 50 V and 500 W unless noted.
+
+**Speed matters more than the method.** With 100 ms per decision the ramps of EN 50530 gave 63 to 99 % of the possible energy, with 4 ms 99.6 to 99.9 % even for the classic one. All three methods are within 0.4 % of each other then. (Steps of 1 % without sweeps, averaged converter.)
+
+| Averaged converter, `test_tracker.py` | With sweeps | Without |
+|---|---|---|
+| Constant light, 1000 / 300 / 100 W/m² | 99.5 / 99.2 / 98.7 % | 98.9 to 99.8 % |
+| Ramps of EN 50530 | 98.5 to 99.6 % | |
+| Parked, one of three groups in the shade | 99.5 % | 34 % |
+| Three rides under trees, new shade many times a second | 93 / 94 / 95 % | 95 / 94 / 93 % |
+
+- **A sweep takes about 80 ms** and costs as much as 25 ms without power. One at the start, every 10 s, and when the power has halved or doubled, at most one per second. More often cost more than it found: moving shade shakes the steps loose by itself.
+- **Not found:** with two of three groups in the shade the best point of a single 42 V panel is at 11 V, below the 12.5 V that the board needs. 63 % is left.
+- **Night:** less than 2 W on average for 10 s switches off, and it tries again every minute. The 2 W are a guess until the losses are measured.
+- With every switching edge (`OnThePowerStage`), 12 ms around the start, the rise, the fall and the return of a sweep: no trip.
+
+The finished firmware on the emulated chip, with the converter averaged over a period (`emulator/test_solar.py`):
+
+| | Result |
+|---|---|
+| One board, full sun | at 99.9 % after 80 ms with a sweep, after 40 ms without |
+| One of three groups in the shade | 99.9 % with a sweep, 33 % without |
+| Two boards with a panel each on one battery | each finds its own maximum, one of them in partial shade |
+| Battery nearly full, the two boards measure 0.5 % apart | calm: less than 1 A of movement, nothing flows back |
+| One panel in the dark | its board takes nothing from the other one |
+| The battery disconnects itself while both charge, 42 random cases, in 26 of them it comes back after 3 or 30 ms | both keep running, 58.4 V at most with a limit of 57 V. For a moment up to 11 A flow from one board into the capacitors of the other, not through its converter |
 
 ## Counting charge and energy
 

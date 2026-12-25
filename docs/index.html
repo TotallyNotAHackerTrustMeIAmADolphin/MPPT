@@ -8,7 +8,7 @@
 </head>
 <body>
     <header>
-        <h1>openMPPT <small>v1.16</small></h1>
+        <h1>openMPPT <small>v1.17</small></h1>
         <div id="state" role="status">Not connected</div>
         <div class="buttons">
             <button id="resetFaultBtn" hidden>Clear fault</button>
@@ -93,7 +93,9 @@
                     <select id="limit_mode" data-set="SET_MODE" data-key="mode">
                         <option value="2">Bench supply: forward only</option>
                         <option value="1">Bidirectional: the voltages decide</option>
-                        <option value="0">Solar (not built yet)</option>
+                        <option value="0">Solar: tracking with sweeps</option>
+                        <option value="3">Solar: tracking without sweeps</option>
+                        <option value="4">Solar: classic perturb and observe</option>
                     </select>
                 </label>
                 <label>Start by itself

@@ -59,6 +59,7 @@ static bool testAgain; /* the FETs, as soon as the output has enough voltage */
 static volatile uint32_t interruptsWithoutMainLoop;
 static uint32_t interruptsWithoutTemperature;
 static float currentMax_A; /* as asked for, without the temperature */
+static float voltageInMin_V; /* as asked for, without APP_HoldInput */
 
 static void stop(AppStop_t reason)
 {
@@ -195,6 +196,7 @@ static void control(const AdcSample_t *sample)
     }
     if (testAgain && converter.sensors.voltageOut_V > TEST_NEEDS_V) {
         testAgain = false;
+        app.limits.voltageInMin_V = voltageInMin_V; /* the test needs it again */
         OUTPUTS_Disable();
         beginFetTest();
         app.state = APP_TESTING_FETS;
@@ -360,6 +362,7 @@ bool APP_Start(const PortLimits_t *limits)
 
     app.limits = *limits;
     currentMax_A = limits->currentMax_A;
+    voltageInMin_V = limits->voltageInMin_V;
     app.limits.currentMax_A = currentMax_A * share;
     app.lastStop = APP_STOP_NONE;
     app.trips = 0u;
@@ -392,6 +395,15 @@ bool APP_SetCalibration(const Calibration_t *wanted)
 MeanSample_t APP_MeanSample(void)
 {
     return mean;
+}
+
+void APP_HoldInput(float voltage_V)
+{
+    __disable_irq();
+    if (app.state == APP_RUNNING) {
+        app.limits.voltageInMin_V = fmaxf(voltage_V, voltageInMin_V);
+    }
+    __enable_irq();
 }
 
 void APP_ClearFault(void)
