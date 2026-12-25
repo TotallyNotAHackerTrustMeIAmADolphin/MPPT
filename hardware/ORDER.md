@@ -52,10 +52,9 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 - [x] Order files agree: 64 BOM lines, 173 parts, 173 placements, all on the top side (2026-12-25). JLCPCB reads the board
       as 2 layers, 82 x 124 mm. Mask at the 28 vias of Q201-Q204: open on top,
       closed on the bottom
-- [x] Stock on 2026-12-22 covers 5 boards for every part. Tightest: L201 33 pcs, INA241A4IDDFR 765 pcs. JLCPCB's stock of
-      the new parts on 2026-12-23: UCC27282DRMR 989, LM5163DDAR 7138, HMK325C7475KN-TE 88741;
-      on 2026-12-24: SDRH104R-151MT 1005, headers C2691448, C27438 and C492401 more than 40000 each;
-      on 2026-12-25: 10-pin header C5383117 for J407 7282
+- [x] Stock on 2026-12-25 covers 5 boards for all 64 parts (JLCPCB's part pages, quantity that can be ordered). Tightest:
+      L201 26 pcs for 5 needed (33 in stock on 2026-12-22, 27 now), INA241A4IDDFR 668, UCC27282DRMR 921.
+      Check L201 again on the day of the order
 - [x] TVS leakage at 80 V: below 1 mA (80 mW) per diode down to -40 C, because the 1 mA breakdown point is at 86.7 V
       or more at 25 C and about 81 V at -40 C [calculated from the datasheet]
 - [x] Vias in the pads of Q201-Q204: 28 of 0.3 mm instead of 63 of 0.2 mm, because 0.2 mm holes cost about USD 50 more on
@@ -69,7 +68,8 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 - [x] JLCPCB check with these files, 2026-12-23: pin 1 of U201, U202 and U502 matches the board in the placement preview, without a
       rotation correction for the drivers. DFM of the bare board: the same red groups with the same counts as before
 - [ ] Replace the JLCPCB cart entry: it still has the files without J405, J406, J407 and TH401 and with the old L502. In the
-      placement preview check these five parts
+      placement preview check these five parts and U204, which was turned by 180 degrees (#41) after the last preview
+- [ ] Repeat JLCPCB's DFM check of the bare board: the copper has changed since the last one on 2026-12-23 (#41, #44, #51)
 - [x] JLCPCB cart entry of 2026-12-24, before the headers and the new L502 (F401 moved 2 mm, round copper cutouts at the screw
       holes), now in black. All 60 part lines are matched, and F401 sits on its pads in the placement preview
 - [x] Every LCSC number stands on one BOM line only. JLCPCB deselects parts that are on two lines: C1525, C437430 and C52923
@@ -99,7 +99,8 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 - [x] J406 is a 2.54 mm socket; pin order matched against a photo of the owner's module
 - [ ] F401/F402: buy two 30 A ATO fuses separately, they are in no order file. 32 V DC type only if the battery
       never exceeds 32 V, otherwise 80 V DC (36 V packs included); see "Choosing the fuses" in the main README
-- [ ] There is no firmware for this board yet
+- [ ] The firmware (`firmware/`) has run only in simulation and on an emulated chip. Do the Nucleo checks in `firmware/PLAN.md`
+      before any power on the ports; doing them before ordering avoids a second batch if they show a pin or trip problem
 
 After the boards arrive, not before ordering: temperature rise at 20 A and switch-node ringing.
 
