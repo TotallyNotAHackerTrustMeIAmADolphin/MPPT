@@ -113,6 +113,7 @@ python scripts/mppt_tool.py --port /dev/ttyACM0 --monitor
 | Path | Contents |
 |---|---|
 | [`hardware/`](hardware/README.md) | KiCad 10 project, order files, datasheets, simulations, design rules |
+| [`firmware/`](firmware/PLAN.md) | New firmware for the STM32G474, its simulation and its tests |
 | [`docs/`](docs/) | Web dashboard and USB protocol |
 | [`scripts/`](scripts/) | Serial monitor and command tool |
 
