@@ -99,6 +99,10 @@ class SettingsFlash:
         return 0
 
 
+# By the cycle table of the Cortex-M4. The mean of all others in the control interrupt, with its loads, stores and branches.
+DIVISION_CYCLES, INSTRUCTION_CYCLES = 14, 1.5
+
+
 class Chip:
     """pins_V: what the sensor pins show. Change it and call measure() and period()."""
 
@@ -115,7 +119,7 @@ class Chip:
         self.stuck_comparators = {}  # address -> output that no input can change
         self._active_period = {TIMER_A: 0xFFDF, TIMER_E: 0xFFDF}  # after a reset; PERxR shows the preload register
         self.legs_in_phase = False
-        self.instructions = 0
+        self.cycles = 0.0  # estimated: there is no timing here
         self._ignore_write = ignore_write
         cpu = self._cpu = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
         cpu.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M4)
@@ -133,6 +137,10 @@ class Chip:
             elf = ELFFile(file)
             for segment in elf.iter_segments("PT_LOAD"):
                 cpu.mem_write(segment["p_paddr"], segment.data())
+            text = elf.get_section_by_name(".text")
+            code = struct.unpack(f"<{len(text.data()) // 2}H", text.data()[:len(text.data()) & ~1])
+            self._divisions = {text["sh_addr"] + 2 * n for n, (high, low) in enumerate(zip(code, code[1:]))
+                               if high & 0xFFB0 == 0xEE80 and low & 0x0F50 == 0x0A00}  # VDIV.F32
             symbols = list(elf.get_section_by_name(".symtab").iter_symbols())
         self.symbols = {symbol.name: symbol["st_value"] for symbol in symbols}
         self._functions = sorted((symbol["st_value"] & ~1, symbol.name) for symbol in symbols if symbol["st_info"]["type"] == "STT_FUNC")
@@ -174,8 +182,8 @@ class Chip:
         self.call(name, r0)
         return self._cpu.reg_read(UC_ARM_REG_R0)
 
-    def _count(self, *_):
-        self.instructions += 1
+    def _count(self, _, address, *__):
+        self.cycles += DIVISION_CYCLES if address in self._divisions else INSTRUCTION_CYCLES
         if self._nmi and self._stacked is None:
             self._nmi, self._stacked = False, [self._cpu.reg_read(register) for register in STACKED]
             self._cpu.reg_write(UC_ARM_REG_LR, NMI_RETURN | 1)
@@ -290,7 +298,7 @@ class Chip:
 
     def period(self):
         """A period starts. When the last values have run often enough, the new ones start and the interrupt comes. Returns its
-        number of instructions, or 0."""
+        cycles, or 0."""
         self._update_faults()
         if self._periods_left:
             self._periods_left -= 1
@@ -300,9 +308,9 @@ class Chip:
         self.repetition = self._periods_left
         self.edges = tuple(self.get(register) for register in EDGES)
         self.registers[TIMER_A + TIMISR] = REPETITION
-        before = self.instructions
+        before = self.cycles
         self.call("HRTIM1_TIMA_IRQHandler")
-        return self.instructions - before
+        return self.cycles - before
 
     # registers
 

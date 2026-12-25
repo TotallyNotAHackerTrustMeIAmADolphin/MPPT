@@ -47,10 +47,10 @@ def closed_loop(chip, source, load, vin_V, vout_V, periods, each_period=lambda p
                                voltageIn=sample["vsense_in"], voltageOut=sample["vsense_out"])
             chip.measure()
             each_period(time_5us)
-            instructions = chip.period()
-            if instructions and chip.state != "off":
+            needed = chip.period()
+            if needed and chip.state != "off":
                 cycles = chip.edges[-1] / 32 * (chip.repetition + 1)
-                closed_loop.load = max(closed_loop.load, (instructions / cycles, instructions, cycles))
+                closed_loop.load = max(closed_loop.load, (needed / cycles, needed, cycles))
         return waveform(chip.outputs, before, *chip.edges)
     closed_loop.load = (0, 0, 0)
     signals = stage.run(compare, source, load, vin_V, vout_V, periods, periods, il_A)  # samples exist only while it records
@@ -231,11 +231,11 @@ class Running(unittest.TestCase):
         self.assertEqual((self.chip.state, len(self.chip.outputs)), ("running", 4))
 
     def next_interrupt(self, before=lambda: None):
-        instructions = 0
-        while not instructions:
+        cycles = 0
+        while not cycles:
             self.chip.measure()
             before()
-            instructions = self.chip.period()
+            cycles = self.chip.period()
 
     def test_trips_switch_off_without_the_cpu(self):
         for fault, (_, pin, _) in FAULTS.items():
@@ -344,17 +344,16 @@ class Running(unittest.TestCase):
         self.assertEqual(self.chip.outputs, set())
 
     def test_interrupt_is_short_enough(self):
-        """Not the run time, that needs a real chip. By the cycle table of the Cortex-M4 an instruction takes 1.7 cycles on
-        average here, so half as many instructions as cycles means 85 % load."""
+        """An estimate (chip.py), the true run time needs a real chip."""
         for vin_V, vout_V, request_A in ((51.2, 25.6, 8), (51.2, 25.6, 1), (51.2, 25.6, -1), (25.6, 51.2, -1)):  # 200 kHz and down to 100 kHz
             with self.subTest(vin_V=vin_V, request_A=request_A):
                 chip = Chip()
                 chip.start(LIMITS, request_A)
                 closed_loop(chip, battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V, 600)
-                load, instructions, cycles = closed_loop.load
-                print(f"\ninterrupt: at most {instructions} instructions in {cycles:.0f} cycles")
+                load, needed, cycles = closed_loop.load
+                print(f"\ninterrupt: at most {needed:.0f} of {cycles:.0f} cycles")
                 self.assertEqual(chip.state, "running")
-                self.assertLess(load, 0.5)
+                self.assertLess(load, 0.85)
 
 
 if __name__ == "__main__":
