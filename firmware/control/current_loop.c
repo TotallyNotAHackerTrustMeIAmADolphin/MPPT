@@ -16,9 +16,11 @@
 #define STRAY_STEPS 4u
 /* Every step closes about a third of the gap to the target. A sensor that sticks shows no change instead, and the true current
    runs away. The ripple shows that as well, but not with nearly equal port voltages.
-   Healthy: up to 15 A, at the start into a shorted output at 78 V. The dead time swallows the few volts the loop asks for there. */
+   Healthy: up to 15 A, at the start into a shorted output at 78 V. The dead time swallows the few volts the loop asks for there.
+   The answer takes two steps. So that a target that jumps does not look like a dead sensor, a step counts 4 A at most. */
 #define STILL_A 0.45f
 #define DEVIATION_MIN_A 1.5f
+#define DEVIATION_COUNTS_A 4.0f
 #define UNANSWERED_MAX_A 22.0f
 /* 20 A to -20 A in 0.8 ms */
 #define TARGET_STEP_A 0.25f
@@ -161,7 +163,7 @@ float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const Por
         loop->stillAt_A = sensors->currentL_A;
         loop->unanswered_A = 0.0f;
     } else {
-        loop->unanswered_A += error_A;
+        loop->unanswered_A += clamp(error_A, -DEVIATION_COUNTS_A, DEVIATION_COUNTS_A);
         if (fabsf(loop->unanswered_A) > UNANSWERED_MAX_A) {
             return NAN;
         }
