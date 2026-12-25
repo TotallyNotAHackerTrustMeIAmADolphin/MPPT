@@ -13,7 +13,7 @@ import sys
 PERIOD_TICKS = 27200  # must match control/modulator.h, tests check it
 PERIOD_s = 5e-6
 DEAD_TIME_s = 80e-9
-TRIP_DELAY_s = 61e-9  # comparator and HRTIM 31 ns, driver 30 ns, both the maximum
+TRIP_DELAY_s = 73e-9  # comparator and HRTIM 31 ns, driver 30 ns, both the maximum, and 12 ns until the FET is off
 VREF_V = 3.32
 
 NETLIST = """openMPPT v1.4 power stage
@@ -250,9 +250,8 @@ class PowerStage:
                   "lb": DEAD_TIME_s <= phase < on_b}[gate]
             if single:
                 on = gate == single[0] and off_a <= phase < on_b
-            value[0] = float(on)
-            if self.trip:  # latched, all four off, 20 ns ramp
-                value[0] *= max(0.0, min(1.0, 1 - (time_s - self.trip[1] - TRIP_DELAY_s) / 20e-9))
+            tripped = self.trip and time_s >= self.trip[1] + TRIP_DELAY_s  # latched, all four off
+            value[0] = float(on and not tripped)
         except Exception as error:  # an exception cannot pass through ngspice
             self._error, value[0] = error, 0.0
         return 0
@@ -267,6 +266,9 @@ class PowerStage:
                 if edge > phase + 1e-11:
                     step_s[0] = min(step_s[0], edge - phase + 1e-10)
                     break
+            until_off_s = self.trip[1] + TRIP_DELAY_s - time_s if self.trip else 0
+            if until_off_s > 1e-11:
+                step_s[0] = min(step_s[0], until_off_s + 1e-10)
         except Exception as error:
             self._error = error
         return 0
