@@ -22,3 +22,6 @@ hardware/docs/Datasheets/FTC201610S4R7MBCA.pdf
 
 # Firmware test build
 firmware/build/
+
+# Boardproof: local rule baseline
+.boardproof/
