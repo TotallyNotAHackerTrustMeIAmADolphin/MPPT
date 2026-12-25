@@ -26,9 +26,9 @@ MODES = {"sweep": 0, "no sweep": 3, "classic": 4}
 
 
 class Board:
-    def __init__(self, mode, light=1000, battery_V=51.2, reads_V=1.0, noise_counts=0, panel=None):
+    def __init__(self, mode, light=1000, battery_V=51.2, reads_V=1.0, noise_counts=0, panel=None, seed=1):
         """reads_V: what its V_OUT sensor shows of the true value, for boards that do not agree. noise_counts: rms per conversion"""
-        self.noise_V, self.random = noise_counts * 3.32 / 4096, random.Random(1)
+        self.noise_V, self.random = noise_counts * 3.32 / 4096, random.Random(seed)
         self.panel, self.reads_V = panel or SolarPanel(), reads_V
         self.panel.shine(light)
         self.voltageIn_V, self.voltageOut_V, self.current_A, self.currentOut_A = self.panel.open_V, battery_V, 0.0, 0.0
@@ -146,20 +146,26 @@ class OneBoard(unittest.TestCase):
                 self.assertEqual((board.chip.state, sent["state"]), ("running", "MPPT"))
                 self.assertGreater(abs(sent["mppt_step"]), 200)
 
+    def mean_share(self, mode, light, **panel):
+        """With 10 counts rms, 0.16 A and 0.12 V. One sequence of noise gives anything from 83 to 99.9 %, so the mean of four counts."""
+        shares = []
+        for seed in range(1, 5):
+            battery = Battery(Board(MODES[mode], light=light, noise_counts=10, panel=SolarPanel(**panel), seed=seed))
+            battery.run(80, rounds=8)
+            shares += battery.run(40, rounds=8)
+        return sum(shares) / len(shares)
 
     def test_small_panel(self):
-        """52 W, best at 18 V. In 20 % light it gives 0.6 A, four times the noise."""
-        for light in (1000, 200):
-            with self.subTest(light=light):
-                battery = Battery(Board(MODES["sweep"], panel=SolarPanel(open_V=22, short_A=3), light=light, noise_counts=10))
-                battery.run(80, rounds=8)
-                self.assertGreater(battery.run(40, rounds=8)[0], 96)
+        """52 W, best at 18 V."""
+        self.assertGreater(self.mean_share("sweep", 1000, open_V=22, short_A=3), 92)
+
+    def test_small_panel_in_weak_light(self):
+        """It gives 0.6 A, four times the noise."""
+        self.assertGreater(self.mean_share("sweep", 200, open_V=22, short_A=3), 90)
 
     def test_noise(self):
-        """10 counts rms are 0.16 A and 0.12 V, at 200 W/m2 the panel gives 2.4 A. It was 73 % when the tracker got single samples."""
-        battery = Battery(Board(MODES["no sweep"], light=200, noise_counts=10))
-        battery.run(60, rounds=8)
-        self.assertGreater(battery.run(40, rounds=8)[0], 97)
+        """The panel gives 2.4 A. With single samples instead of their mean the tracker got 73 to 81 %."""
+        self.assertGreater(self.mean_share("no sweep", 200), 90)
 
 
 class Night(unittest.TestCase):

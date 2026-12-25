@@ -258,10 +258,12 @@ Over the 305 faults and changes of load, old and new loop: the same ones switch 
 
 **Noise:** the tracker gets the mean of all samples that the main loop has seen since the last call, about 8 per ms by a count of the instructions. With single samples and 10 counts rms, a fifth to a quarter of the power was lost at 200 W/m².
 
-| 10 counts rms, finished firmware, no sweeps | Single samples | Mean |
+| 10 counts rms, finished firmware, no sweeps | Single samples | Mean of the samples |
 |---|---|---|
-| 1000 W/m² | 98 % | 99.8 % |
-| 200 W/m² | 73 to 81 % | 99.4 % |
+| 1000 W/m² | 98 % | 99.5 % (98 to 99.9 %) |
+| 200 W/m² | 73 to 81 % | 95 % (83 to 99.4 %) |
+
+The brackets are the range over 24 and 60 sequences of noise, each measured for 40 ms. An earlier version of this page said 99.4 % for weak light, after a single lucky sequence. There the averaged noise is about 1 % of the power, more than a step of 1 % changes near the best point, so the steps wander. Not solved: longer averaging or larger steps would help in weak light and cost power on fast changes. Measure the real noise first.
 
 - **A sweep takes about 80 ms** and costs as much as 25 ms without power. One at the start, every 10 s, and when the power has halved or doubled, at most one per second. More often cost more than it found: moving shade shakes the steps loose by itself.
 - **Not found:** with two of three groups in the shade the best point of a single 42 V panel is at 11 V, below the 12.5 V that the board needs. 68 % is left.
@@ -275,7 +277,7 @@ The finished firmware on the emulated chip, with the converter averaged over a p
 |---|---|
 | One board, full sun | at 99.9 % after 80 ms with a sweep, after 40 ms without |
 | One of three groups in the shade | 99.9 % with a sweep, 33 % without |
-| Panels of 52 and 105 W, best at 18 V, on 13, 25.6 and 51.2 V, 10 counts of noise | 96 to 99.8 % from 80 ms after the start |
+| Panels of 52 and 105 W, best at 18 V, on 13, 25.6 and 51.2 V, 10 counts of noise | 97 % on average from 80 ms after the start, 87 to 99.9 % for single sequences of noise (40 each at 1000 and 200 W/m², 52 W on 51.2 V) |
 | Two boards with a panel each on one battery | each finds its own maximum, one of them in partial shade |
 | Battery nearly full, the two boards measure 0.5 % apart | calm: less than 1 A of movement, nothing flows back |
 | One panel in the dark | its board takes nothing from the other one |
