@@ -23,6 +23,7 @@ typedef struct {
     float currentOut_A;
     float currentGap_A; /* low-passed: current into the output capacitors that no sensor explains */
     float steadyGap_A;  /* low-passed once more, against the noise */
+    float lastingGap_A; /* over 2 ms and > 0 along the current: the error of a current sensor */
     float missing_A2;   /* evidence that the ripple is missing, 0 = none */
     uint8_t jumps;      /* samples in a row that changed faster than the hardware can */
     int8_t clipped;     /* steps for which a clipped output current still counts, with its sign */

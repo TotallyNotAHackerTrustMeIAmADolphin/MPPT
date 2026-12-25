@@ -118,10 +118,22 @@ ADC and trip share one pin per signal, so a broken sensor blinds its own trip. W
 | Change larger than the hardware can do (`sensors.c`) | ignores one bad ADC value, off after three in a row |
 | Ripple missing in the second current sample (`sensors.c`) | stuck inductor current sensor |
 | Inductor current against output current and bank voltage (`sensors.c`) | offset or stuck current sensor on either side, stuck V_OUT |
+| The same over 2 ms, counted along the current: -2 to 4 A is allowed (`sensors.c`) | a current sensor that drifts away |
 | Current does not follow, or the integral needs more than 3.5 V (`current_loop.c`) | stuck V_IN, dead sensor at start |
 | The loop keeps pushing and the measured current does not answer (`current_loop.c`) | inductor current sensor stuck at nearly equal port voltages |
 
 Result: off before it gets dangerous, except with nearly equal port voltages (up to 50 A, see open items). Sticking at 50 different moments and voltage pairs otherwise: at most 27 A.
+
+**A sensor that drifts away:** up to 7.5 A of error once went unnoticed, 33 A instead of 20 A in the inductor. Healthy, the slow gap was -0.6 to 2.1 A in 238 runs, and tolerances add 0.5 A. The error builds up over 0.2 ms at a mean of 20 A:
+
+| Inductor sensor reads | 2.5 A low | 4 A low | 7.5 A low | 5 A high |
+|---|---|---|---|---|
+| 51.2 → 25.6 V | off after 4 ms, 26 A | 2 ms, 28 A | 1 ms, 32 A | 4 ms, 25 A |
+| 78 → 78 V | **runs on, 26 A** | 4 ms, 28 A | 1.3 ms, 32 A | 3 ms, 24 A |
+| 25.6 ↔ 51.2 V, 0.3 µH of cable at the output | **runs on, 26 A** | **runs on, 28 A** | 2 ms, 32 A | runs on, 25 A |
+| 25.6 ↔ 51.2 V, no cable | **runs on, 26 A** | **runs on, 28 A** | **runs on, 32 A** | runs on, 25 A |
+
+The amperes are the highest true current, ripple included. What is left when stepping up is open item 6.
 
 **A false alarm of the last check:** it switched off a healthy converter when the solar tracking raised the V_IN limit at once, because for two steps the current cannot follow. Now one step counts 4 A at most, and the limit climbs by 0.5 V per ms. That leaves 12 of the 22 A, and 2 of the 4 steps of the check above it.
 
@@ -294,3 +306,4 @@ The finished firmware on the emulated chip, with the converter averaged over a p
 3. **Noise:** 10 counts rms of random noise are fine, 15 are not. The real noise, and above all the part in step with the switching, needs the bench. Measure it before the first run with power.
 4. **Shorted high side in the leg that stands still** is not noticed while running, see short circuits. The start test finds it at the next start. An output that never reaches 10 V is not tested again, so there a shorted Q203 or Q204 stays unnoticed.
 5. **A port voltage that jumps by 7 V within 100 µs switches a healthy converter off** at 20 A in 19 of 30 cases (20 with a step every period), always below 30 A. Within 300 µs it is 1 of 30 (0). Worst with nearly equal port voltages. For that jump 140 A must flow into the capacitor bank, so a stiff battery or a loose plug can do it, a load cannot.
+6. **Inductor current sensor that drifts away while stepping up:** only V_IN / V_OUT of the inductor current reaches the output sensor, and so does only that part of the error. Without a cable the output also reads up to 2 A low, which hides more of it. An error of 7.5 A can go unnoticed there: 27.5 A on average instead of 20 A. From 20 to 78 V it does so even with a cable. A second current sensor in the inductor path would show it, firmware cannot. Before each start the start test refuses more than 1 A at rest.

@@ -25,6 +25,12 @@
 #define GAP_MAX_A 8.0f
 /* 0.1 V of noise on V_OUT move the gap by 1.1 A and back with the next step. That averages out within a few steps. */
 #define STEADY_GAP_FILTER 0.25f
+/* 2 ms: long enough for the bank to settle, so what stays is the error of a sensor. Counted along the current, a healthy gap is
+   -0.1 to 2 A, because the output reads low without a cable, and the tolerances add 0.5 A. The gap of a sensor that reads too
+   little, which is the dangerous one, has the other sign: it is found from 2 A at the output on, one that reads too much from 4 A. */
+#define LASTING_GAP_FILTER (1.0f / 200.0f)
+#define LASTING_GAP_HEALTHY_A 1.0f
+#define LASTING_GAP_DEVIATION_A 3.0f
 /* The output amplifier clips at +32.8 A and -29.2 A. */
 #define CURRENT_OUT_CLIP_A 28.0f
 /* 100 us: until the voltage filter has caught up with the inrush. */
@@ -77,7 +83,10 @@ static void checkBalance(Sensors_t *sensors, float delivered_A, float currentOut
 
     sensors->currentGap_A += GAP_FILTER * (missingCharge - interval * sensors->currentGap_A);
     sensors->steadyGap_A += STEADY_GAP_FILTER * (sensors->currentGap_A - sensors->steadyGap_A);
-    sensors->failed |= fabsf(sensors->steadyGap_A) > GAP_MAX_A;
+    const float alongCurrent_A = delivered_A < 0.0f ? -sensors->currentGap_A : sensors->currentGap_A;
+    sensors->lastingGap_A += LASTING_GAP_FILTER * (alongCurrent_A - sensors->lastingGap_A);
+    sensors->failed |= fabsf(sensors->steadyGap_A) > GAP_MAX_A ||
+                       !near(sensors->lastingGap_A, LASTING_GAP_HEALTHY_A, LASTING_GAP_DEVIATION_A);
 }
 
 bool SENSORS_Update(Sensors_t *sensors, const Calibration_t *calibration, const AdcSample_t *sample, float ratio,

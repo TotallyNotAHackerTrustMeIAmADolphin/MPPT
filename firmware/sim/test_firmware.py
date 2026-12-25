@@ -43,7 +43,7 @@ class Calibration(C.Structure):
 
 class Sensors(C.Structure):
     _fields_ = [(name, C.c_float) for name in ("currentL_A", "voltageIn_V", "voltageOut_V", "currentOut_A", "currentGap_A")] + [
-        ("steadyGap_A", C.c_float), ("missing_A2", C.c_float), ("jumps", C.c_uint8), ("clipped", C.c_int8), ("started", C.c_bool), ("failed", C.c_bool)]
+        ("steadyGap_A", C.c_float), ("lastingGap_A", C.c_float), ("missing_A2", C.c_float), ("jumps", C.c_uint8), ("clipped", C.c_int8), ("started", C.c_bool), ("failed", C.c_bool)]
 
 
 class PortLimits(C.Structure):
@@ -845,6 +845,15 @@ class TwoWayFlow(unittest.TestCase):
     def test_current_sensor_reads_10_A_low_from_the_start(self):
         self.flow(battery("vin", 25.6), battery("vout", 51.2), 25.6, 51.2, reverse, 200, tamper=broken("isense_l", lambda now, _: now - 0.5, 0),
                   current_A=10, off=True)
+
+    def test_current_sensor_drifts_away_while_running(self):
+        """Too slow for the checks of single steps. It once ran on with up to 7.5 A of error."""
+        for vin_V, vout_V, request_A, low_A in ((51.2, 25.6, 20, 4), (51.2, 25.6, -20, 4), (78, 78, 20, 6), (51.2, 25.6, 20, -5)):  # < 0: reads too much
+            with self.subTest(vin_V=vin_V, request_A=request_A, low_A=low_A):
+                def drift(sample):
+                    sample["isense_l"] += math.copysign(0.05, request_A) * low_A * min(max(sample["time"] - 6e-4, 0) / 2e-4, 1)
+                self.flow(battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V, lambda _: request_A, 1000, tamper=drift,
+                          current_A=33, off=True)
 
     def test_port_settles_exactly_at_its_limit(self):
         """The noise matters: with an integral that only noise can push down, it was 1 V too low."""
