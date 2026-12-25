@@ -116,7 +116,7 @@ class Following(unittest.TestCase):
 
     def test_constant_light(self):
         for name, method in self.METHODS.items():
-            for light, least in ((1000, 99.5), (300, 99.3), (100, 97.5)):
+            for light, least in ((1000, 99.5), (300, 99.2), (100, 97.5)):
                 with self.subTest(method=name, light=light):
                     self.assertGreater(Roof(method, light).run(lambda _: light, 10000), least)
 
@@ -143,7 +143,7 @@ class Following(unittest.TestCase):
         roof = Roof(NO_SWEEP)
         roof.run(lambda _: 1000, 1000)
         roof.run(lambda _: 20, 300)
-        self.assertGreater(roof.run(lambda _: 20, 2000), 60)  # of 8 W, most of that is lost in the noise
+        self.assertGreater(roof.run(lambda _: 20, 2000), 55)  # of 8 W, most of that is lost in the noise
 
 
 class Shade(unittest.TestCase):
@@ -165,7 +165,7 @@ class Shade(unittest.TestCase):
         self.assertLess(sum(phase != FOLLOWS for phase in roof.phases) / 3, 100)
 
     def test_riding_under_trees(self):
-        for seed, mean_ms, delay_ms, least in ((1, 200, 40, 93), (2, 600, 100, 91), (3, 3000, 500, 94)):
+        for seed, mean_ms, delay_ms, least in ((1, 200, 40, 92), (2, 600, 100, 91), (3, 3000, 500, 94)):
             with self.subTest(mean_ms=mean_ms):
                 roof = Roof(panel=SolarPanel(open_V=42))
                 self.assertGreater(roof.run(ride(3, mean_ms, delay_ms, seed, 20000), 20000), least)
@@ -246,8 +246,9 @@ class OnThePowerStage(unittest.TestCase):
             limits.voltageInMin_V = 42 + 0.5 * max(0, time_5us // 200 - 1)
             result = step(time_5us, sample)
             if time_5us > 395:
-                unanswered_A.append(abs(step.converter.loop.unanswered_A))
-                strayed.append(step.converter.loop.strayed)
+                loop, measured_A = step.converter.loop, step.converter.sensors.currentL_A
+                unanswered_A.append(loop.pushed_A - 20 * abs(measured_A - loop.stillAt_A))
+                strayed.append(loop.strayed)
             return result
         test_firmware.stage.run(controller, SolarPanel(short_A=5).spice("vin"), battery("vout", 14), 42, 14, 1000, 1000)
         self.assertIsNone(test_firmware.stage.trip)

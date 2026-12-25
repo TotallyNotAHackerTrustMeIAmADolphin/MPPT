@@ -1,7 +1,7 @@
 """Solar panels in series, each with three groups of cells and a bypass diode across each group.
 
 A group in the shade delivers less current. When the others push more through the string, its bypass diode takes it, and the
-power curve gets a second maximum. Only the shape matters here, so there is one curve for all groups and no temperature.
+power curve gets a second maximum. All groups are alike, and there is no temperature.
 """
 import bisect
 import math
@@ -14,12 +14,14 @@ BYPASS_DROP_V = 0.45
 class SolarPanel:
     """One string. light_W_m2 is one value, or one per group."""
 
-    def __init__(self, open_V=50.0, short_A=13.0, panels=1, fill=0.065):
-        """fill: thermal voltage of the string as a part of the open-circuit voltage. 0.065 puts the maximum at 0.82 of it."""
+    def __init__(self, open_V=50.0, short_A=13.0, panels=1, thermal=0.037, resistive=0.056):
+        """Both as parts of the open-circuit voltage: the thermal voltage of the string, and what is lost in its resistance at the
+        short-circuit current. Medians of the 17411 monocrystalline panels in NREL's list (github.com/NREL/SAM, CEC Modules.csv)."""
         self.groups = panels * GROUPS_PER_PANEL
         self.short_A = short_A
         self.group_V = open_V / self.groups
-        self.thermal_V = self.group_V * fill
+        self.thermal_V = self.group_V * thermal
+        self.resistance_ohm = self.group_V * resistive / short_A
         self.shine(FULL_LIGHT_W_m2)
 
     def _group_V(self, current_A, light):
@@ -28,7 +30,7 @@ class SolarPanel:
         if left_A <= 0:
             return -BYPASS_DROP_V
         dark_A = self.short_A / math.expm1(self.group_V / self.thermal_V)
-        return max(self.thermal_V * math.log1p(left_A / dark_A), -BYPASS_DROP_V)
+        return max(self.thermal_V * math.log1p(left_A / dark_A) - current_A * self.resistance_ohm, -BYPASS_DROP_V)
 
     def shine(self, light_W_m2, points=400):
         """Calculates the curve for this light."""
