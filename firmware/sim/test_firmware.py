@@ -63,7 +63,7 @@ class PortLimits(C.Structure):
 
 class CurrentLoop(C.Structure):
     _fields_ = [("target_A", C.c_float), ("integral_V", C.c_float), ("portIntegral_A", C.c_float), ("reverseIntegral_A", C.c_float),
-                ("strayed", C.c_uint32), ("limit", C.c_int)]
+                ("strayed", C.c_uint32), ("stillAt_A", C.c_float), ("unanswered_A", C.c_float), ("limit", C.c_int)]
 
 
 class Duty(C.Structure):
@@ -790,6 +790,15 @@ class TwoWayFlow(unittest.TestCase):
                     with self.subTest(vin_V=vin_V, request=request.__name__, pin=pin, fault=fault):
                         self.flow(battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V, request, 240,
                                   tamper=broken(pin, faults[fault]), current_A=40, off=True)
+
+    def test_current_sensor_sticks_between_nearly_equal_voltages(self):
+        """Hardly any ripple shows it there, and the trip uses the same sensor. It was up to 72 A before the loop noticed that
+        the current does not answer."""
+        for vin_V, vout_V, request_A, at_s in ((51.2, 50, 20, 3.51e-4), (14, 13.8, 20, 2.24e-4), (25.6, 27.2, 12, 1.78e-4)):
+            with self.subTest(vin_V=vin_V, vout_V=vout_V):
+                tamper = broken("isense_l", lambda now, good: good, at_s)
+                self.flow(battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V, lambda _: request_A, 300, tamper=tamper,
+                          current_A=45, off=True)
 
     def test_voltage_sensor_sticks_and_then_the_battery_is_pulled(self):
         stuck = lambda now, good: good

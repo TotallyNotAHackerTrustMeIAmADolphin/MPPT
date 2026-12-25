@@ -34,15 +34,17 @@ bool MODULATOR_Compute(float ratio, uint16_t period_ticks, bool refresh, PwmComp
     const float perTick = 1.0f / period;
     const float highMax = 1.0f - (float)PWM_MIN_PULSE_TICKS * perTick;
     const float highRefresh = 1.0f - (float)PWM_REFRESH_PULSE_TICKS * perTick;
-    const float ratioMin = (float)PWM_MIN_PULSE_TICKS / (period - (float)PWM_REFRESH_PULSE_TICKS);
+    /* Of the leg that switches, while the other one stands still. */
+    const float longestPulse_ticks = period - (float)PWM_REFRESH_PULSE_TICKS;
+    const float pulse_ticks = ratio * longestPulse_ticks;
 
     if (ratio != ratio) {
         return false;
     }
     /* A blocked motor or a short needs less voltage than the shortest pulse gives (3.4 V at 80 V in): skip whole pulses. */
-    const bool skip = ratio < ratioMin / 2.0f;
-    if (ratio < ratioMin) {
-        ratio = ratioMin;
+    const bool skip = pulse_ticks < (float)PWM_MIN_PULSE_TICKS / 2.0f;
+    if (pulse_ticks < (float)PWM_MIN_PULSE_TICKS) {
+        ratio = (float)PWM_MIN_PULSE_TICKS / longestPulse_ticks;
     } else if (ratio > PWM_RATIO_MAX) {
         ratio = PWM_RATIO_MAX;
     }

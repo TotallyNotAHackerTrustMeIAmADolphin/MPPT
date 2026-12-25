@@ -76,11 +76,12 @@ bool SENSORS_Update(Sensors_t *sensors, const Calibration_t *calibration, const 
     } else if (currentOut_A < -CURRENT_OUT_CLIP_A) {
         sensors->clipped = -CLIPPED_PERIODS;
     }
-    if ((sensors->clipped > 0 && gap_A > 0.0f) || (sensors->clipped < 0 && gap_A < 0.0f)) {
-        gap_A = 0.0f;
-    }
-    if (sensors->clipped != 0) {
-        sensors->clipped = (int8_t)(sensors->clipped + (sensors->clipped > 0 ? -1 : 1));
+    if (sensors->clipped > 0) {
+        sensors->clipped--;
+        gap_A = gap_A > 0.0f ? 0.0f : gap_A;
+    } else if (sensors->clipped < 0) {
+        sensors->clipped++;
+        gap_A = gap_A < 0.0f ? 0.0f : gap_A;
     }
     sensors->currentGap_A += GAP_FILTER * interval * (gap_A - sensors->currentGap_A);
     sensors->failed |= !near(sensors->currentGap_A, 0.0f, GAP_MAX_A);

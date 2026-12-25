@@ -14,6 +14,12 @@
 #define STRAY_A 6.0f
 #define STRAY_V 4.0f
 #define STRAY_STEPS 4u
+/* Every step closes about a third of the gap to the target. A sensor that sticks shows no change instead, and the true current
+   runs away. The ripple shows that as well, but not with nearly equal port voltages.
+   Healthy: up to 15 A, at the start into a shorted output at 78 V. The dead time swallows the few volts the loop asks for there. */
+#define STILL_A 0.45f
+#define DEVIATION_MIN_A 1.5f
+#define UNANSWERED_MAX_A 22.0f
 /* 20 A to -20 A in 0.8 ms */
 #define TARGET_STEP_A 0.25f
 /* Allowed current per volt that a port is away from its limit: 1 kHz with the 1.72 mF bank. */
@@ -151,10 +157,17 @@ float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const Por
 
     const float error_A = loop->target_A - sensors->currentL_A;
     loop->integral_V = clamp(loop->integral_V + KI_V_PER_A * error_A, -INTEGRAL_MAX_V, INTEGRAL_MAX_V);
-    const bool stray = fabsf(error_A) > STRAY_A || fabsf(loop->integral_V) > STRAY_V;
-    if (loop->strayed < STRAY_STEPS) {
-        loop->strayed = stray ? loop->strayed + 1u : 0u;
+    if (fabsf(error_A) < DEVIATION_MIN_A || fabsf(sensors->currentL_A - loop->stillAt_A) > STILL_A) {
+        loop->stillAt_A = sensors->currentL_A;
+        loop->unanswered_A = 0.0f;
+    } else {
+        loop->unanswered_A += error_A;
+        if (fabsf(loop->unanswered_A) > UNANSWERED_MAX_A) {
+            return NAN;
+        }
     }
+    const bool stray = fabsf(error_A) > STRAY_A || fabsf(loop->integral_V) > STRAY_V;
+    loop->strayed = stray ? loop->strayed + 1u : 0u;
     if (loop->strayed >= STRAY_STEPS) {
         return NAN;
     }

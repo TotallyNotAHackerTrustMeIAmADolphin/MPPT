@@ -119,8 +119,9 @@ ADC and trip share one pin per signal, so a broken sensor blinds its own trip. W
 | Ripple missing in the second current sample (`sensors.c`) | stuck inductor current sensor |
 | Inductor current against output current and bank voltage (`sensors.c`) | offset or stuck current sensor on either side, stuck V_OUT |
 | Current does not follow, or the integral needs more than 4 V (`current_loop.c`) | stuck V_IN, dead sensor at start |
+| The loop keeps pushing and the measured current stays within 0.45 A (`current_loop.c`) | inductor current sensor stuck at nearly equal port voltages |
 
-Result: off in every case tried, at most 40 A in the tests. Sticking at 50 different moments and voltage pairs: at most 26 A, except with nearly equal port voltages (see open items).
+Result: off in every case tried, at most 40 A in the tests. Sticking at 50 different moments and voltage pairs: at most 26 A, except with nearly equal port voltages (up to 42 A, see open items).
 
 **Noise:** with a single conversion per voltage, 5 counts rms (4 mV at the pin) switched off a healthy converter, because one count of V_OUT between two periods looks like 12 A into the capacitor bank. With the sum of 8 conversions it runs with up to 25 counts and fails at 30, or with 8 counts while a battery is pulled. A stuck current sensor is still found with 5 to 30 counts. The noise in the model is random; noise in step with the switching is not averaged away.
 
@@ -227,7 +228,7 @@ Over the 305 faults and changes of load, old and new loop: the same ones switch 
 
 ## Open
 
-1. **Sensor sticks while both port voltages are nearly equal:** up to 58 A before it switches off, because there is hardly any ripple to judge by. At 12 A requested it can also stay unnoticed for a while, with the current still inside the limits.
+1. **Inductor current sensor sticks while both port voltages are nearly equal:** up to 42 A before it switches off, because there is hardly any ripple to judge by (180 random cases, all noticed; 72 A before the loop looked for an answer). The threshold is 22 A summed over the steps, healthy converters reach 15 A at the start into a short at 78 V. The output sensor does not help to find it sooner: while a battery is plugged in, a healthy converter shows the same difference between the two sensors.
 2. **The 4 V limit of the integral is tight at 80 V:** a healthy run needs up to 3.3 V. Dividers that differ by 3 % were fine at five voltage pairs up to 78 V, at 4 % it switches off with nearly equal voltages. Uncalibrated 1 % resistors can reach 2 %, and more with both dividers at opposite ends (4 %). Calibrated ones agree within 0.5 %, see Calibration.
 3. **Noise:** up to 25 counts rms of random noise are fine, 8 while a battery is pulled. The real noise, and above all the part in step with the switching, needs the bench.
 4. **Shorted high side in the leg that stands still** is not noticed while running, see short circuits. The start test finds it at the next start. An output that never reaches 10 V is not tested again, so there a shorted Q203 or Q204 stays unnoticed.
