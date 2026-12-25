@@ -210,7 +210,7 @@ ADC clock 42.5 MHz (170 / 4); 52 MHz is the limit when all ADCs run (DS12288, ta
 
 - **No DMA in the control loop.** The ADC offers it for regular conversions only, and we need the injected ones for the exact moment. It would save five register reads. The interrupt checks and clears the flag of every conversion, so it notices an old value; a DMA buffer can be old without anyone noticing. The compare values are few and go into HRTIM's preload registers, so they change together at the period boundary.
 - **DMA later, only if needed:** UART to the ESP32 or a fast recording for the dashboard.
-- **From the errata (ES0430 Rev 10):** an injected conversion that interrupts a regular one can convert channel 0 and return zero, so no regular conversion runs freely beside the injected ones. The first conversion after more than 1 ms of pause can be wrong, so the temperatures are measured at least every 0.8 ms. Switching channels disturbs the other ADCs by a few counts. ADCs that convert at the same time disturb each other unless their triggers keep a fixed phase to the ADC clock (2.7.11), so the period and all sample moments are multiples of 4 timer clocks. The sheet does not say how large the error is, and it asks for a timer prescaler, which would cost the fine resolution of the edges: check on the Nucleo that a constant voltage reads the same at every duty.
+- **From the errata (ES0430 Rev 10):** an injected conversion that interrupts a regular one can convert channel 0 and return zero, so no regular conversion runs freely beside the injected ones. The first conversion after more than 1 ms of pause can be wrong, so the temperatures are measured at least every 0.8 ms. Switching channels disturbs the other ADCs by a few counts. ADCs that convert at the same time disturb each other unless their triggers keep a fixed phase to the ADC clock (2.7.11), so the period and all sample moments are multiples of 4 timer clocks. The sheet does not say how large the error is, and it asks for a timer prescaler, which would cost the fine resolution of the edges: to check on the Nucleo.
 - **Oversampling does not help against switching noise,** which comes at the same moment in every period. Against that only the sampling moment helps, to be found on the bench.
 
 ## Measuring the inductor
@@ -231,10 +231,11 @@ The curve from 2 replaces the formula in `sim/power_stage.py` and `hardware/sim/
 4. Whether a new repetition count (`REPxR`) acts at once or one interrupt late. The manual does not say; the simulation and the emulator pass with both.
 5. Both counters (`CNTxR`) in step right after the start and after changes of the period.
 6. Voltage of the bootstraps before the first pulse of a high side.
-7. The first edge of a period, 35 ns after its start, in both legs and right after a change of the values.
+7. The first edge of a period, 47 ns after its start, in both legs and right after a change of the values.
 8. Stopping in the debugger switches the outputs off.
 9. USB: does a PC find the port, and does it stay when the PC sleeps or the cable is pulled? Only the commands and the descriptors are tested, not the USB part of the chip.
-10. On our board, because the Nucleo has the larger chip: do saved settings survive a reset, and a supply that is pulled while saving?
+10. A constant voltage reads the same on all ADCs at every duty and period (ES0430 2.7.11, see above).
+11. On our board, because the Nucleo has the larger chip: do saved settings survive a reset, and a supply that is pulled while saving?
 
 **Missing before power on the ports:** the 12 V supply is not monitored. A high side that never switches on stays unnoticed: its body diode carries the current, about 18 W at 20 A. Only the temperature limit can catch that, and the NTCs sit beside the low sides (Q202, Q204).
 
