@@ -78,7 +78,6 @@ static const Setting_t settings[] = {
     {&HRTIM1_TIME->TIMxCR, ALL, HRTIM_TIMCR_CONT | HRTIM_TIMCR_PREEN | HRTIM_TIMCR_TAU},
     {&HRTIM1_TIMA->RSTxR, ALL, 0u},
     {&HRTIM1_TIME->RSTxR, ALL, 0u},
-    {&HRTIM1_TIMA->REPxR, ALL, 0u},
     /* No swapped outputs, no other way of counting or comparing. */
     {&HRTIM1_COMMON->CR2, HRTIM_CR2_SWPA | HRTIM_CR2_SWPE, 0u},
     {&HRTIM1_TIMA->TIMxCR2, ALL, 0u},

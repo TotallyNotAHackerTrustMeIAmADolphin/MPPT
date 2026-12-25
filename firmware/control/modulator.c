@@ -28,7 +28,7 @@ uint16_t MODULATOR_Period(uint16_t last_ticks, float voltageIn_V, float voltageO
     return longest_ticks > last_ticks + PERIOD_GROWTH_TICKS ? (uint16_t)(last_ticks + PERIOD_GROWTH_TICKS) : longest_ticks;
 }
 
-bool MODULATOR_Compute(float ratio, uint16_t period_ticks, uint32_t periodIndex, PwmCompare_t *compare)
+bool MODULATOR_Compute(float ratio, uint16_t period_ticks, bool refresh, PwmCompare_t *compare)
 {
     const float period = (float)period_ticks;
     const float highMax = 1.0f - (float)PWM_MIN_PULSE_TICKS / period;
@@ -55,13 +55,14 @@ bool MODULATOR_Compute(float ratio, uint16_t period_ticks, uint32_t periodIndex,
     float standing = 1.0f;
     if (switching > highMax) {
         standing = highMax;
-    } else if (periodIndex % PWM_REFRESH_PERIODS == 0u) {
+    } else if (refresh) {
         standing = highRefresh;
     }
     const float highA = skip ? 0.0f : buck ? switching * standing : standing;
     const float highB = buck ? standing : switching * standing;
 
     compare->period_ticks = period_ticks;
+    compare->repeats = MODULATOR_Repeats(period_ticks);
     compare->highOffA_ticks = (uint16_t)(highA * period + 0.5f);
     compare->highOnB_ticks = (uint16_t)((1.0f - highB) * period + 0.5f);
 

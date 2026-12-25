@@ -23,8 +23,12 @@ COMP1, COMP2, COMP5, COMP6 = 0x40010200, 0x40010204, 0x40010210, 0x40010214
 RCC, SYSCFG, USART2, IWDG = 0x40021000, 0x40010000, 0x40004400, 0x40003000
 HRTIM = 0x40016800
 TIMER_A, TIMER_E, COMMON = HRTIM + 0x80, HRTIM + 0x280, HRTIM + 0x380
-TIMISR, TIMICR, COUNTER, PERIOD, CMP1, CMP2, CMP3, CMP4, DEAD_TIME, OUTR, FLTR = 0x04, 0x08, 0x10, 0x14, 0x1C, 0x24, 0x28, 0x2C, 0x38, 0x64, 0x68
+TIMISR, TIMICR, COUNTER, PERIOD, REPETITIONS, CMP1, CMP2, CMP3, CMP4 = 0x04, 0x08, 0x10, 0x14, 0x18, 0x1C, 0x24, 0x28, 0x2C
+DEAD_TIME, OUTR, FLTR = 0x38, 0x64, 0x68
 PRELOAD, COUNTERS_ON = 1 << 27, 1 << 17 | 1 << 21  # in TIMxCR and MCR
+# rise A, fall A, rise B, fall B, two samples, period
+EDGES = tuple(timer + register for timer, register in ((TIMER_A, CMP4), (TIMER_A, CMP1), (TIMER_E, CMP1), (TIMER_E, CMP4), (TIMER_A, CMP2),
+                                                      (TIMER_A, CMP3), (TIMER_A, PERIOD)))
 CR2, ISR, ICR, OENR, ODISR, ADC1R, FLTINR1, FLTINR2, FLTINR3, FLTINR4 = 0x04, 0x08, 0x0C, 0x14, 0x18, 0x3C, 0x50, 0x54, 0x88, 0x8C
 REPETITION = 1 << 4
 ADC_READY, EOC, JEOC, JEOS = 1 << 0, 1 << 2, 1 << 5, 1 << 6
@@ -50,6 +54,9 @@ class Chip:
         """ignore_write(address, value) -> True: this write to a peripheral does not arrive."""
         self.registers, self.pins_V = dict(AFTER_RESET), {"currentL": 1.66, "currentOut": 1.66, "voltageIn": 1.18, "voltageOut": 0.59}
         self.temperatures_C = {"fetA": 25.0, "fetB": 25.0, "mcu": 30.0}
+        self.late_counter = False  # a new repetition counts one interrupt later, the manual does not say
+        self._periods_left = self._last_repetition = 0
+        self.edges = (0xFFDF,) * 6 + (27200,)
         self.stuck_comparators = {}  # address -> output that no input can change
         self._active_period = {TIMER_A: 0xFFDF, TIMER_E: 0xFFDF}  # after a reset; PERxR shows the preload register
         self.legs_in_phase = False
@@ -140,7 +147,7 @@ class Chip:
 
     def temperature_is_due(self):
         """The next interrupt reads the last temperatures and starts new conversions, instead of only every 64th."""
-        self._cpu.mem_write(self.symbols["periodsWithoutTemperature"], struct.pack("<I", 63))
+        self._cpu.mem_write(self.symbols["interruptsWithoutTemperature"], struct.pack("<I", 63))
 
     def start(self, limits=(12.5, 80, 0, 80, 20), request_A=5.0):
         for _ in range(2):
@@ -171,8 +178,16 @@ class Chip:
         return round(4096 * resistance / (1 + resistance))
 
     def period(self):
-        """The interrupt at the start of a period. Returns its number of instructions."""
+        """A period starts. When the last values have run often enough, the new ones start and the interrupt comes. Returns its
+        number of instructions, or 0."""
         self._update_faults()
+        if self._periods_left:
+            self._periods_left -= 1
+            return 0
+        repetition = self.get(TIMER_A + REPETITIONS)
+        self._periods_left, self._last_repetition = self._last_repetition if self.late_counter else repetition, repetition
+        self.repetition = self._periods_left
+        self.edges = tuple(self.get(register) for register in EDGES)
         self.registers[TIMER_A + TIMISR] = REPETITION
         before = self.instructions
         self.call("HRTIM1_TIMA_IRQHandler")

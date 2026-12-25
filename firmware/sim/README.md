@@ -1,6 +1,6 @@
 # Simulated power stage: method, failure cases, results
 
-The C code from `firmware/control/` runs unchanged against a model of the v1.4 power stage (software in the loop, SIL). ngspice solves the circuit and calls the code once per switching period (5 to 10 µs) with raw ADC counts; the code answers with timer compare values. Why it is done this way and what comes next is in [PLAN.md](../PLAN.md).
+The C code from `firmware/control/` runs unchanged against a model of the v1.4 power stage (software in the loop, SIL). ngspice solves the circuit and calls the code once per control step (every 8.2 to 12 µs, one or two switching periods) with raw ADC counts; the code answers with timer compare values. Why it is done this way and what comes next is in [PLAN.md](../PLAN.md).
 
 **Everything here is simulation. Nothing has been measured on a board or run on a real chip.** State: 2026-12-25.
 
@@ -28,7 +28,7 @@ python -m unittest discover -s firmware/emulator
 | Connected to a port | supply, supply that cannot take current back, resistor, battery (pulled, reconnected, changing voltage), motor with flywheel, motor turned by the road, short circuit |
 | Sensing | 0.25 µs current path, 46 µs voltage dividers, clipping, 12 bits; any pin can be made to fail |
 | Trips | 4 comparators with 61 ns total delay, latched |
-| Timing | one period to calculate: a sample acts two periods later, shortest pulse, bootstrap refresh, two ADC triggers |
+| Timing | one step to calculate, values that run for one or two periods, a period counter that takes a new value at once or one step late, shortest pulse, bootstrap refresh, two ADC triggers |
 
 **Not in the model:** switching noise on the sensors, voltage spikes, heat, FET breakdown, the TVS, amplifier offset and VREF error, wrong register settings. Random noise can be added to every ADC conversion, but not to the trips. So it cannot show a false trip caused by switching noise.
 
@@ -120,9 +120,9 @@ ADC and trip share one pin per signal, so a broken sensor blinds its own trip. W
 | Inductor current against output current and bank voltage (`sensors.c`) | offset or stuck current sensor on either side, stuck V_OUT |
 | Current does not follow, or the integral needs more than 4 V (`current_loop.c`) | stuck V_IN, dead sensor at start |
 
-Result: off in every case tried, at most 40 A in the tests. Sticking at 86 different moments, starting at 100 kHz: at most 26 A, except with nearly equal port voltages (see open items).
+Result: off in every case tried, at most 40 A in the tests. Sticking at 50 different moments and voltage pairs: at most 26 A, except with nearly equal port voltages (see open items).
 
-**Noise:** with a single conversion per voltage, 5 counts rms (4 mV at the pin) switched off a healthy converter, because one count of V_OUT between two periods looks like 12 A into the capacitor bank. With the sum of 8 conversions it runs with up to 15 counts and fails at 20. A stuck current sensor is still found with 5 to 15 counts. The noise in the model is random; noise in step with the switching is not averaged away.
+**Noise:** with a single conversion per voltage, 5 counts rms (4 mV at the pin) switched off a healthy converter, because one count of V_OUT between two periods looks like 12 A into the capacitor bank. With the sum of 8 conversions it runs with up to 25 counts and fails at 30, or with 8 counts while a battery is pulled. A stuck current sensor is still found with 5 to 30 counts. The noise in the model is random; noise in step with the switching is not averaged away.
 
 ### Heat
 
@@ -147,16 +147,22 @@ Each of these was broken on purpose in a copy, and tests failed every time: forw
 
 ## Variable frequency
 
+**One control step takes longer than one period at 200 kHz** (850 cycles; about 1050 needed, estimated from the compiled code). So from 167 to 200 kHz every duty runs for two periods, and from 100 to 121 kHz for one. A step then has 8.2 to 12 µs. The range between is not used: two periods would take too long there, one is too short. Compared with a step every period, over 305 faults and changes of load, old and new loop:
+
+- Every healthy case still runs. No fault got through that did not before.
+- Hard shorts end at 28 to 29 A instead of 24 to 25 A, because the trip is now often faster than the software.
+- The loop is slower: after a 7 V step at the input the current is up to 5 A off for a moment, before 3 A.
+
 `MODULATOR_Period` picks the lowest frequency between 100 and 200 kHz that keeps the peak current at 22.5 A or less. Full load with a large voltage step stays at 200 kHz; less current, or port voltages close together, brings it down.
 
 | Inductor current | 80 → 40 V | 51 → 26 V | 51 → 50 V |
 |---|---|---|---|
-| 20 A | 200 kHz | 170 kHz | 100 kHz |
-| 12 A or less | 100 kHz | 100 kHz | 100 kHz |
+| 20 A | 200 kHz | 171 kHz | 100 kHz |
+| 14 A or less | 100 kHz | 100 kHz | 100 kHz |
 
 - **What it saves:** in LTspice at 80 → 48 V and 20 A the switching leg loses 8.6 W at 200 kHz, 6.9 W at 150 kHz and 6.1 W at 125 kHz (`hardware/sim/README.md`). That is the trend, not a value for the points above; 100 kHz has not been simulated there. **The core loss of the inductor grows with the ripple and is not in any of these numbers**, its datasheet does not give it. Only a measurement shows the best frequency at light load.
-- **It rises at once and falls slowly**, 1.6 ms for the whole range. Without that, pulling a battery lowered the target, then the frequency, and the slower loop peaked at 26.5 A or switched off by mistake.
-- Gains, sensor checks and the ADC triggers follow the period. The bootstrap refresh is now once in 32 periods, so that it is still in time at 100 kHz.
+- **It rises at once and falls slowly**, 2.3 ms for the whole range. Without that, pulling a battery lowered the target, then the frequency, and the slower loop peaked at 26.5 A or switched off by mistake.
+- Gains, sensor checks and the ADC triggers follow the period. The bootstrap refresh comes every 320 µs at any frequency.
 - At 100 kHz, shorts still end below 29 A.
 - **Always start at 200 kHz.** At 100 kHz and 78 V to 40 V the first ripple alone looked like a current out of control and switched off a healthy converter.
 
@@ -166,15 +172,15 @@ PI on the inductor current with feedforward from both port voltages, no D part. 
 
 | Gain | Tried | Chosen | Why |
 |---|---|---|---|
-| Current, P | 0.4 to 1.6 V/A | 0.8 (10 kHz) | an input step of 7 V moves the current by 3.0 A, 1.2 V/A brings that to 2.4 A. **1.6 is unstable** with the inductor 20 % too small: it trips at the start |
-| Current, I | 0.0125 to 0.1 V/A per period | 0.025 | little difference |
+| Current, P | 0.4 to 1.6 V/A | 0.8 for a step every 5 µs, divided by the real delay (0.38 to 0.46) | tried with a step every 5 µs: **1.6 is unstable** with the inductor 20 % too small. The slower steps were tried again with 0.8 only, and are stable with the inductor 20 % off |
+| Current, I | 0.0125 to 0.1 V/A per step | 0.025 | little difference |
 | Voltage limit | 5.4 to 43 A/V | 10.8 | full current until 1.9 V before the limit instead of 3.7 V; pulling a battery overshoots no more |
 
 ## Open
 
-1. **Sensor sticks while both port voltages are nearly equal:** 49 to 55 A before it switches off, because there is hardly any ripple to judge by. At 12 A requested it can also stay unnoticed for a while, with the current still inside the limits.
-2. **The 4 V limit of the integral is tight at 80 V:** a healthy run needs up to 3.3 V. Uncalibrated dividers that differ by 1 % could switch it off. Depends on the calibration.
-3. **Noise:** up to 15 counts rms of random noise are fine. The real noise, and above all the part in step with the switching, needs the bench.
+1. **Sensor sticks while both port voltages are nearly equal:** up to 58 A before it switches off, because there is hardly any ripple to judge by. At 12 A requested it can also stay unnoticed for a while, with the current still inside the limits.
+2. **The 4 V limit of the integral is tight at 80 V:** a healthy run needs up to 3.3 V. Dividers that differ by 3 % were fine at five voltage pairs up to 78 V, at 4 % it switches off with nearly equal voltages. Uncalibrated 1 % resistors can reach 2 %.
+3. **Noise:** up to 25 counts rms of random noise are fine, 8 while a battery is pulled. The real noise, and above all the part in step with the switching, needs the bench.
 4. **A stopped control loop** as a permanent test, together with the watchdog.
 5. **Shorted high side in the leg that stands still** is not noticed while running, see short circuits. The start test finds it at the next start. An output that never reaches 10 V is not tested again, so there a shorted Q203 or Q204 stays unnoticed.
 6. **Voltage limits** need an integral part to reach their value exactly.

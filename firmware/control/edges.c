@@ -27,6 +27,7 @@ TimerEdges_t EDGES_Run(const PwmCompare_t *compare)
         .fallB_ticks = switchesB ? START_TICKS : EDGE_NONE,
         .sample_ticks = delayed(compare->sample_ticks),
         .rippleSample_ticks = delayed(compare->rippleSample_ticks),
+        .repetition = (uint16_t)(compare->repeats - 1u),
     };
 }
 

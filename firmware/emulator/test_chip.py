@@ -17,12 +17,6 @@ LIMITS = (12.5, 80, 0, 80, 20)
 stage = power_stage.PowerStage()
 
 
-def edges(chip):
-    """What the HRTIM does in the period that starts now."""
-    return tuple(chip.get(register) for register in (TIMER_A + CMP4, TIMER_A + CMP1, TIMER_E + CMP1, TIMER_E + CMP4,
-                                                     TIMER_A + CMP2, TIMER_A + CMP3, TIMER_A + PERIOD))
-
-
 def waveform(outputs, before, rise_a, fall_a, rise_b, fall_b, sample, ripple, period):
     """For power_stage: the gates that follow from the edges and the outputs that are on. An output that is switched on takes
     over the running signal at once, somewhere in the period (RM0440 28.3.13): nothing may be going on then."""
@@ -45,17 +39,20 @@ def waveform(outputs, before, rise_a, fall_a, rise_b, fall_b, sample, ripple, pe
 
 
 def closed_loop(chip, source, load, vin_V, vout_V, periods, each_period=lambda period: None, il_A=0.0):
-    """The firmware drives the simulated power stage. What the interrupt writes takes effect one period later."""
+    """The firmware drives the simulated power stage. What the interrupt writes takes effect with the next interrupt."""
     def compare(time_5us, sample):
-        now, before = edges(chip), chip.outputs
+        before = chip.outputs
         if sample:
             chip.pins_V.update(currentL=sample["isense_l"], currentRipple=sample["isense_l_ripple"], currentOut=sample["isense_out"],
                                voltageIn=sample["vsense_in"], voltageOut=sample["vsense_out"])
             chip.measure()
             each_period(time_5us)
-            closed_loop.instructions = max(closed_loop.instructions, chip.period())
-        return waveform(chip.outputs, before, *now)
-    closed_loop.instructions = 0
+            instructions = chip.period()
+            if instructions and chip.state != "off":
+                cycles = chip.edges[-1] / 32 * (chip.repetition + 1)
+                closed_loop.load = max(closed_loop.load, (instructions / cycles, instructions, cycles))
+        return waveform(chip.outputs, before, *chip.edges)
+    closed_loop.load = (0, 0, 0)
     signals = stage.run(compare, source, load, vin_V, vout_V, periods, periods, il_A)  # samples exist only while it records
     first = next(i for i, time_s in enumerate(signals["time"]) if time_s > (periods - 40) * PERIOD_s)
     return {name: values[first:] for name, values in signals.items()}
@@ -214,9 +211,11 @@ class ClosedLoop(unittest.TestCase):
                 self.assertEqual(switched_on, {"lb"})
 
     def test_shorted_fet_refuses_the_start(self):
-        for name, nodes in (("Q201", "in vsa"), ("Q202", "vsa 0"), ("Q203", "out vsb"), ("Q204", "vsb 0")):
-            with self.subTest(name):
+        for name, nodes, late_counter in ((*fet, late) for late in (False, True)
+                                          for fet in (("Q201", "in vsa"), ("Q202", "vsa 0"), ("Q203", "out vsb"), ("Q204", "vsb 0"))):
+            with self.subTest(name, late_counter=late_counter):
                 chip = Chip()
+                chip.late_counter = late_counter
                 self.assertTrue(chip.start(LIMITS))
                 closed_loop(chip, battery("vin", 51.2), battery("vout", 25.6) + shorted_fet(nodes), 51.2, 25.6, 60)
                 self.assertEqual((chip.state, chip.outputs), ("off", set()))
@@ -231,9 +230,12 @@ class Running(unittest.TestCase):
         closed_loop(self.chip, battery("vin", 51.2), battery("vout", 25.6), 51.2, 25.6, 200)
         self.assertEqual((self.chip.state, len(self.chip.outputs)), ("running", 4))
 
-    def next_period(self):
-        self.chip.measure()
-        self.chip.period()
+    def next_interrupt(self, before=lambda: None):
+        instructions = 0
+        while not instructions:
+            self.chip.measure()
+            before()
+            instructions = self.chip.period()
 
     def test_trips_switch_off_without_the_cpu(self):
         for fault, (_, pin, _) in FAULTS.items():
@@ -242,7 +244,7 @@ class Running(unittest.TestCase):
                 self.chip.pins_V[pin] = 0.2 if fault == 4 else 3.2
                 self.chip._update_faults()
                 self.assertEqual(self.chip.outputs, set())
-                self.next_period()
+                self.next_interrupt()
                 self.assertEqual((self.chip.state, self.chip.last_stop), ("off", "trip"))
 
     def test_changed_register_switches_off(self):
@@ -258,18 +260,18 @@ class Running(unittest.TestCase):
     def test_dead_main_loop_switches_off(self):
         """It checks the registers and the trip thresholds."""
         def after_20_ms():
-            self.chip._cpu.mem_write(self.chip.symbols["periodsWithoutMainLoop"], struct.pack("<I", 4000))
+            self.chip._cpu.mem_write(self.chip.symbols["interruptsWithoutMainLoop"], struct.pack("<I", 4000))
         after_20_ms()
         self.chip.call("APP_Poll")
-        self.next_period()
+        self.next_interrupt()
         self.assertEqual(self.chip.state, "running")
         after_20_ms()
-        self.next_period()
+        self.next_interrupt()
         self.assertEqual((self.chip.last_stop, self.chip.outputs), ("main loop", set()))
 
     def test_legs_that_lose_their_phase_switch_off(self):
         self.chip.legs_in_phase = False
-        self.next_period()
+        self.next_interrupt()
         self.assertEqual((self.chip.last_stop, self.chip.outputs), ("out of phase", set()))
 
     def run_at(self, periods=250, **temperatures_C):
@@ -302,9 +304,9 @@ class Running(unittest.TestCase):
         self.assertEqual((self.chip.last_stop, self.chip.outputs), ("temperature", set()))
 
     def test_missing_sample_switches_off(self):
-        self.chip.measure()
-        self.chip.registers[ADC1] &= ~EOC
-        self.chip.period()
+        def lose_it():
+            self.chip.registers[ADC1] &= ~EOC
+        self.next_interrupt(lose_it)
         self.assertEqual((self.chip.last_stop, self.chip.outputs), ("no sample", set()))
 
     def test_overrun_switches_off(self):
@@ -315,7 +317,7 @@ class Running(unittest.TestCase):
             if address == TIMER_E + CMP4:
                 self.chip.registers[TIMER_A + TIMISR] = REPETITION
         self.chip._set = period_ends_early
-        self.next_period()
+        self.next_interrupt()
         self.assertEqual((self.chip.last_stop, self.chip.outputs), ("too slow", set()))
 
     def test_crash_switches_off_even_with_a_dead_hrtim(self):
@@ -325,11 +327,16 @@ class Running(unittest.TestCase):
         self.assertEqual(self.chip.outputs, set())
 
     def test_interrupt_is_short_enough(self):
-        """Not the run time, that needs a real chip: 850 cycles are one period at 200 kHz, and many instructions take more than one.
-        The limit only shows when it grows."""
-        closed_loop(self.chip, battery("vin", 51.2), battery("vout", 25.6), 51.2, 25.6, 40)
-        print(f"\ninterrupt: at most {closed_loop.instructions} instructions")
-        self.assertLess(closed_loop.instructions, 600)
+        """Not the run time, that needs a real chip. By the cycle table of the Cortex-M4 an instruction takes 1.7 cycles on
+        average here, so half as many instructions as cycles means 85 % load."""
+        for request_A in (8.0, 1.0):  # 200 kHz and down to 100 kHz
+            chip = Chip()
+            chip.start(LIMITS, request_A)
+            closed_loop(chip, battery("vin", 51.2), battery("vout", 25.6), 51.2, 25.6, 600)
+            load, instructions, cycles = closed_loop.load
+            print(f"\ninterrupt: at most {instructions} instructions in {cycles:.0f} cycles")
+            self.assertEqual(chip.state, "running")
+            self.assertLess(load, 0.5)
 
 
 if __name__ == "__main__":

@@ -12,6 +12,7 @@ typedef struct {
     uint16_t riseA_ticks, fallA_ticks;
     uint16_t riseB_ticks, fallB_ticks;
     uint16_t sample_ticks, rippleSample_ticks;
+    uint16_t repetition; /* so many more periods with these values, and then the next interrupt */
 } TimerEdges_t;
 
 TimerEdges_t EDGES_Run(const PwmCompare_t *compare);

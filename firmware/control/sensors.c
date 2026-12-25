@@ -20,7 +20,7 @@
 
 /* 1.72 mF bank / 5 us */
 #define BANK_A_PER_V 344.0f
-#define GAP_FILTER (1.0f / 20.0f) /* 100 us */
+#define GAP_FILTER (1.0f / 30.0f) /* 150 us: when a battery is pulled, its current is gone 46 us before the voltage shows it */
 /* 20 % bank tolerance at 20 A is 4 A, amplifier offsets and the lag of the voltage filter take the rest. */
 #define GAP_MAX_A 8.0f
 /* The output amplifier clips at +32.8 A and -29.2 A. */
@@ -35,7 +35,9 @@ static bool near(float a, float b, float distance)
 
 bool SENSORS_Update(Sensors_t *sensors, const AdcSample_t *sample, float ratio, uint16_t period_ticks)
 {
-    const float periods = (float)period_ticks / (float)PWM_PERIOD_MIN_TICKS; /* the constants above are per 5 us */
+    /* The constants above are per 5 us. */
+    const float periods = (float)period_ticks / (float)PWM_PERIOD_MIN_TICKS;
+    const float interval = periods * (float)MODULATOR_Repeats(period_ticks);
     /* Both current signals are inverted. */
     const float currentL_A = (ZERO_CURRENT_COUNTS - (float)sample->currentL) * AMP_PER_COUNT;
     const float currentOut_A = (ZERO_CURRENT_COUNTS - (float)sample->currentOut) * AMP_PER_COUNT;
@@ -71,7 +73,7 @@ bool SENSORS_Update(Sensors_t *sensors, const AdcSample_t *sample, float ratio, 
 
     /* What leg B delivers must leave through the output shunt or charge the bank. */
     const float delivered_A = ratio > 1.0f ? currentL_A / ratio : currentL_A;
-    float gap_A = delivered_A - currentOut_A - BANK_A_PER_V / periods * (voltageOut_V - sensors->voltageOut_V);
+    float gap_A = delivered_A - currentOut_A - BANK_A_PER_V / interval * (voltageOut_V - sensors->voltageOut_V);
     /* Clipped, for example when a battery is plugged in: the true current is larger and may explain a gap of this sign. */
     if (currentOut_A > CURRENT_OUT_CLIP_A) {
         sensors->clipped = CLIPPED_PERIODS;
@@ -84,7 +86,7 @@ bool SENSORS_Update(Sensors_t *sensors, const AdcSample_t *sample, float ratio, 
     if (sensors->clipped != 0) {
         sensors->clipped = (int8_t)(sensors->clipped + (sensors->clipped > 0 ? -1 : 1));
     }
-    sensors->currentGap_A += GAP_FILTER * periods * (gap_A - sensors->currentGap_A);
+    sensors->currentGap_A += GAP_FILTER * interval * (gap_A - sensors->currentGap_A);
     sensors->failed |= !near(sensors->currentGap_A, 0.0f, GAP_MAX_A);
 
     sensors->currentL_A = currentL_A;

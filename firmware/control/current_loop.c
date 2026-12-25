@@ -8,10 +8,12 @@
 #define KI_V_PER_A 0.025f
 /* Enough for the resistances at 20 A and the dead time, and no more to unwind. */
 #define INTEGRAL_MAX_V 5.0f
-/* The current follows within 1 A, and the integral needs up to 3 V: more for 40 us means a wrong current or voltage sensor. */
-#define STRAY_A 4.0f
+/* A healthy current is up to 5 A behind: when a battery is pulled, or at the start with 3 % error between the voltage dividers.
+   The integral needs up to 3 V. More for 4 steps means a wrong current or voltage sensor. The trip cannot help then, it uses
+   the same current sensor. */
+#define STRAY_A 6.0f
 #define STRAY_V 4.0f
-#define STRAY_TICKS (8u * PWM_PERIOD_MIN_TICKS)
+#define STRAY_STEPS 4u
 /* 20 A to -20 A in 0.8 ms */
 #define TARGET_STEP_A 0.25f
 /* Allowed current per volt that a port is away from its limit: 1 kHz with the 1.72 mF bank, full current until 1.9 V before it.
@@ -37,9 +39,11 @@ static float allowed_A(float room_V, const PortLimits_t *limits)
 float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const PortLimits_t *limits, float request_A,
                         uint16_t period_ticks)
 {
-    /* The constants above are per 5 us. A longer period delays the loop, so the crossover falls with the frequency.
-       The integral then needs no change: the gain falls as much as the time per step grows. */
-    const float periods = (float)period_ticks / (float)PWM_PERIOD_MIN_TICKS;
+    /* The constants above are for one step per 5 us. More time between two steps delays the loop, so the crossover falls with
+       it. The integral then needs no change: the gain falls about as much as the time per step grows. */
+    const float periods = (float)MODULATOR_Interval(period_ticks) / (float)PWM_PERIOD_MIN_TICKS;
+    /* From the sample to the middle of the time that its result runs: 2 periods, or 3.5 when each duty runs twice. */
+    const float delay = (float)period_ticks / (float)PWM_PERIOD_MIN_TICKS * (MODULATOR_Repeats(period_ticks) == 1u ? 1.0f : 1.75f);
     const float voltageIn_V = sensors->voltageIn_V;
     const float voltageOut_V = sensors->voltageOut_V;
 
@@ -57,14 +61,14 @@ float CURRENT_LOOP_Step(CurrentLoop_t *loop, const Sensors_t *sensors, const Por
     const float error_A = loop->target_A - sensors->currentL_A;
     loop->integral_V = clamp(loop->integral_V + KI_V_PER_A * error_A, -INTEGRAL_MAX_V, INTEGRAL_MAX_V);
     const bool stray = fabsf(error_A) > STRAY_A || fabsf(loop->integral_V) > STRAY_V;
-    if (loop->stray_ticks < STRAY_TICKS) {
-        loop->stray_ticks = stray ? loop->stray_ticks + period_ticks : 0u;
+    if (loop->strayed < STRAY_STEPS) {
+        loop->strayed = stray ? loop->strayed + 1u : 0u;
     }
-    if (loop->stray_ticks >= STRAY_TICKS) {
+    if (loop->strayed >= STRAY_STEPS) {
         return NAN;
     }
 
-    const float inductor_V = KP_V_PER_A / periods * error_A + loop->integral_V;
+    const float inductor_V = KP_V_PER_A / delay * error_A + loop->integral_V;
 
     if (voltageOut_V + inductor_V <= voltageIn_V) {
         return (voltageOut_V + inductor_V) / voltageIn_V; /* buck: leg A switches */

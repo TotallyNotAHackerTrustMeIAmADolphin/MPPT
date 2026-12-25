@@ -81,7 +81,7 @@ Rules that follow:
 ## Control structure
 
 - Inner loop: average inductor current. One ratio V_OUT/V_IN sets both legs through buck, buck-boost and boost (`control/modulator.c`).
-- The standing leg recharges its bootstrap only when needed: 400 ns every 32 periods, timed for the worst-case drain, and not at all near the crossover, where both legs switch anyway. It is always a real low-side pulse, because without it the bootstrap drains at reverse current in boost mode. The other leg is shortened by the same factor, so the average current does not see it.
+- The standing leg recharges its bootstrap only when needed: 400 ns every 320 µs, timed for the worst-case drain, and not at all near the crossover, where both legs switch anyway. It is always a real low-side pulse, because without it the bootstrap drains at reverse current in boost mode. The other leg is shortened by the same factor, so the average current does not see it.
 - A ratio that is not a number is refused and the outputs go off. A low default would drive current backwards.
 - Outer loops: V_OUT, I_OUT, I_IN, V_IN, temperature. Each asks for an inductor current, the most restrictive one wins, and the others follow it so that none winds up.
 - The modes only differ in their limits. Solar: current never below 0, MPPT moves the V_IN target. Bidirectional: negative limit allowed. Bench supply: CV/CC.
@@ -92,7 +92,7 @@ Rules that follow:
 `APP_Start` in `target/board/app.c`, about 11 ms. Any failure leaves the outputs off and `app.lastStop` says why. A trip never restarts by itself.
 
 1. **Every trip is provoked once:** its DAC threshold moves across the voltage on the pin. The HRTIM must report this trip and no other, and must refuse to switch an output on. No FET conducts, even if the trip is dead. With an empty output the pull-up of the pin lifts V_OUT's signal for this test.
-2. **79 registers are compared** with `target/board/registers.c`, a table written independently of CubeMX. While the converter runs, the main loop repeats this.
+2. **78 registers are compared** with `target/board/registers.c`, a table written independently of CubeMX. While the converter runs, the main loop repeats this.
 3. **Fault inputs, comparators and dead time are locked** until the next reset. The locks are not set in CubeMX: its code would set them before the fault input is on.
 4. **V_IN and V_OUT must be inside the limits**, and the limits inside those of the board.
 5. The test for shorted FETs ([sim/README.md](sim/README.md)), then the first period. If the output had less than 10 V, the converter stops once at 10 V and tests again.
@@ -178,7 +178,7 @@ Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the 
 | Control interrupt | LL and registers, no HAL | ST's own `HRTIM_Buck_Boost` example does the same: HAL for the set-up, only LL in the interrupt. One user measured about 4 µs in `HAL_HRTIM_IRQHandler`; our whole period is 5 µs |
 | Zephyr | no | OwnTech uses it on the same chip, but had to write its own HRTIM driver. We have one fast interrupt and a slow loop |
 
-**Run time is the first thing to measure on the Nucleo.** One period at 200 kHz is 850 cycles. The control code compiled with GCC 14 has 582 instructions, 14 of them divisions or square roots (14 cycles each), so 750 to 850 cycles if every line ran, plus interrupt entry and ADC reading. Not every line runs in one step. That is an estimate from the compiled code, not a measurement; `target/nucleo/main.c` measures it. **The complete control interrupt is probably too long for 200 kHz:** in the emulator it takes up to 585 instructions, by the cycle table of the Cortex-M4 about 1000 cycles, and the one that starts the converter about 1200. The chip would notice and switch off (`APP_STOP_TOO_SLOW`), so this is not dangerous, but the converter would not run. `-O3` changes nothing. Run it from CCM RAM. If it needs more than about 70 % of the period, run the loop only every second period at 200 kHz: at 100 kHz it already works with 10 µs in the simulation, but this case has to be simulated first.
+**Run time is the first thing to measure on the Nucleo.** One period at 200 kHz is 850 cycles. The control code compiled with GCC 14 has 582 instructions, 14 of them divisions or square roots (14 cycles each), so 750 to 850 cycles if every line ran, plus interrupt entry and ADC reading. Not every line runs in one step. That is an estimate from the compiled code, not a measurement; `target/nucleo/main.c` measures it. **The complete control interrupt is too long for one period at 200 kHz:** by the cycle table of the Cortex-M4 about 1050 cycles, and the one that starts the converter about 1270. `-O3` changes nothing. So a duty runs for two periods from 167 to 200 kHz, and for one from 100 to 121 kHz (`MODULATOR_Repeats`, results in [sim/README.md](sim/README.md)). The interrupt then takes 52 to 78 % of its time by that estimate. Run it from CCM RAM. If the Nucleo shows more than about 85 %, the frequency range has to shrink.
 
 ## CubeMX project
 
@@ -189,7 +189,7 @@ Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the 
 - **ADC triggers from timer A:** compare 2 = I_L and I_OUT, compare 3 = second I_L (regular conversion), period = voltages.
 - **Leg B takes its new values together with leg A** (update from timer A), so one flag blocks the transfer for both.
 - **Not in it yet:** USB, CAN, LCD, ESP32, I2C. The watchdog is started in `app.c`.
-- **The control interrupt is the period start of timer A** (`HRTIM1_TIMA_IRQHandler` in `app.c`), not the end of a conversion: the second current sample can come at the very end of the period, and here all samples belong to the same one. What it calculates starts with the next period. A missing sample or a period that ends while it still calculates switches off.
+- **The control interrupt is the period start of timer A** (`HRTIM1_TIMA_IRQHandler` in `app.c`), not the end of a conversion: the second current sample can come at the very end of the period, and here all samples belong to the same one. The timer interrupts on its repetition event, so at 200 kHz only every second period, and what it calculates starts with the next interrupt. A missing sample or a period that ends while it still calculates switches off.
 
 ## Sampling, oversampling, DMA
 
@@ -197,14 +197,14 @@ Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the 
 |---|---|---|
 | I_L, I_OUT, second I_L for the ripple check | ADC1, injected, one conversion each, triggered by HRTIM | the moment matters: averaging over a switching edge gives a wrong current |
 | V_OUT, V_IN | ADC2 and ADC3, injected, sum of 8 made by the ADC (`JOVSE`, no shift) | the dividers filter with 46 µs, so 8 values within 2.8 µs cost nothing. 16 would take 5.6 µs, longer than a period |
-| NTC beside Q202 (ADC3) and Q204 (ADC2), sensor in the chip (ADC5) | started by the control interrupt every 64 periods, right behind the voltages; the main loop reads and calculates | an ADC converts nothing else at that moment, and never pauses for 1 ms (errata below) |
+| NTC beside Q202 (ADC3) and Q204 (ADC2), sensor in the chip (ADC5) | started by every 64th control interrupt, right behind the voltages; the main loop reads and calculates | an ADC converts nothing else at that moment, and never pauses for 1 ms (errata below) |
 | External NTC (PC0) | not read | no sensor chosen yet; without one the pin reads cold like a broken sensor |
 
 ADC clock 42.5 MHz (170 / 4); 52 MHz is the limit when all ADCs run (DS12288, table 66). One conversion is 15 clocks.
 
 - **No DMA in the control loop.** The ADC offers it for regular conversions only, and we need the injected ones for the exact moment. It would save five register reads. The interrupt checks and clears the flag of every conversion, so it notices an old value; a DMA buffer can be old without anyone noticing. The compare values are few and go into HRTIM's preload registers, so they change together at the period boundary.
 - **DMA later, only if needed:** UART to the ESP32 or a fast recording for the dashboard.
-- **From the errata (ES0430 Rev 10):** an injected conversion that interrupts a regular one can convert channel 0 and return zero, so no regular conversion runs freely beside the injected ones. The first conversion after more than 1 ms of pause can be wrong, so the temperatures are measured at least every 0.64 ms. Switching channels disturbs the other ADCs by a few counts.
+- **From the errata (ES0430 Rev 10):** an injected conversion that interrupts a regular one can convert channel 0 and return zero, so no regular conversion runs freely beside the injected ones. The first conversion after more than 1 ms of pause can be wrong, so the temperatures are measured at least every 0.8 ms. Switching channels disturbs the other ADCs by a few counts.
 - **Oversampling does not help against switching noise,** which comes at the same moment in every period. Against that only the sampling moment helps, to be found on the bench.
 
 ## Measuring the inductor
@@ -222,17 +222,18 @@ The curve from 2 replaces the formula in `sim/power_stage.py` and `hardware/sim/
 1. Run time of the control interrupt.
 2. The trip test itself: does each trip fire at the right voltage (see the COMP6 report above), and does the comparator see the pin while its pull-up is on?
 3. Output off within the calculated time, dead time, first and last pulse, all with the oscilloscope.
-4. Both counters (`CNTxR`) in step right after the start and after changes of the period.
-5. Voltage of the bootstraps before the first pulse of a high side.
-6. The first edge of a period, 35 ns after its start, in both legs and right after a change of the values.
-7. Stopping in the debugger switches the outputs off.
+4. Whether a new repetition count (`REPxR`) acts at once or one interrupt late. The manual does not say; the simulation and the emulator pass with both.
+5. Both counters (`CNTxR`) in step right after the start and after changes of the period.
+6. Voltage of the bootstraps before the first pulse of a high side.
+7. The first edge of a period, 35 ns after its start, in both legs and right after a change of the values.
+8. Stopping in the debugger switches the outputs off.
 
 **Missing before power on the ports:** the 12 V supply is not monitored. A high side that never switches on stays unnoticed: its body diode carries the current, about 18 W at 20 A. Only the temperature limit can catch that, and the NTCs sit beside the low sides (Q202, Q204).
 
 ## To decide
 
 1. FET temperature limits. In the firmware until measured: less current from 80 °C at the NTC, off at 100 °C; the chip from 75 °C, off at 85 °C (`control/temperature.c`).
-2. Decided 2026-12-24: the switching frequency varies from 200 kHz down to 100 kHz, as low as the peak current allows (`MODULATOR_Period`). Whether the lowest frequency really has the least loss is open: the core loss of the inductor is not specified.
+2. Decided 2026-12-24: the switching frequency varies from 200 kHz down to 100 kHz, as low as the peak current allows (`MODULATOR_Period`), without 121 to 167 kHz since the control step takes two periods. Whether the lowest frequency really has the least loss is open: the core loss of the inductor is not specified.
 
 ## Sources
 

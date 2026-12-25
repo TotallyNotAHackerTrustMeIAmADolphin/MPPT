@@ -16,13 +16,14 @@ from power_stage import (DEAD_TIME_s, PERIOD_TICKS, PERIOD_s, PowerStage, averag
 FIRMWARE = pathlib.Path(__file__).resolve().parents[1]
 MIN_PULSE_TICKS = 1088
 REFRESH_PERIODS = 32
+STEP_MIN_TICKS, STEP_MAX_TICKS = 44800, 65280  # 8.2 us to calculate, and 12 us before the current follows too slowly
 REFRESH_PULSE_TICKS = 2176
 LOWEST_RATIO = MIN_PULSE_TICKS / (PERIOD_TICKS - REFRESH_PULSE_TICKS)
 
 
 class PwmCompare(C.Structure):
     _fields_ = [("period_ticks", C.c_uint16), ("highOffA_ticks", C.c_uint16), ("highOnB_ticks", C.c_uint16), ("sample_ticks", C.c_uint16),
-                ("rippleSample_ticks", C.c_uint16)]
+                ("rippleSample_ticks", C.c_uint16), ("repeats", C.c_uint16)]
 
 
 class AdcSample(C.Structure):
@@ -39,7 +40,7 @@ class PortLimits(C.Structure):
 
 
 class CurrentLoop(C.Structure):
-    _fields_ = [("target_A", C.c_float), ("integral_V", C.c_float), ("stray_ticks", C.c_uint32)]
+    _fields_ = [("target_A", C.c_float), ("integral_V", C.c_float), ("strayed", C.c_uint32)]
 
 
 class Duty(C.Structure):
@@ -47,7 +48,7 @@ class Duty(C.Structure):
 
 
 class Converter(C.Structure):
-    _fields_ = [("sensors", Sensors), ("loop", CurrentLoop), ("sampled", Duty), ("running", Duty), ("periodIndex", C.c_uint32)]
+    _fields_ = [("sensors", Sensors), ("loop", CurrentLoop), ("sampled", Duty), ("running", Duty), ("sinceRefresh_ticks", C.c_uint32), ("period_ticks", C.c_uint16)]
 
 
 class StartPulse(C.Structure):
@@ -59,7 +60,7 @@ class StartTest(C.Structure):
 
 
 class TimerEdges(C.Structure):
-    _fields_ = [(name, C.c_uint16) for name in ("period", "riseA", "fallA", "riseB", "fallB", "sample", "rippleSample")]
+    _fields_ = [(name, C.c_uint16) for name in ("period", "riseA", "fallA", "riseB", "fallB", "sample", "rippleSample", "repetition")]
 
 
 class TripCodes(C.Structure):
@@ -91,7 +92,7 @@ def build_control():
     control = C.CDLL(str(library))
     control.MODULATOR_Period.argtypes = [C.c_uint16, C.c_float, C.c_float, C.c_float]
     control.MODULATOR_Period.restype = C.c_uint16
-    control.MODULATOR_Compute.argtypes = [C.c_float, C.c_uint16, C.c_uint32, C.POINTER(PwmCompare)]
+    control.MODULATOR_Compute.argtypes = [C.c_float, C.c_uint16, C.c_bool, C.POINTER(PwmCompare)]
     control.MODULATOR_Compute.restype = C.c_bool
     control.TRIPS_Compute.argtypes = [C.c_uint32, C.c_uint32]
     control.TRIPS_Compute.restype = TripCodes
@@ -123,26 +124,35 @@ def as_tuple(compare):
 
 def modulate(ratio, period, period_ticks=PERIOD_TICKS):
     compare = PwmCompare()
-    if not control.MODULATOR_Compute(ratio, period_ticks, period, compare):
+    if not control.MODULATOR_Compute(ratio, period_ticks, period % 32 == 0, compare):
         raise ValueError(f"ratio {ratio} refused")
     return as_tuple(compare)
 
 
-def current_controller(limits, request, start_ratio, start_ticks=PERIOD_TICKS, noise_counts=0):
+def current_controller(limits, request, start_ratio, start_ticks=PERIOD_TICKS, noise_counts=0, late_counter=False):
     """The firmware's own controller on raw ADC counts. request(time / 5 us) -> wanted inductor current in A.
-    What a step returns starts one period later, because calculating takes that long.
-    noise_counts: rms, new for every conversion."""
+    What a step returns starts when the running values have run for all their periods, because calculating takes that long.
+    noise_counts: rms, new for every conversion. late_counter: a new number of periods counts one step later than the other new
+    values; the manual does not say."""
     converter, compare, noise = Converter(), PwmCompare(), random.Random(1)
+    running, periods_left, repeats_before = None, 0, 2
     if not control.CONVERTER_Start(converter, start_ratio, start_ticks, compare):
         raise ValueError(f"start at ratio {start_ratio} refused")
     def counts(pin_V, conversions=1):
         return sum(min(max(round(pin_V / 3.32 * 4096 + noise.gauss(0, noise_counts)), 0), 4095) for _ in range(conversions))
     def step(time_5us, sample):
-        waiting = as_tuple(compare)
+        nonlocal running, periods_left, repeats_before
+        if periods_left:
+            periods_left -= 1
+            return running
+        running, periods_left = as_tuple(compare), (repeats_before if late_counter else compare.repeats) - 1
+        repeats_before = compare.repeats
+        if not STEP_MIN_TICKS <= compare.repeats * compare.period_ticks <= STEP_MAX_TICKS:
+            raise ValueError(f"{compare.repeats} x {compare.period_ticks} ticks for one control step")
         if not sample:
-            return waiting
+            return running
         adc = AdcSample(counts(sample["isense_l"]), counts(sample["isense_l_ripple"]), counts(sample["isense_out"]), counts(sample["vsense_in"], 8), counts(sample["vsense_out"], 8))
-        return waiting if control.CONVERTER_Step(converter, adc, limits, request(time_5us), compare) else None
+        return running if control.CONVERTER_Step(converter, adc, limits, request(time_5us), compare) else None
     return step
 
 
@@ -372,9 +382,11 @@ class TimerEdgesOfTheHrtim(unittest.TestCase):
         for index in range(5000):
             compare = PwmCompare()
             ticks = draw.choice((PERIOD_TICKS, 2 * PERIOD_TICKS, draw.randint(PERIOD_TICKS, 2 * PERIOD_TICKS)))
-            self.assertTrue(control.MODULATOR_Compute(draw.choice((0.001, 0.05, 0.5, 0.97, 1, 1.03, 2, 7.9)), ticks, index, compare))
+            self.assertTrue(control.MODULATOR_Compute(draw.choice((0.001, 0.05, 0.5, 0.97, 1, 1.03, 2, 7.9)), ticks, index % 32 == 0, compare))
             edges = control.EDGES_Run(compare)
+            self.assertEqual(edges.repetition, 1 if ticks < 44800 else 0)
             levels = self.levels(edges, before)
+            self.assertEqual(self.levels(edges, levels[-1][1:])[1:], levels[1:])  # the same again
             before = levels[-1][1:]
             for tick in (self.DELAY, ticks - 1, *(max(t + self.DELAY + d, self.DELAY) for t in (compare.highOffA_ticks, compare.highOnB_ticks) for d in (-1, 0))):
                 if tick < ticks:
@@ -545,10 +557,10 @@ class TwoWayFlow(unittest.TestCase):
     PAIRS = ((51.2, 25.6), (25.6, 51.2), (51.2, 50.0))
 
     def flow(self, source, load, vin_V, vout_V, request, periods, tamper=None, adc_glitch=None, vout_min_V=12.5, current_A=25,
-             off=False, start_ticks=PERIOD_TICKS, noise_counts=0):
+             off=False, start_ticks=PERIOD_TICKS, noise_counts=0, late_counter=False):
         """off: False = must keep running, True = must switch off, None = either."""
         vin_max_V, vout_max_V = (29 if voltage_V == 25.6 else 57 if voltage_V < 57 else 80 for voltage_V in (vin_V, vout_V))
-        controller = current_controller(PortLimits(12.5, vin_max_V, vout_min_V, vout_max_V, 20), request, vout_V / vin_V, start_ticks, noise_counts)
+        controller = current_controller(PortLimits(12.5, vin_max_V, vout_min_V, vout_max_V, 20), request, vout_V / vin_V, start_ticks, noise_counts, late_counter)
         def compare(period, sample):
             if adc_glitch and sample and period % 50 == 49:
                 sample = {**sample, adc_glitch[0]: adc_glitch[1]}
@@ -577,7 +589,8 @@ class TwoWayFlow(unittest.TestCase):
     def test_battery_voltages_cross_under_load(self):
         for request in (forward, reverse):
             with self.subTest(request=request.__name__):
-                self.flow(battery("vin", "pwl(0 40 5e-4 40 1.5e-3 55 2e-3 55 3e-3 40)"), battery("vout", 50), 40, 50, request, 700)
+                self.flow(battery("vin", "pwl(0 40 5e-4 40 1.5e-3 55 2e-3 55 3e-3 40)"), battery("vout", 50), 40, 50, request, 700,
+                          current_A=25.5)  # 15 V/ms: the current runs 2 A ahead of the loop
 
     def test_either_battery_unplugged_in_either_direction(self):
         for vin_V, vout_V in self.PAIRS[:2]:
@@ -586,6 +599,35 @@ class TwoWayFlow(unittest.TestCase):
                     with self.subTest(vin_V=vin_V, request=request.__name__, unplugged=port):
                         self.flow(battery("vin", vin_V, 1e-3 if port == "vin" else None),
                                   battery("vout", vout_V, 1e-3 if port == "vout" else None), vin_V, vout_V, request, 500)
+
+    def test_noise_does_not_switch_off_when_the_battery_is_pulled(self):
+        for vin_V, vout_V in self.PAIRS[:2]:
+            with self.subTest(vin_V=vin_V):
+                self.flow(battery("vin", vin_V), battery("vout", vout_V, 1e-3), vin_V, vout_V, reverse, 500, noise_counts=8)
+
+    def test_divider_error_does_not_switch_off(self):
+        """2 % between both dividers, as with uncalibrated 1 % resistors. Hardest with nearly equal voltages."""
+        def two_percent_high(sample):
+            sample["vsense_in"] *= 1.02
+        self.flow(battery("vin", 51.2), battery("vout", 50), 51.2, 50, forward, 400, tamper=two_percent_high)
+
+    def test_bootstraps_are_refreshed_in_time(self):
+        """In buck and boost, at 200 and at 100 kHz: no high side stays on for more than 330 us."""
+        for vin_V, vout_V in self.PAIRS[:2]:
+            for request_A in (20, 2):
+                self.flow(battery("vin", vin_V), battery("vout", vout_V), vin_V, vout_V, lambda _: request_A, 400)
+                since_a = since_b = longest = 0
+                for high_off_a, high_on_b, _, _, ticks in stage._compares:
+                    since_a = 0 if high_off_a < ticks else since_a + ticks
+                    since_b = 0 if high_on_b > 0 else since_b + ticks
+                    longest = max(longest, since_a, since_b)
+                self.assertLess(longest / 5440, 330, f"{vin_V} V to {vout_V} V, {request_A} A")
+
+    def test_repetition_counter_that_reacts_late_does_no_harm(self):
+        for port in ("vin", "vout"):
+            with self.subTest(unplugged=port):
+                self.flow(battery("vin", 51.2, 1e-3 if port == "vin" else None), battery("vout", 25.6, 1e-3 if port == "vout" else None),
+                          51.2, 25.6, forward, 500, late_counter=True)
 
     def test_battery_reconnects_after_the_bms_cut_it_off(self):
         self.flow(battery("vin", 25.6), battery("vout", 51.2, 1e-3, 2.2e-3), 25.6, 51.2, forward, 600)

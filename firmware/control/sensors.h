@@ -23,12 +23,12 @@ typedef struct {
     float voltageOut_V;
     float currentGap_A; /* low-passed: current into the output capacitors that no sensor explains */
     uint8_t jumps;      /* samples in a row that changed faster than the hardware can */
-    uint8_t flat;       /* periods in a row without the ripple that must be there */
-    int8_t clipped;     /* periods for which a clipped output current still counts, with its sign */
+    uint8_t flat;       /* steps in a row without the ripple that must be there */
+    int8_t clipped;     /* steps for which a clipped output current still counts, with its sign */
     bool started;
     bool failed;        /* stays set */
 } Sensors_t;
 
-/* Once per period. ratio and period_ticks = the ones that MODULATOR_Compute used last.
+/* Once per control step. ratio and period_ticks = the ones that the samples come from.
    Returns false when the sensors contradict each other: switch all outputs off. */
 bool SENSORS_Update(Sensors_t *sensors, const AdcSample_t *sample, float ratio, uint16_t period_ticks);

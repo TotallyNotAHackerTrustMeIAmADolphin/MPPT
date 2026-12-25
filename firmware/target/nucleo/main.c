@@ -1,5 +1,6 @@
 /* Not a controller yet: measures on a Nucleo how many cycles one step of the control code takes. No pin is driven.
-   Read cyclesMax with the debugger. Budget: 850 cycles = one period at 200 kHz. */
+   Read cyclesMax with the debugger. Budget: 1400 cycles, the shortest control step
+   (one period at 121 kHz), for the whole interrupt; 300 to 400 of them are not in this measurement. */
 #include "converter.h"
 /* ST's headers do not pass our warnings. */
 #pragma GCC diagnostic push

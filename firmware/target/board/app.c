@@ -8,11 +8,14 @@
 
 #define mV_PER_V 1000.0f
 
-/* A slot of the start test, in periods of 5 us. What one period writes happens in the next one: the legs come to rest, the
-   output goes on while they rest, then comes the pulse. The last four periods let the current die, START_TEST_REST_us. */
-enum { SLOT_DECIDE, SLOT_COME_TO_REST, SLOT_ENABLE, SLOT_PULSE, SLOT_AFTER_PULSE, SLOT_LAST = 7, SLOT_PERIODS };
+/* A slot of the start test, one interrupt per step. What one step writes happens in the next one: the legs come to rest, the
+   output goes on while they rest, then comes the pulse. The next steps let the current of a healthy bridge die, START_TEST_REST_us, but no
+   longer: after 35 us the one that shows a short is gone as well. Deciding takes longer than one period, so the last step and
+   the decision have two. */
+enum { SLOT_DECIDE, SLOT_COME_TO_REST, SLOT_ENABLE, SLOT_PULSE, SLOT_AFTER_PULSE, SLOT_LAST = 6, SLOT_STEPS };
 
-/* The same way into operation: both low sides conduct for the rest of the period in which the outputs go on. */
+/* The same way into operation: both low sides conduct for the rest of the time in which the outputs go on. Calculating the
+   first values takes longer than one period, so here every step has two. */
 enum { START_COME_TO_REST, START_ENABLE, START_FIRST_PERIOD };
 
 /* Below this the test of the FETs misses some shorts. An output that was lower at the start is tested again when it gets here. */
@@ -23,12 +26,14 @@ enum { START_COME_TO_REST, START_ENABLE, START_FIRST_PERIOD };
 #define VOLTAGE_MAX_V 80.0f
 #define CURRENT_MAX_A 20.0f
 
-/* A temperature sample every 0.3 to 0.6 ms: an ADC that pauses for more than 1 ms may get the next value wrong (ES0430 2.7.9). */
-#define TEMPERATURE_PERIODS 64u
+/* In operation an interrupt comes every 8.2 to 12 us, and every 5 us before. */
+
+/* A temperature sample every 0.3 to 0.8 ms: an ADC that pauses for more than 1 ms may get the next value wrong (ES0430 2.7.9). */
+#define TEMPERATURE_INTERRUPTS 64u
 #define TEMPERATURE_PATIENCE_ms 20u
 
-/* 20 ms. Without the main loop nobody checks the registers and the temperatures. */
-#define MAIN_LOOP_PATIENCE_PERIODS 4000u
+/* 20 to 48 ms. Without the main loop nobody checks the registers and the temperatures. */
+#define MAIN_LOOP_PATIENCE 4000u
 
 /* 32 kHz / 4 / 8 = 1 ms */
 #define WATCHDOG_RELOAD 7u
@@ -45,8 +50,8 @@ static uint32_t phase; /* within a slot of the test, or of the way into operatio
 static StartPulse_t pulse;
 static float pulse_A;
 static bool testAgain; /* the FETs, as soon as the output has enough voltage */
-static volatile uint32_t periodsWithoutMainLoop;
-static uint32_t periodsWithoutTemperature;
+static volatile uint32_t interruptsWithoutMainLoop;
+static uint32_t interruptsWithoutTemperature;
 static float currentMax_A; /* as asked for, without the temperature */
 
 static void stop(AppStop_t reason)
@@ -80,10 +85,10 @@ static bool readSample(AdcSample_t *sample)
    here follows directly. Later it could meet the next voltage measurement and turn that into 0 (ES0430 2.7.10). */
 static void measureTemperatures(void)
 {
-    if (++periodsWithoutTemperature < TEMPERATURE_PERIODS) {
+    if (++interruptsWithoutTemperature < TEMPERATURE_INTERRUPTS) {
         return;
     }
-    periodsWithoutTemperature = 0u;
+    interruptsWithoutTemperature = 0u;
     LL_ADC_REG_StartConversion(ADC2);
     LL_ADC_REG_StartConversion(ADC3);
     LL_ADC_REG_StartConversion(ADC5);
@@ -130,6 +135,7 @@ static void testFets(const Sensors_t *measured)
             testAgain = testAgain && measured->voltageOut_V < TEST_NEEDS_V;
             app.state = APP_STARTING;
             phase = START_COME_TO_REST;
+            edges.repetition = 1u;
             writeOrStop(&edges);
             return;
         }
@@ -144,7 +150,10 @@ static void testFets(const Sensors_t *measured)
     } else if (phase == SLOT_LAST) {
         OUTPUTS_Disable(); /* the bootstraps had about 20 us */
     }
-    phase = (phase + 1u) % SLOT_PERIODS;
+    if (phase > SLOT_AFTER_PULSE) {
+        edges.repetition = 1u;
+    }
+    phase = (phase + 1u) % SLOT_STEPS;
     writeOrStop(&edges);
 }
 
@@ -155,6 +164,7 @@ static void startConverter(const Sensors_t *measured)
         return;
     }
     TimerEdges_t edges = EDGES_Idle(FET_BOTH_LOW);
+    edges.repetition = 1u;
     if (phase == START_ENABLE) {
         /* An empty output reads 0 V, but a ratio of 0 is refused. */
         const float voltageOut_V = fmaxf(measured->voltageOut_V, 0.1f);
@@ -196,7 +206,8 @@ static Sensors_t measure(const AdcSample_t *sample)
     return sensors;
 }
 
-/* At the start of every period, when all samples of the last one are there. What it calculates starts with the next period. */
+/* At the start of a period, when all samples of the last one are there. What it calculates starts with the next interrupt, one
+   or two periods later (TimerEdges_t.repetition). */
 void HRTIM1_TIMA_IRQHandler(void)
 {
     HRTIM1_TIMA->TIMxICR = HRTIM_TIMICR_REPC;
@@ -208,12 +219,12 @@ void HRTIM1_TIMA_IRQHandler(void)
     if (app.state == APP_OFF) {
         return;
     }
-    periodsWithoutMainLoop++;
+    interruptsWithoutMainLoop++;
     if (!OUTPUTS_InPhase()) {
         stop(APP_STOP_OUT_OF_PHASE);
     } else if (!complete) {
         stop(APP_STOP_NO_SAMPLE);
-    } else if (periodsWithoutMainLoop > MAIN_LOOP_PATIENCE_PERIODS) {
+    } else if (interruptsWithoutMainLoop > MAIN_LOOP_PATIENCE) {
         stop(APP_STOP_MAIN_LOOP);
     } else if (COMPARATORS_Trips() != 0u || (app.state == APP_RUNNING && !OUTPUTS_AllEnabled())) {
         stop(APP_STOP_TRIP);
@@ -343,7 +354,7 @@ bool APP_Start(const PortLimits_t *limits, float request_A)
     app.trips = 0u;
     beginFetTest();
     testAgain = true;
-    periodsWithoutMainLoop = 0u;
+    interruptsWithoutMainLoop = 0u;
     __DMB();
     app.state = APP_TESTING_FETS; /* last: from here on the interrupt takes over */
     return true;
@@ -360,7 +371,7 @@ void APP_Stop(void)
 
 void APP_Poll(void)
 {
-    periodsWithoutMainLoop = 0u;
+    interruptsWithoutMainLoop = 0u;
     const float share = temperatureShare();
     if (app.state == APP_OFF) {
         return;

@@ -27,6 +27,7 @@ bool OUTPUTS_Write(const TimerEdges_t *edges)
 {
     /* All values take effect together: no transfer while they are being written. */
     HRTIM1_COMMON->CR1 |= HRTIM_CR1_TAUDIS | HRTIM_CR1_TEUDIS;
+    HRTIM1_TIMA->REPxR = edges->repetition;
     HRTIM1_TIMA->PERxR = edges->period_ticks;
     HRTIM1_TIMA->CMP4xR = edges->riseA_ticks;
     HRTIM1_TIMA->CMP1xR = edges->fallA_ticks;
