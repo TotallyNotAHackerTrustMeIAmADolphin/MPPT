@@ -153,11 +153,11 @@ Without a watchdog, stops of up to 7 ms were also tried by hand: the ports stay 
 
 Each of these was broken on purpose in a copy, and tests failed every time: forward trip, reverse trip, voltage trips, ripple check, current comparison, "does not follow" check, bad-sample filter, pulse skipping, the voltage limits swapped between the two directions, and a frequency that drops at once, the integral part of the voltage limits missing, too fast, without its cap or not reset for the other port. The same goes for the USB commands: a start without the command or by `RESET_FAULT`, a stop that does nothing, limits that change while the converter runs or do not reach it, half a number taken as a limit. And for the stored settings, with the supply failing at each of the seven steps of saving, with flipped bits and with words that the flash refuses to read: the old ones erased too early, damaged ones or those of another firmware accepted, the older of two taken, the defaults used silently, a write not checked, saving while current flows.
 
-## Variable frequency
-
 The limits for both sides, broken on purpose the same way: each of the eight limits ignored, a range unchecked, the current limit counted at the wrong port, a low input that blocks reverse flow, a bench supply that takes power back, an integral that keeps growing or that nobody resets, a current that jumps instead of ramping back, a limit that is not a number, a wrong name in the telemetry. One of them was no error at all: the altered line gave the same results.
 
 The 305 faults and changes of load, control before and after this change: the same ones switch off, and none got worse by more than 3 A or 1 V.
+
+## Variable frequency
 
 **One control step takes longer than one period at 200 kHz** (850 cycles; up to about 1310 needed, estimated from the compiled code). So from 167 to 200 kHz every duty runs for two periods, and from 100 to 113 kHz for one. A step then has 8.8 to 12 µs. The range between is not used: two periods would take too long there, one is too short. A wider gap would cost peak current: the first long period starts at the valley of the short ones, and with 106 instead of 113 kHz the peak at 25.6 → 51.2 V rose from 24.8 to 25.6 A. Compared with a step every period, over 305 faults and changes of load, old and new loop:
 

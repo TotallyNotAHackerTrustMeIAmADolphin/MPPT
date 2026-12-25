@@ -3,224 +3,204 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MPPT Controller Dashboard</title>
+    <title>openMPPT dashboard</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header>
-        <h1>MPPT Controller Dashboard <span style="font-size: 0.4em; vertical-align: middle; opacity: 0.6;">v1.12</span></h1>
-        <div style="display: flex; align-items: center;">
-            <button id="connectBtn">Connect to Device</button>
-            <span id="status" class="disconnected" style="margin-left: 10px;">Disconnected</span>
-            <span id="state-badge" style="display: none;">OFFLINE</span>
-            <span id="fault-reason" style="display: none; color: #ff4d4d; margin-left: 10px; font-weight: bold; background: rgba(255, 77, 77, 0.1); padding: 2px 8px; border-radius: 4px;"></span>
-            <button id="startBtn" class="accent" style="display: none; margin-left: 10px;">Start</button>
-            <button id="stopBtn" style="display: none; margin-left: 10px; background-color: #ff4d4d; color: white;">Stop</button>
-            <button id="resetFaultBtn" style="display: none; margin-left: 10px; background-color: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">Reset Fault</button>
+        <h1>openMPPT <small>v1.13</small></h1>
+        <div id="state" role="status">Not connected</div>
+        <div class="buttons">
+            <button id="resetFaultBtn" hidden>Clear fault</button>
+            <button id="startBtn" hidden>Start</button>
+            <button id="stopBtn" hidden>Stop</button>
+            <button id="connectBtn" class="primary">Connect</button>
         </div>
+        <div id="message" role="alert" hidden></div>
     </header>
 
     <main>
-        <section id="telemetry">
-            <h2>Real-time Telemetry</h2>
-            <div class="grid">
-                <div class="card">
-                    <h3>Input</h3>
-                    <div class="label">Voltage</div>
-                    <div class="value" id="Vin_mV">0.00 V</div>
-                    <div class="label">Current</div>
-                    <div class="value" id="Ain_mA">0.00 A</div>
-                    <div class="label">Power</div>
-                    <div class="value" id="Win_mW">0.00 W</div>
-                </div>
-                <div class="card">
-                    <h3>Output</h3>
-                    <div class="label">Voltage</div>
-                    <div class="value" id="Vout_mV">0.00 V</div>
-                    <div class="label">Current</div>
-                    <div class="value" id="Aout_mA">0.00 A</div>
-                    <div class="label">Power</div>
-                    <div class="value" id="Wout_mW">0.00 W</div>
-                </div>
-                <div class="card">
-                    <h3>System</h3>
-                    <div class="label">Efficiency</div>
-                    <div class="value" id="eff">0 %</div>
-                    <div class="label">Temperature</div>
-                    <div class="value" id="temp_C">0 °C</div>
-                    <div class="label">Duty Cycle</div>
-                    <div class="value" id="duty_x100">0 %</div>
-                </div>
+        <section id="converter">
+            <div class="port">
+                <h2>Input</h2>
+                <b id="Vin_mV">– V</b>
+                <b id="Ain_mA">– A</b>
+                <span id="Win_mW">– W</span>
+            </div>
+            <figure>
+                <svg id="drawing" viewBox="0 0 640 236" role="img" aria-label="The converter: leg A at the input, the inductor in the middle, leg B at the output">
+                    <g class="wires"><path d="M4 30H200V52M200 108V130M200 186V210M200 118H262M378 118H440M440 108V130M440 52V30H636M440 186V210M4 210H636M90 30V104M90 116V210M550 30V104M550 116V210"/></g>
+                    <g class="dots"><circle cx="90" cy="30" r="4"/><circle cx="90" cy="210" r="4"/><circle cx="550" cy="30" r="4"/><circle cx="550" cy="210" r="4"/><circle cx="200" cy="118" r="4"/><circle cx="440" cy="118" r="4"/><circle cx="200" cy="210" r="4"/><circle cx="440" cy="210" r="4"/></g>
+                    <g class="parts"><path d="M72 104H108M72 116H108M532 104H568M532 116H568M262 118a14.5 14.5 0 0 1 29 0a14.5 14.5 0 0 1 29 0a14.5 14.5 0 0 1 29 0a14.5 14.5 0 0 1 29 0"/></g>
+                    <g class="fet a" transform="translate(200 80)"><circle r="19" cx="-4"/><path d="M-32 0h17M-15-11v22M-10-13v7M-10-3v6M-10 6v7M-10-9.5h10V-28M-10 9.5h10V28M-10 0h10v9.5"/></g><text x="234" y="85">Q201</text>
+                    <g class="fet a" transform="translate(200 158)"><circle r="19" cx="-4"/><path d="M-32 0h17M-15-11v22M-10-13v7M-10-3v6M-10 6v7M-10-9.5h10V-28M-10 9.5h10V28M-10 0h10v9.5"/></g><text x="234" y="163">Q202</text>
+                    <g class="fet b" transform="translate(440 80) scale(-1 1)"><circle r="19" cx="-4"/><path d="M-32 0h17M-15-11v22M-10-13v7M-10-3v6M-10 6v7M-10-9.5h10V-28M-10 9.5h10V28M-10 0h10v9.5"/></g><text x="406" y="85">Q203</text>
+                    <g class="fet b" transform="translate(440 158) scale(-1 1)"><circle r="19" cx="-4"/><path d="M-32 0h17M-15-11v22M-10-13v7M-10-3v6M-10 6v7M-10-9.5h10V-28M-10 9.5h10V28M-10 0h10v9.5"/></g><text x="406" y="163">Q204</text>
+                    <text x="320" y="142">L201</text>
+                    <g class="flow"><path d="M136 20l18 10l-18 10z"/><path d="M311 80l18 10l-18 10z"/><path d="M486 20l18 10l-18 10z"/></g>
+                </svg>
+                <figcaption><span id="step">Off</span><br><span class="quiet">Efficiency <span id="eff">–</span>, hottest sensor <span id="temp_C">–</span></span></figcaption>
+            </figure>
+            <div class="port">
+                <h2>Output</h2>
+                <b id="Vout_mV">– V</b>
+                <b id="Aout_mA">– A</b>
+                <span id="Wout_mW">– W</span>
             </div>
         </section>
 
         <section id="limits">
-            <h2>Device Configuration</h2>
-            <form id="limitsForm">
-                <div class="form-group">
-                    <label>Operation Mode: <span class="info-icon" title="Solar MPPT: Tracks solar peaks. Bidirectional: Allows DC-DC drive and Reverse flow braking. PSU: Fixed CV/CC supply.">ⓘ</span></label>
-                    <select id="limit_mode" onchange="sendLimit('SET_MODE', 'limit_mode')">
-                        <option value="0">Solar MPPT</option>
-                        <option value="1">Bidirectional (DC-DC / Reverse)</option>
-                        <option value="2">Power Supply (CV/CC)</option>
+            <div class="sides">
+                <div>
+                    <h3>Input limits</h3>
+                    <fieldset class="range" data-live="Vin_mV">
+                        <legend>Voltage, V</legend>
+                        <label>Lowest<input type="number" step="0.01" id="limit_Vmin" data-set="SET_V_MIN" data-key="Vmin"></label>
+                        <div class="track"><i></i></div>
+                        <label>Highest<input type="number" step="0.01" id="limit_VinMax" data-set="SET_VIN_MAX" data-key="VinMax"></label>
+                    </fieldset>
+                    <fieldset class="range" data-live="Ain_mA">
+                        <legend>Current, A</legend>
+                        <label>Lowest<input type="number" step="0.01" id="limit_IinMin" data-set="SET_I_IN_MIN" data-key="IinMin"></label>
+                        <div class="track"><i></i></div>
+                        <label>Highest<input type="number" step="0.01" id="limit_IinMax" data-set="SET_I_IN_MAX" data-key="IinMax"></label>
+                    </fieldset>
+                </div>
+                <div>
+                    <h3>Output limits</h3>
+                    <fieldset class="range" data-live="Vout_mV">
+                        <legend>Voltage, V</legend>
+                        <label>Lowest<input type="number" step="0.01" id="limit_VoutMin" data-set="SET_V_OUT_MIN" data-key="VoutMin"></label>
+                        <div class="track"><i></i></div>
+                        <label>Highest<input type="number" step="0.01" id="limit_Vmax" data-set="SET_V_MAX" data-key="Vmax"></label>
+                    </fieldset>
+                    <fieldset class="range" data-live="Aout_mA">
+                        <legend>Current, A</legend>
+                        <label>Lowest<input type="number" step="0.01" id="limit_Imin" data-set="SET_I_MIN" data-key="Imin"></label>
+                        <div class="track"><i></i></div>
+                        <label>Highest<input type="number" step="0.01" id="limit_Imax" data-set="SET_I_MAX" data-key="Imax"></label>
+                    </fieldset>
+                </div>
+            </div>
+            <p id="hint" class="quiet"></p>
+            <div class="row">
+                <label>Mode
+                    <select id="limit_mode" data-set="SET_MODE" data-key="mode">
+                        <option value="2">Bench supply: forward only</option>
+                        <option value="1">Bidirectional: the voltages decide</option>
+                        <option value="0">Solar (not built yet)</option>
                     </select>
-                </div>
-                <div class="form-group">
-                    <label>Output Voltage Limit (V): <span class="info-icon" title="Max voltage at Output terminal. Throttles duty cycle to prevent overcharging.">ⓘ</span></label>
-                    <input type="number" step="0.01" id="limit_Vmax" value="24.00">
-                    <button type="button" onclick="sendLimit('SET_V_MAX', 'limit_Vmax')">Update</button>
-                </div>
-                <div class="form-group">
-                    <label>Input Soft-Floor (V): <span class="info-icon" title="Prevents input voltage from dropping below this point (Brownout protection).">ⓘ</span></label>
-                    <input type="number" step="0.01" id="limit_Vmin" value="14.00">
-                    <button type="button" onclick="sendLimit('SET_V_MIN', 'limit_Vmin')">Update</button>
-                </div>
-                <div class="form-group">
-                    <label>Input Voltage Limit (V): <span class="info-icon" title="Max voltage at Input terminal. Throttles REVERSE current to prevent overcharging supply battery.">ⓘ</span></label>
-                    <input type="number" step="0.01" id="limit_VinMax" value="80.00">
-                    <button type="button" onclick="sendLimit('SET_VIN_MAX', 'limit_VinMax')">Update</button>
-                </div>
-                <div class="form-group">
-                    <label>Lowest Output Voltage (V): <span class="info-icon" title="Reverse flow stops here, so that the battery at the output is not discharged too far. Only for the bidirectional mode.">ⓘ</span></label>
-                    <input type="number" step="0.01" id="limit_VoutMin" value="0.00">
-                    <button type="button" onclick="sendLimit('SET_V_OUT_MIN', 'limit_VoutMin')">Update</button>
-                </div>
-                <div class="form-group">
-                    <label>Max Current - Output side (A): <span class="info-icon" title="Maximum current at the output. Below 0 the power has to flow back (bidirectional mode, at most the reverse current).">ⓘ</span></label>
-                    <input type="number" step="0.01" id="limit_Imax" value="2.00">
-                    <button type="button" onclick="sendLimit('SET_I_MAX', 'limit_Imax')">Update</button>
-                </div>
-                <div class="form-group">
-                    <label>Max Current - Input side (A): <span class="info-icon" title="Maximum current drawn from the input, for example what its battery may deliver.">ⓘ</span></label>
-                    <input type="number" step="0.01" id="limit_IinMax" value="20.00">
-                    <button type="button" onclick="sendLimit('SET_I_IN_MAX', 'limit_IinMax')">Update</button>
-                </div>
-                <div class="form-group">
-                    <label>Max Reverse Current - Output side (A): <span class="info-icon" title="Maximum reverse current allowed as measured at the Output terminal.">ⓘ</span></label>
-                    <input type="number" step="0.01" id="limit_Imin" value="0.50">
-                    <button type="button" onclick="sendLimit('SET_I_MIN', 'limit_Imin')">Update</button>
-                </div>
-                <div class="form-group">
-                    <label>Max Reverse Current - Input side (A): <span class="info-icon" title="Maximum reverse current allowed as measured at the Input terminal (protects the source/battery being backfed).">ⓘ</span></label>
-                    <input type="number" step="0.01" id="limit_IinMin" value="0.50">
-                    <button type="button" onclick="sendLimit('SET_I_IN_MIN', 'limit_IinMin')">Update</button>
-                </div>
-                <div class="form-group">
-                    <label>Automatic Start: <span class="info-icon" title="On: the output switches on by itself once after power-up, when the input voltage has been right for 1 second. Takes effect after saving, at the next power-up. Keep it off for a bench supply.">ⓘ</span></label>
-                    <select id="limit_autostart" onchange="sendLimit('SET_AUTOSTART', 'limit_autostart')">
-                        <option value="0">Off (only with the Start button)</option>
-                        <option value="1">On after power-up</option>
+                </label>
+                <label>Start by itself
+                    <select id="limit_autostart" data-set="SET_AUTOSTART" data-key="Autostart">
+                        <option value="0">Never</option>
+                        <option value="1">Once after power-up</option>
                     </select>
-                </div>
-                <button type="button" id="saveLimitsBtn" class="primary">Save limits (switches the output off)</button>
-            </form>
-        </section>
-
-        <section id="calibration-launch">
-            <h2>Calibration</h2>
-            <p style="font-size: 0.9em; color: #aaa; margin-bottom: 15px;">Note: Board must remain powered during each individual calibration flow.</p>
-            <div class="button-group">
-                <button id="startVoltCalBtn" class="accent">Calibrate Voltage</button>
-                <button id="startCurrCalBtn" class="accent">Calibrate Current</button>
+                </label>
+                <button id="saveLimitsBtn" disabled>Store in the board (switches off)</button>
             </div>
         </section>
+
+        <div class="below">
+            <section id="calibration-launch">
+                <h2>Calibration</h2>
+                <p>The board starts with the values its parts should have. Two points measured with a multimeter replace them. Do the voltage first, then the current, and keep the board powered.</p>
+                <div class="buttons">
+                    <button id="startVoltCalBtn">Calibrate voltage</button>
+                    <button id="startCurrCalBtn">Calibrate current</button>
+                </div>
+            </section>
+            <section id="terminal">
+                <h2>Messages</h2>
+                <div id="log" tabindex="0"></div>
+            </section>
+        </div>
+
+        <footer>
+            <span>openMPPT board v1.4</span>
+            <a href="https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT">Source</a>
+            <a href="https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/blob/main/docs/PROTOCOL.md">USB protocol</a>
+        </footer>
 
         <section id="wizard-container" style="display: none;">
             <div class="wizard-card">
                 <!-- Voltage Calibration Flow -->
                 <div id="step-v-1" class="wizard-step" style="display: none;">
-                    <h2>Voltage Calibration</h2>
+                    <h2>Calibrate the voltage</h2>
                     <p>Connect your power supply to <b>both the input and output</b> terminals.</p>
                     <p>Adjust the supply to exactly <b>15.0 V</b> (or close to it).</p>
-                    <div class="alert info">Connect no battery and no load. The converter stays off.</div>
+                    <p>Connect no battery and no load. The converter stays off.</p>
                     <button onclick="wizShowStep('v', 2)" class="primary">Next</button>
-                    <button onclick="wizClose()" class="secondary">Cancel</button>
+                    <button onclick="wizClose()">Cancel</button>
                 </div>
 
                 <div id="step-v-2" class="wizard-step" style="display: none;">
-                    <h2>Step 1: Voltage Low Point</h2>
+                    <h2>Low voltage</h2>
                     <p>Set supply to <b>~15.0 V</b> and enter the exact reading:</p>
-                    <div class="form-group">
-                        <label>Multimeter Voltage (V):</label>
-                        <input type="number" step="0.001" id="wiz_V_low" value="15.000">
-                    </div>
+                    <label>Multimeter, V <input type="number" step="0.001" id="wiz_V_low" value="15.000"></label>
                     <div class="live-raw">
-                        Vin Raw: <span id="wiz_Vin_raw_v1">0</span> | Vout Raw: <span id="wiz_Vout_raw_v1">0</span>
+                        ADC counts: input <span id="wiz_Vin_raw_v1">0</span>, output <span id="wiz_Vout_raw_v1">0</span>
                     </div>
-                    <button onclick="wizRecord('V_LOW')" class="primary">Record & Next</button>
-                    <button onclick="wizClose()" class="secondary">Abort</button>
+                    <button onclick="wizRecord('V_LOW')" class="primary">Record</button>
+                    <button onclick="wizClose()">Abort</button>
                 </div>
 
                 <div id="step-v-3" class="wizard-step" style="display: none;">
-                    <h2>Step 2: Voltage High Point</h2>
+                    <h2>High voltage</h2>
                     <p>Set supply to <b>24 V or more</b> (at most 80 V) and enter the exact reading. The higher, the more exact:</p>
-                    <div class="form-group">
-                        <label>Multimeter Voltage (V):</label>
-                        <input type="number" step="0.001" id="wiz_V_high" value="24.000">
-                    </div>
+                    <label>Multimeter, V <input type="number" step="0.001" id="wiz_V_high" value="24.000"></label>
                     <div class="live-raw">
-                        Vin Raw: <span id="wiz_Vin_raw_v2">0</span> | Vout Raw: <span id="wiz_Vout_raw_v2">0</span>
+                        ADC counts: input <span id="wiz_Vin_raw_v2">0</span>, output <span id="wiz_Vout_raw_v2">0</span>
                     </div>
-                    <button onclick="wizRecord('V_HIGH')" class="primary">Record & Next</button>
-                    <button onclick="wizShowStep('v', 2)" class="secondary">Back</button>
+                    <button onclick="wizRecord('V_HIGH')" class="primary">Record</button>
+                    <button onclick="wizShowStep('v', 2)">Back</button>
                 </div>
 
                 <div id="step-v-4" class="wizard-step" style="display: none;">
                     <h2>Save the voltage calibration</h2>
                     <p>The board refuses it if the two readings cannot be right.</p>
-                    <button onclick="wizFinish()" class="primary">Save & Exit</button>
+                    <button onclick="wizFinish()" class="primary">Save</button>
                 </div>
 
                 <!-- Current Calibration Flow -->
                 <div id="step-i-1" class="wizard-step" style="display: none;">
-                    <h2>Current Calibration</h2>
+                    <h2>Calibrate the current</h2>
                     <p>Connect a supply of <b>about 30 V</b> to the <b>input</b>, and an electronic load with a multimeter in series to the <b>output</b>.</p>
                     <p>Set the limits first: mode bench supply, output voltage <b>12 V</b>, output current above the largest test current. The output voltage must be well below the input voltage.</p>
-                    <p><b>WARNING:</b> 'Start' switches the converter on: 12 V at the output.</p>
+                    <p><b>Start switches the converter on: 12 V at the output.</b></p>
                     <button onclick="wizEnableCurrentModeFlow()" class="primary">Start</button>
-                    <button onclick="wizClose()" class="secondary">Cancel</button>
+                    <button onclick="wizClose()">Cancel</button>
                 </div>
 
                 <div id="step-i-2" class="wizard-step" style="display: none;">
-                    <h2>Step 1: Current Low Point</h2>
+                    <h2>Low current</h2>
                     <p>Set load to <b>~1 A</b> and enter the exact reading:</p>
-                    <div class="form-group">
-                        <label>Multimeter Current (A):</label>
-                        <input type="number" step="0.001" id="wiz_I_low" value="1.000">
-                    </div>
+                    <label>Multimeter, A <input type="number" step="0.001" id="wiz_I_low" value="1.000"></label>
                     <div class="live-raw">
-                        Ain Raw: <span id="wiz_Ain_raw_i1">0</span> | Aout Raw: <span id="wiz_Aout_raw_i1">0</span>
+                        ADC counts: inductor <span id="wiz_Ain_raw_i1">0</span>, output <span id="wiz_Aout_raw_i1">0</span>
                     </div>
-                    <button onclick="wizRecord('I_LOW')" class="primary">Record & Next</button>
-                    <button onclick="wizClose()" class="secondary">Abort</button>
+                    <button onclick="wizRecord('I_LOW')" class="primary">Record</button>
+                    <button onclick="wizClose()">Abort</button>
                 </div>
 
                 <div id="step-i-3" class="wizard-step" style="display: none;">
-                    <h2>Step 2: Current High Point</h2>
+                    <h2>High current</h2>
                     <p>Set load to <b>5 A or more</b> (at most 20 A) and enter the exact reading. The higher, the more exact:</p>
-                    <div class="form-group">
-                        <label>Multimeter Current (A):</label>
-                        <input type="number" step="0.001" id="wiz_I_high" value="5.000">
-                    </div>
+                    <label>Multimeter, A <input type="number" step="0.001" id="wiz_I_high" value="5.000"></label>
                     <div class="live-raw">
-                        Ain Raw: <span id="wiz_Ain_raw_i2">0</span> | Aout Raw: <span id="wiz_Aout_raw_i2">0</span>
+                        ADC counts: inductor <span id="wiz_Ain_raw_i2">0</span>, output <span id="wiz_Aout_raw_i2">0</span>
                     </div>
-                    <button onclick="wizRecord('I_HIGH')" class="primary">Record & Next</button>
-                    <button onclick="wizShowStep('i', 2)" class="secondary">Back</button>
-                    <button onclick="wizClose()" class="secondary">Abort</button>
+                    <button onclick="wizRecord('I_HIGH')" class="primary">Record</button>
+                    <button onclick="wizShowStep('i', 2)">Back</button>
+                    <button onclick="wizClose()">Abort</button>
                 </div>
 
                 <div id="step-i-4" class="wizard-step" style="display: none;">
                     <h2>Save the current calibration</h2>
                     <p>This switches the output off. The board refuses it if the two readings cannot be right.</p>
-                    <button onclick="wizFinish()" class="primary">Save & Exit</button>
+                    <button onclick="wizFinish()" class="primary">Save</button>
                 </div>
             </div>
-        </section>
-
-        <section id="terminal">
-            <h2>Serial Log</h2>
-            <div id="log"></div>
         </section>
     </main>
 

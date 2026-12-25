@@ -11,10 +11,11 @@ let isDisconnecting = false;
 let autoReconnectInterval;
 
 const connectBtn = document.getElementById('connectBtn');
-const status = document.getElementById('status');
+const stateLine = document.getElementById('state');
+const message = document.getElementById('message');
+const drawing = document.getElementById('drawing');
 const log = document.getElementById('log');
 const resetFaultBtn = document.getElementById('resetFaultBtn');
-const faultReasonSpan = document.getElementById('fault-reason');
 const startBtn = document.getElementById('startBtn');
 const stopBtn = document.getElementById('stopBtn');
 const startVoltCalBtn = document.getElementById('startVoltCalBtn');
@@ -24,7 +25,46 @@ const wizardContainer = document.getElementById('wizard-container');
 // Limits buttons
 const saveLimitsBtn = document.getElementById('saveLimitsBtn');
 
+const settings = [...document.querySelectorAll('[data-set]')];
+const ranges = [...document.querySelectorAll('.range')];
+
+const STATES = {
+    IDLE: 'Off',
+    WAITING: 'Off, starts when the input voltage is right',
+    STARTING: 'Testing the FETs',
+    CV: 'Running, output at its highest voltage',
+    CC: 'Running, output at its highest current',
+    CC_IN: 'Running, input at its highest current',
+    BROWNOUT: 'Running, input at its lowest voltage',
+    REV_I_OUT: 'Power flows back, output at its lowest current',
+    REV_I_IN: 'Power flows back, input at its lowest current',
+    REV_V: 'Power flows back, input at its highest voltage',
+    REV_BROWNOUT: 'Power flows back, output at its lowest voltage',
+};
+/* The setting that is in control in a state */
+const IN_CONTROL = {
+    CV: 'limit_Vmax', CC: 'limit_Imax', CC_IN: 'limit_IinMax', BROWNOUT: 'limit_Vmin',
+    REV_I_OUT: 'limit_Imin', REV_I_IN: 'limit_IinMin', REV_V: 'limit_VinMax', REV_BROWNOUT: 'limit_VoutMin',
+};
+/* Why the board refuses, for the reasons that do not speak for themselves. NOT_RUNNING before RUNNING: only the end is compared. */
+const REASONS = {
+    NOT_RUNNING: 'no current flows while it is off',
+    NOT_CALIBRATING: 'start the calibration again',
+    RUNNING: 'stop it first',
+    BELOW_MINIMUM: 'that is below the lowest current, stop it first',
+    MODE_NOT_BUILT: 'this mode does not exist yet',
+    INVALID: 'not a valid value',
+    CALIBRATING: 'connected for the voltage calibration',
+    NOT_STEPPING_DOWN: 'the output voltage must be well below the input voltage',
+    INCOMPLETE: 'a point is missing',
+    IMPLAUSIBLE: 'the parts cannot be that far off, check the wiring and what you typed',
+};
+const FLOWS_ABOVE_mA = 100;
+let state = null; // null = not connected
+let synced = false; // the settings show what the board has
+
 let currentWizMode = 'v'; // 'v' or 'i'
+
 let currentWizStep = 1;
 
 connectBtn.addEventListener('click', async () => {
@@ -36,25 +76,22 @@ connectBtn.addEventListener('click', async () => {
 });
 
 // Auto-reconnect when device is plugged back in
-navigator.serial.addEventListener('connect', (e) => {
-    console.log('Device connected:', e.target);
-    if (!port) {
-        autoReconnect();
-    }
-});
-
-navigator.serial.addEventListener('disconnect', (e) => {
-    console.log('Device disconnected:', e.target);
-    if (port && e.target === port) {
-        disconnect();
-    }
-});
+if (navigator.serial) {
+    navigator.serial.addEventListener('connect', () => {
+        if (!port) autoReconnect();
+    });
+    navigator.serial.addEventListener('disconnect', (e) => {
+        if (port && e.target === port) disconnect();
+    });
+} else {
+    connectBtn.disabled = true;
+    say('This browser cannot talk to USB devices. Open the page in Chrome or Edge.');
+}
 
 async function autoReconnect() {
     if (autoReconnectInterval) return;
     
-    status.textContent = 'Waiting for device...';
-    status.className = 'waiting';
+    stateLine.textContent = 'Not connected, waiting for the board';
     
     autoReconnectInterval = setInterval(async () => {
         if (port || isConnecting) return;
@@ -86,8 +123,8 @@ async function connect(existingPort = null) {
             autoReconnectInterval = null;
         }
 
-        status.textContent = 'Connected';
-        status.className = 'connected';
+        stateLine.textContent = 'Connected';
+        say('');
         connectBtn.textContent = 'Disconnect';
 
         const encoder = new TextEncoderStream();
@@ -100,8 +137,7 @@ async function connect(existingPort = null) {
         inputStream = decoder.readable;
 
         reader = inputStream.getReader();
-        document.getElementById('state-badge').style.display = 'inline-block';
-        startBtn.style.display = stopBtn.style.display = 'inline-block';
+        startBtn.hidden = stopBtn.hidden = false;
         
         // Robust fetch: Retry every 2s until success
         if (syncInterval) clearInterval(syncInterval);
@@ -147,12 +183,16 @@ async function disconnect() {
             port = null;
         }
 
-        status.textContent = 'Disconnected';
-        status.className = 'disconnected';
-        document.getElementById('state-badge').style.display = 'none';
-        startBtn.style.display = stopBtn.style.display = 'none';
-        connectBtn.textContent = 'Connect to Device';
-        
+        startBtn.hidden = stopBtn.hidden = resetFaultBtn.hidden = true;
+        connectBtn.textContent = 'Connect';
+        synced = false;
+        state = null;
+        showState();
+        for (const id of ['Vin_mV', 'Vout_mV']) document.getElementById(id).textContent = '– V';
+        for (const id of ['Ain_mA', 'Aout_mA']) document.getElementById(id).textContent = '– A';
+        for (const id of ['Win_mW', 'Wout_mW']) document.getElementById(id).textContent = '– W';
+        ranges.forEach(range => range.querySelector('i').removeAttribute('style'));
+
         // Start waiting for reconnect
         autoReconnect();
     } catch (err) {
@@ -215,70 +255,74 @@ function processLine(line) {
 }
 
 function updateTelemetryUI(data) {
-    for (const key in data) {
-        if (key === 'type') continue;
-        
-        if (key === 'state') {
-            const badge = document.getElementById('state-badge');
-            if (badge) {
-                badge.textContent = data[key];
-                badge.className = '';
-                badge.classList.add('state-' + data[key].toLowerCase());
-            }
-
-            if (data[key] === 'FAULT') {
-                resetFaultBtn.style.display = 'inline-block';
-                faultReasonSpan.style.display = 'inline-block';
-                faultReasonSpan.textContent = data.fault_reason || 'UNKNOWN';
-            } else {
-                resetFaultBtn.style.display = 'none';
-                faultReasonSpan.style.display = 'none';
-            }
-            continue;
-        }
-
-        if (key === 'fault_reason') continue;
-        if (key.endsWith('_limit')) continue;
-
-        const el = document.getElementById(key);
-        if (el) {
-            let val = data[key];
-            if (key.endsWith('_mV')) {
-                el.textContent = (val / 1000).toFixed(2) + ' V';
-            } else if (key.endsWith('_mA')) {
-                el.textContent = (val / 1000).toFixed(2) + ' A';
-            } else if (key.endsWith('_mW')) {
-                el.textContent = (val / 1000).toFixed(2) + ' W';
-            } else if (key === 'eff') {
-                el.textContent = val + ' %';
-            } else if (key === 'temp_C') {
-                el.textContent = val + ' °C';
-            } else if (key === 'duty_x100') {
-                el.textContent = (val / 100).toFixed(2) + ' %';
-            } else {
-                el.textContent = val;
-            }
-        }
+    for (const id of ['Vin_mV', 'Vout_mV', 'Ain_mA', 'Aout_mA', 'Win_mW', 'Wout_mW']) {
+        document.getElementById(id).textContent = (data[id] / 1000).toFixed(id[0] === 'W' ? 1 : 2) + ' ' + id.slice(-1);
     }
+    document.getElementById('eff').textContent = data.eff ? data.eff + ' %' : '–';
+    document.getElementById('temp_C').textContent = data.temp_C + ' °C';
+    showConverter(data.duty_x100 / 100, data.Aout_mA);
+
+    for (const range of ranges) {
+        const [low, high] = [...range.querySelectorAll('input')].map(input => parseFloat(input.value));
+        const at = (data[range.dataset.live] / 1000 - low) / (high - low);
+        if (synced && Number.isFinite(at)) range.querySelector('i').style.setProperty('--at', Math.min(Math.max(at, 0), 1));
+    }
+    state = data.state;
+    showState(data.fault_reason);
+}
+
+function showConverter(ratio_percent, currentOut_mA) {
+    drawing.dataset.flow = currentOut_mA > FLOWS_ABOVE_mA ? 'forward' : currentOut_mA < -FLOWS_ABOVE_mA ? 'back' : 'none';
+    /* Near 100 % both legs switch, see control/modulator.c */
+    const legs = ratio_percent === 0 ? '' : ratio_percent < 96 ? 'a' : ratio_percent > 104 ? 'b' : 'a b';
+    drawing.dataset.switching = legs;
+    const what = { '': 'Off', a: 'Leg A switches', b: 'Leg B switches', 'a b': 'Both legs switch' }[legs];
+    document.getElementById('step').textContent = legs ? `${what}, output is ${ratio_percent.toFixed(1)} % of the input` : what;
+}
+
+function showState(fault_reason) {
+    const fault = state === 'FAULT';
+    stateLine.textContent = fault ? 'Fault: ' + (fault_reason || 'unknown').toLowerCase().replaceAll('_', ' ') : STATES[state] || state || 'Not connected';
+    stateLine.className = fault ? 'fault' : '';
+    resetFaultBtn.hidden = !fault;
+
+    const running = state === 'STARTING' || state in IN_CONTROL;
+    for (const input of settings) {
+        input.disabled = !synced || (running && input.id !== 'limit_Imax');
+        input.parentElement.classList.toggle('active', input.id === IN_CONTROL[state]);
+    }
+    saveLimitsBtn.disabled = !synced;
+    document.getElementById('hint').textContent = !synced ? 'The limits appear when the board is connected.'
+        : running ? 'While it runs, only the highest output current can be changed.'
+        : 'A lowest current below 0 lets the power flow back in bidirectional mode. Whichever limit is reached first is in control.';
 }
 
 function updateLimitsUI(data) {
-    if (syncInterval) {
-        clearInterval(syncInterval);
-        syncInterval = null;
+    clearInterval(syncInterval);
+    syncInterval = null;
+    synced = true;
+    for (const input of settings) {
+        if (data[input.dataset.key] !== undefined) showSetting(input, data[input.dataset.key]);
     }
-    // Logic is now unified via updateTelemetryUI style, but we'll manually set here too for GET_LIMITS
-    if (data.mode !== undefined) document.getElementById('limit_mode').value = data.mode;
-    if (data.Vmax !== undefined) document.getElementById('limit_Vmax').value = (data.Vmax / 1000).toFixed(2);
-    if (data.Vmin !== undefined) document.getElementById('limit_Vmin').value = (data.Vmin / 1000).toFixed(2);
-    if (data.VinMax !== undefined) document.getElementById('limit_VinMax').value = (data.VinMax / 1000).toFixed(2);
-    if (data.Imax !== undefined) document.getElementById('limit_Imax').value = (data.Imax / 1000).toFixed(2);
-    if (data.Imin !== undefined) document.getElementById('limit_Imin').value = (Math.abs(data.Imin) / 1000).toFixed(2);
-    if (data.VoutMin !== undefined) document.getElementById('limit_VoutMin').value = (data.VoutMin / 1000).toFixed(2);
-    if (data.IinMax !== undefined) document.getElementById('limit_IinMax').value = (data.IinMax / 1000).toFixed(2);
-    if (data.Autostart !== undefined) document.getElementById('limit_autostart').value = data.Autostart;
-    if (data.IinMin !== undefined) document.getElementById('limit_IinMin').value = (Math.abs(data.IinMin) / 1000).toFixed(2);
-    appendToLog('Limits synchronized');
+    showState();
+}
+
+/* Volts and amperes on the page, mV and mA on the wire. */
+function showSetting(input, value) {
+    input.value = input.tagName === 'SELECT' ? value : (value / 1000).toFixed(2);
+    input.classList.remove('pending');
+}
+
+for (const input of settings) {
+    input.addEventListener('change', () => {
+        const value = input.tagName === 'SELECT' ? parseInt(input.value) : Math.round(parseFloat(input.value) * 1000);
+        if (Number.isNaN(value)) {
+            sendCommand('CMD:GET_LIMITS');
+            return;
+        }
+        input.classList.add('pending'); // until the board answers with the value it took
+        sendCommand(`CMD:${input.dataset.set}:${value}`);
+    });
 }
 
 function updateCalibrationUI(data) {
@@ -304,18 +348,32 @@ function updateCalibrationUI(data) {
 }
 
 function handleAnswer(line) {
-    if (line === 'ACK:CAL_SAVE_OK') {
+    const taken = line.match(/^ACK:(SET_\w+)_OK:(-?\d+)$/);
+    if (taken) {
+        const input = settings.find(input => input.dataset.set === taken[1]);
+        if (input) showSetting(input, parseInt(taken[2]));
+        say('');
+    } else if (line === 'ACK:CAL_SAVE_OK') {
         closeWizard();
-        alert('Calibration saved. The output is off.');
+        say('Calibration stored. The output is off.');
     } else if (line === 'ACK:LIMITS_SAVE_OK') {
-        alert('Limits saved. The output is off.');
+        say('Limits stored. The output is off.');
     } else if (line.startsWith('NACK:')) {
         if (line.startsWith('NACK:CAL_')) {
             if (wizardContainer.style.display === 'none') return; // the wizard sends several commands, say it once
             closeWizard();
         }
-        alert('The board refused: ' + line.slice('NACK:'.length));
+        const answer = line.slice('NACK:'.length);
+        const reason = Object.keys(REASONS).find(key => answer.endsWith(key));
+        const what = answer.startsWith('START_') ? 'The board does not start: ' : 'The board refused: ';
+        say(what + (reason ? REASONS[reason] : answer.replace('START_', '').toLowerCase().replaceAll('_', ' ')) + '.');
+        if (line.startsWith('NACK:SET_')) sendCommand('CMD:GET_LIMITS'); // show what it still has
     }
+}
+
+function say(text) {
+    message.textContent = text;
+    message.hidden = !text;
 }
 
 function appendToLog(text) {
@@ -327,26 +385,12 @@ function appendToLog(text) {
 
 async function sendCommand(cmd) {
     if (!writer) {
-        alert('Please connect to the device first.');
+        say('Connect the board first.');
         return;
     }
     appendToLog('> ' + cmd);
     await writer.write(cmd + '\n');
 }
-
-window.sendLimit = async (cmdPrefix, inputId) => {
-    const el = document.getElementById(inputId);
-    const value = el.value;
-    let valueInt;
-    if (el.tagName === 'SELECT') {
-        valueInt = parseInt(value);
-    } else {
-        valueInt = Math.round(parseFloat(value) * 1000);
-        // Imin/IinMin are negative flow limits
-        if (inputId === 'limit_Imin' || inputId === 'limit_IinMin') valueInt = -valueInt;
-    }
-    await sendCommand(`CMD:${cmdPrefix}:${valueInt}`);
-};
 
 // Wizard Handlers
 function closeWizard() {
@@ -356,7 +400,7 @@ function closeWizard() {
 
 startVoltCalBtn.addEventListener('click', () => {
     if (!port) {
-        alert('Please connect to the device first.');
+        say('Connect the board first.');
         return;
     }
     currentWizMode = 'v';
@@ -369,7 +413,7 @@ startVoltCalBtn.addEventListener('click', () => {
 
 startCurrCalBtn.addEventListener('click', () => {
     if (!port) {
-        alert('Please connect to the device first.');
+        say('Connect the board first.');
         return;
     }
     currentWizMode = 'i';
@@ -425,3 +469,4 @@ saveLimitsBtn.addEventListener('click', () => sendCommand('CMD:LIMITS_SAVE'));
 startBtn.addEventListener('click', () => sendCommand('CMD:START'));
 stopBtn.addEventListener('click', () => sendCommand('CMD:STOP'));
 resetFaultBtn.addEventListener('click', () => sendCommand('CMD:RESET_FAULT'));
+showState();
