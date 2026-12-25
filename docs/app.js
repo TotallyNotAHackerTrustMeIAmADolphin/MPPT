@@ -15,6 +15,8 @@ const status = document.getElementById('status');
 const log = document.getElementById('log');
 const resetFaultBtn = document.getElementById('resetFaultBtn');
 const faultReasonSpan = document.getElementById('fault-reason');
+const startBtn = document.getElementById('startBtn');
+const stopBtn = document.getElementById('stopBtn');
 const startVoltCalBtn = document.getElementById('startVoltCalBtn');
 const startCurrCalBtn = document.getElementById('startCurrCalBtn');
 const wizardContainer = document.getElementById('wizard-container');
@@ -99,6 +101,7 @@ async function connect(existingPort = null) {
 
         reader = inputStream.getReader();
         document.getElementById('state-badge').style.display = 'inline-block';
+        startBtn.style.display = stopBtn.style.display = 'inline-block';
         
         // Robust fetch: Retry every 2s until success
         if (syncInterval) clearInterval(syncInterval);
@@ -147,6 +150,7 @@ async function disconnect() {
         status.textContent = 'Disconnected';
         status.className = 'disconnected';
         document.getElementById('state-badge').style.display = 'none';
+        startBtn.style.display = stopBtn.style.display = 'none';
         connectBtn.textContent = 'Connect to Device';
         
         // Start waiting for reconnect
@@ -205,8 +209,8 @@ function processLine(line) {
             console.error('JSON parse error:', e);
             appendToLog(line);
         }
-    } else if (line.startsWith('ACK:')) {
-        handleAck(line);
+    } else if (line.startsWith('ACK:') || line.startsWith('NACK:')) {
+        handleAnswer(line);
     }
 }
 
@@ -296,8 +300,16 @@ function updateCalibrationUI(data) {
     }
 }
 
-function handleAck(line) {
-    // Acks can be used for UI confirmation if needed
+function handleAnswer(line) {
+    if (line === 'ACK:CAL_SAVE_OK') {
+        alert('Calibration saved.');
+    } else if (line.startsWith('NACK:')) {
+        if (line.startsWith('NACK:CAL_')) {
+            if (wizardContainer.style.display === 'none') return; // the wizard sends several commands, say it once
+            wizardContainer.style.display = 'none';
+        }
+        alert('The board refused: ' + line.slice('NACK:'.length));
+    }
 }
 
 function appendToLog(text) {
@@ -401,8 +413,9 @@ window.wizFinish = async () => {
     await sendCommand('CMD:CAL_SAVE');
     await sendCommand('CMD:CAL_EXIT');
     wizardContainer.style.display = 'none';
-    alert('Calibration saved successfully!');
 };
 
 saveLimitsBtn.addEventListener('click', () => sendCommand('CMD:LIMITS_SAVE'));
+startBtn.addEventListener('click', () => sendCommand('CMD:START'));
+stopBtn.addEventListener('click', () => sendCommand('CMD:STOP'));
 resetFaultBtn.addEventListener('click', () => sendCommand('CMD:RESET_FAULT'));

@@ -1,7 +1,7 @@
 name: firmware
 on:
   push:
-    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+    paths: ["firmware/**", "scripts/**", ".github/workflows/firmware.yml"]
 permissions:
   contents: read
 jobs:

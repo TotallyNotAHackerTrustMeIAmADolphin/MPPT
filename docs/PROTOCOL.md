@@ -1,10 +1,12 @@
 # USB serial protocol
 
-What the web dashboard (`app.js`) and `scripts/mppt_tool.py` speak. It was taken from the old STM32F072 firmware
-([`comms.c` at `v1.3-final`](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/blob/v1.3-final/Core/Src/comms.c)).
-New firmware should keep it, or change all three together.
+What the web dashboard (`app.js`), `scripts/mppt_tool.py` and the firmware (`firmware/control/protocol.c`,
+`firmware/target/board/comms.c`) speak. Change all of them together.
 
-USB CDC (virtual COM port), 115200 baud, one message per line.
+USB CDC (virtual COM port), one message per line. The baud rate does not matter.
+
+**The board never starts by itself.** Every start needs `CMD:START`, also after a fault or a reset. The settings are back at
+their defaults after a reset, the firmware cannot store them yet. Unplugging the PC does not stop the converter.
 
 ## From the board
 
@@ -14,30 +16,41 @@ USB CDC (virtual COM port), 115200 baud, one message per line.
 | `limits` | reply to `CMD:GET_LIMITS` | `mode`, `Vmax`, `Vmin`, `VinMax`, `Imax`, `Imin`, `IinMin` (mV, mA) |
 | `cal_raw` | with telemetry, while calibrating | `Vin_raw`, `Vout_raw`, `Ain_raw`, `Aout_raw` (ADC counts) |
 
-- `state`: `IDLE`, `SWEEPING`, `FAULT`, `RECOVERY`, or the limit in control: `MPPT` (none), `CV`, `CC`, `BROWNOUT` (input
-  too low), `REV_V` (input at its upper limit in reverse flow), `REV_I_IN`, `REV_I_OUT` (reverse current limits)
-- `fault_reason`: `NONE`, `INPUT_OVERVOLTAGE`, `INPUT_UNDERVOLTAGE`, `INPUT_OVERCURRENT`, `OUTPUT_OVERVOLTAGE`,
-  `OUTPUT_OVERCURRENT`, `BACKFLOW`, `OVERTEMPERATURE`
+- `Ain_mA`, `Win_mW` and `eff` are calculated from the inductor current, there is no sensor at the input. `eff` is 0 below 5 W.
+- `duty_x100`: V_OUT / V_IN that the FETs are set to, above 100 % in boost, 0 = off. `mppt_step` is 0 until there is MPPT
+- `state`: `IDLE`, `STARTING` (test of the FETs), `FAULT`, or the limit in control: `CV`, `CC`, `BROWNOUT` (input too low).
+  For the modes that are not built yet: `SWEEPING`, `MPPT` (no limit), `REV_V` (input at its upper limit in reverse flow),
+  `REV_I_IN`, `REV_I_OUT` (reverse current limits)
+- `fault_reason`: `NONE`, `INPUT_OVERVOLTAGE`, `OUTPUT_OVERVOLTAGE`, `OUTPUT_OVERCURRENT`,
+  `BACKFLOW` (reverse current trip), `OVERTEMPERATURE` (or a broken temperature sensor), `SENSOR` (the
+  sensors contradict each other, or the current does not follow), `SHORTED_FET`, `VOLTAGE` (outside the limits at the start),
+  `LIMITS` (they contradict each other), and faults of the board itself: `REGISTER`, `TRIP_THRESHOLD`, `TRIP_TEST`, `TRIP`,
+  `LOCK`, `OUT_OF_PHASE`, `NO_SAMPLE`, `TOO_SLOW`, `MAIN_LOOP`
 
 ## To the board
 
 Commands take whole numbers in mV or mA. The answer is `ACK:<name>_OK`. The `SET_` commands add the value the board really set
-after a colon.
+after a colon: a number beyond what the board can do becomes the nearest possible one.
+
+A refused command changes nothing and answers `NACK:<name>_<reason>`: `UNKNOWN`, `INVALID` (no whole number, or no such mode),
+`RUNNING` (stop first), `MODE_NOT_BUILT`, or for `START` a `fault_reason`. A line that is longer than 63 characters or holds
+anything but printable ASCII answers `NACK:LINE_UNREADABLE`.
 
 | Command | Effect |
 |---|---|
 | `CMD:GET_LIMITS` | send the limits |
-| `CMD:SET_V_MAX:<mV>`, `CMD:SET_I_MAX:<mA>` | output voltage and current limit |
+| `CMD:START` | test the FETs, then run. `ACK` means that the test has begun, its result comes with the telemetry. Only mode 2 so far |
+| `CMD:STOP` | all FETs off |
+| `CMD:SET_V_MAX:<mV>`, `CMD:SET_I_MAX:<mA>` | output voltage and current limit. `SET_I_MAX` is the only setting that also works while the converter runs |
 | `CMD:SET_V_MIN:<mV>`, `CMD:SET_VIN_MAX:<mV>` | lower and upper input voltage limit |
 | `CMD:SET_I_MIN:<mA>`, `CMD:SET_I_IN_MIN:<mA>` | reverse current limit at the output and the input (negative) |
-| `CMD:SET_MODE:<n>` | 0 solar, 1 bidirectional, 2 bench supply; anything else answers `NACK:SET_MODE_INVALID:<n>` |
+| `CMD:SET_MODE:<n>` | 0 solar, 1 bidirectional, 2 bench supply |
 | `CMD:LIMITS_SAVE` | store the limits; switches the output off first |
-| `CMD:RESET_FAULT` | leave the fault state |
-| `CMD:CAL_ENTER`, `CMD:CAL_EXIT` | start and stop calibration. **`CAL_ENTER` clears a fault and starts the power stage** |
+| `CMD:RESET_FAULT` | leave the fault state. Does not start anything |
+| `CMD:CAL_ENTER`, `CMD:CAL_EXIT` | start and stop calibration. It must not start the power stage: the wizard has input and output bridged |
 | `CMD:CAL_MODE_V`, `CMD:CAL_MODE_I` | steps of the dashboard's wizard, acknowledged without any effect |
 | `CMD:CAL_V_LOW:<mV>`, `CMD:CAL_V_HIGH:<mV>` | take the present reading as this voltage, input and output together; at most 65535 mV. The answer carries the two ADC readings: `ACK:CAL_V_LOW_OK:<in>,<out>` |
 | `CMD:CAL_I_LOW:<mA>`, `CMD:CAL_I_HIGH:<mA>` | the same for current |
 | `CMD:CAL_SAVE` | store the calibration; switches the output off first |
 
-The old firmware also knew `CMD:HELP` and tuning commands for its MPPT search (`CMD:TUNE_...`). Neither the dashboard nor
-`mppt_tool.py` uses them, so new firmware can leave them out.
+**Not in the firmware yet**, they answer `NACK:..._UNKNOWN`: `LIMITS_SAVE` and everything with `CAL_`.

@@ -36,6 +36,16 @@ typedef struct {
 
 extern App_t app;
 
+/* What a PC may ask for, see hardware/docs. */
+#define CURRENT_MAX_A 20.0f
+
+typedef struct {
+    float voltageIn_V, voltageOut_V;
+    float currentL_A, currentOut_A;
+    float ratio;    /* V_OUT / V_IN that the FETs are set to, 0 = not running */
+    float target_A; /* of the inductor current, after all limits */
+} AppReading_t;
+
 /* After CubeMX's set-up. Measures from here on, all FETs stay off. */
 void APP_Init(void);
 
@@ -44,6 +54,12 @@ void APP_Init(void);
    Only from the main loop, like APP_Stop. */
 bool APP_Start(const PortLimits_t *limits, float request_A);
 void APP_Stop(void);
+
+/* Forgets why it stopped. Does not start anything. */
+void APP_ClearFault(void);
+
+/* The last measurement, also while it is off. */
+AppReading_t APP_Read(void);
 
 /* From the main loop, at least every 20 ms: temperatures, and the registers while the converter runs. */
 void APP_Poll(void);

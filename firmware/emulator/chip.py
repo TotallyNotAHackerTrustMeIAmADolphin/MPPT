@@ -83,6 +83,9 @@ class Chip:
         cpu.hook_add(UC_HOOK_CODE, self._count)
         cpu.hook_add(UC_HOOK_CODE, self._tick, begin=self.symbols["HAL_GetTick"] & ~1, end=self.symbols["HAL_GetTick"] & ~1)
         cpu.hook_add(UC_HOOK_CODE, self._failed, begin=self.symbols["Error_Handler"] & ~1, end=self.symbols["Error_Handler"] & ~1)
+        self.to_chip, self.from_chip = [], ""  # characters on the virtual COM port. The USB below it is not emulated.
+        cpu.hook_add(UC_HOOK_CODE, self._serial_read, begin=self.symbols["SERIAL_Read"] & ~1, end=self.symbols["SERIAL_Read"] & ~1)
+        cpu.hook_add(UC_HOOK_CODE, self._serial_write, begin=self.symbols["SERIAL_Write"] & ~1, end=self.symbols["SERIAL_Write"] & ~1)
         cpu.reg_write(UC_ARM_REG_SP, self.symbols["_estack"])
         self._run(self.symbols["Reset_Handler"], self.symbols["APP_Poll"])  # up to the main loop
         self.thread_sp = cpu.reg_read(UC_ARM_REG_SP)
@@ -109,15 +112,46 @@ class Chip:
         self._run(self.symbols[name], RETURN)
         return self._cpu.reg_read(UC_ARM_REG_R0) & 0xFF
 
+    def call_address(self, name, r0=0):
+        self.call(name, r0)
+        return self._cpu.reg_read(UC_ARM_REG_R0)
+
     def _count(self, *_):
         self.instructions += 1
 
     def _failed(self, *_):
         self._stop(RuntimeError(f"Error_Handler, called from {self._function(UC_ARM_REG_LR)}"))
 
-    def _tick(self, *_):
+    def _tick(self, *_, ticks=1):
         address = self.symbols["uwTick"]
-        self._cpu.mem_write(address, struct.pack("<I", (struct.unpack("<I", self._cpu.mem_read(address, 4))[0] + 1) & 0xFFFFFFFF))
+        self._cpu.mem_write(address, struct.pack("<I", (struct.unpack("<I", self._cpu.mem_read(address, 4))[0] + ticks) & 0xFFFFFFFF))
+
+    def _return(self, value):
+        self._cpu.reg_write(UC_ARM_REG_R0, value & 0xFFFFFFFF)
+        self._cpu.reg_write(UC_ARM_REG_PC, self._cpu.reg_read(UC_ARM_REG_LR))
+
+    def _serial_read(self, *_):
+        self._return(self.to_chip.pop(0) if self.to_chip else -1)
+
+    def _serial_write(self, *_):
+        self.from_chip += self.text(self._cpu.reg_read(UC_ARM_REG_R0))
+        self._return(0)
+
+    def text(self, address):
+        return bytes(self._cpu.mem_read(address, 512)).split(b"\0")[0].decode("ascii")
+
+    def main_loop(self):
+        """One round, with an interrupt after it."""
+        self.poll()
+        self.measure()
+        self.period()
+
+    def poll(self):
+        """One round of the main loop. The clock jumps by 100 ms, so every round sends telemetry and needs a new temperature."""
+        self.temperature_is_due()
+        self._tick(ticks=100)
+        self.call("APP_Poll")
+        self.call("COMMS_Poll")
 
     # what the firmware shows
 
@@ -135,6 +169,15 @@ class Chip:
     @property
     def wrong_register(self):
         return self._app(4, "<I")
+
+    @property
+    def limits(self):
+        """V_IN min, max, V_OUT min, max, current"""
+        return [self._app(offset, "<f") for offset in range(12, 32, 4)]
+
+    @property
+    def request_A(self):
+        return self._app(48, "<f")
 
     @property
     def outputs(self):
@@ -210,6 +253,8 @@ class Chip:
         value = self.get(address)
         if address == RCC:  # every oscillator and the PLL are ready at once
             return value | (value & 1 << 8) << 2 | (value & (1 << 16 | 1 << 24)) << 1
+        if address == RCC + 0x98:  # 48 MHz oscillator for USB
+            return value | (value & 1) << 1
         if address == RCC + 0x08:  # the clock switches at once
             return value & ~0xC | (value & 3) << 2
         if address in (COMP1, COMP2, COMP5, COMP6):

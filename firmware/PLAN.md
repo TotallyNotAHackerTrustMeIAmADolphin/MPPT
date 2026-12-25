@@ -1,6 +1,6 @@
 # Firmware plan: model first
 
-State 2026-12-25: step 0 is done. Of step 1 the trips and wrong controllers are done, from step 2 the current loop with its sensor checks for power flow in both directions, and from step 3 the outputs, trips, sampling, start sequence and temperature limits, tested on an emulated chip only. The voltage limits are proportional only, and MPPT, calibration and USB do not exist yet. Nothing can start the converter so far except a debugger. **The model, every failure case and the results are in [sim/README.md](sim/README.md).** Nothing on the board is measured. Findings and decisions are logged in [issue 42](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues/42).
+State 2026-12-25: step 0 is done. Of step 1 the trips and wrong controllers are done, from step 2 the current loop with its sensor checks for power flow in both directions, and from step 3 the outputs, trips, sampling, start sequence, temperature limits and USB commands, tested on an emulated chip only. The voltage limits are proportional only, and MPPT, the bidirectional mode, calibration and stored settings do not exist yet. **The model, every failure case and the results are in [sim/README.md](sim/README.md).** Nothing on the board is measured. Findings and decisions are logged in [issue 42](https://github.com/TotallyNotAHackerTrustMeIAmADolphin/MPPT/issues/42).
 Fixed decisions (trips, dead time, sampling, pins) are in the firmware section of `hardware/docs/HARDWARE_v1.4.typ` and are not repeated here.
 
 ## The idea
@@ -21,7 +21,7 @@ The border is raw counts in, compare values out. The inverted current signals, t
 firmware/
   control/   loops, limits, state machine, plausibility, MPPT. No ST headers.
   sim/       power stage netlist for ngspice, scenarios and tests in Python (ctypes, unittest)
-  target/    board/: outputs, trips, register check, start sequence, control interrupt. nucleo/: measures the run time
+  target/    board/: outputs, trips, register check, start sequence, control interrupt. USB commands. nucleo/: measures the run time
   cubemx/    set-up of the chip, generated
   emulator/  runs the finished firmware.elf on an emulated chip, against the same power stage
 ```
@@ -88,6 +88,8 @@ Rules that follow:
 - Start, see "Before every start" below: **one FET at a time for 40 Vµs**, in an order that depends on the voltages, checking the inductor current after each. Then both low sides conduct for the rest of a period, so that all outputs are on before the first edge, and the duty starts matched to both port voltages at 200 kHz, current target 0, ramp.
 
 ### Before every start
+
+Only `CMD:START` starts the converter ([PROTOCOL.md](../docs/PROTOCOL.md)). The v1.3 firmware switched on by itself.
 
 `APP_Start` in `target/board/app.c`, about 11 ms. Any failure leaves the outputs off and `app.lastStop` says why. A trip never restarts by itself.
 
@@ -174,7 +176,7 @@ Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the 
 | Setting up the hardware | CubeMX 6 generates it, the `.ioc` and the generated code are committed | clocks, pins, HRTIM, ADC, DAC and comparators have hundreds of settings, and hand-written set-up misses some: PlatformIO left the floating point unit off and only the compiled code showed it. CubeMX2 and HAL2 do not support the G4 |
 | Checking the set-up | our own code reads the safety settings back from the registers before every enable | CubeMX makes valid settings, it cannot know that ours are the right ones: trip levels, polarity, fault routing, dead time, outputs off by default. A click in CubeMX can also change them later. One wrong value = outputs stay off |
 | Start-up, clocks, flash | HAL | slow parts, well tested; BSD licence |
-| USB | TinyUSB (MIT) | supports the G4. ST's own USB library is under SLA0048, which forbids putting it under open-source terms, and this repository is GPL-3. Leave USB out of the CubeMX code generation |
+| USB | TinyUSB (MIT) | supports the G4. ST's own USB library is under SLA0048, which forbids putting it under open-source terms, and this repository is GPL-3. USB is left out of CubeMX and set up in `target/board/serial.c`. Its 48 MHz come from the internal HSI48, which follows the beat of the PC, so no crystal is needed. Its interrupt has a lower priority than the control interrupt |
 | Control interrupt | LL and registers, no HAL | ST's own `HRTIM_Buck_Boost` example does the same: HAL for the set-up, only LL in the interrupt. One user measured about 4 µs in `HAL_HRTIM_IRQHandler`; our whole period is 5 µs |
 | Zephyr | no | OwnTech uses it on the same chip, but had to write its own HRTIM driver. We have one fast interrupt and a slow loop |
 
@@ -188,7 +190,7 @@ Bench supply mode (CV/CC) comes first in step 2: it is the simplest one and the 
 - **Every edge comes from a compare unit, none from the period event.** Leg A: on at compare 4, off at compare 1. Leg B: off at compare 4, on at compare 1. A compare value beyond the period means "no edge", so standing still and skipping a pulse work without touching the output settings. The shortest compare value is 0x60 (18 ns); `control/edges.c` adds 0xC0 to all values, so that leg B has its new values in time. After start-up no edge can happen.
 - **ADC triggers from timer A:** compare 2 = I_L and I_OUT, compare 3 = second I_L (regular conversion), period = voltages.
 - **Leg B takes its new values together with leg A** (update from timer A), so one flag blocks the transfer for both.
-- **Not in it yet:** USB, CAN, LCD, ESP32, I2C. The watchdog is started in `app.c`.
+- **Not in it yet:** CAN, LCD, ESP32, I2C. The watchdog is started in `app.c`.
 - **The control interrupt is the period start of timer A** (`HRTIM1_TIMA_IRQHandler` in `app.c`), not the end of a conversion: the second current sample can come at the very end of the period, and here all samples belong to the same one. The timer interrupts on its repetition event, so at 200 kHz only every second period, and what it calculates starts with the next interrupt. A missing sample or a period that ends while it still calculates switches off.
 
 ## Sampling, oversampling, DMA
@@ -227,6 +229,7 @@ The curve from 2 replaces the formula in `sim/power_stage.py` and `hardware/sim/
 6. Voltage of the bootstraps before the first pulse of a high side.
 7. The first edge of a period, 35 ns after its start, in both legs and right after a change of the values.
 8. Stopping in the debugger switches the outputs off.
+9. USB: does a PC find the port, and does it stay when the PC sleeps or the cable is pulled? Only the commands and the descriptors are tested, not the USB part of the chip.
 
 **Missing before power on the ports:** the 12 V supply is not monitored. A high side that never switches on stays unnoticed: its body diode carries the current, about 18 W at 20 A. Only the temperature limit can catch that, and the NTCs sit beside the low sides (Q202, Q204).
 
@@ -234,6 +237,10 @@ The curve from 2 replaces the formula in `sim/power_stage.py` and `hardware/sim/
 
 1. FET temperature limits. In the firmware until measured: less current from 80 °C at the NTC, off at 100 °C; the chip from 75 °C, off at 85 °C (`control/temperature.c`).
 2. Decided 2026-12-24: the switching frequency varies from 200 kHz down to 100 kHz, as low as the peak current allows (`MODULATOR_Period`), without 121 to 167 kHz since the control step takes two periods. Whether the lowest frequency really has the least loss is open: the core loss of the inductor is not specified.
+
+3. Should the board start by itself, for example at sunrise? Solar charging needs that, and MPPT brings it up. Then also: how often may it try again after a trip?
+4. In the bidirectional mode, who decides the direction of the power?
+5. A USB ID of our own from [pid.codes](https://pid.codes) (free for open hardware). The firmware uses their number for private tests, which must not be shipped.
 
 ## Sources
 

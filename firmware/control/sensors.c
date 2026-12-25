@@ -90,6 +90,7 @@ bool SENSORS_Update(Sensors_t *sensors, const AdcSample_t *sample, float ratio, 
     sensors->failed |= !near(sensors->currentGap_A, 0.0f, GAP_MAX_A);
 
     sensors->currentL_A = currentL_A;
+    sensors->currentOut_A = currentOut_A;
     sensors->voltageIn_V = voltageIn_V;
     sensors->voltageOut_V = voltageOut_V;
     return !sensors->failed;

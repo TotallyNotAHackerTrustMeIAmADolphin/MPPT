@@ -29,6 +29,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "app.h"
+#include "comms.h"
 #include "outputs.h"
 
 /* USER CODE END Includes */
@@ -109,6 +110,7 @@ int main(void)
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
   APP_Init();
+  COMMS_Init();
 
   /* USER CODE END 2 */
 
@@ -120,6 +122,7 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
     APP_Poll();
+    COMMS_Poll();
   }
   /* USER CODE END 3 */
 }

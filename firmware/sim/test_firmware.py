@@ -32,7 +32,7 @@ class AdcSample(C.Structure):
 
 
 class Sensors(C.Structure):
-    _fields_ = [(name, C.c_float) for name in ("currentL_A", "voltageIn_V", "voltageOut_V", "currentGap_A")] + [
+    _fields_ = [(name, C.c_float) for name in ("currentL_A", "voltageIn_V", "voltageOut_V", "currentOut_A", "currentGap_A")] + [
         ("jumps", C.c_uint8), ("flat", C.c_uint8), ("clipped", C.c_int8), ("started", C.c_bool), ("failed", C.c_bool)]
 
 

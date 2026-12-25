@@ -21,6 +21,7 @@ typedef struct {
     float currentL_A; /* > 0 from V_IN to V_OUT */
     float voltageIn_V;
     float voltageOut_V;
+    float currentOut_A;
     float currentGap_A; /* low-passed: current into the output capacitors that no sensor explains */
     uint8_t jumps;      /* samples in a row that changed faster than the hardware can */
     uint8_t flat;       /* steps in a row without the ripple that must be there */

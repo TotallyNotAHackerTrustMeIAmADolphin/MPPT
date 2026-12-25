@@ -1,0 +1,152 @@
+#include "protocol.h"
+#include <errno.h>
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* Below this the efficiency is mostly measurement error. */
+#define EFFICIENCY_FROM_W 5.0f
+
+/* Low enough to hurt nothing. The board forgets its settings without supply. */
+const Settings_t PROTOCOL_DEFAULTS = {
+    .mode = MODE_SUPPLY,
+    .voltageOutMax_mV = 24000,
+    .voltageInMin_mV = 14000,
+    .voltageInMax_mV = 80000,
+    .currentOutMax_mA = 2000,
+    .currentOutMin_mA = -500,
+    .currentInMin_mA = -500,
+};
+
+typedef struct {
+    const char *name;
+    size_t setting;
+    int32_t min, max;
+} SettingCommand_t;
+
+static const SettingCommand_t settingCommands[] = {
+    {"SET_MODE", offsetof(Settings_t, mode), MODE_SOLAR, MODE_SUPPLY},
+    {"SET_V_MAX", offsetof(Settings_t, voltageOutMax_mV), 0, 80000},
+    {"SET_V_MIN", offsetof(Settings_t, voltageInMin_mV), 12500, 80000},
+    {"SET_VIN_MAX", offsetof(Settings_t, voltageInMax_mV), 12500, 80000},
+    {"SET_I_MAX", offsetof(Settings_t, currentOutMax_mA), 0, 20000},
+    {"SET_I_MIN", offsetof(Settings_t, currentOutMin_mA), -20000, 0},
+    {"SET_I_IN_MIN", offsetof(Settings_t, currentInMin_mA), -20000, 0},
+};
+
+static const struct {
+    const char *name;
+    CommandId_t id;
+} plainCommands[] = {
+    {"GET_LIMITS", COMMAND_GET_LIMITS},
+    {"START", COMMAND_START},
+    {"STOP", COMMAND_STOP},
+    {"RESET_FAULT", COMMAND_RESET_FAULT},
+};
+
+#define COUNT(array) (sizeof(array) / sizeof((array)[0]))
+
+bool PROTOCOL_Receive(Line_t *line, char character)
+{
+    if (character == '\n' || character == '\r') {
+        return line->length > 0u || line->unreadable;
+    }
+    if (character < ' ' || character > '~' || line->length >= sizeof line->text - 1u) {
+        line->unreadable = true;
+        return false;
+    }
+    line->text[line->length++] = character;
+    return false;
+}
+
+static bool parseNumber(const char *text, int32_t *number)
+{
+    char *end;
+    errno = 0;
+    const long value = strtol(text, &end, 10);
+    if (end == text || *end != '\0' || errno != 0 || value < INT32_MIN || value > INT32_MAX) {
+        return false;
+    }
+    *number = (int32_t)value;
+    return true;
+}
+
+static int32_t clamp(int32_t value, int32_t min, int32_t max)
+{
+    return value < min ? min : value > max ? max : value;
+}
+
+Command_t PROTOCOL_Parse(const char *line)
+{
+    static const char prefix[] = "CMD:";
+    Command_t command = {.id = COMMAND_UNKNOWN, .name = "COMMAND"};
+
+    if (strncmp(line, prefix, sizeof prefix - 1u) != 0) {
+        return command;
+    }
+    line += sizeof prefix - 1u;
+    const size_t length = strcspn(line, ":");
+    const char *value = line[length] == ':' ? &line[length + 1u] : NULL;
+    if (length == 0u || length >= sizeof command.name) {
+        return command;
+    }
+    memcpy(command.name, line, length);
+    command.name[length] = '\0';
+
+    for (size_t i = 0; value == NULL && i < COUNT(plainCommands); i++) {
+        if (strcmp(command.name, plainCommands[i].name) == 0) {
+            command.id = plainCommands[i].id;
+        }
+    }
+    for (size_t i = 0; i < COUNT(settingCommands); i++) {
+        const SettingCommand_t *known = &settingCommands[i];
+        if (strcmp(command.name, known->name) != 0) {
+            continue;
+        }
+        const bool isNumber = value != NULL && parseNumber(value, &command.value);
+        const int32_t possible = clamp(command.value, known->min, known->max);
+        /* The nearest limit is what was meant, the nearest mode is not. */
+        const bool valid = isNumber && (known->setting != offsetof(Settings_t, mode) || possible == command.value);
+        command.id = valid ? COMMAND_SET : COMMAND_INVALID;
+        command.setting = known->setting;
+        command.value = possible;
+    }
+    return command;
+}
+
+int32_t *PROTOCOL_Setting(Settings_t *settings, const Command_t *command)
+{
+    return (int32_t *)(void *)((char *)settings + command->setting);
+}
+
+static int32_t milli(float value)
+{
+    return (int32_t)(value * 1000.0f + (value < 0.0f ? -0.5f : 0.5f));
+}
+
+int PROTOCOL_WriteTelemetry(char *text, size_t size, const Telemetry_t *telemetry)
+{
+    /* No sensor for the input current. In boost it is the inductor current, in buck the share of the time that Q201 is on. */
+    const float currentIn_A = telemetry->currentL_A * (telemetry->ratio < 1.0f ? telemetry->ratio : 1.0f);
+    const float powerIn_W = telemetry->voltageIn_V * currentIn_A;
+    const float powerOut_W = telemetry->voltageOut_V * telemetry->currentOut_A;
+    const float efficiency = powerIn_W > EFFICIENCY_FROM_W ? 100.0f * powerOut_W / powerIn_W : 0.0f;
+
+    return snprintf(text, size,
+                    "{\"type\":\"telemetry\",\"Vin_mV\":%" PRId32 ",\"Vout_mV\":%" PRId32 ",\"Ain_mA\":%" PRId32
+                    ",\"Aout_mA\":%" PRId32 ",\"Win_mW\":%" PRId32 ",\"Wout_mW\":%" PRId32 ",\"duty_x100\":%" PRId32
+                    ",\"mppt_step\":0,\"eff\":%d,\"temp_C\":%d,\"state\":\"%s\",\"fault_reason\":\"%s\"}\n",
+                    milli(telemetry->voltageIn_V), milli(telemetry->voltageOut_V), milli(currentIn_A),
+                    milli(telemetry->currentOut_A), milli(powerIn_W), milli(powerOut_W), (int32_t)(telemetry->ratio * 10000.0f),
+                    (int)efficiency, (int)telemetry->temperature_C, telemetry->state, telemetry->fault);
+}
+
+int PROTOCOL_WriteLimits(char *text, size_t size, const Settings_t *settings)
+{
+    return snprintf(text, size,
+                    "{\"type\":\"limits\",\"mode\":%" PRId32 ",\"Vmax\":%" PRId32 ",\"Vmin\":%" PRId32 ",\"VinMax\":%" PRId32
+                    ",\"Imax\":%" PRId32 ",\"Imin\":%" PRId32 ",\"IinMin\":%" PRId32 "}\n",
+                    settings->mode, settings->voltageOutMax_mV, settings->voltageInMin_mV, settings->voltageInMax_mV,
+                    settings->currentOutMax_mA, settings->currentOutMin_mA, settings->currentInMin_mA);
+}

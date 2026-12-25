@@ -24,7 +24,6 @@ enum { START_COME_TO_REST, START_ENABLE, START_FIRST_PERIOD };
 /* The design limits of the board. */
 #define VOLTAGE_IN_MIN_V 12.5f
 #define VOLTAGE_MAX_V 80.0f
-#define CURRENT_MAX_A 20.0f
 
 /* In operation an interrupt comes every 8.2 to 12 us, and every 5 us before. */
 
@@ -46,6 +45,7 @@ App_t app;
 static TripCodes_t codes;
 static Converter_t converter;
 static StartTest_t startTest;
+static AdcSample_t lastSample;
 static uint32_t phase; /* within a slot of the test, or of the way into operation */
 static StartPulse_t pulse;
 static float pulse_A;
@@ -216,6 +216,7 @@ void HRTIM1_TIMA_IRQHandler(void)
     AdcSample_t sample;
     const bool complete = readSample(&sample);
     measureTemperatures();
+    lastSample = sample;
     if (app.state == APP_OFF) {
         return;
     }
@@ -367,6 +368,33 @@ void APP_Stop(void)
         stop(APP_STOP_REQUESTED);
     }
     __enable_irq();
+}
+
+void APP_ClearFault(void)
+{
+    if (app.state == APP_OFF) {
+        app.lastStop = APP_STOP_NONE;
+    }
+}
+
+AppReading_t APP_Read(void)
+{
+    __disable_irq();
+    const AdcSample_t sample = lastSample;
+    const bool running = app.state == APP_RUNNING;
+    const float ratio = converter.running.ratio;
+    const float target_A = converter.loop.target_A;
+    __enable_irq();
+
+    const Sensors_t measured = measure(&sample);
+    return (AppReading_t){
+        .voltageIn_V = measured.voltageIn_V,
+        .voltageOut_V = measured.voltageOut_V,
+        .currentL_A = measured.currentL_A,
+        .currentOut_A = measured.currentOut_A,
+        .ratio = running ? ratio : 0.0f,
+        .target_A = running ? target_A : 0.0f,
+    };
 }
 
 void APP_Poll(void)
