@@ -1,0 +1,268 @@
+(footprint "PinHeader_1x10_P2.54mm_2541WV-10P"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "HanElectricity 2541WV-10P pin header, 1x10, 2.54 mm. From the EasyEDA footprint of C5383117 (origin in the middle, pin 1 left, so JLCPCB needs no rotation fix), with the pads of its 8-pin sibling C5383116: 1.5 mm, hole 1.0 mm for 0.64 mm square pins.")
+	(property "Reference" "REF**"
+		(at 0 -4 0)
+		(layer "F.SilkS")
+		(uuid "21960549-fbca-4169-b6a7-3bda8a06c49e")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "PinHeader_1x10_P2.54mm_2541WV-10P"
+		(at 0 4 0)
+		(layer "F.Fab")
+		(uuid "d0302299-96ce-47d0-83c7-e4a1f7ca2a31")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f121533c-d614-40bb-879f-4bad29b67a84")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "700585b1-bd1c-4b26-b381-460b065ab1a0")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "LCSC Part" "C5383117"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "5fdf91f5-c812-4c1e-bdc3-02b30aad3938")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -12.9 -1.27)
+		(end -12.9 1.27)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "d3afca58-f55e-4a76-8125-8fbc7b03fa5e")
+	)
+	(fp_line
+		(start -12.9 1.27)
+		(end 12.95 1.27)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "87f2a1f1-dbd1-49e9-8393-2b67da26a76f")
+	)
+	(fp_line
+		(start -10.17 -1.27)
+		(end -10.17 1.27)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "3f3a34cc-029d-4d98-973b-b5a62d62314f")
+	)
+	(fp_line
+		(start 12.9 -1.27)
+		(end -12.9 -1.27)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "ced4d88d-904b-41ef-8a67-ec7ba3cc85c5")
+	)
+	(fp_line
+		(start 12.9 -1.27)
+		(end 12.9 1.27)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "4b1032da-d143-483d-ab89-06f157b3d116")
+	)
+	(fp_circle
+		(center -12.7 1.25)
+		(end -12.67 1.25)
+		(stroke
+			(width 0.06)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "4b4360a5-fe76-41b2-ad50-a950dd4b6470")
+	)
+	(fp_line
+		(start -12.7 -1.25)
+		(end 12.7 -1.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "457f7522-44a6-4e8f-b9a0-23cc230e8065")
+	)
+	(fp_line
+		(start -12.7 1.25)
+		(end -12.7 -1.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "671c157d-8365-4569-8bdf-b6ecd84f657e")
+	)
+	(fp_line
+		(start 12.7 -1.25)
+		(end 12.7 1.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "10ddceed-dbdc-454f-be5d-9035d94e06f5")
+	)
+	(fp_line
+		(start 12.7 1.25)
+		(end -12.7 1.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "e0e7bbae-451a-4adf-8978-9fcd11fa8014")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "32d9a4cf-c68e-4c10-af76-edabe41bf237")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at -11.43 0)
+		(size 1.5 1.5)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "1cf4fafe-e406-4e2b-8fc9-e9a87a3a7b6f")
+	)
+	(pad "2" thru_hole circle
+		(at -8.89 0)
+		(size 1.5 1.5)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "3476c7cf-f631-476e-a98c-1b9f39f308b0")
+	)
+	(pad "3" thru_hole circle
+		(at -6.35 0)
+		(size 1.5 1.5)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "f942fc86-57d6-4081-9164-dc07a013e7b6")
+	)
+	(pad "4" thru_hole circle
+		(at -3.81 0)
+		(size 1.5 1.5)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "c832341f-a9da-45fe-8d8e-8dbe81044b2a")
+	)
+	(pad "5" thru_hole circle
+		(at -1.27 0)
+		(size 1.5 1.5)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "8e9dd852-6feb-4fac-8aea-f417a8e2eaa4")
+	)
+	(pad "6" thru_hole circle
+		(at 1.27 0)
+		(size 1.5 1.5)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "32c911b2-e596-4ff7-9e78-dd2a6357c9f0")
+	)
+	(pad "7" thru_hole circle
+		(at 3.81 0)
+		(size 1.5 1.5)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "7177f8d1-a27e-4ce8-a3a7-7d0e10c3c0b6")
+	)
+	(pad "8" thru_hole circle
+		(at 6.35 0)
+		(size 1.5 1.5)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "6597afd2-3c28-4e91-ac88-cf0121114716")
+	)
+	(pad "9" thru_hole circle
+		(at 8.89 0)
+		(size 1.5 1.5)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "933f907b-90a5-4142-adf7-83531213a64d")
+	)
+	(pad "10" thru_hole circle
+		(at 11.43 0)
+		(size 1.5 1.5)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "09de9254-f107-4634-a891-2c9ca23f01d9")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/libraries/easyeda2kicad/easyeda2kicad.3dshapes/HDR2.54-M-LI-1X10P.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

@@ -31,7 +31,7 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 
 ## Checked
 
-- kicad-cli DRC with schematic parity (2026-12-24, with all headers and the new L502): 0 errors, 0 unconnected; Boardproof `verify_board`: PASS
+- kicad-cli DRC with schematic parity (2026-12-25, with the 10-pin J407): 0 errors, 0 unconnected; Boardproof `verify_board`: PASS
 - Copper widths and calculated temperature rise: `docs/HARDWARE_v1.4.typ`, last section. `VS_A` and
   `OUT_CAP` have short necks that exceed 30 K at 20 A by the IPC-2221 formula
 
@@ -45,12 +45,13 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 - [x] XT60PW-M: pin pitch, tabs and polarity (pin 1 = minus) match KiCad's AMASS footprint; drill 2.9 vs 2.7 mm
 - [x] Switching loops on the routed 2-layer board: about 5 nH per leg, estimated with `sim/loop_inductance.py`. The
       ringing it causes is an open risk (`docs/HARDWARE_v1.4.typ`, section 8.3)
-- [x] Order files agree: 64 BOM lines, 173 parts, 173 placements, all on the top side (2026-12-24). JLCPCB reads the board
+- [x] Order files agree: 64 BOM lines, 173 parts, 173 placements, all on the top side (2026-12-25). JLCPCB reads the board
       as 2 layers, 82 x 124 mm. Mask at the 28 vias of Q201-Q204: open on top,
       closed on the bottom
 - [x] Stock on 2026-12-22 covers 5 boards for every part. Tightest: L201 33 pcs, INA241A4IDDFR 765 pcs. JLCPCB's stock of
       the new parts on 2026-12-23: UCC27282DRMR 989, LM5163DDAR 7138, HMK325C7475KN-TE 88741;
-      on 2026-12-24: SDRH104R-151MT 1005, headers C2691448, C27438, C5383116 and C492401 more than 40000 each
+      on 2026-12-24: SDRH104R-151MT 1005, headers C2691448, C27438 and C492401 more than 40000 each;
+      on 2026-12-25: 10-pin header C5383117 for J407 7282
 - [x] TVS leakage at 80 V: below 1 mA (80 mW) per diode down to -40 C, because the 1 mA breakdown point is at 86.7 V
       or more at 25 C and about 81 V at -40 C [calculated from the datasheet]
 - [x] Vias in the pads of Q201-Q204: 28 of 0.3 mm instead of 63 of 0.2 mm, because 0.2 mm holes cost about USD 50 more on

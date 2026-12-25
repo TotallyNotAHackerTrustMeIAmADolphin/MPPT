@@ -440,7 +440,7 @@ If D503 fails short, up to 12 V reaches the VBUS pin of the connected computer. 
   [PB6 (59)], [LCD_CE_CAN_TX], [GPIO or FDCAN2 TX],
   [PC11 (53), PD2 (55), PB7 (60)], [LCD_RST, LCD_DC, LCD_BL], [GPIO, GPIO, TIM4_CH2; PC11 = USART3 RX (ESP32)],
   [PA15 (51), PB9 (62)], [I2C_SCL, I2C_SDA], [I2C1],
-  [PB4 (57), PC3 (11), PC7 (39), PC2 (10)], [GPIO1 to GPIO4_AIN], [J407; PC3 and PC2 are ADC capable, PB4 has a pull-up at reset (NJTRST)],
+  [PB4 (57), PC3 (11), PC7 (39), PC2 (10), PC1 (9), PB15 (37)], [GPIO1 to GPIO3, GPIO4_AIN to GPIO6_AIN], [J407; PC3, PC2, PC1 and PB15 are ADC capable, PB4 has a pull-up at reset (NJTRST). 3.3 V signals only],
   [PC6 (38)], [FAN_PWM], [TIM3_CH1],
   [PC12 (54)], [LED_STATUS], [D302 through 510 Ω; D301 is a 3V3 power LED],
 )
@@ -455,7 +455,7 @@ If D503 fails short, up to 12 V reaches the VBUS pin of the connected computer. 
   [J404], [JST B8B-XH-A, upright], [1 3V3, 2 SWDIO, 3 SWCLK, 4 NRST, 5 SWO, 6 TX, 7 RX, 8 GND],
   [J405], [1×4 header], [1 GND, 2 +12 V (fan up to 0.2 A including starting current, @aux), 3 not connected, 4 fan PWM (3.3 V, no series resistor)],
   [J406], [1×8 socket, 2.54 mm], [1 RST, 2 CE, 3 DC, 4 DIN, 5 CLK, 6 3V3, 7 BL, 8 GND],
-  [J407], [1×8 header], [1 GND, 2 3V3, 3 SCL, 4 SDA, 5 to 7 GPIO1 to 3, 8 GPIO4/AIN. No I²C pull-ups on the board.],
+  [J407], [1×10 header], [1 GND, 2 3V3, 3 SCL, 4 SDA, 5 to 7 GPIO1 to 3, 8 to 10 GPIO4 to 6 (also analog inputs). Two rotary encoders with push buttons fit on GPIO1 to 6, and I²C stays free. No I²C pull-ups on the board.],
   [TH401], [1×2 header], [1 3V3, 2 NTC],
 )
 
@@ -797,8 +797,8 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   [`VOUT`], [R216 to F402], [0.16], [0.06],
   [`VOUT_PORT`], [F402 to J403], [0.31], [0.12],
   [`GND`], [J402 to Q202], [1.51], [0.60],
-  [`GND`], [J403 to Q204], [1.88], [0.75],
-  [`GND`], [J403 to J402], [1.97], [0.79],
+  [`GND`], [J403 to Q204], [1.90], [0.76],
+  [`GND`], [J403 to J402], [2.02], [0.81],
 )
 
 #figure(

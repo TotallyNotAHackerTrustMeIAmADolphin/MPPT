@@ -16382,7 +16382,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "3abe5b35-96ea-5978-a5e0-34b9cf7ad15e")
 		(property "Reference" "NT201"
@@ -17662,7 +17662,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "4e8d7b51-8fc5-5173-a4e5-20a842415c63")
 		(property "Reference" "NT202"
@@ -17875,7 +17875,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "5a205e25-eea8-5532-b9a3-f0df785236a6")
 		(property "Reference" "NT204"
@@ -25652,7 +25652,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "bde89b1b-2993-5e4b-9155-681a1841f306")
 		(property "Reference" "NT203"
