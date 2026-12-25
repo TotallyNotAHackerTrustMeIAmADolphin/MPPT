@@ -797,8 +797,8 @@ The formula reads high for short necks. `VS_A` and `OUT_CAP` are above the 30 K 
   [`VOUT`], [R216 to F402], [0.16], [0.06],
   [`VOUT_PORT`], [F402 to J403], [0.31], [0.12],
   [`GND`], [J402 to Q202], [1.51], [0.60],
-  [`GND`], [J403 to Q204], [1.88], [0.75],
-  [`GND`], [J403 to J402], [1.97], [0.79],
+  [`GND`], [J403 to Q204], [1.89], [0.76],
+  [`GND`], [J403 to J402], [2.02], [0.81],
 )
 
 #figure(
