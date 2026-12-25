@@ -24,7 +24,7 @@
 	)
 	(text "STM32G474: PWM and measurement\nStatus LEDs and testpoints"
 		(exclude_from_sim no)
-		(at 119.38 124.46 0)
+		(at 119.38 129.54 0)
 		(effects
 			(font
 				(size 1.5 1.5)
@@ -57,7 +57,7 @@
 	)
 	(text "XT60 input and output with fuses and TVS\nUSB-C, programming header, buttons\nLCD / CAN and GPIO headers"
 		(exclude_from_sim no)
-		(at 20.32 124.46 0)
+		(at 20.32 129.54 0)
 		(effects
 			(font
 				(size 1.5 1.5)
@@ -214,7 +214,7 @@
 	)
 	(sheet
 		(at 119.38 50.8)
-		(size 63.5 68.58)
+		(size 63.5 73.66)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -240,7 +240,7 @@
 			)
 		)
 		(property "Sheetfile" "mcu.kicad_sch"
-			(at 119.38 119.9646 0)
+			(at 119.38 125.0446 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -590,6 +590,26 @@
 				(justify right)
 			)
 		)
+		(pin "GPIO5_AIN" bidirectional
+			(at 119.38 116.84 180)
+			(uuid "84e4f35e-907e-4699-bc06-634fdb2eb168")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "GPIO6_AIN" bidirectional
+			(at 119.38 119.38 180)
+			(uuid "28844175-b6f9-460b-97d0-3da6de0283fb")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(instances
 			(project "openMPPT"
 				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7"
@@ -600,7 +620,7 @@
 	)
 	(sheet
 		(at 20.32 50.8)
-		(size 63.5 68.58)
+		(size 63.5 73.66)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -626,7 +646,7 @@
 			)
 		)
 		(property "Sheetfile" "connectors.kicad_sch"
-			(at 20.32 119.9646 0)
+			(at 20.32 125.0446 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -869,6 +889,26 @@
 		(pin "NTC_TEMP" bidirectional
 			(at 83.82 114.3 0)
 			(uuid "9b22fab8-6420-4a78-90ab-df9b5528c35b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "GPIO5_AIN" bidirectional
+			(at 83.82 116.84 0)
+			(uuid "a5ac5c3f-8863-4be6-8fbb-b7db9afa4341")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "GPIO6_AIN" bidirectional
+			(at 83.82 119.38 0)
+			(uuid "50f8569a-fd61-4834-8af4-1eab5403f842")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -1643,6 +1683,48 @@
 			(justify left bottom)
 		)
 		(uuid "d335a08e-8df9-57c6-9ad2-db433e1b55c8")
+	)
+	(wire
+		(pts
+			(xy 83.82 116.84) (xy 119.38 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d75d3070-01f5-5083-9022-962136fe37c0")
+	)
+	(wire
+		(pts
+			(xy 83.82 119.38) (xy 119.38 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b27e16e7-a6c9-52cc-a119-bec4331506a3")
+	)
+	(label "GPIO5_AIN"
+		(at 91.44 116.84 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2a2f0eae-356b-5c05-8743-7f8c8b6f10eb")
+	)
+	(label "GPIO6_AIN"
+		(at 91.44 119.38 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4d1f5099-de04-553b-862b-d427a5b6f15b")
 	)
 	(sheet_instances
 		(path "/"
