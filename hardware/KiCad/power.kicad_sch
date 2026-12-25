@@ -15545,4 +15545,261 @@
 		)
 		(uuid "c68ef790-4729-5c19-9349-e9c6b1e1b90c")
 	)
+	(wire
+		(pts
+			(xy 55.88 22.86) (xy 63.5 22.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "56fc3015-c373-558e-9c56-d6b09e6cf3dd")
+	)
+	(wire
+		(pts
+			(xy 88.9 22.86) (xy 96.52 22.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2c897ba3-b8a8-55e8-a5f0-54bc7192c9a7")
+	)
+	(wire
+		(pts
+			(xy 121.92 20.32) (xy 121.92 22.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "85cd38d0-79cc-5a16-9ab3-5729c65b04c3")
+	)
+	(wire
+		(pts
+			(xy 121.92 22.86) (xy 129.54 22.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e45f925e-d587-54ca-b9ae-869450dd0f2f")
+	)
+	(wire
+		(pts
+			(xy 154.94 20.32) (xy 154.94 22.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "039bac92-8a44-5acf-84da-502c5a69e6ae")
+	)
+	(wire
+		(pts
+			(xy 154.94 22.86) (xy 162.56 22.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "522cca95-2581-5ae3-bb25-37d6039366ba")
+	)
+	(symbol
+		(lib_id "power:+12V")
+		(at 121.92 20.32 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1531ff00-de7a-513b-b71d-bbdd5287ce6b")
+		(property "Reference" "#PWR0992"
+			(at 121.92 15.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+12V"
+			(at 121.92 16.764 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 121.92 20.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 121.92 20.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "931779a0-fa0a-5799-b63e-ecd405091281")
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
+					(reference "#PWR0992")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 154.94 20.32 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5d27242a-1e18-5b05-aa1c-6c5e720a2978")
+		(property "Reference" "#PWR0993"
+			(at 154.94 15.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 154.94 16.764 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 154.94 20.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 154.94 20.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "ea2b4e68-aed1-54cd-83bf-879fb255eb0f")
+		)
+		(instances
+			(project "openMPPT"
+				(path "/b4d74b55-d9ad-45d1-9f37-bb84a2194cf7/ca1cc5b5-a4dc-4cd9-9266-bf9eee57361d"
+					(reference "#PWR0993")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(hierarchical_label "VIN"
+		(shape input)
+		(at 63.5 22.86 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "67e31840-3a3f-573e-9967-b58a936cd6e9")
+	)
+	(hierarchical_label "VBUS"
+		(shape input)
+		(at 96.52 22.86 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e2feb019-a03e-501f-88e4-f3cbfca10f83")
+	)
+	(hierarchical_label "+12V"
+		(shape output)
+		(at 129.54 22.86 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e6bbfd65-e8b3-58b6-999b-d1c9e0c21fe4")
+	)
+	(hierarchical_label "+3V3"
+		(shape output)
+		(at 162.56 22.86 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "2d19ba56-8e67-5e03-92f8-0c7e6277d4bb")
+	)
+	(global_label "VIN"
+		(shape bidirectional)
+		(at 55.88 22.86 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5e160033-a077-5be7-b635-278fb5a7a182")
+	)
+	(global_label "VBUS"
+		(shape bidirectional)
+		(at 88.9 22.86 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "4988ea94-55bc-5fdd-bb26-49560a716c43")
+	)
+	(text "Supply ports"
+		(exclude_from_sim no)
+		(at 17.78 24.13 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "e1487a7b-b2dc-4fa2-860a-c1eb8b648e9c")
+	)
 )
