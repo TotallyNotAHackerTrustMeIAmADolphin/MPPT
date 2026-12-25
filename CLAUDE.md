@@ -31,7 +31,7 @@ Vin 12.5 V to 80 V, Vout 80 V max, Iin and Iout 20 A max, MCU temperature 85 °C
 3. **The user must confirm hardware verification, or explicitly sign off a simulation, before a PR that touches control or safety logic is merged**, even if all checks are green.
 4. Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`); explain *why*, especially for timing constants. Keep unrelated concerns in separate commits.
 5. Squash-merge, then delete the branch.
-6. Once firmware exists again: every PR must build without warnings and pass its unit tests.
+6. Every PR must build without warnings and pass its unit tests.
 
 ## Dashboard (`docs/`)
 
