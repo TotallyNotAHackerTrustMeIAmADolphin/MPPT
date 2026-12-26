@@ -2686,304 +2686,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "JLCPCB-Diodes:Schottky,SS210"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "D"
-				(at 2.032 0.834 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "SS210"
-				(at 2.032 -1.2122 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 0.8 0.8)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" "PCM_JLCPCB:D_SMA"
-				(at -1.778 0 90)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2407101107_MDD-Microdiode-Semiconductor-SS210_C14996.pdf"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "-55°C~+150°C 1 Independent 100V 2A 500uA@100V 850mV@2A SMA(DO-214AC) Schottky Diodes ROHS"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "LCSC" "C14996"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Stock" "1058068"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Price" "0.030USD"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Process" "SMT"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Minimum Qty" "5"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Attrition Qty" "8"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Class" "Basic Component"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Category" "Diodes,Schottky Barrier Diodes (SBD)"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Manufacturer" "MDD（Microdiode Electronics）"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Part" "SS210"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Rectified Current" "2A"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Forward Voltage (Vf@If)" "850mV@2A"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Reverse Voltage (Vr)" "100V"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Reverse Leakage Current (Ir)" "500uA@100V"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "D_*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "Schottky,SS210_0_1"
-				(polyline
-					(pts
-						(xy -1.27 1.27) (xy 0 -1.27) (xy 1.27 1.27) (xy -1.27 1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.635 -1.905) (xy 1.27 -1.905) (xy 1.27 -1.27) (xy -1.27 -1.27) (xy -1.27 -0.635) (xy -0.635 -0.635)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "Schottky,SS210_1_1"
-				(pin passive line
-					(at 0 -3.81 90)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 3.81 270)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "JLCPCB-Resistors:0402,10kΩ"
 			(pin_numbers
 				(hide yes)
@@ -8335,6 +8037,261 @@
 						)
 					)
 					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "JLCPCB-Diodes:Schottky,B5819W SL"
+			(pin_numbers hide)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "D"
+				(at 2.032 0.834 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "B5819W SL"
+				(at 2.032 -1.2122 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "PCM_JLCPCB:D_SOD-123"
+				(at -1.778 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Jiangsu-Changjing-Electronics-Technology-Co---Ltd--B5819W-SL_C8598.pdf"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "1A 40V 600mV@1A 9A Independent SOD-123 Schottky Diodes ROHS"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "LCSC" "C8598"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Stock" "1073604"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Price" "0.026USD"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Process" "SMT"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Minimum Qty" "20"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Attrition Qty" "8"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Class" "Basic Component"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Category" "Diodes,Schottky Barrier Diodes (SBD)"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Manufacturer" "Changjiang Electronics Tech (CJ)"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Part" "B5819W SL"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Rectified Current" "1A"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Forward Voltage (Vf@If)" "600mV@1A"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Reverse Voltage (Vr)" "40V"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "D_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "Schottky,B5819W SL_0_1"
+				(polyline
+					(pts
+						(xy -1.27 1.27) (xy 0.00 -1.27) (xy 1.27 1.27) (xy -1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Schottky,B5819W SL_0_1"
+				(polyline
+					(pts
+						(xy 0.635 -1.905) (xy 1.27 -1.905) (xy 1.27 -1.27) (xy -1.27 -1.27) (xy -1.27 -0.635) (xy -0.635 -0.635)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Schottky,B5819W SL_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 3.81)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -24959,7 +24916,7 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB-Diodes:Schottky,SS210")
+		(lib_id "JLCPCB-Diodes:Schottky,B5819W SL")
 		(at 224.79 100.33 270)
 		(unit 1)
 		(body_style 1)
@@ -24980,7 +24937,7 @@
 				(justify bottom)
 			)
 		)
-		(property "Value" "SS210"
+		(property "Value" "B5819W SL"
 			(at 224.79 96.774 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24991,7 +24948,7 @@
 				(justify top)
 			)
 		)
-		(property "Footprint" "PCM_JLCPCB:D_SMA"
+		(property "Footprint" "PCM_JLCPCB:D_SOD-123"
 			(at 224.79 98.552 90)
 			(hide yes)
 			(show_name no)
@@ -25002,7 +24959,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2407101107_MDD-Microdiode-Semiconductor-SS210_C14996.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Jiangsu-Changjing-Electronics-Technology-Co---Ltd--B5819W-SL_C8598.pdf"
 			(at 224.79 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25013,7 +24970,7 @@
 				)
 			)
 		)
-		(property "Description" "-55°C~+150°C 1 Independent 100V 2A 500uA@100V 850mV@2A SMA(DO-214AC) Schottky Diodes ROHS"
+		(property "Description" "1A 40V 600mV@1A 9A Independent SOD-123 Schottky Diodes ROHS"
 			(at 224.79 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25024,7 +24981,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C14996"
+		(property "LCSC" "C8598"
 			(at 224.79 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25035,7 +24992,7 @@
 				)
 			)
 		)
-		(property "Stock" "1058068"
+		(property "Stock" "1073604"
 			(at 224.79 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25046,7 +25003,7 @@
 				)
 			)
 		)
-		(property "Price" "0.030USD"
+		(property "Price" "0.026USD"
 			(at 224.79 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25068,7 +25025,7 @@
 				)
 			)
 		)
-		(property "Minimum Qty" "5"
+		(property "Minimum Qty" "20"
 			(at 224.79 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25112,7 +25069,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "MDD（Microdiode Electronics）"
+		(property "Manufacturer" "Changjiang Electronics Tech (CJ)"
 			(at 224.79 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25123,7 +25080,7 @@
 				)
 			)
 		)
-		(property "Part" "SS210"
+		(property "Part" "B5819W SL"
 			(at 224.79 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25134,7 +25091,7 @@
 				)
 			)
 		)
-		(property "Rectified Current" "2A"
+		(property "Rectified Current" "1A"
 			(at 224.79 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25145,7 +25102,7 @@
 				)
 			)
 		)
-		(property "Forward Voltage (Vf@If)" "850mV@2A"
+		(property "Forward Voltage (Vf@If)" "600mV@1A"
 			(at 224.79 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25156,18 +25113,7 @@
 				)
 			)
 		)
-		(property "Reverse Voltage (Vr)" "100V"
-			(at 224.79 100.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Reverse Leakage Current (Ir)" "500uA@100V"
+		(property "Reverse Voltage (Vr)" "40V"
 			(at 224.79 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25194,7 +25140,7 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB-Diodes:Schottky,SS210")
+		(lib_id "JLCPCB-Diodes:Schottky,B5819W SL")
 		(at 104.14 100.33 270)
 		(unit 1)
 		(body_style 1)
@@ -25215,7 +25161,7 @@
 				(justify bottom)
 			)
 		)
-		(property "Value" "SS210"
+		(property "Value" "B5819W SL"
 			(at 104.14 96.774 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25226,7 +25172,7 @@
 				(justify top)
 			)
 		)
-		(property "Footprint" "PCM_JLCPCB:D_SMA"
+		(property "Footprint" "PCM_JLCPCB:D_SOD-123"
 			(at 104.14 98.552 90)
 			(hide yes)
 			(show_name no)
@@ -25237,7 +25183,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2407101107_MDD-Microdiode-Semiconductor-SS210_C14996.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Jiangsu-Changjing-Electronics-Technology-Co---Ltd--B5819W-SL_C8598.pdf"
 			(at 104.14 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25248,7 +25194,7 @@
 				)
 			)
 		)
-		(property "Description" "-55°C~+150°C 1 Independent 100V 2A 500uA@100V 850mV@2A SMA(DO-214AC) Schottky Diodes ROHS"
+		(property "Description" "1A 40V 600mV@1A 9A Independent SOD-123 Schottky Diodes ROHS"
 			(at 104.14 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25259,7 +25205,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C14996"
+		(property "LCSC" "C8598"
 			(at 104.14 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25270,7 +25216,7 @@
 				)
 			)
 		)
-		(property "Stock" "1058068"
+		(property "Stock" "1073604"
 			(at 104.14 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25281,7 +25227,7 @@
 				)
 			)
 		)
-		(property "Price" "0.030USD"
+		(property "Price" "0.026USD"
 			(at 104.14 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25303,7 +25249,7 @@
 				)
 			)
 		)
-		(property "Minimum Qty" "5"
+		(property "Minimum Qty" "20"
 			(at 104.14 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25347,7 +25293,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "MDD（Microdiode Electronics）"
+		(property "Manufacturer" "Changjiang Electronics Tech (CJ)"
 			(at 104.14 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25358,7 +25304,7 @@
 				)
 			)
 		)
-		(property "Part" "SS210"
+		(property "Part" "B5819W SL"
 			(at 104.14 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25369,7 +25315,7 @@
 				)
 			)
 		)
-		(property "Rectified Current" "2A"
+		(property "Rectified Current" "1A"
 			(at 104.14 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25380,7 +25326,7 @@
 				)
 			)
 		)
-		(property "Forward Voltage (Vf@If)" "850mV@2A"
+		(property "Forward Voltage (Vf@If)" "600mV@1A"
 			(at 104.14 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -25391,18 +25337,7 @@
 				)
 			)
 		)
-		(property "Reverse Voltage (Vr)" "100V"
-			(at 104.14 100.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Reverse Leakage Current (Ir)" "500uA@100V"
+		(property "Reverse Voltage (Vr)" "40V"
 			(at 104.14 100.33 0)
 			(hide yes)
 			(show_name no)
@@ -26937,7 +26872,7 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB-Diodes:Schottky,SS210")
+		(lib_id "JLCPCB-Diodes:Schottky,B5819W SL")
 		(at 104.14 125.73 270)
 		(unit 1)
 		(body_style 1)
@@ -26957,7 +26892,7 @@
 				)
 			)
 		)
-		(property "Value" "SS210"
+		(property "Value" "B5819W SL"
 			(at 104.14 128.905 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26967,7 +26902,7 @@
 				)
 			)
 		)
-		(property "Footprint" "PCM_JLCPCB:D_SMA"
+		(property "Footprint" "PCM_JLCPCB:D_SOD-123"
 			(at 104.14 123.952 90)
 			(hide yes)
 			(show_name no)
@@ -26978,7 +26913,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2407101107_MDD-Microdiode-Semiconductor-SS210_C14996.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Jiangsu-Changjing-Electronics-Technology-Co---Ltd--B5819W-SL_C8598.pdf"
 			(at 104.14 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -26989,7 +26924,7 @@
 				)
 			)
 		)
-		(property "Description" "-55°C~+150°C 1 Independent 100V 2A 500uA@100V 850mV@2A SMA(DO-214AC) Schottky Diodes ROHS"
+		(property "Description" "1A 40V 600mV@1A 9A Independent SOD-123 Schottky Diodes ROHS"
 			(at 104.14 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -27000,7 +26935,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C14996"
+		(property "LCSC" "C8598"
 			(at 104.14 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -27011,7 +26946,7 @@
 				)
 			)
 		)
-		(property "Stock" "1058068"
+		(property "Stock" "1073604"
 			(at 104.14 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -27022,7 +26957,7 @@
 				)
 			)
 		)
-		(property "Price" "0.030USD"
+		(property "Price" "0.026USD"
 			(at 104.14 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -27044,7 +26979,7 @@
 				)
 			)
 		)
-		(property "Minimum Qty" "5"
+		(property "Minimum Qty" "20"
 			(at 104.14 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -27088,7 +27023,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "MDD（Microdiode Electronics）"
+		(property "Manufacturer" "Changjiang Electronics Tech (CJ)"
 			(at 104.14 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -27099,7 +27034,7 @@
 				)
 			)
 		)
-		(property "Part" "SS210"
+		(property "Part" "B5819W SL"
 			(at 104.14 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -27110,7 +27045,7 @@
 				)
 			)
 		)
-		(property "Rectified Current" "2A"
+		(property "Rectified Current" "1A"
 			(at 104.14 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -27121,7 +27056,7 @@
 				)
 			)
 		)
-		(property "Forward Voltage (Vf@If)" "850mV@2A"
+		(property "Forward Voltage (Vf@If)" "600mV@1A"
 			(at 104.14 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -27132,18 +27067,7 @@
 				)
 			)
 		)
-		(property "Reverse Voltage (Vr)" "100V"
-			(at 104.14 125.73 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Reverse Leakage Current (Ir)" "500uA@100V"
+		(property "Reverse Voltage (Vr)" "40V"
 			(at 104.14 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -30940,7 +30864,7 @@
 		)
 	)
 	(symbol
-		(lib_id "JLCPCB-Diodes:Schottky,SS210")
+		(lib_id "JLCPCB-Diodes:Schottky,B5819W SL")
 		(at 224.79 125.73 270)
 		(unit 1)
 		(body_style 1)
@@ -30960,7 +30884,7 @@
 				)
 			)
 		)
-		(property "Value" "SS210"
+		(property "Value" "B5819W SL"
 			(at 224.79 128.905 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30970,7 +30894,7 @@
 				)
 			)
 		)
-		(property "Footprint" "PCM_JLCPCB:D_SMA"
+		(property "Footprint" "PCM_JLCPCB:D_SOD-123"
 			(at 224.79 123.952 90)
 			(hide yes)
 			(show_name no)
@@ -30981,7 +30905,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2407101107_MDD-Microdiode-Semiconductor-SS210_C14996.pdf"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Jiangsu-Changjing-Electronics-Technology-Co---Ltd--B5819W-SL_C8598.pdf"
 			(at 224.79 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -30992,7 +30916,7 @@
 				)
 			)
 		)
-		(property "Description" "-55°C~+150°C 1 Independent 100V 2A 500uA@100V 850mV@2A SMA(DO-214AC) Schottky Diodes ROHS"
+		(property "Description" "1A 40V 600mV@1A 9A Independent SOD-123 Schottky Diodes ROHS"
 			(at 224.79 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -31003,7 +30927,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C14996"
+		(property "LCSC" "C8598"
 			(at 224.79 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -31014,7 +30938,7 @@
 				)
 			)
 		)
-		(property "Stock" "1058068"
+		(property "Stock" "1073604"
 			(at 224.79 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -31025,7 +30949,7 @@
 				)
 			)
 		)
-		(property "Price" "0.030USD"
+		(property "Price" "0.026USD"
 			(at 224.79 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -31047,7 +30971,7 @@
 				)
 			)
 		)
-		(property "Minimum Qty" "5"
+		(property "Minimum Qty" "20"
 			(at 224.79 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -31091,7 +31015,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "MDD（Microdiode Electronics）"
+		(property "Manufacturer" "Changjiang Electronics Tech (CJ)"
 			(at 224.79 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -31102,7 +31026,7 @@
 				)
 			)
 		)
-		(property "Part" "SS210"
+		(property "Part" "B5819W SL"
 			(at 224.79 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -31113,7 +31037,7 @@
 				)
 			)
 		)
-		(property "Rectified Current" "2A"
+		(property "Rectified Current" "1A"
 			(at 224.79 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -31124,7 +31048,7 @@
 				)
 			)
 		)
-		(property "Forward Voltage (Vf@If)" "850mV@2A"
+		(property "Forward Voltage (Vf@If)" "600mV@1A"
 			(at 224.79 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -31135,18 +31059,7 @@
 				)
 			)
 		)
-		(property "Reverse Voltage (Vr)" "100V"
-			(at 224.79 125.73 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Reverse Leakage Current (Ir)" "500uA@100V"
+		(property "Reverse Voltage (Vr)" "40V"
 			(at 224.79 125.73 0)
 			(hide yes)
 			(show_name no)

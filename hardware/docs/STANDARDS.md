@@ -80,7 +80,7 @@ Standard resistors and capacitors that are not listed here are in the parts list
 | D501 | **H12VH22U** | +12V aux rail TVS | C20615799 |
 | C219/C237 | 1 uF 50 V 0603 | Bootstrap caps (diode inside UCC27282) | C15849 |
 | C209/C235 | 22 uF 25 V 0805 | Gate-driver VDD caps | C45783 |
-| D201/D202/D203/D204 | **SS210** | Gate Discharge Diode | C14996 |
+| D201/D202/D203/D204 | **B5819W SL**, 40 V 1 A Schottky, SOD-123 | Gate Discharge Diode | C8598 |
 | C509 | 22 µF 6.3 V X5R 0603 | Second 3V3 output cap beside C507 | C59461 |
 | J407 | **2541WV-10P**, footprint openMPPT:PinHeader_1x10_P2.54mm_2541WV-10P | 10-pin header (GPIO/I2C): two encoders with buttons fit on GPIO1-6 and I2C stays free | C5383117 |
 | J406 | 1x8 2.54 mm female header, footprint PinSocket_1x08_P2.54mm_Vertical | LCD / CAN module socket | C27438 |

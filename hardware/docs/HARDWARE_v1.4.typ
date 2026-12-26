@@ -247,7 +247,7 @@ There is no precharge or inrush limiting. A 48 V battery connected to the empty 
 One UCC27282DRMR (C6902719) per leg, U201 and U202 [NL]: integrated bootstrap diode, input interlock (both inputs high turns both outputs off), 3 A peak class outputs, 16 ns typical propagation delay. VDD is 5.5 to 16 V recommended (UVLO 5.0 V rising); the high-side UVLO is 3.3 V falling, 4.1 V at most. Absolute maximum: HS 100 V DC, HB 120 V [DS UCC27282]. The 8-pin VSON package (4 × 4 mm) has no enable pin. It replaced the 10-pin version on 2026-12-23 because it costs less than half as much at JLCPCB. TI gives no thermal data for it, so measure the temperature of both drivers on the first board.
 
 - VDD: +12 V, 22 µF per driver (C209, C235). Bootstrap: 1 µF 50 V (C219, C237) between HB and HS [NL].
-- Gate path per FET: 10 Ω series (R207, R208, R217, R219) with an SS210 across it for turn-off (D201 to D204), and 100 kΩ gate to source (R210, R211, R218, R220) [NL]. The simulation already uses the B5819W SL that pull request 53 puts there instead.
+- Gate path per FET: 10 Ω series (R207, R208, R217, R219) with a B5819W SL Schottky diode (C8598) across it for turn-off (D201 to D204), and 100 kΩ gate to source (R210, R211, R218, R220) [NL].
 - *No common enable line.* 10 kΩ pull-downs on all four PWM lines (R204, R205, R214, R215) keep the FETs off while the MCU is in reset [NL]. After that only the PWM outputs of the MCU switch the drivers off, so every shutdown must act on all four, on two independent ways (@firmware).
 - *Flashing over USB with a supply connected:* the ROM bootloader uses three of the PWM pins as I²C lines with a weak pull-up; the 10 kΩ pull-downs hold them at 0.6 V, 0.9 V with the strongest pull-up (25 kΩ), below the turn-on threshold of the driver (1.9 V minimum, 2.1 V typical). An input that is already high may stay high down to 0.9 V, so firmware that jumps into the bootloader must first drive all four PWM pins low; entering it by reset is safe. PA9 (`PWM_AL`) becomes a UART output and can go high (AN2606 Rev 71, table 118). Then only Q202 is on. It connects `VS_A` to ground while Q201 is off and the body diode of Q203 blocks the output, so no current flows [calc]. Flashing without a supply avoids the case.
 - Gate charge power is $Q_"G" V_"drv" f_"sw" = 58 thin "nC" times 12 thin "V" times 200 thin "kHz" = 0.14 thin "W"$ per switching FET [calc].
@@ -406,7 +406,7 @@ SY8120B1ABC (C88474), 2 A, 500 kHz, input 4.5 to 18 V, fed from `3V3_IN` with EN
 
 *USB powers the 3.3 V parts only.* That is meant for flashing and reading data without a supply on the input. +12 V, the fan and the gate drivers then have no supply, so the power stage cannot run [NL].
 
-D502 and D503 are B5819W SL (C8598, JLCPCB Basic, SOD-123, 40 V 1 A). They drop about 0.30 V at 0.1 A and 0.38 to 0.40 V at 0.5 A (typical curve) [DS]. The SS210 already used at the gates drops about 0.50 V at 0.1 A, which is too much here:
+D502 and D503 are B5819W SL (C8598, JLCPCB Basic, SOD-123, 40 V 1 A). They drop about 0.30 V at 0.1 A and 0.38 to 0.40 V at 0.5 A (typical curve) [DS]. An SS210 drops about 0.50 V at 0.1 A, which is too much here:
 
 #table(
   columns: (1.2fr, 1.2fr, 2.6fr),
@@ -590,7 +590,7 @@ The power stage is simulated in LTspice, from plug to plug. Files, run instructi
   [Copper, output fuse], [not in the circuit], [loss added afterwards from the resistances in @copper],
 )
 
-All values match the schematic as of 2026-12-26 except the gate turn-off diode: the board here has an SS210, and the results are from runs of that day with the B5819W SL of pull request 53; only the refresh checks for 64 periods and for reverse current are from earlier runs with an SS210. Two faults of the earlier model are corrected. It still had the 1 mΩ shunts, 12 µF of ceramics and an external Schottky diode for the bootstrap. That diode had a breakdown voltage of 100 V and sat across the switch node: it secretly clamped the ringing and burnt 13 W that appeared nowhere in the results. This is why the older switching loss of 3.97 W was far too low.
+All values match the schematic as of 2026-12-26, and the results are from runs of that day with the B5819W SL gate diode; only the refresh checks for 64 periods and for reverse current are from earlier runs with an SS210. Two faults of the earlier model are corrected. It still had the 1 mΩ shunts, 12 µF of ceramics and an external Schottky diode for the bootstrap. That diode had a breakdown voltage of 100 V and sat across the switch node: it secretly clamped the ringing and burnt 13 W that appeared nowhere in the results. This is why the older switching loss of 3.97 W was far too low.
 
 == Operating points
 
