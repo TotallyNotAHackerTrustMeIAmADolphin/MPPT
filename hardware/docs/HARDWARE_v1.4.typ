@@ -142,7 +142,7 @@ Turning Q201 on also charges the output capacitance and clears the charge stored
 $ P_"oss" + P_"rr" = V_"in" f_"sw" (Q_"oss" + Q_"rr") = 80 thin "V" times 200 thin "kHz" times (75 + 90) thin "nC" = 1.20 thin "W" + 1.44 thin "W" $ <eq-charge>
 $ P_"dt" = 2 V_"SD" I_"L" t_"dt" f_"sw" = 2 times 0.86 thin "V" times 20 thin "A" times 80 thin "ns" times 200 thin "kHz" = 0.55 thin "W" $ <eq-dt>
 
-The sum is *11.0 W* in leg A with typical datasheet charges, 9.8 W of it in Q201 [calc]. The simulation gives *8.0 W*: 5.5 W in Q201 and 2.5 W in Q202. The formulas count the full voltage and the full current for the whole edge, which is too much for Q201. They also put all recovery loss into Q201, while the simulation shows part of it, and the ringing, in Q202 (@switching). The older value of 3.97 W was wrong, see @simulation. The gate drive adds $2 Q_"G" V_"drv" f_"sw" = 0.28 thin "W"$ per leg, mostly in the driver and the gate resistors.
+The sum is *11.0 W* in leg A with typical datasheet charges, 9.8 W of it in Q201 [calc]. The simulation gives *8.1 W*: 5.5 W in Q201 and 2.6 W in Q202. The formulas count the full voltage and the full current for the whole edge, which is too much for Q201. They also put all recovery loss into Q201, while the simulation shows part of it, and the ringing, in Q202 (@switching). The older value of 3.97 W was wrong, see @simulation. The gate drive adds $2 Q_"G" V_"drv" f_"sw" = 0.28 thin "W"$ per leg, mostly in the driver and the gate resistors.
 
 === Cooling
 
@@ -157,7 +157,7 @@ The thermal model of the board [calc] gives the temperature of a drain pad per w
   [The same with a 0.5 mm pad], [9 K/W], [50 K], [88 K],
 )
 
-*20 A at 80 V input is not possible without a heatsink and airflow.* Q201 is the hottest part, about 61 K above the heatsink with a 1 mm pad and 50 K with a 0.5 mm pad. Q202 has not been modelled thermally; if its path to the heatsink is as good as that of Q201, its 2.5 W put it about 28 K above. In boost mode Q204 takes the place of Q201 with 5.1 W. *Whether 20 A at 80 V can be held is still open;* expect to need a lower current limit at high input voltage until the temperatures are measured. Q203 as the standing FET sits about 17 K above the heatsink. The solder mask under the FET pads costs 1.5 K at 2.5 W.
+*20 A at 80 V input is not possible without a heatsink and airflow.* Q201 is the hottest part, about 61 K above the heatsink with a 1 mm pad and 50 K with a 0.5 mm pad. Q202 has not been modelled thermally; if its path to the heatsink is as good as that of Q201, its 2.6 W put it about 29 K above. In boost mode Q204 takes the place of Q201 with 5.2 W. *Whether 20 A at 80 V can be held is still open;* expect to need a lower current limit at high input voltage until the temperatures are measured. Q203 as the standing FET sits about 17 K above the heatsink. The solder mask under the FET pads costs 1.5 K at 2.5 W.
 
 *The heatsink must be electrically insulated:* the copper under the four FETs carries `VIN`, `VS_A`, `OUT_CAP` and `VS_B`, up to 80 V. Solder mask does not count as insulation. Check the surface for solder bumps before mounting. The bottom also carries `VIN` and `OUT_CAP` beside the FETs (towards the capacitors), under both capacitor blocks and along the board edge beside C204 to C256: keep a metal case or rail away from there. 
 
@@ -247,7 +247,7 @@ There is no precharge or inrush limiting. A 48 V battery connected to the empty 
 One UCC27282DRMR (C6902719) per leg, U201 and U202 [NL]: integrated bootstrap diode, input interlock (both inputs high turns both outputs off), 3 A peak class outputs, 16 ns typical propagation delay. VDD is 5.5 to 16 V recommended (UVLO 5.0 V rising); the high-side UVLO is 3.3 V falling, 4.1 V at most. Absolute maximum: HS 100 V DC, HB 120 V [DS UCC27282]. The 8-pin VSON package (4 × 4 mm) has no enable pin. It replaced the 10-pin version on 2026-12-23 because it costs less than half as much at JLCPCB. TI gives no thermal data for it, so measure the temperature of both drivers on the first board.
 
 - VDD: +12 V, 22 µF per driver (C209, C235). Bootstrap: 1 µF 50 V (C219, C237) between HB and HS [NL].
-- Gate path per FET: 10 Ω series (R207, R208, R217, R219) with an SS210 across it for turn-off (D201 to D204), and 100 kΩ gate to source (R210, R211, R218, R220) [NL].
+- Gate path per FET: 10 Ω series (R207, R208, R217, R219) with an SS210 across it for turn-off (D201 to D204), and 100 kΩ gate to source (R210, R211, R218, R220) [NL]. The simulation already uses the B5819W SL that pull request 53 puts there instead.
 - *No common enable line.* 10 kΩ pull-downs on all four PWM lines (R204, R205, R214, R215) keep the FETs off while the MCU is in reset [NL]. After that only the PWM outputs of the MCU switch the drivers off, so every shutdown must act on all four, on two independent ways (@firmware).
 - *Flashing over USB with a supply connected:* the ROM bootloader uses three of the PWM pins as I²C lines with a weak pull-up; the 10 kΩ pull-downs hold them at 0.6 V, 0.9 V with the strongest pull-up (25 kΩ), below the turn-on threshold of the driver (1.9 V minimum, 2.1 V typical). An input that is already high may stay high down to 0.9 V, so firmware that jumps into the bootloader must first drive all four PWM pins low; entering it by reset is safe. PA9 (`PWM_AL`) becomes a UART output and can go high (AN2606 Rev 71, table 118). Then only Q202 is on. It connects `VS_A` to ground while Q201 is off and the body diode of Q203 blocks the output, so no current flows [calc]. Flashing without a supply avoids the case.
 - Gate charge power is $Q_"G" V_"drv" f_"sw" = 58 thin "nC" times 12 thin "V" times 200 thin "kHz" = 0.14 thin "W"$ per switching FET [calc].
@@ -260,7 +260,7 @@ and by $Q_"G" slash C_"BS" = 58 thin "mV"$ at each turn-on. Both are negligible 
 
 #plot("bootstrap", [Simulated bootstrap voltage of the leg that stands still, two refresh cycles. In buck mode it settles lower because the 200 ns pulse is short [SIM].])
 
-One refresh costs about 16 µJ in buck mode and 7 to 9 µJ in boost mode [SIM]. Once in 16 periods that is 0.21 W and 0.10 W; in every period it would be 3.3 W and 1.6 W. A refresh pulse at the end of the period, where the inductor current is lowest, costs a quarter less than one in the middle of the on-time. Its width hardly matters (600 ns or 180 ns). The planned dead time is 80 ns [DEC]; 333 ns costs a third more per refresh.
+One refresh costs about 17 µJ in buck mode and 7 to 9 µJ in boost mode [SIM]. Once in 16 periods that is 0.21 W and 0.10 W; in every period it would be 3.3 W and 1.6 W. A refresh pulse at the end of the period, where the inductor current is lowest, costs a quarter less than one in the middle of the on-time. Its width hardly matters (600 ns or 180 ns). The planned dead time is 80 ns [DEC]; 333 ns costs a third more per refresh.
 
 *Every refresh needs a real low-side pulse.* With forward current in boost mode, switching Q201 off is enough, because the body diode of Q202 pulls `VS_A` to ground. With reverse current the body diode of Q201 conducts instead, `VS_A` stays at V_IN and nothing is charged. Simulated with 48 V pushing current back into 24 V, starting from 8 V on the bootstrap capacitor: without a low-side pulse it falls by 0.06 V per refresh, with 120 ns it rises by 0.06 to 0.09 V [SIM]. From full charge the driver would reach its undervoltage limit after about 8 ms [calc], and Q201 would then carry the whole current in its body diode. The pulse costs at most 1 µJ more, 0.01 W [SIM].
 
@@ -297,7 +297,7 @@ The 80 V operating limit leaves little room below the 100 V parts:
 
 The TVS working voltage is 2 V below the 80 V limit, so leakage at 80 V is not specified. Breakdown falls with temperature (typically 0.1 %/K [DS]): the 86.7 V minimum reaches 80 V only near −52 °C [calc]. The 5.0SMDJ75A chosen first would have reached it near −15 °C, when panel voltage is high. In exchange, the bus rises about 3 V higher under a full 10/1000 µs pulse [SIM, 2026-12-22]. The TVS is for surges only; keeping 80 V was decided on that basis [DEC].
 
-*Overshoot:* in all four simulated operating points one FET reaches its breakdown voltage, about 108 V in the model, at every turn-on of the control FET (@switching). In buck mode it is Q202, so the switch node itself goes to 108 V while the HS pin of the driver is rated 100 V. In boost mode it is Q203. The driver also limits the slope of HS to 50 V/ns [DS UCC27282]; the simulation gives 41 V/ns with 10 Ω and 62 V/ns with the worst diode. The size of the overshoot depends on the body diode and the stray inductance, which only a double-pulse test can show.
+*Overshoot:* in all four simulated operating points one FET reaches its breakdown voltage, about 108 V in the model, at every turn-on of the control FET (@switching). In buck mode it is Q202, so the switch node itself goes to 108 V while the HS pin of the driver is rated 100 V. In boost mode it is Q203. The driver also limits the slope of HS to 50 V/ns [DS UCC27282]; the simulation gives 41 V/ns with 10 Ω and 61 V/ns with the worst diode. The size of the overshoot depends on the body diode and the stray inductance, which only a double-pulse test can show.
 
 *No voltage limit is proven safe.* Without a snubber the model reaches 108 V even at 40 V in, 24 V out and 20 A. Limiting the first board to 60 V lowers the loss and the energy in the ringing, not the peak; the first measurement therefore starts at 24 V and 3 A (@spike). The pads for four RC snubbers, one across each FET, are on the board but not fitted [NL]; what they can do is in @snubber.
 
@@ -590,22 +590,22 @@ The power stage is simulated in LTspice, from plug to plug. Files, run instructi
   [Copper, output fuse], [not in the circuit], [loss added afterwards from the resistances in @copper],
 )
 
-All values match the schematic as of 2026-12-24. Two faults of the earlier model are corrected. It still had the 1 mΩ shunts, 12 µF of ceramics and an external Schottky diode for the bootstrap. That diode had a breakdown voltage of 100 V and sat across the switch node: it secretly clamped the ringing and burnt 13 W that appeared nowhere in the results. This is why the older switching loss of 3.97 W was far too low.
+All values match the schematic as of 2026-12-26 except the gate turn-off diode: the board here has an SS210, and the results are from runs of that day with the B5819W SL of pull request 53; only the refresh checks for 64 periods and for reverse current are from earlier runs with an SS210. Two faults of the earlier model are corrected. It still had the 1 mΩ shunts, 12 µF of ceramics and an external Schottky diode for the bootstrap. That diode had a breakdown voltage of 100 V and sat across the switch node: it secretly clamped the ringing and burnt 13 W that appeared nowhere in the results. This is why the older switching loss of 3.97 W was far too low.
 
 == Operating points
 
 #table(
   columns: (1.9fr, 1fr, 1fr, 1fr, 1fr),
   table.header[Result [SIM]][Buck 80 → 48 V][Boost 24 → 48 V][Buck 80 → 13 V][Boost 40 → 80 V],
-  [Output], [957 W, 19.9 A], [475 W, 9.9 A], [274 W, 20.5 A], [791 W, 9.9 A],
-  [Inductor current, average and ripple], [20.0 A, 7.8 A], [20.5 A, 5.1 A], [20.5 A, 4.5 A], [20.3 A, 8.4 A],
-  [Loss in Q201 / Q202], [*5.5* / 2.5 W], [1.5 / 0.0 W], [*5.1* / 3.4 W], [1.5 / 0.1 W],
-  [Loss in Q203 / Q204], [1.5 / 0.1 W], [2.2 / *2.6* W], [1.5 / 0.0 W], [2.9 / *5.1* W],
+  [Output], [958 W, 20.0 A], [475 W, 9.9 A], [275 W, 20.5 A], [792 W, 9.9 A],
+  [Inductor current, average and ripple], [20.0 A, 7.8 A], [20.5 A, 5.1 A], [20.5 A, 4.5 A], [20.4 A, 8.4 A],
+  [Loss in Q201 / Q202], [*5.5* / 2.6 W], [1.5 / 0.0 W], [*5.1* / 3.4 W], [1.5 / 0.1 W],
+  [Loss in Q203 / Q204], [1.5 / 0.1 W], [2.2 / *2.6* W], [1.5 / 0.0 W], [2.9 / *5.2* W],
   [Highest V#sub[DS]], [108 V (Q202)], [108 V (Q203)], [108 V (Q202)], [108 V (Q203)],
-  [Total loss], [15.0 W], [11.5 W], [14.8 W], [14.9 W],
-  [Efficiency], [98.5 %], [97.6 %], [94.9 %], [98.2 %],
+  [Total loss], [15.1 W], [11.6 W], [14.9 W], [15.0 W],
+  [Efficiency], [98.5 %], [97.6 %], [94.9 %], [98.1 %],
   [Bootstrap of the standing leg, minimum], [9.7 V], [11.2 V], [9.8 V], [11.1 V],
-  [Inductor current from the sense signal], [19.99 A], [20.51 A], [20.52 A], [20.33 A],
+  [Inductor current from the sense signal], [19.99 A], [20.52 A], [20.55 A], [20.35 A],
 )
 
 The averaged sense signal gives the true current to within 0.01 A, as expected from an ideal amplifier.
@@ -635,10 +635,10 @@ with 0.5 nF at 80 V; the simulated waveform rings at 95 MHz. Almost nothing damp
 #table(
   columns: (2.4fr, 1fr, 1fr, 1fr, 1fr),
   table.header[Turn-on resistor [SIM], buck 80 → 48 V, 20 A][2.2 Ω][4.7 Ω][*10 Ω*][22 Ω],
-  [Loss of leg A], [10.6 W], [9.3 W], [*8.6 W*], [9.8 W],
-  [Q201 / Q202], [3.9 / 6.7 W], [4.9 / 4.5 W], [6.2 / 2.4 W], [8.3 / 1.5 W],
+  [Loss of leg A], [10.6 W], [9.4 W], [*8.7 W*], [9.9 W],
+  [Q201 / Q202], [4.0 / 6.7 W], [5.0 / 4.5 W], [6.3 / 2.4 W], [8.4 / 1.5 W],
   [Peak current in Q201], [73 A], [66 A], [56 A], [45 A],
-  [Slope of the switch node], [58 V/ns], [52 V/ns], [41 V/ns], [29 V/ns],
+  [Slope of the switch node], [58 V/ns], [51 V/ns], [41 V/ns], [29 V/ns],
 )
 
 These runs are 1 ms long and include 0.3 nH of source inductance in the gate loop, so they differ slightly from the operating points above.
@@ -649,7 +649,7 @@ The parts and the layout are not measured, so each assumption was varied (@fig-g
 
 #plot("gate_study", [Three gate resistors against different assumptions about the board and the diode [SIM]. Boost shows small slopes because the stray inductance of the model lies on the side of the output capacitors.]) <fig-gate>
 
-*A lower frequency helps the loss, not the spike:* leg A loses 6.9 W at 150 kHz and 6.1 W at 125 kHz instead of 8.6 W, and boost 40 V to 80 V 5.5 W and 4.6 W instead of 7.2 W. The ripple grows by 33 % and 60 %. The frequency is set by firmware and can be chosen on the bench.
+*A lower frequency helps the loss, not the spike:* leg A loses 7.0 W at 150 kHz and 6.2 W at 125 kHz instead of 8.7 W, and boost 40 V to 80 V 5.5 W and 4.6 W instead of 7.3 W. The ripple grows by 33 % and 60 %. The frequency is set by firmware and can be chosen on the bench.
 
 *Avalanche in every cycle is not covered by the datasheet.* It rates the energy of a single pulse only [DS BSC040N10NS5]. No gate resistor avoids it in the model.
 
@@ -671,14 +671,14 @@ All are on the bottom, 1206 for the resistor and 0805 for the capacitor, easy to
 #table(
   columns: (2.6fr, 1fr, 1fr, 1fr, 1.2fr),
   table.header[4.7 nF, 10 Ω gate resistor, 20 A in the inductor [SIM]][Highest V#sub[DS]][Above 100 V, per period][Snubber resistor][Switching leg],
-  [Buck 80 → 48 V, no snubber], [108 V], [107 ns], [none], [8.6 W],
+  [Buck 80 → 48 V, no snubber], [108 V], [105 ns], [none], [8.7 W],
   [1 Ω, path 1 nH], [93 V], [0], [3.6 W], [11.9 W],
   [2 Ω, path 1 nH], [85 V], [0], [4.8 W], [12.6 W],
   [2 Ω, path 3 nH], [*102 V*], [1 ns], [5.0 W], [12.7 W],
-  [2 Ω, path 4 nH, input 60 V], [*107 V*], [1 ns], [3.5 W], [8.7 W],
-  [Boost 40 → 80 V, no snubber], [108 V], [64 ns], [none], [7.2 W],
+  [2 Ω, path 4 nH, input 60 V], [*107 V*], [1 ns], [3.4 W], [8.7 W],
+  [Boost 40 → 80 V, no snubber], [108 V], [65 ns], [none], [7.3 W],
   [2 Ω across Q203, path 3 nH], [*102 V*], [1 ns], [4.9 W], [11.5 W],
-  [2 Ω across Q203, path 6 nH], [*108 V*], [7 ns], [5.2 W], [11.7 W],
+  [2 Ω across Q203, path 6 nH], [*108 V*], [6 ns], [5.2 W], [11.7 W],
   [2 Ω across Q203, path 6 nH, output 60 V], [*104 V*], [1 ns], [3.2 W], [6.6 W],
 )
 
@@ -746,8 +746,8 @@ Highest V#sub[DS] of Q202 with the fitted 10 Ω, 8 nH loop, 100 kHz, no snubber 
 #table(
   columns: (1.6fr, 1fr, 1fr, 1fr),
   table.header[Buck, input → output][3 A][6 A][10 A],
-  [24 → 12 V], [69 / 76 V], [82 / 103 V], [95 / 108 V],
-  [40 → 24 V], [84 / 84 V], [108 / 108 V], [108 / 108 V],
+  [24 → 12 V], [68 / 75 V], [82 / 103 V], [93 / 108 V],
+  [40 → 24 V], [84 / 83 V], [108 / 108 V], [108 / 108 V],
   [50 → 24 V], [59 / 59 V], [108 / 108 V], [108 / 108 V],
   [60 → 48 V], [108 / 108 V], [108 / 108 V], [108 / 108 V],
 )
