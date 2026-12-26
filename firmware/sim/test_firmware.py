@@ -247,7 +247,7 @@ class Modulator(unittest.TestCase):
 
 class AgainstLtspice(unittest.TestCase):
     """The four operating points of hardware/sim/main_runs.py, same gate timing and load.
-    Reference: results of LTspice 26.1.1, 3.84 to 4 ms (hardware/docs/HARDWARE_v1.4.typ, "Operating points")."""
+    Reference: results of LTspice 26.2.1, 3.84 to 4 ms (hardware/docs/HARDWARE_v1.4.typ, "Operating points")."""
 
     def check(self, vin_V, vout_V, iout_A, il0_A, iin0_A, il_A, ripple_A, vout_ref_V, high_off_a_s=None, high_on_b_s=None):
         ticks = lambda time_s: round(time_s / PERIOD_s * PERIOD_TICKS)
@@ -264,16 +264,16 @@ class AgainstLtspice(unittest.TestCase):
         self.assertAlmostEqual((1.66 - average(signals, "isense_l")) / 0.05, average(signals, "vil#branch"), delta=0.05)
 
     def test_buck_80_to_48(self):
-        self.check(80, 48, 20, 20.1, 12.36, il_A=19.99, ripple_A=7.80, vout_ref_V=47.97, high_off_a_s=3.1158e-6)
+        self.check(80, 48, 20, 20.1, 12.36, il_A=19.99, ripple_A=7.82, vout_ref_V=47.99, high_off_a_s=3.1158e-6)
 
     def test_boost_24_to_48(self):
-        self.check(24, 48, 10, 20.7, 20.5, il_A=20.51, ripple_A=5.06, vout_ref_V=47.75, high_on_b_s=2.65103e-6)
+        self.check(24, 48, 10, 20.7, 20.5, il_A=20.52, ripple_A=5.06, vout_ref_V=47.77, high_on_b_s=2.65103e-6)
 
     def test_buck_80_to_13(self):
-        self.check(80, 13, 20, 20.1, 3.3475, il_A=20.52, ripple_A=4.54, vout_ref_V=13.41, high_off_a_s=9.5053e-7)
+        self.check(80, 13, 20, 20.1, 3.3475, il_A=20.55, ripple_A=4.54, vout_ref_V=13.42, high_off_a_s=9.5053e-7)
 
     def test_boost_40_to_80(self):
-        self.check(40, 80, 10, 20.7, 20.5, il_A=20.33, ripple_A=8.41, vout_ref_V=79.58, high_on_b_s=2.62489e-6)
+        self.check(40, 80, 10, 20.7, 20.5, il_A=20.35, ripple_A=8.41, vout_ref_V=79.61, high_on_b_s=2.62489e-6)
 
 
 class ModulatorOnPowerStage(unittest.TestCase):
