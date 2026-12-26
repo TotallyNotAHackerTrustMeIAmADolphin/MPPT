@@ -43,7 +43,7 @@ def driver(xd,gy,logic,tag,out,n,ret):
     w(hi["NCm"],(xg,gy-144),(xg,gy+144),lo["NCp"]); gnd((xg,gy+144),32)
     a=xd+176; g=(a+112,gy); r=(a+224,gy)
     w((xd,gy),(xd+80,gy),(a,gy),(a+16,gy)); flag((xd+80,gy),out); two("res",(a+96,gy),(a+16,gy),f"Rg{n}","{Ron}"); w((a+96,gy),g,(a+160,gy),r); flag((a+160,gy),f"G{n}")
-    w((a,gy),(a,gy+112),(a+16,gy+112)); two("schottky",(a+80,gy+112),(a+16,gy+112),f"Doff{n}","SS210"); w((a+80,gy+112),(a+112,gy+112),g)
+    w((a,gy),(a,gy+112),(a+16,gy+112)); two("schottky",(a+80,gy+112),(a+16,gy+112),f"Doff{n}","B5819W"); w((a+80,gy+112),(a+112,gy+112),g)
     two("res",r,(r[0],gy+80),f"Rgs{n}","100k"); w((r[0],gy+80),(r[0],ret))
     return hi["A"],lo["B"],(r[0],ret)
 
@@ -128,7 +128,7 @@ COMMON=[
  "!.model SWSNK SW(Ron={Rsnk} Roff=100Meg Vt=-1.65 Vh=0)",
  "!.model DCLMP D(Is=1n Rs=1m Cjo=10p)",
  "!.model DBOOT D(Is=2.5p N=1.216 Rs=1.5 Tt=20n Cjo=30p Bv=130)",   # UCC27282 internal diode: 0.55 V at 100 uA, 0.88 V at 80 mA; Tt, Cjo assumed
- "!.model SS210 D(Is=20u Rs=40m N=1.05 Cjo=120p M=0.5 Bv=100 Ibv=1m Iave=2 Vpk=100 type=Schottky)",
+ "!.model B5819W D(Is=10u Rs=130m N=1.25 Cjo=180p M=0.55 Vj=0.7 Bv=40 Ibv=1m Iave=1 Vpk=40 type=Schottky)",   # fitted to the JCET curves: 0.31 V at 0.1 A, 0.8 V at 3 A, 63 pF at 4 V
  "!.model QSW VDMOS("+" ".join(f"{k}={{table(fet,1,{a},2,{b})}}" if a!=b else f"{k}={a}" for k,(a,b) in QSW.items())+")",
  "!.param Tp={1/f} tr=10n Ccer=5.3u",   # 4x 4.7u 1210 at about 1.2u each + 10x 100n at about 50n, under bias (assumed, no curve in the datasheets)
  # leg L: high side off from tL for wL (TIM1 notch) + dt, low side on from tL+dt for wL-dt; TIM1 drops a low pulse shorter than dt; repeats every RL periods

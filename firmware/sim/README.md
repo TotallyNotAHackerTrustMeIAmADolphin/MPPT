@@ -36,10 +36,10 @@ Against the four LTspice points, open loop, 2 s per point (LTspice: 75 to 81 s):
 
 | | Inductor current | Ripple | V_OUT |
 |---|---|---|---|
-| 80 → 48 V | 19.85 A (19.99) | 7.41 A (7.80) | 48.08 V (47.97) |
-| 24 → 48 V | 20.37 A (20.51) | 4.71 A (5.06) | 47.90 V (47.75) |
-| 80 → 13 V | 21.12 A (20.52) | 4.50 A (4.54) | 13.54 V (13.41) |
-| 40 → 80 V | 20.08 A (20.33) | 7.81 A (8.41) | 79.72 V (79.58) |
+| 80 → 48 V | 19.85 A (19.99) | 7.41 A (7.82) | 48.08 V (47.99) |
+| 24 → 48 V | 20.37 A (20.52) | 4.71 A (5.06) | 47.90 V (47.77) |
+| 80 → 13 V | 21.12 A (20.55) | 4.50 A (4.54) | 13.54 V (13.42) |
+| 40 → 80 V | 20.08 A (20.35) | 7.81 A (8.41) | 79.72 V (79.61) |
 
 LTspice in brackets. Its ripple is taken over 32 periods, ours is the mean within one period, so ours is expected to be a little lower. The 3 % at 80 → 13 V are probably the gate delays, which the ideal switches leave out.
 
@@ -208,7 +208,7 @@ The 305 faults and changes of load, control before and after this change: the sa
 | 20 A | 200 kHz | 171 kHz | 100 kHz |
 | 14 A or less | 100 kHz | 100 kHz | 100 kHz |
 
-- **What it saves:** in LTspice at 80 → 48 V and 20 A the switching leg loses 8.6 W at 200 kHz, 6.9 W at 150 kHz and 6.1 W at 125 kHz (`hardware/sim/README.md`). That is the trend, not a value for the points above; 100 kHz has not been simulated there. **The core loss of the inductor grows with the ripple and is not in any of these numbers**, its datasheet does not give it. Only a measurement shows the best frequency at light load.
+- **What it saves:** in LTspice at 80 → 48 V and 20 A the switching leg loses 8.7 W at 200 kHz, 7.0 W at 150 kHz and 6.2 W at 125 kHz (`hardware/sim/README.md`). That is the trend, not a value for the points above; 100 kHz has not been simulated there. **The core loss of the inductor grows with the ripple and is not in any of these numbers**, its datasheet does not give it. Only a measurement shows the best frequency at light load.
 - **It rises at once and falls slowly**, 2.3 ms for the whole range. Without that, pulling a battery lowered the target, then the frequency, and the slower loop peaked at 26.5 A or switched off by mistake.
 - Gains, sensor checks and the ADC triggers follow the period. The bootstrap refresh comes every 320 µs at any frequency.
 - At 100 kHz, shorts still end below 29 A.
