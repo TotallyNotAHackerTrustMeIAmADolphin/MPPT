@@ -33,7 +33,7 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 
 - Boardproof `verify_board` with schematic parity (2026-12-29, KiCad 10.0.5): PASS, 0 violations, 0 unconnected
 - Vias in solder pads (2026-12-25): none in the pads of any capacitor, resistor, inductor or diode; the ones in the pads of
-  C504, C507 and R224 were moved out. The later gate-drive rework put vias on the pads of R205 and R214 (open, below)
+  C504, C507 and R224 were moved out. PWM vias of the later gate-drive rework on R205 and R214 were moved off too (2026-12-29)
 - Ground pin 15 of U301 (2026-12-25): a ground track on the bottom shortens the copper to pin 27 from 30 to 12 mm and to
   pin 63, the farthest, from 45 to 27 mm (8 mm in a straight line)
 - Copper widths and calculated temperature rise: `docs/HARDWARE_v1.4.typ`, last section. `VS_A` and
@@ -70,13 +70,9 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 - [x] JLCPCB cart entry replaced, 2026-12-29: all 63 part lines matched, none reported short. In the placement preview J405,
       J407, TH401, L502 and U204 sit on the board. J406 stood 90 degrees off: turned in the preview for this entry, and
       `fab.sh` now corrects it in the CPL
-- [x] JLCPCB's DFM check of the bare board (jlcdfm.com), 2026-12-29, after the four PWM vias at pins 5 and 6 of U201 and
-      U202 were moved off the pads: red for the points accepted below, annular ring (4, 0.1 mm: the 0.3/0.5 mm vias in the
-      pads of U201, U202 and U502) and via to pad (2, 0 mm: the PWM vias on the pads of R205 and R214, same net).
-      Pad spacing and mask opening to trace are no longer red
-- [ ] R205 and R214 (pull-downs on PWM_AH and PWM_BL) have a via on the pad. Solder can run into it: check both joints,
-      or move the vias before ordering
-- [ ] The cart entry of 2026-12-29 has the Gerbers from before the four vias were moved: replace it
+- [x] JLCPCB's DFM check of the bare board (jlcdfm.com), 2026-12-29, after the PWM vias at U201, U202, R205 and R214 were
+      moved off the pads: red for the points accepted below and for annular ring (4, 0.1 mm: the 0.3/0.5 mm vias in the
+      pads of U201, U202 and U502). Pad spacing, via to pad and mask opening to trace are no longer red
 - [x] JLCPCB cart entry of 2026-12-24, before the headers and the new L502 (F401 moved 2 mm, round copper cutouts at the screw
       holes), now in black. All 60 part lines are matched, and F401 sits on its pads in the placement preview
 - [x] Every LCSC number stands on one BOM line only. JLCPCB deselects parts that are on two lines: C1525, C437430 and C52923
