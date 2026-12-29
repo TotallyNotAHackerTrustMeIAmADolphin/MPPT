@@ -44451,7 +44451,7 @@
 	(footprint "easyeda2kicad:IND-TH_L33.5-W23.0-P12.00_HCZH-3218"
 		(layer "F.Cu")
 		(uuid "8f5270a8-f843-45f3-8ac1-88dcb99435e5")
-		(at 112 68)
+		(at 112.4 68)
 		(property "Reference" "L201"
 			(at -0.023809 2.199325 0)
 			(layer "F.SilkS")

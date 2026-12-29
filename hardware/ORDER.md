@@ -77,8 +77,10 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
       Orange, looked at one group at a time: annular ring, pad spacing and mask opening to trace sit at the 0.15 mm limit;
       vias in the pads of Q201-Q204 are on purpose; via holes 0.12-0.14 mm from a pad of the same net stay under the mask;
       vias 0.2 mm apart are all GND; silkscreen lines of 0.12 mm may print thin
-- [ ] The pads of L201 (pin 1) and R209 (pin 2) overlap by 0.14 mm, same net, one mask opening: solder of R209 can flow to the
-      slot of L201. Check the R209 joint on the first board
+- [x] The pads of L201 (pin 1) and R209 (pin 2) overlapped by 0.14 mm, same net, one mask opening: solder of R209 could flow
+      to the slot of L201. L201 moved 0.4 mm to the right on 2026-12-29, the pads are now 0.26 mm apart. DFM repeated: the
+      same red groups with the same counts; "mask opening with multiple segments" went from 5 to 4, the rest are the drain
+      pins of Q201-Q204 on their own drain pad, on purpose
 - [x] JLCPCB cart entry of 2026-12-24, before the headers and the new L502 (F401 moved 2 mm, round copper cutouts at the screw
       holes), now in black. All 60 part lines are matched, and F401 sits on its pads in the placement preview
 - [x] Every LCSC number stands on one BOM line only. JLCPCB deselects parts that are on two lines: C1525, C437430 and C52923
@@ -127,5 +129,6 @@ After the boards arrive, not before ordering: temperature rise at 20 A and switc
 - The files in `fab/` are for all parts, through-hole ones included.
 - **In the cart: 1.0 mm board in black, 5 pcs, 2026-12-29: EUR 238.77** without shipping (boards 9.54, parts 168.26,
   extended part fees 37.58, setup, stencil, SMT and nitrogen 13.63, hand soldering and manual assembly 9.77). Saved with both
-  remarks and the customs description "Charger - HS Code 850490"; not ordered. Entry Y17-2376511A has the files with the vias of U201, U202, R205, R214 and
-  C235 off the pads, and J406 sits right in the placement preview without turning it by hand
+  remarks and the customs description "Charger - HS Code 850490"; not ordered. Entry Y18-2376511A
+  has the files with the vias of U201, U202, R205, R214 and C235 off the pads and the pads of L201 and R209 apart. J406 and
+  L201 sit right in the placement preview without turning anything by hand
