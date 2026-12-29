@@ -67,8 +67,9 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
         no soft termination: do not bend the board, and break it from the panel carefully
 - [x] JLCPCB check with these files, 2026-12-23: pin 1 of U201, U202 and U502 matches the board in the placement preview, without a
       rotation correction for the drivers. DFM of the bare board: the same red groups with the same counts as before
-- [ ] Replace the JLCPCB cart entry: it still has the files without J405, J406, J407 and TH401 and with the old L502. In the
-      placement preview check these five parts and U204, which was turned by 180 degrees (#41) after the last preview
+- [x] JLCPCB cart entry replaced, 2026-12-29: all 63 part lines matched, none reported short. In the placement preview J405,
+      J407, TH401, L502 and U204 sit on the board. J406 stood 90 degrees off: turned in the preview for this entry, and
+      `fab.sh` now corrects it in the CPL
 - [ ] Repeat JLCPCB's DFM check of the bare board: the copper has changed since the last one on 2026-12-23 (#41, #44, #51)
 - [x] JLCPCB cart entry of 2026-12-24, before the headers and the new L502 (F401 moved 2 mm, round copper cutouts at the screw
       holes), now in black. All 60 part lines are matched, and F401 sits on its pads in the placement preview
@@ -116,7 +117,6 @@ After the boards arrive, not before ordering: temperature rise at 20 A and switc
 - Economic PCBA can be selected.
 - 2 oz copper would exclude economic PCBA (quote page, 2026-12-17).
 - The files in `fab/` are for all parts, through-hole ones included.
-- **In the cart (files before the headers and the new L502): 1.0 mm board in black, 2026-12-24: EUR 235.78** without shipping and assembly remark (boards 9.54, parts
-  167.24, extended part fees 37.57, setup, stencil, SMT and nitrogen 13.58, hand soldering and manual assembly 7.86). The page showed
-  the green entry at the same EUR 235.78. Saved to the JLCPCB cart with both remarks and the customs description
-  "Charger - HS Code 850490"; not ordered.
+- **In the cart: 1.0 mm board in black, 5 pcs, 2026-12-29: EUR 238.78** without shipping (boards 9.54, parts 168.27,
+  extended part fees 37.58, setup, stencil, SMT and nitrogen 13.63, hand soldering and manual assembly 9.77). Saved with both
+  remarks and the customs description "Charger - HS Code 850490"; not ordered.
