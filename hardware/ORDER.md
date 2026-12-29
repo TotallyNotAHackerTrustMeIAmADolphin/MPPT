@@ -125,6 +125,7 @@ After the boards arrive, not before ordering: temperature rise at 20 A and switc
 - Economic PCBA can be selected.
 - 2 oz copper would exclude economic PCBA (quote page, 2026-12-17).
 - The files in `fab/` are for all parts, through-hole ones included.
-- **In the cart: 1.0 mm board in black, 5 pcs, 2026-12-29: EUR 238.78** without shipping (boards 9.54, parts 168.27,
+- **In the cart: 1.0 mm board in black, 5 pcs, 2026-12-29: EUR 238.77** without shipping (boards 9.54, parts 168.26,
   extended part fees 37.58, setup, stencil, SMT and nitrogen 13.63, hand soldering and manual assembly 9.77). Saved with both
-  remarks and the customs description "Charger - HS Code 850490"; not ordered.
+  remarks and the customs description "Charger - HS Code 850490"; not ordered. Entry Y17-2376511A has the files with the vias of U201, U202, R205, R214 and
+  C235 off the pads, and J406 sits right in the placement preview without turning it by hand
