@@ -81134,7 +81134,7 @@
 		(uuid "37e1a241-a94b-5a11-9c38-561282068f5d")
 	)
 	(segment
-		(start 136.9 81)
+		(start 137.2 81)
 		(end 136.1 81)
 		(width 0.3)
 		(layer "F.Cu")
@@ -81758,7 +81758,7 @@
 		(uuid "0e991c0d-4155-437f-a396-97ea9f9ef194")
 	)
 	(via
-		(at 136.1 81)
+		(at 137.2 81)
 		(size 0.6)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")

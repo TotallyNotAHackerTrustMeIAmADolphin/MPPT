@@ -33,7 +33,8 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 
 - Boardproof `verify_board` with schematic parity (2026-12-29, KiCad 10.0.5): PASS, 0 violations, 0 unconnected
 - Vias in solder pads (2026-12-25): none in the pads of any capacitor, resistor, inductor or diode; the ones in the pads of
-  C504, C507 and R224 were moved out. PWM vias of the later gate-drive rework on R205 and R214 were moved off too (2026-12-29)
+  C504, C507 and R224 were moved out. PWM vias of the later gate-drive rework on R205 and R214 and the GND
+  via on C235 were moved off too (2026-12-29); Boardproof's `check_vias_in_pads` finds none left
 - Ground pin 15 of U301 (2026-12-25): a ground track on the bottom shortens the copper to pin 27 from 30 to 12 mm and to
   pin 63, the farthest, from 45 to 27 mm (8 mm in a straight line)
 - Copper widths and calculated temperature rise: `docs/HARDWARE_v1.4.typ`, last section. `VS_A` and
@@ -73,6 +74,11 @@ Stencil/paste, plated slots and prices are whatever the JLCPCB page shows; the f
 - [x] JLCPCB's DFM check of the bare board (jlcdfm.com), 2026-12-29, after the PWM vias at U201, U202, R205 and R214 were
       moved off the pads: red for the points accepted below and for annular ring (4, 0.1 mm: the 0.3/0.5 mm vias in the
       pads of U201, U202 and U502). Pad spacing, via to pad and mask opening to trace are no longer red
+      Orange, looked at one group at a time: annular ring, pad spacing and mask opening to trace sit at the 0.15 mm limit;
+      vias in the pads of Q201-Q204 are on purpose; via holes 0.12-0.14 mm from a pad of the same net stay under the mask;
+      vias 0.2 mm apart are all GND; silkscreen lines of 0.12 mm may print thin
+- [ ] The pads of L201 (pin 1) and R209 (pin 2) overlap by 0.14 mm, same net, one mask opening: solder of R209 can flow to the
+      slot of L201. Check the R209 joint on the first board
 - [x] JLCPCB cart entry of 2026-12-24, before the headers and the new L502 (F401 moved 2 mm, round copper cutouts at the screw
       holes), now in black. All 60 part lines are matched, and F401 sits on its pads in the placement preview
 - [x] Every LCSC number stands on one BOM line only. JLCPCB deselects parts that are on two lines: C1525, C437430 and C52923
